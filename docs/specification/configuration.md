@@ -105,15 +105,18 @@ How a patch gets into the source of the target board, see [Patch Management](../
 
 | Key | Default | Meaning |
 |---|---|---|
-| `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
+| `approval_issue` | `"ask"` | Patches of a GitHub issue: you approve each one there, with the label `patch:approved`. `"auto"`: agents apply them without asking |
+| `approval_local` | `"ask"` | All other patches: you approve each one in a terminal. `"auto"`: agents apply them without asking |
 | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
 | `branch` | `true` | A new branch for each patch |
 | `commit` | `true` | Commit the change when it is applied. `false`: you commit it yourself |
 | `push` | `false` | Option: also push the branch. Needs `commit = true` |
 
+The older setting `approval` still works, for both kinds.
+
 ### `[monitor]`
 
-**Example:** [`[monitor]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L55)
+**Example:** [`[monitor]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L56)
 
 How often the server is checked, and when a run counts as `stalled`, see [Monitor MCP](../tools/monitor.md#monitor-mcp). All in seconds:
 
@@ -121,7 +124,7 @@ How often the server is checked, and when a run counts as `stalled`, see [Monito
 
 ### `[github]`
 
-**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L63)
+**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L64)
 
 What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#github-mcp).
 
@@ -131,7 +134,7 @@ What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#gi
 
 ### `[issues]`
 
-**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L69)
+**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L70)
 
 What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup). Without this table, no issue starts anything.
 
@@ -147,7 +150,7 @@ What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/githu
 
 ### `[db_branch]`
 
-**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L80)
+**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L81)
 
 Where results are published, and the name of this server, see [Results](../tests/index.md#setup). Without this table, nothing is published.
 
@@ -236,15 +239,15 @@ Which command needs settings before you use it, and where they are saved. All fi
 | **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../ai-agent-setup.md#connect-an-agent) |
 | `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board and its instruments. You choose the board with `-b` | `target_boards.toml`, `test_equipments.<name>.toml` |
 | **`lnxdev-cli run <PIPELINE_ID>`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
-| **`lnxdev-mcp-issues`** | **Yes**: the repository, a [token](../github-docker-setup.md#github-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
-| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
+| **`lnxdev-mcp-issues`** | **Yes**: the repository, a [token](../github-docker-setup.md#github-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token-host`, `crontab -e` |
+| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token-host` |
 | `lnxdev-pytest` | No | - |
 | `lnxdev-cli patch` | Yes, `[patches]` | `server.toml` |
 | `lnxdev-cli report` | No. Once `lnxdev-cli report install` for Word | `mcp/tools/pandoc` |
 | `lnxdev-cli thermal` | No, everything is in its options | - |
 | **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
 | **`lnxdev-cli docker`** | No. `use` changes which image builds a project | The line `# projects:` in the Dockerfile |
-| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [token](../github-docker-setup.md#github-token) | `server.toml`, the file `github-token` |
+| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [token](../github-docker-setup.md#github-token) | `server.toml`, the file `github-token-host` |
 | `lnxdev-cli project` | No. It asks for your name and e-mail address once | The Git repository of this project |
 | `lnxdev-cli model` | `[local_llm]` | `server.toml` |
 | `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |
@@ -258,7 +261,7 @@ The files are in these folders:
 |---|---|---|
 | **`~/workspace/mcp/configs/`** | `target_boards.toml`, `server.toml`, `test_equipments.<name>.toml` | No, internal details. Make a backup |
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+| **`~/.config/lnxdev-mcp/`** | [`github-token-host`](../github-docker-setup.md#github-token), [`github-token-target-<repository>`](../github-docker-setup.md#token-of-a-project), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
 
 !!! tip "Command settings: an update keeps your settings"
     The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
@@ -268,7 +271,7 @@ The files are in these folders:
 | Variable | Meaning | Default |
 |---|---|---|
 | `LNXDEV_MCP_CONFIG` | Another `target_boards.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/target_boards.toml` |
-| `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token` |
+| `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token-host` |
 
 !!! success "Next"
     What a job leaves behind: [Result Data Format](result-data-format.md).

@@ -253,7 +253,9 @@ It shows the patches, and only people approve or reject them with it:
 |---|---|
 | **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
-| **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
+| **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal. A patch of a GitHub issue is refused: it is approved in the issue |
+| `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption |
+| `--no-publish`, with `approve` and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
@@ -261,7 +263,7 @@ It shows the patches, and only people approve or reject them with it:
 | `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
 | `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 
-It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
+It ends with `0`, or with `1` after a mistake, another answer than yes, or a patch that is not verified. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
 ### Other Commands
 

@@ -15,7 +15,7 @@ flowchart LR
     H --> P["PATCH_ID <br/> patch is created, <br/> source unchanged"]
     P --> A{"APPROVAL <br/> ask: you <br/> auto: at once"}
     A -->|no, another way| H
-    A -->|yes| C["apply_patch <br/> source or Yocto, <br/> on a new branch"]
+    A -->|yes| C["SERVER applies it <br/> on a new branch"]
     C -->|test again| M
     V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
 
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 !!! danger "Source changes: no patch without your approval"
-    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: in the GitHub issue with the label `patch:approved`, or without an issue with `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `"auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
 
 !!! info "How to read the picture"
     | Step | Who | What happens | MCP tool |
@@ -84,7 +84,7 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
     | CD | `run_pipeline("CD-HELLO-001")` | Does this build start on the board? |
     | CT | `run_test("CT-UART-001")` | Does the board do what it should? |
 
-7. **Merge it into `main`**, only when all of them have passed and you ask for it.
+7. **[Merge it into `main`](code-modification/patch-management.md#merge-a-patch)**, only when all of them have passed and you ask for it. The server never does it by itself.
 
 ## Bug and Patch
 

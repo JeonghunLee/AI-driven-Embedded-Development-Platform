@@ -173,13 +173,13 @@ Channels: 8 in all: 4 idle, 3 busy, 1 missing. UART 2 HIL (1 busy), 3 MOCK (1 bu
 
 Sub MCPs:
   used      Build MCP
-            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32
+            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32-test-firmware
             RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
             step      run-001 of 3, build.CI-ESP32-001.build
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
             CI        CI-ESP32-001 for BD-ESP32
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
-            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32
+            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32-test-firmware
             RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
             step      run-001 of 3, build.CI-ESP32-001.build
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s

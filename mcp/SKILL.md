@@ -17,7 +17,7 @@ description: "How to use the MCP server lnxdev: which tool for a build, flash, t
 | Find out why a board fails | `get_kernel_log`, `get_kernel_state`, `read_uart_log`, `get_crash_dump`, then `run_gdb` |
 | See which source is in a build | `get_source_changes` |
 | Measure | `measure_voltage`, `capture_waveform`, `capture_logic` |
-| Record a bug and its fix | `get_bugs`, `report_bug`, `propose_patch`; after the approval `apply_patch`, then `update_patch` |
+| Record a bug and its fix | `get_bugs`, `report_bug`, `propose_patch`; after the approval the server applies and tests it; only with `"auto"` or Yocto: `apply_patch`, then `update_patch` |
 | Give away easy work | `ask_local_llm`, `collect_logs`; the report: `get_local_llm_report` |
 | Check a design (PCB, FPGA) | `run_test` with its `HW_ID`: all its `DV_ID`s run. It is simulation, without a board |
 

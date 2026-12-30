@@ -4,8 +4,10 @@ apply = "source" changes the files of the project. apply = "yocto" changes no so
 and names it in SRC_URI of the recipe, and Yocto applies it when it builds. This repository of the server is never changed.
 """
 
+import os
 import re
 import subprocess
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import PatchesConfig
 from pipeline_runner.bugs import Patch
+from pipeline_runner.github import git_login
 
 RECIPE = re.compile(r"(?!/|-)[\w.+/%-]+\.(?:bb|bbappend)", re.ASCII)
 GIT_SECONDS = 60
@@ -30,14 +33,27 @@ class Applied:
     warnings: list[str] = field(default_factory=list)
 
 
-def _git(project: Path, *arguments: str, text: str | None = None) -> str:
+def git(project: Path, *arguments: str, text: str | None = None, environment: dict[str, str] | None = None) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS)
+        done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(environment or {})})
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ToolError(f"git {arguments[0]} did not work: {exc}") from None
     if done.returncode:
         raise ToolError(f"git {arguments[0]} has failed: {(done.stderr or done.stdout).strip()[-1000:]}")
     return done.stdout.strip()
+
+
+def push(project: Path, branch: str) -> None:
+    """Push a branch. An address of GitHub with https:// uses the token of the project, or that of the server, every other one the SSH key of the project."""
+    address = ""
+    with suppress(ToolError):  # without a remote, the push says so itself
+        address = git(project, "remote", "get-url", "--push", "origin")
+    try:
+        git(project, "push", "--set-upstream", "origin", branch, environment=git_login(address) if address.startswith("https://github.com/") else None)
+    except ToolError as exc:
+        if any(sign in str(exc) for sign in ("403", "Authentication failed", "could not read Username", "Permission")):
+            raise ToolError(f"{exc} The server needs a GitHub token for this repository, with Contents: Read and write, in ~/.config/lnxdev-mcp/github-token-target-<repository>.") from None
+        raise
 
 
 def _check_recipe(project: Path, recipe: str, patch: Patch) -> Path:
@@ -71,14 +87,14 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
     """Apply it completely or not at all. Changes that somebody has not committed are never touched."""
     if patch.state != "approved":
         raise ToolError(f"{patch.patch_id} is {patch.state}. Only an approved patch may be applied.")
-    if Path(_git(project, "rev-parse", "--show-toplevel")).resolve() != project.resolve():
+    if Path(git(project, "rev-parse", "--show-toplevel")).resolve() != project.resolve():
         raise ToolError(f"{project} is not a Git repository of its own.")
     yocto = config.apply == "yocto"
     if bool(recipe) != yocto:
         raise ToolError('recipe is needed, and only used, with apply = "yocto" in [patches] of server.toml.')
-    if changed := _git(project, "status", "--porcelain", "--", ".", ":(exclude)patches"):
+    if changed := git(project, "status", "--porcelain", "--", ".", ":(exclude)patches"):
         raise ToolError(f"The project has changes that are not committed. Ask the user first:\n{changed[:1000]}")
-    before, branch = _git(project, "branch", "--show-current"), f"fix/{patch.patch_id.lower()}"
+    before, branch = git(project, "branch", "--show-current"), f"fix/{patch.patch_id.lower()}"
     if not config.branch:
         if not before:
             raise ToolError("The project is on no branch.")
@@ -86,23 +102,23 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
     diff = patch.diff.rstrip("\n") + "\n"
     place = _check_recipe(project, recipe, patch) if yocto else None
     if not yocto:
-        _git(project, "apply", "--check", "-", text=diff)
+        git(project, "apply", "--check", "-", text=diff)
     if config.branch:
-        _git(project, "switch", "--create", branch)  # fails if there is one with this name
+        git(project, "switch", "--create", branch)  # fails if there is one with this name
     if place:
         files = _add_to_recipe(project, place, patch)
     else:
-        _git(project, "apply", "-", text=diff)
-        files = [line.split("\t", 2)[2] for line in _git(project, "apply", "--numstat", "-", text=diff).splitlines()]
+        git(project, "apply", "-", text=diff)
+        files = [line.split("\t", 2)[2] for line in git(project, "apply", "--numstat", "-", text=diff).splitlines()]
     done = Applied(patch.patch_id, str(project), branch, files)
     if config.commit:
         pages = [path for path in (f"patches/{patch.patch_id}.md", f"patches/{patch.patch_id}.diff", "patches/PATCHES.md") if (project / path).exists()]
         try:
-            _git(project, "add", "--all", "--", *files, *pages)
-            _git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
-            done.commit = _git(project, "rev-parse", "--short", "HEAD")
+            git(project, "add", "--all", "--", *files, *pages)
+            git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
+            done.commit = git(project, "rev-parse", "--short", "HEAD")
             if config.push:
-                _git(project, "push", "--set-upstream", "origin", branch)
+                push(project, branch)
                 done.pushed = True
         except ToolError as exc:
             done.warnings.append(str(exc))  # the change itself is there

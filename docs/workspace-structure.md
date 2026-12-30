@@ -21,7 +21,7 @@
     | **Folders** | `target_*` | `mcp/` |
     | **What it is** | **What is tested**: your boards | **What tests it**: the MCP server |
     | **What is in it** | Source, compilers, designs | Settings of the server and the boards, pipelines, tests, programs |
-    | **Example** | `target_projects/esp32/` is the firmware | `mcp/pytest/` has the tests of this firmware |
+    | **Example** | `target_projects/esp32-test-firmware/` is the firmware | `mcp/pytest/` has the tests of this firmware |
     | **When you change it** | The board or its firmware changes | The way of building or testing changes |
 
 --8<-- "README.md:workspace"
@@ -34,9 +34,9 @@
 
 | Folder | What is in it | In the repository | On the server | When you use it |
 |---|---|---|---|---|
-| **`target_projects/`** | **The source** of the boards, one folder for each project. A `CI_ID` builds one of them | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` with all patches | You write firmware, or [add a project](#target-projects) |
+| **`target_projects/`** | **The source** of the boards, one folder for each project. A `CI_ID` builds one of them | `hello` and `esp32-test-firmware`, the examples | A copy, your own projects, and `patch/` with all patches | You write firmware, or [add a project](#target-projects) |
 | **`target_dockers/`** | **The build environments**, one `Dockerfile` for several projects: the first choice for a build | `target.esp32`, `target.arm`, and `host.tools` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects | A project needs another compiler or version |
-| **`target_tools/`** | **Tools on the server itself**: OpenOCD, GDB, QEMU, `esptool`, and compilers for a build without Docker. `<PROJECT>.toml` has their paths | `hello.toml` and `esp32.toml` | A copy, and the programs | Docker does not run, or a compiler is in `/opt` |
+| **`target_tools/`** | **Tools on the server itself**: OpenOCD, GDB, QEMU, `esptool`, and compilers for a build without Docker. `<PROJECT>.toml` has their paths | `hello.toml` and `esp32-test-firmware.toml` | A copy, and the programs | Docker does not run, or a compiler is in `/opt` |
 | **`target_reference/`** | **Reference information for the target**: designs of other companies, such as TI and Espressif, with circuit, layout, and list of parts. It is only read, never built or flashed | A list | The reference boards, after `lnxdev-cli install boards`, never in Git | You start an own board, or compare a design |
 
 **Does Docker run? This decides which settings of the target a build uses:**
@@ -73,7 +73,7 @@ flowchart LR
 ```text
 ~/workspace/target_projects/
 ├── hello/                  # the example firmware for the virtual board BD-Sim_1
-├── esp32/                  # the firmware of BD-ESP32, BD-ESP32_S3, and BD-Sim_ESP32
+├── esp32-test-firmware/    # the firmware of BD-ESP32, BD-ESP32_S3, and BD-Sim_ESP32
 ├── my-esp32/               # your project, a Git repository of its own
 ├── my-linux-app/           # one more
 └── patch/                  # the patches of all of them
@@ -112,7 +112,7 @@ flowchart LR
     | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
     | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [`[folders]`](specification/configuration.md#folders) |
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
-    | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
+    | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32-test-firmware` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/github-issue-driven-workflow.md#labels) |
@@ -123,13 +123,13 @@ flowchart LR
 | To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
 | Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
 | Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch-management.md#where-it-is-kept) names the `PATCH_ID` |
-| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` of its own, with a `build_folder` of its own, so they can be built at the same time |
+| Can one project be for several boards? | **Yes**, such as `esp32-test-firmware`: each board has a `CI_ID` of its own, with a `build_folder` of its own, so they can be built at the same time |
 | Which name is not possible? | `patch` |
 
 #### Server to GitHub
 
 !!! info "Target project Git: it is an optional setting"
-    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. Results and issues use the [token](github-docker-setup.md#github-token), and you can push from your PC.
+    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. **With an `https://` address, no key is needed:** patches use the [token of the project](github-docker-setup.md#token-of-a-project), results and issues that of the server.
 
 ??? note "Option 1: an own key of the server"
     It works without you, and reaches only this one repository.
@@ -335,7 +335,7 @@ There are **two kinds of examples**, in two folders. This section is about the s
 
 | Side | Example of | Folder | What is there |
 |---|---|---|---|
-| **Target** | **Source** of a board | `target_projects/` | The projects `hello` and `esp32`, which you can build and copy, see [Target Projects](#target-projects) |
+| **Target** | **Source** of a board | `target_projects/` | The projects `hello` and `esp32-test-firmware`, which you can build and copy, see [Target Projects](#target-projects) |
 | **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `target_boards.toml`, instruments, and pipelines |
 
 The settings are complete, so a new server does not start with empty files. The installation copies them into the workspace.
@@ -447,8 +447,8 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 | Step | Target | MCP |
 |---|---|---|
-| 1. Take the source | `target_projects/esp32/` | `mcp/pipeline_runner/ci_cd_ids.toml` names it in `CI-ESP32-001` |
-| 2. Build it | `target_dockers/Dockerfile.target.esp32.6.1.1`, or without Docker the compiler in `target_tools/esp32.toml` | The Pipeline Runner starts the build |
+| 1. Take the source | `target_projects/esp32-test-firmware/` | `mcp/pipeline_runner/ci_cd_ids.toml` names it in `CI-ESP32-001` |
+| 2. Build it | `target_dockers/Dockerfile.target.esp32.6.1.1`, or without Docker the compiler in `target_tools/esp32-test-firmware.toml` | The Pipeline Runner starts the build |
 | 3. Find the board | - | `mcp/configs/target_boards.toml` |
 | 4. Flash it | OpenOCD in `target_tools/esp-idf-tools/` | `CD-ESP32-001`, with `mcp/configs/BD-ESP32.cfg` |
 | 5. Test it | - | The tests in `mcp/pytest/`; the reports are in `result/BD-ESP32/` |

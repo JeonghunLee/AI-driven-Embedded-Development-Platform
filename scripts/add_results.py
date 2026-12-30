@@ -1193,6 +1193,12 @@ def branch_of(branch: str, repository: str) -> str:
     return f"[{branch}]({repository}/tree/{branch})" if repository and re.fullmatch(r"[\w./-]+", branch) else _text(branch)
 
 
+def approved_in(patch: dict) -> str:
+    """Return where a patch was approved. A server until v0.28 does not say it."""
+    place = {"issue": "Issue", "terminal": "Local", "auto": "automatic"}.get(patch.get("approved_in", ""))
+    return f" ({place})" if place and patch["state"] in ("approved", "verified") else ""
+
+
 def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
     """Return the part with the commands for one patch: on the server, and in an own copy of a public project."""
     name, state, title = patch["patch_id"], patch["state"], "## How to Apply It"
@@ -1201,9 +1207,12 @@ def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
     found = re.fullmatch(r"\d{8}-\d{6}-((?:PL|CI|CD)-[\w-]+)", patch["failed_run"])
     again = f"run `{found[1]}` again" if found else "run the test of the bug again"
     steps = [f"lnxdev-cli patch show {name}       # bug, analysis, and change"]
-    steps += [f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"] if state == "proposed" else []
+    in_issue = "approved_in" in patch and bool(patch["issue"])  # a server until v0.28 approves all patches in a terminal
+    steps += [f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"] if state == "proposed" and not in_issue else []
     ask = f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}. Only when it passes, the patch is **verified**."
-    lines = [title, "", "### On the Server", "", "```bash", *steps, "```", "", ask if state in ("proposed", "approved") else "It is in the source already, and its test has passed.", ""]
+    if "approved_in" in patch:  # the server goes on by itself after the approval
+        ask = f"After your approval the server applies it by itself, makes a commit, and has to {again}. Only when it passes, the patch is **verified**." if state == "proposed" else f"The server applies an approved patch by itself, and has to {again}. If it was interrupted: `lnxdev-cli patch apply {name}`"
+    lines = [title, "", "### On the Server", "", "```bash", *steps, "```", "", *([f"**You approve it in GitHub issue #{patch['issue']}**, with the label `patch:approved`; an AI agent never does it.", ""] if state == "proposed" and in_issue else []), ask if state in ("proposed", "approved") else "It is in the source already, and its test has passed.", ""]
     commit, bug, file, site = patch["commit"].rstrip("+"), patch.get("failed_commit", "").rstrip("+"), patch.get("file", ""), repository()
     raw = f"{site.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{patch.get('db_branch', '')}/{RESULTS}/{server}/{file}"
     if not address or not re.fullmatch(r"[0-9a-f]{7,40}", bug) or file != f"{PATCH_FOLDER}/{name}.diff" or not re.fullmatch(r"https://[\w./-]+", raw):
@@ -1355,7 +1364,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
         steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + f", [JSON]({page.removesuffix('.md')}.json)"
         branch = patch.get("db_branch", "-")
-        name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**"
+        name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"
 
         def tested(key: str) -> str:
             """The result of the tests of the bug with one of the two commits, and their files."""
@@ -1391,7 +1400,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             recent.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
-            ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
+            ("State", state), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
             ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
         ]  # fmt: skip
         lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]

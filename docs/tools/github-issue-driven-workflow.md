@@ -84,7 +84,7 @@ flowchart LR
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
 !!! danger "PT Request: approves and applies nothing"
-    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-management.md#verify-a-patch).
+    Everybody can write an issue, so this form approves nothing. The owner approves [a patch of an issue](../code-modification/patch-management.md#approve-a-patch) with the label `patch:approved`. The server then [applies and tests it by itself](../code-modification/patch-management.md#what-happens-after-your-approval). This form only tests the source that is there. An AI agent can use the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-management.md#verify-a-patch).
 
 The five forms ask for different [IDs](../id-structure.md#all-ids), and each one has only its own choices. **PL** means pipeline, **HW** hardware design, and **PT** patch, see [all letters](../specification/github-issue-forms.md#fields):
 
@@ -307,6 +307,8 @@ flowchart LR
 | <span class="nowrap">`test:running`</span> | Runner | The runs have started |
 | <span class="nowrap">`test:passed`</span> | Runner | Every run passed |
 | <span class="nowrap">**`test:failed`**</span> | Runner | At least one run failed, or the runs were interrupted. An AI agent can analyze it |
+| <span class="nowrap">**`patch:proposed`**</span> | Runner | A patch for the bug of this issue waits for your approval. The comment has its links |
+| <span class="nowrap">**`patch:approved`**</span>, <span class="nowrap">**`patch:rejected`**</span> | **Only you**, the owner | Your answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
 | <span class="nowrap">**`test:error`**</span> | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
 
 To run a request again, add `test:start`. The earlier result label is then removed, and the comments stay.
@@ -333,7 +335,7 @@ Only the ten fixed ones:
 
 | Labels | Who creates them |
 |---|---|
-| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error` | You, once: **your repository → Issues → Labels → New label** |
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `patch:proposed`, `patch:approved`, `patch:rejected` | You, once: **your repository → Issues → Labels → New label** |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | You, once |
 | All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it |
 

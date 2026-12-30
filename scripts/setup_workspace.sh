@@ -149,11 +149,26 @@ if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
     cp "$root"/target_projects/hello/{Makefile,hello.s} "$hello/"
     echo "   target_projects/hello has the example firmware. Put your projects next to it: lnxdev-cli project clone <address>"
 fi
-esp32="$workspace/target_projects/esp32"
+tokens="$HOME/.config/lnxdev-mcp"  # until v0.28.0 "github-token": now -host is for this server, and -target-<repository> for a project
+if [[ -f "$tokens/github-token" && ! -e "$tokens/github-token-host" ]]; then
+    mv "$tokens/github-token" "$tokens/github-token-host"
+    echo "   ~/.config/lnxdev-mcp/github-token is now github-token-host."
+fi
+name=esp32-test-firmware  # until v0.28.0 "esp32": a project has the name of its repository
+if [[ -d "$workspace/target_projects/esp32" && ! -e "$workspace/target_projects/$name" ]]; then
+    mv "$workspace/target_projects/esp32" "$workspace/target_projects/$name"
+    rm -rf "$workspace/target_projects/$name"/build-{board,s3,sim}  # CMake keeps the old path in them; the next build makes them again
+    [[ ! -d "$workspace/target_projects/patch/esp32" ]] || mv "$workspace/target_projects/patch/esp32" "$workspace/target_projects/patch/$name"
+    [[ ! -f "$workspace/target_projects/patch/PATCHES.md" ]] || sed -i "s/^| esp32 | \(\[[^]]*\](\)esp32\//| $name | \1$name\//" "$workspace/target_projects/patch/PATCHES.md"
+    [[ ! -f "$workspace/target_tools/esp32.toml" || -e "$workspace/target_tools/$name.toml" ]] || mv "$workspace/target_tools/esp32.toml" "$workspace/target_tools/$name.toml"
+    find "$workspace/result" \( -path '*/bugs/*/bug.json' -o -path '*/patches/*/patch.json' \) -exec sed -i "s/^  \"project\": \"esp32\"/  \"project\": \"$name\"/" {} +
+    echo "   target_projects/esp32 is now target_projects/$name, with its patches and its file in target_tools."
+fi
+esp32="$workspace/target_projects/esp32-test-firmware"
 if [[ ! -e "$esp32" ]]; then
     mkdir -p "$esp32"
-    cp -r "$root/target_projects/esp32/." "$esp32/"
-    echo "   target_projects/esp32 has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
+    cp -r "$root/target_projects/esp32-test-firmware/." "$esp32/"
+    echo "   target_projects/esp32-test-firmware has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
 fi
 mkdir -p "$workspace/target_reference"  # designs of other companies, such as those of TI and Espressif: lnxdev-cli install boards
 for old in "$workspace"/mcp/tools/boards/*; do  # their folder until v0.21.0

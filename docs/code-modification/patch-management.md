@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
-    A --> S["SOURCE <br/> apply_patch, <br/> on a branch"] -->|tests passed| V["verified"]
+    A --> S["SOURCE <br/> the server applies <br/> and tests it"] -->|tests passed| V["verified"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
     S & Y -->|did not help| R
@@ -27,7 +27,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **approved** | With `approval = "ask"`, only you can bring a patch into this state. Before it, the source is not changed |
+    | **approved** | With `"ask"`, only you can bring a patch into this state. Before it, the source is not changed |
     | **Source** or **Yocto** | Two ways to apply it. You choose one in the settings |
     | verified | The server accepts it only after the tests of the bug have passed |
     | rejected | You did not want it, or it did not help. The record stays, so nobody proposes it again |
@@ -39,7 +39,7 @@ flowchart LR
 | State of a patch | Meaning |
 |---|---|
 | **proposed** | Waits for your approval |
-| **approved** | The step of the **commit**, and of the **push** if `push = true`: `apply_patch` may change the source now. The history of the patch says when and on which branch this was done |
+| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails, it stays in this state, and its history says why |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
@@ -50,7 +50,7 @@ flowchart LR
 | MCP tool | Purpose |
 |---|---|
 | **`propose_patch`** | Write the proposal: one sentence, and the change as a diff. The source stays as it is |
-| **`apply_patch`** | Apply an approved patch in the project, as the options below say |
+| **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
 In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Patch: List` and `Patch: Approve`.
@@ -63,7 +63,8 @@ They are in `~/workspace/mcp/configs/server.toml` and apply to the **source of t
 
 ```toml
 [patches]
-approval = "ask"
+approval_issue = "ask"
+approval_local = "ask"
 apply = "source"
 branch = true
 commit = true
@@ -83,8 +84,9 @@ push = false
 
 | Option | Value | What happens |
 |---|---|---|
-| **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-cli patch approve <PATCH_ID>` |
-| | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
+| **`approval_issue`** | **`"ask"`** (default) | A patch of a GitHub issue: you approve it there, with the label `patch:approved` |
+| **`approval_local`** | **`"ask"`** (default) | Every other patch: you approve it with `lnxdev-cli patch approve <PATCH_ID>` |
+| Both | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
 | | `"yocto"` | The patch file is added next to a recipe, and its name into the recipe. The source stays as it is |
 | **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
@@ -126,19 +128,94 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 
 <br/>
 
-Without your approval, no patch gets into the source, unless you have chosen `auto`:
+Without your approval, no patch gets into the source, unless you have chosen `auto`. **Where you approve it depends on where the bug was found:**
+
+| | Patch of a GitHub issue | Local patch |
+|---|---|---|
+| **The bug was found by** | A test that a GitHub issue has asked for | A test on the server itself |
+| **You approve it** | **In this issue**, with the label `patch:approved` | **In a terminal**, with `lnxdev-cli patch approve` |
+| **You refuse it** | The label `patch:rejected` | `lnxdev-cli patch reject` |
+| **Who may do it** | Only the owner of the repository. GitHub says who has added the label | Who can log in on the server |
+| **Setting** | `approval_issue` | `approval_local` |
+| **Patch Results** shows | approved (Issue) | approved (Local) |
+
+### Patch of a GitHub Issue
+
+<br/>
+
+| Step | Who | What happens |
+|---|---|---|
+| 1 | AI agent | Records the patch with `propose_patch` |
+| 2 | Server | Writes a comment into the issue, with a link to the bug, the analysis, and the change, and adds `patch:proposed` |
+| 3 | **You** | Read it, and add `patch:approved` or `patch:rejected` |
+| 4 | Server | Checks who has added the label and when, and records your answer |
+| 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue |
+
+The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`.
+
+!!! warning "A label that does not count"
+    | Label | What the server does |
+    |---|---|
+    | Of somebody else, or older than the question | Removes it, and says why. The patch still waits |
+    | Both labels | The same |
+    | **Of an AI agent with your account** | **It cannot see the difference.** `AGENTS.md` forbids it. If this is not enough for you, give the agents a GitHub account of their own |
+
+### Local Patch
+
+<br/>
 
 ```bash
 lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
-lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; only Enter does not approve
+lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; then the server applies and tests it
+lnxdev-cli patch approve PT-UART-001 PT-UART-002  # asks about all of them first, and then does one after another
+lnxdev-cli patch apply PT-UART-001              # an approved patch again, such as after an interruption
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
 ```
 
-Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
+Only Enter does not approve. You can close the terminal after your answers: the server goes on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
 
 !!! warning "Patch protection: it protects against mistakes, not attacks"
     An agent with a shell on the server works with your account. It could change the settings. `AGENTS.md` forbids it, and the history of each patch shows how it was approved.
+
+### What Happens After Your Approval
+
+**The server goes on by itself. No AI agent is needed:**
+
+```mermaid
+flowchart LR
+    Y["YOUR YES <br/> label or terminal"] --> A["APPLY <br/> branch fix/pt-uart-001"] --> C["COMMIT <br/> and push, if set"] --> T["SAME TEST <br/> same pipeline and board, <br/> as often as before"]
+    T -->|passed| V["verified <br/> BUG_ID closed"]
+    T -->|failed| N["stays approved <br/> needs an analysis"]
+    V & N --> R["Patch Results <br/> and the issue"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class Y focus
+    class A,C,T build
+    class V,N,R result
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Your yes** | The question already names the pipeline, the board, and the number of runs. So your yes is also the approval to flash a **real board** for it |
+    | **Apply** | From the branch in which the bug was found. After the test, the project is on its earlier branch again |
+    | **Commit** | With `commit = false`, the change stays in the files, and the next patch has to wait for your commit |
+    | **Same test** | The server waits while the board or the project is in use |
+    | Stays approved | It does not try again by itself. An AI agent analyzes it, or you start `lnxdev-cli patch apply` |
+
+!!! warning "Push: the server needs its own access to the project"
+    Everything else works without it: then the branch stays on the server.
+
+    | `git remote -v` of the project | What the server needs |
+    |---|---|
+    | **`https://github.com/…`** | A [token for this project](../github-docker-setup.md#token-of-a-project) |
+    | `git@github.com:…` | A [key for this project](../workspace-structure.md#server-to-github) |
+
+An AI agent is still needed to find the cause of a bug, to write the patch, and for a recipe of [Yocto](#yocto).
 
 #### What Needs Your Approval
 
@@ -146,7 +223,7 @@ A patch is not the only thing that needs it:
 
 | Action | Approval | Checked by |
 |---|---|---|
-| **A patch (`PATCH_ID`)** | Each one, or none with `approval = "auto"` in [`[patches]`](#options) | `lnxdev-cli patch approve`. Without it, `apply_patch` refuses the patch |
+| **A patch (`PATCH_ID`)** | Each one, or none with `"auto"` in [`[patches]`](#options) | The label `patch:approved` of the owner, or `lnxdev-cli patch approve`. Without it, `apply_patch` refuses the patch |
 | **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: type `yes`. Without a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
@@ -163,7 +240,7 @@ Passed tests have to prove that the bug is gone, and that nothing else is broken
 flowchart LR
     B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"APPROVAL <br/> ask: you <br/> auto: at once"}
     Y -->|no| N["rejected"]
-    Y -->|yes| C["apply_patch"]
+    Y -->|yes| C["Applied <br/> by the server"]
     C --> S["Same test, <br/> as often as before"]
     S --> R["REGRESSION <br/> all other tests"]
     R --> V["verified, <br/> then merge"]
@@ -179,7 +256,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Approval** | With `ask`, a program cannot do it for you: the command needs a person in a terminal. With `auto`, nobody is asked |
+    | **Approval** | With `ask`, only you can do it: [in the issue or in a terminal](#approve-a-patch). With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
     | **Regression** | Proves that nothing else is broken |
 
@@ -213,7 +290,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
 | **There is a patch** | The bug is open and has no other patch that waits, and **Git can read the change**. A change that is cut off is refused before you approve it |
-| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
+| **The patch is approved** | Never with `"ask"`: only you can, [in the issue or in a terminal](#approve-a-patch). With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
 
@@ -236,6 +313,56 @@ A regression is an old function that a new change has broken. There is **no spec
 | **Which test do I add for a bug?** | None, if a test has found it: this one stays and finds it again. If a person has found the bug, write a test first |
 | **How do I see that something became worse?** | [CT Results](../tests/ct-results.md) and [Pipeline Results](../tests/pipeline-results.md) show the failure rate of earlier jobs |
 | How do I go back? | `run_pipeline("CD-ESP32-001@<commit>")` brings an older build onto the board |
+
+### Merge a Patch
+
+<br/>
+
+**The server never merges.** It ends with a tested branch, such as `fix/pt-uart-001`. You decide what comes into `main`:
+
+```mermaid
+flowchart LR
+    F["fix/pt-uart-001 <br/> applied, committed, <br/> pushed"] --> V["verified <br/> by the server"] --> G["REGRESSION <br/> the whole pipeline <br/> of the board"] --> D{"YOU decide"}
+    D -->|merge| M["main"]
+    D -->|not yet| F
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class F entry
+    class V,G build
+    class D focus
+    class M result
+```
+
+!!! info "How to read the picture"
+    | In the picture | Who | Meaning |
+    |---|---|---|
+    | **Applied, committed, pushed** | Server | After your approval, as [`[patches]`](#options) says |
+    | **verified** | Server | The test of the bug passes. This says nothing about the other functions |
+    | **Regression** | You, or an AI agent for you | [All tests of the board](#regression-testing), with the branch `fix/…` |
+    | **You decide** | **You** | There is no setting that merges |
+
+Ask an AI agent: *"Merge PT-UART-001"*. Or do it yourself on the server:
+
+```bash
+cd ~/workspace/target_projects/<PROJECT>
+git switch main
+git merge --no-ff fix/pt-uart-001
+git push                                  # with your own login to GitHub
+```
+
+[Patch Results](../tests/patch-results.md) then shows the merge in **Git**.
+
+| Question | Answer |
+|---|---|
+| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#token-of-a-project) is only used by the server, for the branches of patches |
+| Several patches at once? | Merge one after another, and run the pipeline again after the last one |
+| **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
+
+??? question "Automatic merge: why is there none?"
+    The server repeats the test that has found the bug. Whether another function is broken now, only the other tests can say. And `main` is the start of the next work: a wrong merge reaches everybody.
 
 ## Source in a Build
 

@@ -864,7 +864,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ├── target_projects/           # the projects for the target boards
 │   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
-│   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+│   ├── esp32-test-firmware/   # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 │   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim_Linux; only if you install them
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
@@ -980,7 +980,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Time limits | Every lock and every step has one |
 | Outputs of instruments | Tests drive pins only with `allow_outputs = true` |
 | Approval for real hardware | `--approved` in a terminal, `hil = true` for issues. An AI agent has to ask the user: the server marks the tools that change something, but does not refuse them |
-| Approval for a patch | Only the user, with `lnxdev-cli patch approve`; `apply_patch` refuses all others. `approval = "auto"` in `[patches]` allows patches without asking |
+| Approval for a patch | Only the user: a patch of a GitHub issue there, with the label `patch:approved`, and every other one with `lnxdev-cli patch approve`. `apply_patch` refuses all others. `"auto"` for `approval_issue` or `approval_local` in `[patches]` allows this kind without asking |
 | Commands | Started with an argument list, never as a shell command string. GDB allows only a fixed list |
 | Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Of the single MCP calls, only `run_gdb` is logged, in `mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt` |
 | One agent for each project | An agent reserves it with `lock_device`; the Main MCP then refuses builds and pipelines of the others |

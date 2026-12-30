@@ -10,11 +10,11 @@
     | State | What it means | Who sets it | Next step |
     |---|---|---|---|
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
-    | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**, with `lnxdev-cli patch approve` | The test of the bug runs again |
+    | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**: in the GitHub issue, or in a terminal without an issue | The test of the bug runs again |
     | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | AI agent, only with a job that has passed | Finished |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
 
-    With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
+    `approved (Issue)`, `approved (Local)`, and `approved (automatic)` say where, see [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
     **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. The tables have the link to the commit; *not pushed yet* means that GitHub does not have it.
 

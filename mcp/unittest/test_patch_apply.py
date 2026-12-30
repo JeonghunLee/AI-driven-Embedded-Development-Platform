@@ -9,6 +9,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import server
 from main_mcp.config import Projects, load_patches_config
+from pipeline_runner import github, patch_apply, patch_run
 from pipeline_runner.bugs import Records, _contains
 from sub_mcp.boards import devices
 from test_bugs import DIFF, job, report
@@ -93,6 +94,40 @@ def test_a_failed_push_is_told(project):
     assert done.commit and not done.pushed and "git push has failed" in done.warnings[0]
 
 
+def test_a_project_can_have_its_own_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(github, "TOKEN_FILE", tmp_path / "github-token-host")
+    monkeypatch.delenv(github.TOKEN, raising=False)
+    for name, text in (("github-token-host", "of-the-server"), ("github-token-target-hello", "of-hello")):
+        (tmp_path / name).write_text(f"{text}\n")
+        (tmp_path / name).chmod(0o600)
+    assert github.read_token() == github.read_token("https://github.com/owner/other") == "of-the-server"
+    assert github.read_token("https://github.com/owner/hello.git") == github.read_token("https://github.com/owner/hello") == "of-hello"
+    monkeypatch.setenv(github.TOKEN, "of-the-environment")
+    assert (github.read_token(), github.read_token("https://github.com/owner/hello")) == ("of-the-environment", "of-hello")
+    (tmp_path / "github-token-target-hello").chmod(0o644)
+    with pytest.raises(ToolError, match="chmod 600"):
+        github.read_token("https://github.com/owner/hello")
+
+
+@pytest.mark.parametrize(("address", "login"), [("https://github.com/owner/hello.git", True), ("git@github.com:owner/hello.git", False), ("https://example.com/owner/hello.git", False)])
+def test_only_github_gets_the_token(project, monkeypatch, address, login):
+    used = []
+    project.git("remote", "add", "origin", address)
+    monkeypatch.setattr(patch_apply, "git_login", lambda address: {"LOGIN": "secret"})
+    real = subprocess.run
+
+    def run(command, **options):
+        if "push" not in command:
+            return real(command, **options)
+        used.append("LOGIN" in options["env"])
+        return SimpleNamespace(returncode=128, stdout="", stderr="fatal: The requested URL returned error: 403")
+
+    monkeypatch.setattr(patch_apply.subprocess, "run", run)
+    with pytest.raises(ToolError, match="needs a GitHub token for this repository, with Contents") as error:
+        patch_apply.push(project.path, "main")
+    assert used == [login] and "secret" not in str(error.value)
+
+
 def test_yocto_gets_only_the_patch(project):
     project.set('apply = "yocto"\ncommit = true')
     name, recipe = project.patch(), "meta-app/hello/hello_%.bbappend"
@@ -133,13 +168,13 @@ def test_not_while_another_agent_or_a_pipeline_works_there(project, monkeypatch)
     for resource, reason in ((f"project/{project.path}", "is reserved by"), (f"pipeline/x in {project.path}", "still running"), (f"project/{project.path}#build", "still running")):
         claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later", command="", hardware=lambda resource=resource: {resource})
         with monkeypatch.context() as patched, pytest.raises(ToolError, match=reason):
-            for place in (server, devices):
+            for place in (patch_run, devices):
                 patched.setattr(place, "main_client", lambda claim=claim: SimpleNamespace(status=lambda: [claim]))
             server.apply_patch(name, AGENT)
     assert project.source() == "old\n"
 
 
-@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "commit = false\npush = true", "merge = true", 'approval = "no"'])
+@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "commit = false\npush = true", "merge = true", 'approval = "no"', 'approval_issue = "label"', 'approval_local = "yes"'])
 def test_wrong_settings(project, text):
     project.set(text)
     with pytest.raises(ToolError, match=r"\[patches\]"):

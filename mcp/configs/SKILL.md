@@ -224,6 +224,6 @@ project uses, such as `gcc-arm = "/opt/gcc-arm-14.2/bin"`.
 - A name is used only once, for boards and instruments together.
 - Ask the user before you change an entry that exists.
 - Never write tokens or passwords into these files. The GitHub token has its own file,
-  `~/.config/lnxdev-mcp/github-token`, and the password of a console the file in `console_login`.
+  `~/.config/lnxdev-mcp/github-token-host`, and the password of a console the file in `console_login`.
 - Copy the names of the settings from here or from the comments. In most tables of `server.toml` a wrong name is an error, but a wrong
   name in the entry of a board or an instrument is ignored without a message.

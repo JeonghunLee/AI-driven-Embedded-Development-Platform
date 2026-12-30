@@ -45,7 +45,8 @@ output_dir = "{result}/*/drafts"  # * is a board, or NoBoard
 
 # What happens with a patch (PATCH_ID) for the source of the target board, in the project of [folders].
 [patches]
-approval = "ask"        # you approve each one: lnxdev-cli patch approve <PATCH_ID>. "auto": agents apply patches without asking
+approval_issue = "ask"  # a patch of a GitHub issue: you approve it there, with the label patch:approved. "auto": agents apply it without asking
+approval_local = "ask"  # every other patch: you approve it on the server, lnxdev-cli patch approve <PATCH_ID>. After a yes the server applies and tests it. "auto": agents apply it without asking
 apply = "source"        # change the source. "yocto": only add the patch as a file to a recipe, and name it in SRC_URI
 branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
 commit = true           # an approved patch is committed when it is applied; false: you commit it yourself

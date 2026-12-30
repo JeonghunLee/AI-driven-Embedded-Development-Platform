@@ -9,7 +9,7 @@ version=v6.1.1 esptool_version=5
 workspace="${1:-$HOME/workspace}"
 [[ -d "$workspace/mcp" ]] || { echo "$workspace/mcp does not exist. Install the server first." >&2; exit 1; }
 tools="$workspace/target_tools"
-bin="$tools/esp-idf-tools/bin"  # target_tools/esp32.toml has this path
+bin="$tools/esp-idf-tools/bin"  # target_tools/esp32-test-firmware.toml has this path
 mkdir -p "$bin"
 idf="$tools/esp-idf"
 export IDF_TOOLS_PATH="$tools/esp-idf-tools"

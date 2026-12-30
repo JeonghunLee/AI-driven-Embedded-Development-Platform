@@ -85,7 +85,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
 | `Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |
-| `Patch: Approve` | Approves one; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
+| `Patch: Approve` | Approves one without a GitHub issue, then applies and tests it; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
 
