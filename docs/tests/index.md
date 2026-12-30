@@ -144,7 +144,7 @@ flowchart LR
     RESULT["result/&lt;BOARD_ID&gt;/<br/>&lt;RUN_ID&gt;/"] -->|"2. copy report, <br/> pictures, logs"| TEMP["Temporary folder <br/> with Git"]
     BRANCH[("DB Branch <br/> on GitHub")] -->|"1. git fetch, <br/> only the latest state"| TEMP
     TEMP -->|"3. git commit, <br/> git push"| BRANCH
-    TEMP -.->|"4. delete"| GONE["Nothing is left <br/> on the server"]
+    TEMP -.->|"4. delete"| GONE["The temporary folder <br/> is gone"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -159,7 +159,7 @@ flowchart LR
     |---|---|
     | `result/` | The original. It always stays on the server, also when the push fails |
     | **Temporary folder** | A new one for each result, so that two jobs that end together do not disturb each other |
-    | Nothing is left | Only the temporary folder is deleted, never the result |
+    | It is gone | Only the temporary folder is deleted, never the result |
 
 | Git needs | Where it comes from |
 |---|---|
