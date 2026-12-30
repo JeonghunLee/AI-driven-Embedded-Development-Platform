@@ -29,19 +29,19 @@ def cli(tmp_path, monkeypatch):
 
 
 def test_choices_show_status_and_file_size(cli, capsys):
-    cli.job("20260101-100000-CT-001", '{"passed": false}')
-    newest = cli.job("20260102-100000-CT-001", '{"passed": true}')
+    cli.job("20260101-100000-CT-001", '{"statistics": {"runs": 3, "failed_runs": 1}}')
+    newest = cli.job("20260102-100000-CT-001", '{"statistics": {"runs": 1, "failed_runs": 0}}')
     (newest / "uart.log").write_text("ok\n", encoding="utf-8")
     assert cli.run(answers=("1\n", "2\n"), tty=True) == 0
     text = capsys.readouterr().out
     assert "1  20260102-100000-CT-001  passed" in text
-    assert "2  20260101-100000-CT-001  failed" in text
+    assert "2  20260101-100000-CT-001  failed in 1 of 3 runs" in text
     assert "2  uart.log  3 bytes" in text and "1: ok" in text
     assert text.count("Number: ") == 2
 
 
 def test_latest_takes_a_file_and_quotes_the_next_command(cli, capsys):
-    cli.job("20260101-100000-CT-001", '{"passed": false}')
+    cli.job("20260101-100000-CT-001", '{"statistics": {"runs": 3, "failed_runs": 1}}')
     job = cli.job("20260102-100000-CT-001")
     (job / "board log.txt").write_text("skip\nA' one\nskip\nA' two\n", encoding="utf-8")
     assert cli.run("--latest", "board log.txt", "-s", "a' ", "-n", "1") == 0

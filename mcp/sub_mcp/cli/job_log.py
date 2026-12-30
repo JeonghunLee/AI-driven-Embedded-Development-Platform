@@ -35,15 +35,11 @@ def choose(question: str, rows: list[str]) -> int:
 def job_row(job: Path) -> str:
     """Show the RUN_ID and its result if the report gives one."""
     try:
-        report = json.loads((job / "report.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return job.name
-    if isinstance(report, dict):
-        if report.get("passed") is True or report.get("status") == "passed":
-            return f"{job.name}  passed"
-        if report.get("passed") is False or report.get("status") == "failed":
-            return f"{job.name}  failed"
-    return job.name
+        numbers = json.loads((job / "report.json").read_text(encoding="utf-8"))["statistics"]
+        runs, failed = numbers["runs"], numbers["failed_runs"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return job.name  # still running, or not a job with repetitions
+    return f"{job.name}  {f'failed in {failed} of {runs} runs' if failed else 'passed'}"
 
 
 def select_job(results: Path, run_id: str | None, latest: bool) -> Path:

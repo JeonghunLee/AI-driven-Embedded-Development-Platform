@@ -102,6 +102,8 @@ def wave(name: str, arguments: argparse.Namespace) -> None:
         show(f"{label} frequency", channel["frequency_hz"], "Hz")
         if channel["out_of_range"]:
             print(f"{label} is out of range.")
+    if result.get("file") and not result.get("svg"):
+        print("No picture: the voltage does not change.")
     show_files(result, "svg", "file", "vcd")
 
 

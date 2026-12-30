@@ -209,9 +209,11 @@ def main() -> int:
         elif options.action == "show":
             show_bug(records, records.bug(options.bug_id))
         else:
-            for bug in records.bugs():
-                if options.all or bug.state == "open":
-                    print(bug_line(records, bug))
+            bugs = [bug for bug in records.bugs() if options.all or bug.state == "open"]
+            for bug in bugs:
+                print(bug_line(records, bug))
+            if not bugs:
+                print("No bug is recorded." if options.all else "No bug is open. lnxdev-cli bug --all also shows the closed ones.")
     except (ToolError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1

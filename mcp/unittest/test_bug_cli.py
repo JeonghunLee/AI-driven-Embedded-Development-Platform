@@ -53,7 +53,7 @@ def test_lists_open_bugs_and_shows_the_whole_record(terminal, capsys):
     bug.state = "closed"
     records._save(bug)
     assert run("list", tty=False) == 0
-    assert not capsys.readouterr().out
+    assert "No bug is open" in capsys.readouterr().out
     assert run("list", "--all", tty=False) == 0
     assert bug.bug_id in capsys.readouterr().out
     assert run("show", bug.bug_id, tty=False) == 0
