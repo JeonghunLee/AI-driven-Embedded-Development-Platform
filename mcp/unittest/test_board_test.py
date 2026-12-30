@@ -5,9 +5,11 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -98,6 +100,23 @@ def test_stop(settings, flaky, connect, monkeypatch):
             assert (await ok(claude, "get_job_status"))["result"] == []
 
     asyncio.run(scenario())
+
+
+def test_stop_while_a_waiting_run_starts(monkeypatch):
+    from sub_mcp.boards import board_test
+
+    job, stopped = board_test._Job.__new__(board_test._Job), []
+    job._config = job._results = None
+    job.run_id, job._waiting, job._end, job.thread = "reserved", "busy", threading.Event(), threading.current_thread()
+
+    def when_free(start, *_):
+        job.stop()  # it still waits, so there is no run to stop
+        return start()
+
+    monkeypatch.setattr(board_test, "when_free", when_free)
+    monkeypatch.setattr(board_test, "resources_of", lambda _: ())
+    monkeypatch.setattr(board_test, "pipeline_runs", SimpleNamespace(start=lambda *_: "started", request_stop=stopped.append))
+    assert job._start_when_free() and stopped == ["started"]
 
 
 def test_pause_between_runs(settings, flaky):

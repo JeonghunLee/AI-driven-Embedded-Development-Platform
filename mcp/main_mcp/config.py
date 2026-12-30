@@ -309,6 +309,12 @@ def _read_file(path: Path) -> dict:
         raise ToolError(f"Cannot read configuration {path}: {exc}") from exc
 
 
+SERVER_KEYS = {
+    "lock_dir", "result_dir", "artifacts_dir", "pipelines_dir", "folders", "local_llm", "patches", "monitor", "github", "issues", "db_branch",
+    "pipelines", "target", "devices", "limits",
+}  # fmt: skip
+
+
 def _read_config(server: bool = False) -> tuple[Path, dict]:
     """Return target_boards.toml together with server.toml from the same directory, which may be missing.
 
@@ -322,6 +328,8 @@ def _read_config(server: bool = False) -> tuple[Path, dict]:
     if not settings.exists():
         return path, data
     other = _read_file(settings)
+    if unknown := other.keys() - SERVER_KEYS:  # a wrong name for result_dir would delete all results
+        raise ToolError(f"Unknown setting in {settings}: {', '.join(sorted(unknown))}.")
     if twice := data.keys() & other.keys():
         raise ToolError(f"{', '.join(sorted(twice))} is both in {path} and in {settings}.")
     return settings if server else path, data | other
@@ -1080,7 +1088,7 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     if not firmware and not keep:
         raise ToolError(f"{where} needs firmware or keep: the files that CD gets.")
     for text in [*([firmware] if firmware else []), *keep]:
-        if not text or Path(text).is_absolute() or ".." in Path(text).parts:
+        if not Path(text).parts or Path(text).is_absolute() or ".." in Path(text).parts:
             raise ToolError(f"{text!r} of {where} must be a path inside the directory.")
     if build_folder := entry.get("build_folder", ""):
         if not re.fullmatch(r"[\w-][\w.-]*", build_folder) or any(Path(text).parts[0] != build_folder for text in [*([firmware] if firmware else []), *keep]):
@@ -1730,8 +1738,9 @@ def load_config() -> DeviceConfig:
         free = [_equipment_of(f"equipments of {NO_BOARD} in {path}", other, equipment) for other in used]
         if unknown := [name for name in free if name not in instruments or instruments[name].get("mock")]:
             raise ToolError(f"equipments of {NO_BOARD} in {path} has {unknown[0]}, which is no real instrument.")
-        if both := [(name, other) for name, entry in devices.items() if name not in equipment for other in entry.get("equipments", []) if other in free]:
-            raise ToolError(f"{both[0][1]} in {path} is in equipments of {both[0][0]} and of {NO_BOARD}. Leave it only where it is connected: a test on {NO_BOARD} could drive the board.")
+        if both := [(name, other) for name, entry in devices.items() if name not in equipment
+                    for other in [*entry.get("equipments", []), *([entry["power"].get("supply")] if isinstance(entry.get("power"), dict) else [])] if other in free]:
+            raise ToolError(f"{both[0][1]} in {path} belongs to {both[0][0]}, and is also in equipments of {NO_BOARD}. Leave it only where it is connected: a test on {NO_BOARD} could drive the board.")
     power = {name: _parse_power(f"power of {name} in {path}", entry, devices) for name, entry in devices.items()}
 
     return DeviceConfig(

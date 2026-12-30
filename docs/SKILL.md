@@ -385,6 +385,7 @@ These `mkdocs.yml` `markdown_extensions` entries support the rules above. Do not
 ```bash
 python -m mkdocs serve -a 127.0.0.1:8000 # review the pages in the browser
 python -m mkdocs build --strict          # fails on broken links and missing pages
+python scripts/check_docs.py             # commands, tools, and names agree with the source
 ```
 
 | Check | How |

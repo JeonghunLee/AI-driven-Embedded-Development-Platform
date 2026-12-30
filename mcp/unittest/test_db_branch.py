@@ -745,14 +745,14 @@ def test_lists_link_the_log_and_the_json(monkeypatch):
 
 def test_page_describes_each_test():
     values = {"mode": "mock", "passed": 2, "failed": 1, "skipped": 0, "seconds": 0.5, "values": {"error": [0.01, 0.03, 0.02]}}
-    test = values | {"description": "Check it", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}
+    test = values | {"description": "Check A | B", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}
     data = {
         "run_id": "20260115-100000-board-test", "server": "server-a", "pipeline": "CT-A-001", "test_id": "CT-A-001", "source": "",
         "fixture_mode": "mock", "board": "MOCK", "target_board": "BD-Sim_1 (virtual)", "equipment": "none", "failed_steps": [], "last_run": [], "tests": {"CT-A-001": test},
         "statistics": {"runs": 3, "failed_runs": 1, "failure_percent": 33.3, "lowest_percent": 6, "highest_percent": 79, "failures_by_step": {}},
     }  # fmt: skip
     page = db_branch.public_page(data, [("CT-A-001: Wave", "x/wave.svg"), ("other", "x/other.svg")])
-    assert "| [CT-A-001](#ct-a-001) | Check it | **FAIL** | 2 of 3 | 0.5 |" in page and "| Fixture ID | FIXTURE-001 |" in page
+    assert "| [CT-A-001](#ct-a-001) | Check A \\| B | **FAIL** | 2 of 3 | 0.5 |" in page and "| Description | Check A \\| B |" in page and "| Fixture ID | FIXTURE-001 |" in page
     assert "| Sources | [Board](https://example.com/board) |" in page
     assert "| error | 0.02 | 0.01 | 0.03 |" in page and "Pipeline" not in page
     assert "All samples" not in page

@@ -247,7 +247,7 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli thermal` | No, everything is in its options | - |
 | **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
 | **`lnxdev-cli docker`** | No. `use` changes which image builds a project | The line `# projects:` in the Dockerfile |
-| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [Host Token](../github-docker-setup.md#register-the-host-token) | `server.toml`, the file `github-token-host` |
+| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [Host Token](../github-docker-setup.md#register-the-host-token) with **Contents: Read and write** permission | `server.toml`, the file `github-token-host` |
 | `lnxdev-cli project` | No. It asks for your name and e-mail address once | The Git repository of this project |
 | `lnxdev-cli model` | `[local_llm]` | `server.toml` |
 | `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |

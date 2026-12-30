@@ -18,6 +18,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -268,6 +269,13 @@ def _write_notice(config: IssuesConfig, number: int, old: dict | None, since: st
     answer = github.call("add_issue_comment", config.repository, issue_number=number, body=text)
     found = re.search(r"(\d+)$", str(answer.get("id") or answer.get("url") or answer.get("html_url") or "")) if isinstance(answer, dict) else None
     main_client().request("notice", issue=number, comment=int(found[1]) if found else 0, since=since)
+
+
+def not_answered(reports: list[PipelineReport], job: ResultFolder) -> tuple[str, str]:
+    """Return the label and a short answer for runs that have ended, while the full answer is not there."""
+    passed = sum(report.passed for report in reports)
+    text = f"# {passed} of {len(reports)} runs passed\n\nThe full answer could not be made. The results are on the server, `RUN_ID` `{job.path.name if job.path else "none"}`.\n"
+    return PASSED if passed == len(reports) else NEEDS_AGENT, text
 
 
 def not_started(reason: str) -> str:
@@ -708,9 +716,13 @@ def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime
     try:
         register(number, NEEDS_AGENT, INTERRUPTED)  # what GitHub gets if this program is stopped now
         change_labels(config, number, REPEAT, RUNNING)
+        short = NEEDS_AGENT, INTERRUPTED
         try:
             started = datetime.now().astimezone()
             reports, job = repeat_pipeline(config, pipeline, repeat, number, interval)
+            short = not_answered(reports, job)
+            with suppress(ToolError):  # the full answer follows
+                register(number, *short)  # publishing takes minutes, and the tests are over
             release(pipeline.device)  # the board is not needed for the report
             tested = datetime.now().astimezone()
             wait = publish_result(pipeline, job, reports, number)
@@ -721,17 +733,17 @@ def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime
             return lambda: text
         except (ToolError, OSError) as exc:
             print(f"#{number}: {exc}", file=sys.stderr)
-            return lambda: _deliver(config, number, NEEDS_AGENT, INTERRUPTED)
+            return lambda: _deliver(config, number, *short)
     finally:
         release(pipeline.device)
 
     # From here on nothing may release the board: the next request can have it.
-    return lambda: _answer(config, number, labels, pipeline, job, reports, wait, (received, started, tested))
+    return lambda: _answer(config, number, labels, pipeline, job, reports, wait, (received, started, tested), short)
 
 
 def _answer(
     config: IssuesConfig, number: int, labels: set[str], pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport],
-    wait: Callable[[], Links], times: tuple[datetime | None, datetime, datetime],
+    wait: Callable[[], Links], times: tuple[datetime | None, datetime, datetime], short: tuple[str, str],
 ) -> str:
     try:
         links = wait()
@@ -751,7 +763,7 @@ def _answer(
             text += redact(details)[:50_000]
     except (ToolError, OSError) as exc:
         print(f"#{number}: {exc}", file=sys.stderr)
-        return _deliver(config, number, NEEDS_AGENT, INTERRUPTED)
+        return _deliver(config, number, *short)
     return _deliver(config, number, PASSED if all(report.passed for report in reports) else NEEDS_AGENT, text)
 
 

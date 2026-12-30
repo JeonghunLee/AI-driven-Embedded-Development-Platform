@@ -174,6 +174,7 @@ def test_steps_with_ids(server, tmp_path):
         ('[CI-A-1]\nsteps = ["a true"]\nkeep = ["a"]', "must have a name such as"),
         ('[CI-A-001]\nsteps = ["a true"]', "firmware or keep"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["../a"]', "inside the directory"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["."]\nbuild_folder = "out"', "inside the directory"),
         ('[CI-A-001]\nsteps = ["a --expect b"]\nkeep = ["a"]', "CI has no board"),
         ('[CI-A-001]\nsteps = ["a true", "a true"]\nkeep = ["a"]', "different names"),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "sim-1"', "is a CI_ID of this file"),

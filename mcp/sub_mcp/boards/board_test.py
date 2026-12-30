@@ -103,6 +103,8 @@ class _Job:
             self._stopped = "Stopped before the first run." if self._end.is_set() else str(exc)
             return False
         self._waiting = ""
+        if self._end.is_set():  # stop() came while the run started, and saw only that it waits
+            pipeline_runs.request_stop(self.run_id)
         return True
 
     def _work(self) -> None:

@@ -401,7 +401,7 @@ flowchart LR
     |---|---|
     | **`delegate_work`** | Returns a [`RUN_ID`](../id-structure.md) at once. The AI agent does not wait |
     | **Wait, run, unlock** | A program does this, not the model. So a wrong answer cannot start a wrong command |
-    | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. It also gets each [status and phase from the Main MCP](sub-mcp.md#local-llm-mcp), to tell a missing cable from an error of the firmware. Without errors, it has nothing to do |
+    | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. It also gets each [status and phase from the Main MCP](sub-mcp.md#local-llm-mcp), to tell a missing cable from an error of the firmware. Without errors and warnings, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
 
 ??? question "Work delegation: `delegate_work` or `run_pipeline`"
@@ -436,7 +436,7 @@ flowchart LR
     No failure in 50 runs still means a rate of up to about 7 %.
 
 !!! warning "Commits: `delegate_work` commits only if every run passed"
-    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main` or `master`. It refuses files that look like secrets, such as `.env` and private keys.
+    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`, `master`, or without a branch. It refuses files that look like secrets, such as `.env` and private keys.
 
 !!! warning "Model answers: are drafts"
     A small model can miss lines or invent details. The agent checks important facts at the source.

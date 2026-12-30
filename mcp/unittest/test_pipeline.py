@@ -568,3 +568,6 @@ def test_settings_in_two_files(tmp_path, monkeypatch):
     (folder / "target_boards.toml").write_text('lock_dir = "/other"\n')
     with pytest.raises(ToolError, match="lock_dir is both in"):
         config.load_config()
+    (folder / "server.toml").write_text('results_dir = "/results"\n')
+    with pytest.raises(ToolError, match="Unknown setting in .*server.toml: results_dir"):
+        config.load_config()

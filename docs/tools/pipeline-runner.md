@@ -799,7 +799,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Progress | For repeated runs, the status shows for example `run-037 of 100, 2 failed, test.boot` |
 | Expected end | `get_job_status` and `lnxdev-cli status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
 | Order | Steps run one after another; different pipelines on different devices run at the same time |
-| Failure | All later steps are skipped, and the `check` steps run if a deploy or test step had begun |
+| Failure | All later steps are skipped, and the `check` steps run if a deploy or test step had begun, but not after a stop |
 | `skipped` | The step did not run, for example because the command is not installed on the board, or all of its tests were skipped because a program is missing; `failure` has the reason |
 | `<CT_ID> failed, but the command ... has ended without an error` | The step **has failed**: the result of the test counts, not only the exit code. It is lost in a pipe, such as `pytest ... \| tee log`: write `set -o pipefail;` in front of it |
 | `diagnose.result` | The run **has failed**, because its result could not be saved, such as with a full disk |

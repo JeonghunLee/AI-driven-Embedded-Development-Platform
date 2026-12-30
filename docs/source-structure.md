@@ -209,6 +209,7 @@ They are only in the repository, in `scripts/`.
 |---|---|
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
 | `setup.sh`, `setup.ps1` for Windows | Creates the `.venv` for developing the server, and runs the tests; on Windows without the tests |
+| **`run_unittests.py`** | Runs the unit tests on the server, for the Task [`Test: Unit Tests on Server`](vs-code-tasks.md#unit-tests-on-server). It starts `run_unittests.sh` there, and after a failure `explain_failures.py` asks the local LLM |
 | `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs esptool, QEMU, GDB, and OpenOCD for the ESP32, and without Docker also ESP-IDF |
 | `setup_docker.sh` | Run by `lnxdev-cli install docker`: starts Docker for this account, without the rights of root |
@@ -278,4 +279,4 @@ What happens when an agent calls `delegate_work`:
 4. Add it to `README.md` and the [MCP Overview](tools/overview.md).
 
 !!! success "Next"
-    Run the tests with the Task `Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).
+    Run the tests with the Task [`Test: Unit Tests on Server`](vs-code-tasks.md#unit-tests-on-server), or see every tool in the [MCP Overview](tools/overview.md).

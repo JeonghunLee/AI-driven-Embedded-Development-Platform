@@ -55,6 +55,9 @@ def test_command(tmp_path):
     assert picture.startswith("<svg") and ">cpu</text>" in picture and "80.0 °C" in picture
     result = subprocess.run([*command, "--area", "cpu=9,9,9,9"], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 2 and "the area cpu is outside" in result.stderr
+    before = (tmp_path / "board.csv").read_bytes()
+    result = subprocess.run([*command, "--svg", "out/../board.csv"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 2 and "would overwrite" in result.stderr and (tmp_path / "board.csv").read_bytes() == before
 
 
 LAYOUT = """(kicad_pcb (version 20240108)

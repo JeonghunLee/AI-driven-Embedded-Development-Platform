@@ -5,6 +5,7 @@ import os
 import shutil
 import signal
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -170,6 +171,19 @@ def test_read_register(connect, firmware):
             await ok(codex, "read_uart_log", wait_for="tick\ntick\n")
 
     asyncio.run(scenario())
+
+
+def test_two_calls_at_once_get_their_own_answers(firmware):
+    from sub_mcp.boards.qemu import ARM, QemuTarget
+
+    board = QemuTarget(Path(firmware), ARM)
+    try:
+        with ThreadPoolExecutor(2) as pool:  # the console wakes QEMU in the same way
+            registers = pool.submit(lambda: [board._read_registers() for _ in range(200)])
+            states = pool.submit(lambda: [board._execute("query-status") for _ in range(200)])
+        assert all(state["running"] for state in states.result()) and all("r4" in values for values in registers.result())
+    finally:
+        board.stop()
 
 
 def test_crash_dump(connect, crash_firmware):
