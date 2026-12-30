@@ -232,7 +232,7 @@ def test_only_a_test_needs_no_pipeline(run, tmp_path):
     assert output == "#7: test:passed\n", comment
     assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **BOARD_ID** | NoBoard |" in comment
     assert "| PIPELINE_ID |" not in comment and "| Step |" not in comment
-    order = ["## Environment", "| Server OS |", "| Source of the board |", "## Request Latency", "## CT Summary", "| **Total time** |", "## CT\n"]
+    order = ["## Environment", "| Server OS |", "| Source of the board |", "## Request Latency", "## CT Summary", "| **Total time** |", "## CT Results (All)\n"]
     assert (places := [comment.index(part) for part in order]) == sorted(places), comment
 
 

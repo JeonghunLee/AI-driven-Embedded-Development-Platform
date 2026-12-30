@@ -27,6 +27,9 @@
 
 ### GitHub Continuous CI/CD
 
+!!! note "Statistics, so without the PIPELINE_ID"
+    One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
+
 <!-- issue-continuous-table -->
 
 ### GitHub Recent CI/CD
@@ -43,6 +46,9 @@
     **Continuous** counts how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
 ### Continuous CI/CD
+
+!!! note "Statistics, so without the PIPELINE_ID"
+    One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
 
 <!-- continuous-table -->
 

@@ -86,7 +86,7 @@
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
 ??? info "One page has everything of a pipeline"
-    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](ct-results.md):
+    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI/CD Results (All)** and **CT Results (All)** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](ct-results.md):
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|
@@ -95,8 +95,8 @@
     | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART, and [what the Local LLM was asked](../tools/local-llm.md#ai-logs) about the logs | The log |
     | **Compare Results of the Same Test** | Each run of the same pipeline on the same board, with its GitHub issue: at most 10 | Of each result |
-    | **CI / CD** | Each `CI_ID` and `CD_ID` | See the steps |
-    | **CT** | Each `CT_ID` | Of each test |
+    | **CI/CD Results (All)** | Each `CI_ID` and `CD_ID` | See the steps |
+    | **CT Results (All)** | Each `CT_ID` | Of each test |
     | **CT Details** | Values and pictures of each `CT_ID`. The `CT_ID`s of the [CT Results](ct-results.md) lead here | Of each test |
 
 ??? info "DB Branch and server"

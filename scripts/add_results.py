@@ -737,6 +737,17 @@ LISTS["## CT and DV"] = LISTS["## CT"] + LISTS["## DV"]
 LISTS |= {"## PIPELINE Summary": (PAGES["pipeline"][::-1],), "## CI/CD Summary": LISTS["## CI / CD"]} | {f"{part} Summary": LISTS[part] for part in ("## CT", "## DV", "## CT and DV")}
 
 
+ALL = {"## CI / CD": "## CI/CD Results (All)"} | {f"## {kind}": f"## {kind} Results (All)" for kind in ("CT", "DV", "CT and DV")}
+
+
+def titles_of_parts(lines: list[str]) -> list[str]:
+    """Say in the title of each part that all results of its kind are in it. The short address of before, such as #ct, still leads to it."""
+    found = []
+    for line in lines:
+        found += [f'<a id="{re.sub("[^a-z]+", "-", line[3:].lower())}"></a>', "", ALL[line]] if line in ALL else [line]
+    return found
+
+
 def with_lists(lines: list[str]) -> list[str]:
     """Lead from the summary, from each part of a result, and from each test back to the list of its kind."""
     found = []
@@ -823,7 +834,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             link = "<br/>".join(filter(None, (f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)", run_time(other), issue_link(other))))
             result = "failed" if statistics["failed_runs"] else "passed"
             lines.append(f"| {link} | **{result}** | {statistics['failed_runs']} of {statistics['runs']} | {branch_link(other, '../')} | {job_cells(other, other.get('tests') if kind_of(other) == 'test' else None, '../')} |")
-        text = make_boxes("\n".join(below_summary(lines)).rstrip())
+        text = make_boxes("\n".join(titles_of_parts(below_summary(lines))).rstrip())
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 

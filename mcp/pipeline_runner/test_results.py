@@ -116,14 +116,14 @@ def _values(values: dict[str, list[float]]) -> str:
 
 
 def test_table(tests: dict[str, dict], run: Path | None = None) -> list[str]:
-    """Return the section "CT" of a report, or "DV" for a design, as lines of Markdown, the failed tests first. It has only names and numbers.
+    """Return the section "CT Results (All)" of a report, or "DV Results (All)" for a design, as lines of Markdown, the failed tests first. It has only names and numbers.
 
     With run, the last repetition, each test links to its own log and JSON file next to the report.
     """
     if not tests:
         return []
     failed = sum(bool(test["failed"]) for test in tests.values())
-    lines = ["", f"## {short_name(tests)}", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
+    lines = ["", f"## {short_name(tests)} Results (All)", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
     lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |" + (" Log, JSON |" if run else ""), "|---|---|---|---|---|---|---|" + ("---|" if run else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         bad = f"**{test['failed']}**" if test["failed"] else "0"
