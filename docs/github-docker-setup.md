@@ -173,7 +173,7 @@ Without this file, the server tries `github-token-host`.
 !!! danger "Important"
     **The label `test:start` starts a program on your server.** An issue of the owner gets it by itself; for all others a maintainer adds it. With `hil = true`, issues also use your **real boards**.
 
-1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Labels](tools/github-issue-driven-workflow.md#labels).
+1. Create these labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request`, `patch:proposed`, `patch:approved`, and `patch:rejected`. See [Labels](tools/github-issue-driven-workflow.md#labels).
 2. Install the GitHub MCP, which reads and answers the issues:
 
     ```bash
