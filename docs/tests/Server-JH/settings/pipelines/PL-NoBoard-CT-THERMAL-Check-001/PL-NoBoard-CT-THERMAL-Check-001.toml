@@ -1,4 +1,0 @@
-# Settings of the pipeline "PL-NoBoard-CT-THERMAL-Check-001". Its steps are in PL-NoBoard-CT-THERMAL-Check-001.sh.
-device = "NoBoard"
-directory = "{mcp}/pytest"
-timeout_seconds = 300

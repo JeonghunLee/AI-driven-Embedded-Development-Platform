@@ -1,4 +1,0 @@
-# Settings of the pipeline "PL-AM62A7_Custom-DV-MULTI-Design-001". Its steps are in PL-AM62A7_Custom-DV-MULTI-Design-001.sh.
-device = "NoBoard"
-directory = "{mcp}/pytest"
-timeout_seconds = 600

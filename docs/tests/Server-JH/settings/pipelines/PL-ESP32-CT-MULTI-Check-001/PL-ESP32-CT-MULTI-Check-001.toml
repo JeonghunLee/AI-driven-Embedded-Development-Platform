@@ -1,5 +1,0 @@
-# Settings of the pipeline "PL-ESP32-CT-MULTI-Check-001". Its steps are in PL-ESP32-CT-MULTI-Check-001.sh.
-device = "BD-ESP32"
-directory = "{target_projects}/esp32"
-timeout_seconds = 300
-# sec_run_interval = 5  # between two runs when it is repeated; without it, the one of pipeline_runner.toml

@@ -1,4 +1,0 @@
-# Settings of the pipeline "PL-FPGA-DV-RTL-Logic-001". Its steps are in PL-FPGA-DV-RTL-Logic-001.sh.
-device = "NoBoard"
-directory = "{mcp}/pytest"
-timeout_seconds = 600
