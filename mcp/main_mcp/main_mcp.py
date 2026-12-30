@@ -421,6 +421,7 @@ class SubMcps:
         self._docker: dict = {}  # the last report of the Docker MCP
         self._found: dict = {"problems": {}, "stalled": {}, "events": []}  # by the Monitor MCP
         self.boards: dict[str, SubMcp] = {}
+        self._ending: list[SubMcp] = []  # no longer in boards, but the process still asks for work
         self.areas: dict[tuple[str, str], SubMcp] = {}  # by area and configuration file
 
     def all(self) -> list[SubMcp]:
@@ -488,6 +489,11 @@ class SubMcps:
         for sub_mcp in self.all():
             if process := sub_mcp.process.running_process(pid):
                 return sub_mcp.queue, process
+        with self._mutex:
+            ending = list(self._ending)
+        for sub_mcp in ending:
+            if process := sub_mcp.process.running_process(pid):
+                return RequestQueue(), process  # it gets no more work
         return None
 
     def submit(self, client: str, uid: int, message: dict) -> dict:
@@ -529,8 +535,11 @@ class SubMcps:
         with self._mutex:
             names = [name for name, sub_mcp in self.boards.items() if sub_mcp.client == client and board in (None, name)]
             ended = [self.boards.pop(name) for name in names]
+            self._ending += ended
         for sub_mcp in ended:
             sub_mcp.process.close()
+            with self._mutex:
+                self._ending.remove(sub_mcp)
 
     def check(self) -> None:
         with self._mutex:
