@@ -87,7 +87,7 @@ def _is_empty(project: Path, branch: str) -> bool:
     """Whether this local branch exists, and all its commits are also in the current one."""
     try:
         git(project, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
-        git(project, "merge-base", "--is-ancestor", branch, "HEAD")
+        git(project, "merge-base", "--is-ancestor", f"refs/heads/{branch}", "HEAD")
     except ToolError:
         return False
     return True

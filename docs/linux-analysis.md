@@ -181,7 +181,7 @@ Shows how the kernel is doing at this moment.
 ### Trace the Kernel
 
 !!! warning "Kernel tracing: it needs permissions"
-    `ftrace`, `bpftrace`, and LTTng need permissions that the server does not give to its own programs. A step of a pipeline can use LTTng for the events of a program, and for those of the kernel only with this permission. They were tried there by hand: `ftrace` and `bpftrace` as `root`, LTTng with the events of a program, but not with those of the kernel. On a board, run them through SSH.
+    `ftrace`, `bpftrace`, and LTTng need permissions that the server does not give to its own programs. LTTng can record the events of a program without them. They were tried there by hand: `ftrace` and `bpftrace` as `root`, LTTng with the events of a program, but not with those of the kernel. On a board, run them through SSH.
 
 Use a trace only if `dmesg`, `/proc`, and `/sys` have not shown the cause, for example when a program is sometimes a few milliseconds late:
 

@@ -106,7 +106,7 @@ flowchart LR
     The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
 
 !!! note "Tests: they run without a model"
-    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed or has warnings**, and for the text of a commit.
+    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **after failures and warnings**, and for the text of a commit.
 
 !!! note "Commands: the model never chooses one"
     Programs run the pipeline, Git, and the log collection. The model writes only texts, such as summaries and commit messages, so a wrong answer cannot start a wrong command.

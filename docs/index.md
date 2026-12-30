@@ -254,7 +254,7 @@ flowchart LR
 
 | Rule | Detail |
 |---|---|
-| **One way in** | Agents connect only through SSH. Their MCP requests go to the Main MCP, never to a Sub MCP. Only the GitHub MCP, for issues, is asked directly |
+| **One way in** | Agents connect only through SSH. Their MCP requests go to the Main MCP. Only those for issues go directly to the GitHub MCP |
 | **Status** | All connections see the same one, so a board is given to one job at a time |
 | One agent for each project | A rule for the agents |
 

@@ -349,7 +349,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label. A command is possible, but [comes last](../tools/device-locks.md#commands-come-last) |
-    | **Again** | While the build stays the same, only CT runs, and CD again if another firmware is on the board: `delegate_work` with `repeat` and `continuous` |
+    | **Again** | While the build stays the same, only CT runs: `delegate_work` with `repeat` and `continuous`. If another firmware is on the board, CD runs again |
     | **Look for the cause** | Automatically, in this order, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
     | Report | How often each test failed, with the errors and warnings |
 

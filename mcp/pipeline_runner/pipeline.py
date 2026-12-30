@@ -345,7 +345,8 @@ class Run:
         try:
             self._results.finish_run(self._repetition, report)
             if self._results.summary and not report.stopped:
-                self._actions.finished({**self._results.summary, "folder": str(self._results.path)})
+                with suppress(OSError, ToolError):  # the result is saved, and only the message about it is missing
+                    self._actions.finished({**self._results.summary, "folder": str(self._results.path)})
         except ToolError:
             pass  # the agent still gets the report
         except OSError as exc:  # such as a full disk: a result that is missing in the statistics must not look like a good one

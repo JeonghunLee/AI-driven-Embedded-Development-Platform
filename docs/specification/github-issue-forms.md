@@ -72,7 +72,7 @@ What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 
 <br/>
 
-GitHub makes all labels from the answers in the form. Only `test:start` starts the run: GitHub adds it for the owner of the repository, and a maintainer for everybody else. Each one is explained in [Labels](../tools/github-issue-driven-workflow.md#labels).
+GitHub makes all labels from the answers in the form. Only `test:start` starts the run: GitHub adds it for the owner of the repository. All others need a maintainer to add it. Each one is explained in [Labels](../tools/github-issue-driven-workflow.md#labels).
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).

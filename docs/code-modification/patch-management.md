@@ -39,7 +39,7 @@ flowchart LR
 | State of a patch | Meaning |
 |---|---|
 | **proposed** | Waits for your approval |
-| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails or could not start, it stays in this state, and its history says why. Start it again with `lnxdev-cli patch apply <PATCH_ID>` |
+| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails or cannot start, the patch stays approved, and its history says why. Start it again with `lnxdev-cli patch apply <PATCH_ID>` |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
@@ -151,7 +151,7 @@ Without your approval, no patch gets into the source, unless you have chosen `au
 | 4 | Server | Checks who has added the label and when, and records your answer |
 | 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue |
 
-The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`. If the board is in use, it goes on at a later look.
+The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`. If the board is in use, it tries again later.
 
 !!! warning "A label that does not count"
     | Label | What the server does |
