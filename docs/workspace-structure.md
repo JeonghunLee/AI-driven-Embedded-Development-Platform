@@ -129,7 +129,7 @@ flowchart LR
 #### Server to GitHub
 
 !!! info "Target project Git: it is an optional setting"
-    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. **With an `https://` address, no key is needed:** patches use the [token of the project](github-docker-setup.md#token-of-a-project), results and issues that of the server.
+    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. **With an `https://` address, no key is needed:** patches use the [token of the project](github-docker-setup.md#register-the-target-token), results and issues that of the server.
 
 ??? note "Option 1: an own key of the server"
     It works without you, and reaches only this one repository.

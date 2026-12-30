@@ -44,7 +44,8 @@ flowchart LR
 
 | You want | You need |
 |---|---|
-| **Start tests from a GitHub issue**, and publish results | [GitHub Token](#github-token), then [GitHub Issues](#github-issues) |
+| **Start tests from a GitHub issue**, and publish results | [Host Token](#register-the-host-token), then [GitHub Issues](#github-issues) |
+| **Let the server push patches** of a project | [Target Token](#register-the-target-token) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
 | **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
@@ -113,7 +114,7 @@ gh run list --workflow CI --branch fix/uart-timeout             # has the CI pas
 |---|---|---|
 | **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
 | **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
-| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [own token](#token-of-a-project), for a project with `https://`. With `git@`, an [SSH key](workspace-structure.md#server-to-github) |
+| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [own token](#register-the-target-token), for a project with `https://`. With `git@`, an [SSH key](workspace-structure.md#server-to-github) |
 
 ### gh
 
@@ -130,43 +131,81 @@ Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/),
 
 ### GitHub Token
 
-Only for the server. Nobody types it for a commit or a push.
+The server needs a token, because it signs in to GitHub without you. **Each token reaches only one repository:**
 
-**1. Create it:** Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new)
-
-| Field | Value |
-|---|---|
-| Expiration | A date |
-| **Repository access**, red marks 1 and 2 | **Only select repositories**: only this one |
-| **Contents**, red mark 3 | **Read and write**, for the results. Without a [result site](#result-site), leave it out |
-| **Issues**, red mark 4 | **Read and write** |
-
-![Repository access with only this repository, and the permissions Contents and Issues with Read and write](imgs/github_token_00.png)
-
-**2. Save it** on the server. Paste the token and press Enter; it is not shown:
-
-```bash
-file=~/.config/lnxdev-mcp/github-token-host
-read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
-```
-
-#### Token of a Project
-
-Only if the server also pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Each project gets **a token of its own**, so each one reaches only one repository:
-
-| File in `~/.config/lnxdev-mcp/` | For | Permissions |
+| Token | File in `~/.config/lnxdev-mcp/` | For |
 |---|---|---|
-| `github-token-host` | This server: issues and results | Contents and Issues, as above |
-| **`github-token-target-<repository>`**, such as `github-token-target-esp32-test-firmware` | The push of this project | Only this repository, **Contents: Read and write** |
+| **[Host Token](#register-the-host-token)** | `github-token-host` | This server: GitHub issues, and the results |
+| **[Target Token](#register-the-target-token)** | `github-token-target-<repository>`, one for each project | The push of a project in `target_projects/`, such as the branches with [patches](code-modification/patch-management.md#options) |
 
-Create it in the same way, and save it in its own file:
+Nobody types a token for a commit or a push. The files stay on the server, and only you can read them.
 
-```bash
-file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
-read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
-```
+### Register the Host Token
 
-Without this file, the server tries `github-token-host`.
+1. **Open** your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new).
+2. **Fill in**, and press **Generate token**:
+
+    | Field | Value |
+    |---|---|
+    | Expiration | A date |
+    | **Repository access**, red marks 1 and 2 | **Only select repositories**: only the repository of this platform |
+    | **Contents**, red mark 3 | **Read and write**, for the results. Without a [result site](#result-site), leave it out |
+    | **Issues**, red mark 4 | **Read and write** |
+
+    ![Repository access with only this repository, and the permissions Contents and Issues with Read and write](imgs/github_token_00.png)
+
+3. **Copy** the token, `github_pat_...`. GitHub shows it only once.
+4. **Save it** in a terminal of the server. After `Token:`, paste it and press Enter; it is not shown:
+
+    ```bash
+    file=~/.config/lnxdev-mcp/github-token-host
+    read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+    ```
+
+### Register the Target Token
+
+Once for each project that the server pushes. The example is `esp32-test-firmware`:
+
+1. **Open** [Generate new token](https://github.com/settings/personal-access-tokens/new), as above.
+2. **Fill in**, and press **Generate token**:
+
+    | Field | Value |
+    |---|---|
+    | Expiration | A date |
+    | **Repository access** | **Only select repositories**: only `esp32-test-firmware` |
+    | **Contents** | **Read and write** |
+    | Issues | Not needed |
+
+3. **Copy** the token.
+4. **Save it** in a terminal of the server. The end of the file name is the name of the **repository**:
+
+    ```bash
+    file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
+    read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+    ```
+
+5. **Try it**. This sends nothing:
+
+    ```bash
+    cd ~/workspace/target_projects/esp32-test-firmware
+    git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f' push --dry-run origin HEAD:refs/heads/token-check
+    ```
+
+    | Answer | Meaning |
+    |---|---|
+    | **`[new branch] HEAD -> token-check`** | It works |
+    | `403` | The repository or **Contents: Read and write** is missing: **Edit** the token on GitHub. It stays the same, so do not save it again |
+    | `Authentication failed` | The file has another text than the token. Save it again |
+
+6. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
+
+!!! info "Target Token: when it is not needed"
+    | Project | Why |
+    |---|---|
+    | Only on this server, such as `hello` | It has no repository on GitHub |
+    | `git remote -v` shows `git@github.com:` | It uses a [key for this project](workspace-structure.md#server-to-github) |
+
+    Without the file, the server tries the Host Token.
 
 ### GitHub Issues
 
@@ -271,10 +310,10 @@ If someone else has seen a token, delete it on the website **first**.
 
 | | GitHub | Docker Hub |
 |---|---|---|
-| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/github-token-host` | `~/.docker/config.json` |
+| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/`: `github-token-host`, and `github-token-target-<repository>` | `~/.docker/config.json` |
 | **Renew** | **Regenerate token**, then save it again | Create a new one, then `docker login` again |
 | **Delete** | **Delete**, then delete the file and the line in `crontab -e` | **Delete**, then `docker logout` |
-| Without it | Issues and new results stop | Registering images stops |
+| Without it | Host: issues and new results stop. Target: only the push of this project stops | Registering images stops |
 
 ## If Something Fails
 
