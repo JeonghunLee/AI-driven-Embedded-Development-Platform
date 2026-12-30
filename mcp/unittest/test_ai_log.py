@@ -138,11 +138,12 @@ def test_an_entry_that_the_server_has_removed_leaves_the_branch(server, tmp_path
     settings = DbBranchConfig("owner/name", "Server-A", "", True)
     folder = tmp_path / "branch" / "docs/tests/Server-A/ai-logs"
     folder.mkdir(parents=True)
-    (folder / "20200101-000000-codex-000000.json").write_text("{}")  # older than the log of the server
+    (folder / "20200101-000000-local-llm-000000.json").write_text("{}")  # older than the log of the server
+    (folder / "20200101-000000-codex-000000.json").write_text("{}")  # an AI agent: never
     (folder / "99991231-000000-codex-000000.json").write_text("{}")
     db_branch._add_ai_logs(tmp_path / "branch", settings)
     ids = {path.stem for path in folder.glob("*.json")}
-    assert ids == {"20200101-000000-codex-000000", first["id"], second["id"]}
+    assert ids == {"20200101-000000-local-llm-000000", first["id"], second["id"]}
     for path in ai_log.folder().glob("*.jsonl"):
         path.write_text("")
     db_branch._add_ai_logs(tmp_path / "branch", settings)  # an empty log, such as after a new installation, removes nothing
