@@ -30,7 +30,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import is_board, load_config, load_patches_config, sources_of_board
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records, open_records
-from pipeline_runner.patch_merge import can_merge, describe_merge, merge, target_of
+from pipeline_runner.patch_merge import can_merge, describe_merge, merge, merged_by_hand, needs_test, target_of
 from pipeline_runner.patch_run import describe as describe_steps, follow
 from pipeline_runner.pipeline_cli import start_command
 from sub_mcp.patch.source_changes import as_text, source_changes
@@ -75,7 +75,8 @@ def patches_of(records: Records, name: str) -> list[Patch]:
 
 
 def mergeable(patches: list[Patch]) -> str:
-    return f"{len(patches) or 'no'} patch{'es' if len(patches) > 1 else ''} can be merged"
+    verb = "can be merged or tested" if any(needs_test(patch) for patch in patches) else "can be merged"
+    return f"{len(patches) or 'no'} patch{'es' if len(patches) > 1 else ''} {verb}"
 
 
 def waits(patches: list[Patch]) -> str:
@@ -152,7 +153,9 @@ def ask_merge(records: Records, names: list[str]) -> list[str]:
     yes = []
     for name in dict.fromkeys(names):
         try:
-            print(f"\n{describe_merge(records, records.patch(name))}\nMerge {name}? [y/n] ", end="", flush=True)
+            patch = records.patch(name)
+            question = "Test" if needs_test(patch) else "Merge"
+            print(f"\n{describe_merge(records, patch)}\n{question} {name}? [y/n] ", end="", flush=True)
             if sys.stdin.readline().strip().lower() in ("y", "yes"):
                 yes.append(name)
         except ToolError as exc:
@@ -231,6 +234,8 @@ def main() -> int:
             print(as_text(source_changes(ci_id, build or None, arguments.since, arguments.diff, arguments.project)))
             return 0
         records = open_records()
+        for name in merged_by_hand(records) if arguments.action in ("list", "merge") else ():
+            print(f"{name} was merged with Git.")
         if arguments.action == "list":
             patches = [patch for name in arguments.names for patch in patches_of(records, name)] if arguments.names else records.patches()
             if arguments.target:
@@ -266,13 +271,13 @@ def main() -> int:
             for name in chosen:
                 target_of(records, records.patch(name))  # says why not
             found = [patch for name in arguments.patch_ids if name not in chosen for patch in patches_of(records, name)] if arguments.patch_ids else records.patches()
-            found = [patch for patch in found if can_merge(records, patch)]
+            found = [patch for patch in found if can_merge(records, patch) or needs_test(patch)]
             if not arguments.patch_ids:
                 found = choose(found, mergeable)
             for project, own in by_project(found).items():
                 print(f"{project or 'without a project'}: {mergeable(own)}. y merges one, n leaves it as it is.")
             if not chosen and not found:
-                print("No patch can be merged.")
+                print("No patch can be merged or tested.")
                 return 0
             merged = ask_merge(records, [*chosen, *(patch.patch_id for patch in found)])
             return start_command(lambda: merge_all(records, merged, arguments.publish)) or int(not {*chosen} <= {*merged})

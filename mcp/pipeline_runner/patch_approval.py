@@ -19,7 +19,7 @@ from main_mcp.config import IssuesConfig, PipelineConfig, has_db_branch, load_db
 from pipeline_runner import db_branch, github
 from main_mcp.locks import DeviceBusy
 from pipeline_runner.bugs import Patch, Records, open_records
-from pipeline_runner.patch_merge import can_merge, describe_merge, merge
+from pipeline_runner.patch_merge import can_merge, describe_merge, merge, merged_by_hand
 from pipeline_runner.patch_run import describe, follow
 
 PROPOSED, APPROVED, REJECTED, VERIFIED = "patch:proposed", "patch:approved", "patch:rejected", "patch:verified"
@@ -30,6 +30,7 @@ IN_TERMINAL = {
     "approved": "It was approved in a terminal of the server. That answer came first, so a label here changes nothing. The result follows.",
     "verified": "It was approved in a terminal of the server. The server has applied it, and all its tests have passed.",
     "merged": "It was merged in a terminal of the server, after its test has passed again.",
+    "merged_git": "It was merged with Git, for example in VS Code or with a pull request. The joined source is not tested by the server yet: lnxdev-cli patch merge does it.",
     "not verified": "It was approved in a terminal of the server, but its tests have not all passed. An analysis is needed.",
     "rejected": "It was refused in a terminal of the server. That answer came first, so a label here changes nothing.",
 }  # fmt: skip
@@ -67,6 +68,7 @@ def decide(config: IssuesConfig, test_of: Callable[[str], PipelineConfig]) -> No
     for patch in records.patches():  # also those of an earlier start that found the board in use
         if patch.state == "approved" and patch.approved_in == "issue" and not patch.followed:
             _follow(config, records, patch, test_of)
+    merged_by_hand(records)
     _show(config, records)
     _merge(config, records)
 
@@ -113,9 +115,10 @@ def _show(config: IssuesConfig, records: Records) -> None:
         try:
             _labels(config, number, _label_of(patches))
             for patch in news:  # after the labels, and kept one by one: no comment comes twice
-                if (patch.merged_in or patch.approved_in) == "terminal" or (patch.state == "rejected" and not patch.approved_in):
+                if patch.merged_in == "git" or (patch.merged_in or patch.approved_in) == "terminal" or (patch.state == "rejected" and not patch.approved_in):
                     question = _ask_merge(records, patch)
-                    github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{IN_TERMINAL[_progress(patch)]}\n{question}")
+                    comment = IN_TERMINAL["merged_git"] if patch.merged_in == "git" else IN_TERMINAL[_progress(patch)]
+                    github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{comment}\n{question}")
                     if question:
                         records.merge_asked(patch.patch_id, _now())
                 records.told({patch.patch_id: _progress(patch)})

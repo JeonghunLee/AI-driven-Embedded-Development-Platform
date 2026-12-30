@@ -844,10 +844,10 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in state and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert all(re.search(r'<span class="one-line">\d{4}-\d\d-\d\d \d\d:\d\d</span>', part) for part in (table, of_issue))  # the time as well
-    assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
+    assert "| Date | Repository | Patch Count | Merged | Bugs |" in table and "Log, JSON" not in page
     assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
-    assert f" | {source} | **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
+    assert f" | {source} | **0 / 1**<br/>verified | **0 / 0**<br/>merged | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
@@ -898,7 +898,7 @@ def test_patches_and_bugs_of_a_repository_are_counted(monkeypatch):
     with_issue = [(server, patch | {"patch_id": name, "bug_id": bug, "state": state, "issue": 7 if server == "b" else None}) for server, name, bug, state in entries]
     parts = patch_parts(with_issue, [], {}, {})  # each patch counts only once: with those of the issues, or with the local ones
     assert "**Patches: 3**" in parts["continuous-table"] and "**Patches: 1**, 0 proposed, 1 approved" in parts["issue-continuous-table"]
-    assert "| **1 / 3**<br/>verified | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
+    assert "| **1 / 3**<br/>verified | **0 / 1**<br/>merged | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 0**<br/>merged | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
 
 
 def test_the_log_of_a_bug_has_the_log_of_the_failed_test(tmp_path, monkeypatch):
@@ -1021,6 +1021,7 @@ def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
     assert merge_link(FIXED) == ("merge or pull request", "https://github.com/owner/a/compare/work...fix/a?expand=1")
     assert merge_link(FIXED | {"failed_branch": ""})[1] == "https://github.com/owner/a/compare/fix/a?expand=1"
     assert merge_link(FIXED | {"pull_request": {"number": 4, "state": "open"}}) == ("pull request #4", "https://github.com/owner/a/pull/4")
+    assert merge_link(FIXED | {"merge": "work", "pull_request": {"number": 4, "state": "merged"}}) == ("pull request #4", "https://github.com/owner/a/pull/4")
     for facts in ({"state": "approved"}, {"merge": "main"}, {"not_pushed": ["a" * 40]}, {"repository": "https://example.com/a/b"}, {"verified_branch": "a b)"}):
         assert merge_link(FIXED | facts) == ("", "")
 
@@ -1227,8 +1228,8 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
     page = tmp_path / "docs/tests/server-a/20260101-000000-x.md"
     page.write_text("# x\n\n| Server | server-a |\n\n**Terms:**\n\n- **Edge**: A change.\n- **Step**: A jump.\n\n**Why this test:** Because.\n\n**What the picture shows:** A line.\n")
     add_ways_back([result], tmp_path, known)
-    assert '\n\n??? abstract "Terms"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n??? question "Why this test"\n    Because.\n\n' in page.read_text()
-    assert '\n\n??? info "What the picture shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
+    assert '\n\n??? abstract "Terms: the words on this page"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n??? question "Test: why it is important"\n    Because.\n\n' in page.read_text()
+    assert '\n\n??? info "Picture: what it shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
     assert "| Server | [Server-JH](../Server-JH/server.md) |" in page.read_text()
     table = server_table({"Server-JH": new}, [result], tmp_path, known)["server-list"]
     assert "server-a" not in table and "2026-01-01 00:00" in table

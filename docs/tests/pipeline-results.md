@@ -20,7 +20,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     The same pipelines, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     Select the **number** to open the issue with the request and the answer, the **PIPELINE_ID** to see the result, a **CI_ID** or **CD_ID** to see what was built and brought onto the board, or a **CT_ID** to see this test in it.
@@ -37,7 +37,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     An AI agent has started them, for example with `run_pipeline("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001")`. They are published when the pipeline has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
 
     **Statistics** tells how often each pipeline has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
@@ -46,21 +46,21 @@
 
 <!-- continuous-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The statistics of the local jobs: one row for each pipeline on each board, mode, and server. Look at **Result**. The ID leads to the newest result, and the other tables have the logs.
 
 ### Recent Pipelines
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30 jobs, the newest first.
 
 ## Explanations
 
 <br/>
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Term | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
@@ -76,7 +76,7 @@
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
@@ -84,7 +84,7 @@
     | **[GitHub Pipeline Statistics](#github-pipeline-statistics)**, **[Pipeline Statistics](#pipeline-statistics)** | How often each pipeline has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
-??? info "One page has everything of a pipeline"
+??? info "Pipeline page: everything of one pipeline"
     The result page of a pipeline has the parts that it has run, always in the order CI, CD, CT. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI/CD Results (All)** and **CT Results (All)** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](ct-results.md):
 
     | Part of the page | Shows | Log and JSON |
@@ -98,14 +98,14 @@
     | **CT Results (All)** | Each `CT_ID` | Of each test |
     | **CT Details** | Values and pictures of each `CT_ID`. The `CT_ID`s of the [CT Results](ct-results.md) lead here | Of each test |
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 
     <!-- server-list -->
 
-??? question "Why is this important"
+??? question "Importance: why you need this"
     | Reason | Example |
     |---|---|
     | **The first failed step shows where the cause is** | In the source, in the connection to the board, or in the firmware. After it, there is nothing useful to test any more |

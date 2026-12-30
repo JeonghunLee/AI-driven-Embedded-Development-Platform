@@ -138,16 +138,43 @@ def test_local_commit_missing_from_origin_is_rejected(server):
         patch_merge.merge(server.records, "PT-UART-001", "user", "terminal", publish=False)
 
 
-def test_patch_merged_by_hand_passes_without_test(server, monkeypatch):
+def test_patch_merged_by_hand_is_noticed_and_tested_without_push(server, monkeypatch):
     server.git("switch", "-q", "work")
     server.git("merge", "-q", "--no-ff", "-m", "Merge patch", "fix/pt-uart-001")
-    server.git("push", "-q", "origin", "work")
-    monkeypatch.setattr(patch_merge, "check", lambda *args: pytest.fail("already merged patches skip the test"))
+    monkeypatch.setattr(patch_merge, "check", lambda *args: [(None, [SimpleNamespace(passed=True)], SimpleNamespace(path=Path("RUN-GIT")))])
+    monkeypatch.setattr(patch_merge, "_publish", lambda *args: None)
+
+    assert patch_merge.merged_by_hand(server.records) == ["PT-UART-001"]
+    done = patch_merge.merge(server.records, "PT-UART-001", "user", "terminal", publish=False)
+
+    assert done.passed and "passed there in RUN-GIT" in done.text
+    assert server.records.patch("PT-UART-001").merged_in == "git"
+    assert server.git("rev-parse", "origin/work") != server.git("rev-parse", "work")
+
+
+def test_squash_merge_is_noticed(server):
+    server.git("switch", "-q", "work")
+    server.git("merge", "-q", "--squash", "fix/pt-uart-001")
+    server.git("commit", "-qm", "Squash patch")
+
+    assert patch_merge.merged_by_hand(server.records) == ["PT-UART-001"]
+
+
+def test_unmerged_patch_is_not_noticed(server):
+    assert patch_merge.merged_by_hand(server.records) == []
+
+
+def test_failed_test_after_hand_merge_keeps_merged_into(server, monkeypatch):
+    server.git("switch", "-q", "work")
+    server.git("merge", "-q", "--no-ff", "-m", "Merge patch", "fix/pt-uart-001")
+    patch_merge.merged_by_hand(server.records)
+    monkeypatch.setattr(patch_merge, "check", lambda *args: [(None, [SimpleNamespace(passed=False)], SimpleNamespace(path=Path("RUN-GIT")))])
+    monkeypatch.setattr(patch_merge, "describe_problems", lambda _: "failed")
 
     done = patch_merge.merge(server.records, "PT-UART-001", "user", "terminal", publish=False)
 
-    assert done.passed
-    assert server.records.patch("PT-UART-001").merge_commit == ""
+    assert not done.passed and "Nothing was taken back" in done.text
+    assert server.records.patch("PT-UART-001").merged_into == "work"
 
 
 def test_unverified_and_already_merged_patches_are_rejected(server):

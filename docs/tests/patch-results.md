@@ -38,7 +38,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
     To see whether a bug is still there, or whether a patch helps, run its test again, in the same mode and with the present source of the server, with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
@@ -57,7 +57,7 @@
 
 <br/>
 
-??? info "About these patches"
+??? info "Patches: what is in this table"
     The bug was found in a job on the server itself, without an issue.
 
     **The two tables below show the same patches.** Recent has one row for each patch, the newest first, and Statistics one row for each repository, with its counts.
@@ -70,6 +70,7 @@
     | Column | Meaning |
     |---|---|
     | **Patch Count** | How many of all patches are verified: `9 / 12, verified` means that this repository has had 12 patches, and 9 of them have passed their test |
+    | **Merged** | How many of the verified patches are in the branch with the bug: `2 / 9, merged` means that 7 still wait for [your merge](../code-modification/patch-management.md#merge-a-patch) |
     | **Bugs** | How many of its bugs are fixed: `9 / 10, fixed`. A bug can need several patches, so this number can be lower than that of the patches |
     | **proposed**, **approved**, **rejected** | How many patches are in this state now |
     | **Latest** | The newest patch, and its state |
@@ -80,14 +81,14 @@
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30, the newest first.
 
 ## Explanations
 
 <br/>
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
@@ -129,7 +130,7 @@
 
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
 
-??? info "Where patches are kept"
+??? info "Patch files: where they are kept"
     | Place | Has | For |
     |---|---|---|
     | **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
@@ -143,10 +144,10 @@
     lnxdev-cli config --server --publish
     ```
 
-??? danger "This page can be public"
+??? danger "Public page: what everybody can see"
     The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
@@ -169,5 +170,5 @@ flowchart LR
     class V,F,S result
 ```
 
-??? note "What the picture shows"
+??? note "Picture: what it shows"
     A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.

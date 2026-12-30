@@ -67,7 +67,9 @@ def test_only_a_person_in_a_terminal_approves(terminal, capsys):
     assert "Only a person can approve a patch" in capsys.readouterr().err
 
 
-def test_the_lists_of_all_and_of_one_target(terminal, capsys):
+def test_the_lists_of_all_and_of_one_target(terminal, capsys, monkeypatch):
+    monkeypatch.setattr(patch_cli, "merged_by_hand", lambda _: [])
+
     def listed(*arguments, **more):
         assert terminal("list", *arguments, **more)[0] == 0
         text = capsys.readouterr().out

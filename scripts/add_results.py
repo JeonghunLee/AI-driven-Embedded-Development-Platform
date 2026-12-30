@@ -864,14 +864,18 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 
-BOXES = {"Why this test": "question", "What the values mean": "note", "What the picture shows": "info"}  # GitHub does not know boxes
+BOXES = {  # GitHub does not know boxes: the title in the text, the kind of the box, and its title there
+    "Why this test": ("question", "Test: why it is important"),
+    "What the values mean": ("note", "Values: what they mean"),
+    "What the picture shows": ("info", "Picture: what it shows"),
+}
 
 
 def make_boxes(text: str) -> str:
     """Make a box of each explanation in a result page. It is closed: a click on its title opens it."""
-    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '??? abstract "Terms"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
-    for title, kind in BOXES.items():
-        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'??? {kind} "{title}"\n    {found[1]}', text, flags=re.MULTILINE)
+    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '??? abstract "Terms: the words on this page"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
+    for title, (kind, shown) in BOXES.items():
+        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'??? {kind} "{shown}"\n    {found[1]}', text, flags=re.MULTILINE)
     return text
 
 
@@ -1255,13 +1259,13 @@ def patch_steps(patch: dict) -> tuple[str, str]:
 
 
 def merge_link(patch: dict) -> tuple[str, str]:
-    """Return what to do with a verified patch, and its page on GitHub: it shows the change, and opens a pull request into the branch with the bug."""
+    """Return what to do with a verified patch, or its pull request after the merge, and the page on GitHub: it shows the change, and opens a pull request into the branch with the bug."""
     number, branch, base, address = patch.get("commit", "").rstrip("+"), patch.get("verified_branch", ""), patch.get("failed_branch", ""), patch.get("repository", "")
-    if patch["state"] != "verified" or patch.get("merge") or not re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", address):
+    if patch["state"] != "verified" or not re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", address):
         return "", ""
     if pull := patch.get("pull_request"):
         return f"pull request #{pull['number']}", f"{address}/pull/{pull['number']}"
-    if not number or number in patch.get("not_pushed", [number]) or not re.fullmatch(r"[\w./-]+", branch):
+    if patch.get("merge") or not number or number in patch.get("not_pushed", [number]) or not re.fullmatch(r"[\w./-]+", branch):
         return "", ""
     return "merge or pull request", f"{address}/compare/{f'{base}...' if re.fullmatch(r'[a-zA-Z0-9_./-]+', base) and base != branch else ''}{branch}?expand=1"
 
@@ -1399,13 +1403,14 @@ def add_patch_pages(pages: dict[str, str], root: Path, patches: list[tuple[str, 
 
 
 def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[str]:
-    """Return a row for each repository: how many of its patches are verified, and how many of its bugs are fixed by one."""
+    """Return a row for each repository: how many of its patches are verified, how many of these are merged, and how many of its bugs are fixed by one."""
     rows = []
     for (_, repository_link), own in sources.items():
         states, (newest, name) = [patch["state"] for patch, _ in own], own[0]
         bugs = {patch["bug_id"] for patch, _ in own}
         fixed = {patch["bug_id"] for patch, _ in own if patch["state"] == "verified"}
-        counts = [f"**{states.count('verified')} / {len(own)}**<br/>verified", f"**{len(fixed)} / {len(bugs)}**<br/>fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
+        verified = states.count("verified")
+        counts = [f"**{verified} / {len(own)}**<br/>verified", f"**{sum(bool(patch.get('merge')) for patch, _ in own)} / {verified}**<br/>merged", f"**{len(fixed)} / {len(bugs)}**<br/>fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
         rows.append(_line([f'<span class="one-line">{_text(newest["date"])}</span>', repository_link, *counts, f"{name}<br/>{_text(newest['state'])}", branch_link(newest)]))
     return rows
 
@@ -1415,8 +1420,8 @@ def patch_statistics(sources: dict[tuple[str, str], list[tuple[dict, str]]], emp
     states = [patch["state"] for own in sources.values() for patch, _ in own]
     if not states:
         return empty
-    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
+    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + f", {sum(bool(patch.get('merge')) for own in sources.values() for patch, _ in own)} merged."
+    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Merged | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
 
 
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -1448,7 +1453,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         tests, logs = patch["tests"], patch_logs(patch, runs)
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
         text, address = merge_link(patch)
-        merge = f"merged into {_text(patch['merge'])}" if patch.get("merge") else f"[{text}]({address})" if address else ""
+        merge = ", ".join([f"merged into {_text(patch['merge'])}"] * bool(patch.get("merge")) + [f"[{text}]({address})"] * bool(address))
         steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + (f" → Merge: {merge}" if merge else "") + f", [JSON]({page.removesuffix('.md')}.json)"
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"

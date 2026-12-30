@@ -96,7 +96,7 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 | **3. Run the test** | VS Code Task `CLI: Run CT` with `hil`, or `lnxdev-cli run CT-DIGILENT-005 -m hil` |
 | **4. Switch it off** | The same task again |
 
-??? info "What does it change?"
+??? info "Changes: what an instrument does to the board"
     The line `allow_outputs = true` in `[equipment.<name>]` of `~/workspace/mcp/configs/test_equipments.<name>.toml`. It counts from the next test on, without a restart. You can also write it yourself.
 
     An AI agent changes this only after your yes, and sets it back after the test.

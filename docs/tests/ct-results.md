@@ -6,7 +6,7 @@
     Continuous Testing (**CT**) with Pytest: tests of a **board** (`BOARD_ID`) and its instruments, one test or a group, once or repeatedly. The checks of a design (`DV_ID`) are not here, but in the [Hardware Results](hardware-results.md).
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pipeline Results](pipeline-results.md)
 
-??? question "Why is there no DV_ID here?"
+??? question "DV_ID: why it is not here"
     | | `CT_ID` | `DV_ID` |
     |---|---|---|
     | **Tests** | A **board** with its firmware | A **design**: its circuit diagram, layout, or FPGA logic |
@@ -33,7 +33,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     The same tests, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     Select the **number** to open the issue with the request and the answer, the **CT_ID** to see the result, or the **PIPELINE_ID** to see the whole pipeline.
@@ -53,7 +53,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     Started on the server itself, and published with the option [`--publish`](../specification/cli-commands.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [CT Request](../tools/github-issue-driven-workflow.md#five-forms), are published by themselves.
 
     **Statistics** tells how often each test has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
@@ -65,21 +65,21 @@
 
 <!-- continuous-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The statistics of the local jobs: one row for each test on each board, mode, and server, also when a pipeline has run it. Look at **Result**. The ID leads to the newest result, and the other tables have the logs.
 
 ### Recent Tests
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30 jobs, the newest first.
 
 ## Explanations
 
 <br/>
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Term | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
@@ -92,7 +92,7 @@
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What this test has written, and its result for programs, both of the newest job. `9 Logs` leads to the table with the log of each test |
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
@@ -100,14 +100,14 @@
     | **[GitHub Test Statistics](#github-test-statistics)**, **[Test Statistics](#test-statistics)** | How often each test has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Tests](#recent-tests)** | The latest 30 jobs |
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 
     <!-- server-list -->
 
-??? question "Why is this important"
+??? question "Importance: why you need this"
     | Reason | Example |
     |---|---|
     | **`passed` with `mock` says nothing about the board** | It only proves that the test itself works |

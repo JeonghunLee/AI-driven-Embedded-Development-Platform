@@ -369,13 +369,33 @@ A regression is an old function that a new change has broken. There is **no spec
     | **Then you see** | `merged into <branch>`, or why not |
     | In a terminal | `lnxdev-cli patch merge` |
 
-**You choose a verified patch. The server merges and tests it for you.** It uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
+There are three ways to merge a verified patch:
+
+| Way | How | Test of the joined source |
+|---|---|---|
+| **Server** | Task `Target Patch: Merge`, `lnxdev-cli patch merge`, or label `patch:merge` | CI, CD, and CT run before the merge. This is the recommended way |
+| **VS Code** | Merge by hand in Source Control | After the merge, before the push, when you start `Target Patch: Merge` |
+| **Pull request on GitHub** | Use the link in Patch Results | After the merge, the same way |
+
+??? tip "VS Code Source Control: merge a patch by hand"
+    1. In VS Code Remote, open the project folder `~/workspace/target_projects/<PROJECT>`.
+    2. Switch to the branch with the bug by clicking the branch name at the bottom left.
+    3. Press `F1`, choose **Git: Merge Branch...**, then choose `fix/pt-uart-001`.
+    4. If there is a conflict, choose **Resolve in Merge Editor**, then **Complete Merge**, and commit.
+    5. Run the Task **Target Patch: Merge**. It says `PT-UART-001 was merged with Git.` and asks `Test PT-UART-001? [y/n]`.
+    6. After a passed test, push with **Sync Changes**.
+
+!!! warning "Merge by hand: nothing has tested the joined source yet"
+    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch.
+
+**You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
 
 ```mermaid
 flowchart LR
     F["fix/pt-uart-001 <br/> patch verified"] --> G["REGRESSION <br/> optional: whole pipeline <br/> of the board"] --> D{"YOU choose"}
     D -->|merge| S["Server branch <br/> merge/pt-uart-001"] --> C["CI <br/> build the joined source"] --> B["CD <br/> onto the board"] --> T["CT <br/> the tests of the bug"]
     T -->|passed| M["merged into <br/> the branch with the bug"]
+    D -->|"by hand: VS Code <br/> or pull request"| H["merged with Git"] --> C2["CI, CD, CT <br/> after your y"] --> M
     C & B & T -.->|failed| F
     S -.->|conflict| F
 
@@ -384,7 +404,7 @@ flowchart LR
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class F entry
-    class G,S,C,B,T build
+    class G,S,C,B,T,H,C2 build
     class D focus
     class M result
 ```
@@ -399,6 +419,7 @@ flowchart LR
     | **CD** | Server | Bring this build onto the board, with its `CD_ID`. Without a board there is no CD |
     | **CT** | Server | The tests that have found the bug, as often as they ran before |
     | **Merged** | Server | Only a passing test is pushed into the branch with the bug |
+    | **Merged with Git** | You | Merge in VS Code Source Control or through a GitHub pull request; testing starts after your `y` |
 
 Choose a project by its number, then answer `y` or `n` for each patch that can be merged:
 
@@ -408,13 +429,13 @@ lnxdev-cli patch merge BD-ESP32                 # the project of this board, or 
 lnxdev-cli patch merge PT-UART-001              # only this one
 ```
 
-In VS Code, run **Target Patch: Merge**. In a GitHub issue, after the server asks about the merge in a comment, the owner can add `patch:merge`. This label works only for patches verified since version 0.36.0.
+In a GitHub issue, after the server asks about the merge in a comment, the owner can add `patch:merge`. This label works only for patches verified since version 0.36.0.
 
 The server refuses local commits that GitHub does not have, uncommitted changes, and Yocto patches. It never force pushes. If there is a conflict or the test fails, the branch with the bug stays as it was, and the patch stays verified. With `push = false` in `[patches]`, the merge stays on the server.
 
 [Patch Results](../tests/patch-results.md) then says **merged into `<branch>`**. The issue gets the label `patch:merged`.
 
-An AI agent never merges a patch. It never runs `lnxdev-cli patch merge` or adds `patch:merge`. You can also use the **merge or pull request** link in Patch Results, or merge with Git by hand.
+An AI agent never merges a patch. The server merges it after you choose **Target Patch: Merge**, or after you add `patch:merge` in GitHub. You can also merge by hand in VS Code Source Control or with the **merge or pull request** link in Patch Results.
 
 | Question | Answer |
 |---|---|

@@ -242,6 +242,10 @@ def pictures_and_examples() -> list[str]:
         for entry in re.finditer(r'^( *)!!! (?:info|note|tip|question|example)\b(?!.*How to read the picture).*\n((?:\1 {4}.*\n|[ \t]*\n)*)', page, re.MULTILINE):
             if (lines := sum(bool(line.strip()) for line in entry[2].split("\n"))) > BOX_LINES:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: this box has {lines} lines: close it with ???")
+        found += [
+            f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the title of a closed box is '<short title>: <short description>'"
+            for entry in re.finditer(r'^ *\?\?\?\+? \w+(?: "(?:[^":]|:(?! ))*")? *$', page, re.MULTILINE)
+        ]
         found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: a table directly below the heading: write a sentence between them" for entry in re.finditer(r"^#{2,6} .*\n\s*\|", page, re.MULTILINE)]
         headings = re.findall(r"^#{2,3} ", re.sub(r"^( *)(`{3,}).*?^\1\2`*$", "", page, flags=re.DOTALL | re.MULTILINE), re.MULTILINE)
         entries, topics = len(headings), headings.count("## ")
