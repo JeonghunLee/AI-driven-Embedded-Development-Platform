@@ -80,6 +80,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Build: BD-Sim_1` | Builds `hello.elf` for the virtual board | `lnxdev-cli use hello make -C ~/workspace/target_projects/hello` | - |
 | `Build: BD-Sim_ESP32` | Builds the ELF file for the virtual ESP32 | `lnxdev-cli run CI-ESP32-002 --no-publish` | - |
 | `Build: BD-ESP32` | Builds the ELF file for the real ESP32 | `lnxdev-cli run CI-ESP32-001 --no-publish` | - |
+| `Build: BD-ESP32_S3` | Builds the ELF file for the real ESP32-S3 | `lnxdev-cli run CI-ESP32S3-001 --no-publish` | - |
 | `Target Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
 | `Target Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Target Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |

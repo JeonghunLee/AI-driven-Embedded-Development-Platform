@@ -61,6 +61,23 @@
                 { "text": "monitor reset halt" },
                 { "text": "maintenance flush register-cache" }
             ]
+        },
+        {
+            // The real ESP32-S3, through its own JTAG at the USB connector. Write the same build first, with CD-ESP32S3-001.
+            "name": "Board: BD-ESP32_S3",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/target_projects/esp32-test-firmware/build-s3/esp32_test.elf",
+            "cwd": "${workspaceFolder}/target_projects/esp32-test-firmware",
+            "preLaunchTask": "Build: BD-ESP32_S3",
+            "MIMode": "gdb",
+            "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32s3-elf-gdb",
+            "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-ESP32_S3",
+            "setupCommands": [{ "text": "set remotetimeout 20" }],
+            "postRemoteConnectCommands": [
+                { "text": "monitor reset halt" },
+                { "text": "maintenance flush register-cache" }
+            ]
         }
     ]
 }

@@ -121,6 +121,7 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 | **`Board: BD-Sim_1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
 | **`Board: BD-Sim_ESP32`** | Builds the test firmware and starts it on the virtual ESP32 | None |
 | **`Board: BD-ESP32`** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
+| **`Board: BD-ESP32_S3`** | The same for the real ESP32-S3. **Not tried yet** | ESP32-S3 with its own JTAG |
 
 They are in `~/workspace/.vscode/launch.json`. An update of the server replaces this file until you change it yourself.
 
