@@ -71,7 +71,8 @@
     | **CI, CD, CT** | Build the software, put it on the board, and test it |
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
-    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Statistics:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
+    | **Result (Pipeline Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 

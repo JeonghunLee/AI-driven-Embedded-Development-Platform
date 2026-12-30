@@ -71,7 +71,8 @@
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `target_boards.toml`. They count for every design in the board |
-    | **Result** | `passed` if all checks have passed when they ran last, and how many of all runs have passed: `passed, 8 / 9` means that its tests have run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
+    | **Result (Check Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |

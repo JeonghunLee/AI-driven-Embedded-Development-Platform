@@ -82,7 +82,8 @@
     | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran the test as one of its steps. `-` means that the test ran alone |
     | **BOARD_ID** | The board that was tested. |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
-    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Statistics:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
+    | **Result (Test Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What this test has written, and its result for programs, both of the newest job. `9 Logs` leads to the table with the log of each test |
 

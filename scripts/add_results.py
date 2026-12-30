@@ -122,15 +122,17 @@ def design_link(hw_id: str, folder: str = "") -> str:
 
 
 def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
-    """Link a board to its connections and settings, on the page of its server."""
+    """Link a board to its connections and settings, on the page of its server. Several boards are below each other."""
     board, server = data.get("target_board", data["board"]), known.get(data["server"])
     if board in ("none", "imitated (mock)", "NoBoard", NOT_BUILT) or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
         names = [test["hw_ids"] for name, test in data.get("tests", {}).items() if name.startswith("DV-") and test.get("hw_ids")]
         if links := {design_link(hw_id, folder) for hw_ids in names for hw_id in hw_ids} - {""}:
-            return ", ".join(sorted(links))
+            return "<br/>".join(sorted(links))
         if any(HW_ID.fullmatch(hw_id) for hw_ids in names for hw_id in hw_ids):
             return NOT_BUILT
-    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "", "NoBoard", NOT_BUILT) and "[" not in board else board
+    if not server or board in ("none", "-", "", "imitated (mock)", "NoBoard", NOT_BUILT) or "[" in board:
+        return board
+    return "<br/>".join(f"[{name}]({folder}{server}/server.md#setup-target-board)" for name in board.split(", "))
 
 
 def pipeline_link(name: str) -> str:
@@ -314,28 +316,28 @@ def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
     return files_cell(f"[{len(files)} Logs]({job}.md#{place})" if files else "-", f"[JSON]({job}.json)")
 
 
-def plain(cell: str) -> str:
-    """Return the text of a cell without its links."""
-    return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+def result_count(passed: int, runs: int) -> str:
+    """Return the column Result of one job: passed or failed, and the passed runs of all runs. One run that has failed is enough for "failed"."""
+    return f"**{'passed' if passed == runs else 'failed'}**<br/>{passed} / {runs}"
 
 
-def result_count(passed: int, runs: int, latest: str = "") -> str:
-    """Return the column Result: passed or failed, and the passed runs of all runs. For one job, one run that has failed is enough for "failed"; statistics give the latest result."""
-    return f"**{latest or ('passed' if passed == runs else 'failed')}**<br/>{passed} / {runs}"
+def result_and_count(passed: int, runs: int, latest: str) -> str:
+    """Return the column Result of statistics: the result of the newest job, and below it the passed runs of all runs."""
+    return f"**{latest}**<br/>{passed} / {runs} passed"
 
 
-def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
-    """Return a table Statistics: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
+def statistics_table(columns: str, count: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
+    """Return a table Statistics: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. The board, the ID, and the DB Branch are links.
 
     A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs have passed, how many there were, and the latest result.
     """
     if not rows:
         return "There are no results yet."
     lines = [
-        f"| {date_of(data)} | {plain(board)} | **{name}** | {mode} | {result_count(good, runs, latest)} | {branch_link(data)} |"
+        f"| {date_of(data)} | {board} | **{name}** | {mode} | {result_and_count(good, runs, latest)} | {branch_link(data)} |"
         for data, board, name, mode, good, runs, latest in newest_first(rows, lambda row: row[0])
     ]
-    return _table(f"| Date | BOARD_ID | {columns} | Mode | Result | DB Branch |", lines)
+    return _table(f"| Date | BOARD_ID | {columns} | Mode | Result<br/>({count}) | DB Branch |", lines)
 
 
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
@@ -360,7 +362,7 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         (data, board, f"[{re.sub(r'[|<>`]', ' ', name)}]({address})", mode, good, runs, "passed" if passed else "failed")
         for (name, mode, board, _), (data, passed, address, good, runs) in sorted(found.items(), key=lambda entry: entry[0])
     ]
-    return statistics_table("CT_ID" if kind == "test" else "PIPELINE_ID", rows)
+    return statistics_table(*(("CT_ID", "Test Count") if kind == "test" else ("PIPELINE_ID", "Pipeline Count")), rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -462,7 +464,7 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
         (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, good, runs, latest)
         for (_, name, board, mode, _), (data, latest, good, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
-    return statistics_table("CI_ID or CD_ID", rows)
+    return statistics_table("CI_ID or CD_ID", "CI/CD Count", rows)
 
 
 def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -560,11 +562,11 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
     if not state:
         return "There are no results yet."
     rows = [
-        f"| {date_of(newest[key])} | {plain(places[key])} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
-        f"| {result_count(passes[key], counts[key], 'passed' if all(all(tests.values()) for tests in kinds.values()) else 'failed')} | {branch_link(newest[key])} |"
+        f"| {date_of(newest[key])} | {places[key]} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
+        f"| {result_and_count(passes[key], counts[key], 'passed' if all(all(tests.values()) for tests in kinds.values()) else 'failed')} | {branch_link(newest[key])} |"
         for key, kinds in newest_first(sorted(state.items(), key=lambda entry: entry[0]), lambda entry: newest[entry[0]])
     ]
-    return _table(f"| Date | BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Result | DB Branch |", rows)
+    return _table(f"| Date | BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Result<br/>(Check Count) | DB Branch |", rows)
 
 
 def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
