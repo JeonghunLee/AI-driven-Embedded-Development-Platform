@@ -10,13 +10,13 @@
     | State | What it means | Who sets it | Next step |
     |---|---|---|---|
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
-    | **2. approved** | The change is allowed: it is applied, committed, and tested | **Only you**, with `lnxdev-cli patch approve` | The test of the bug runs again |
-    | **3. verified** | The test of the bug passes now, at least as often as it ran before | AI agent, only with a job that has passed | Finished |
+    | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**, with `lnxdev-cli patch approve` | The test of the bug runs again |
+    | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | AI agent, only with a job that has passed | Finished |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
 
     With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
 
-    **Is an approved patch in Git already?** Not by the approval itself: `apply_patch` does it afterwards, as [`commit` and `push`](../code-modification/patch-management.md) of `[patches]` say. Both are off by default; then the commit and the push are made separately. **With the patch** in the column **Repository, Branch, Commit** has the link to the commit; *not pushed yet* means that GitHub does not have it.
+    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. **With the patch** in the column **Repository, Branch, Commit** has the link to the commit; *not pushed yet* means that GitHub does not have it.
 
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |
@@ -34,7 +34,7 @@
     |---|---|
     | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
     | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
-    | **BUG_ID** | The bug that the patch corrects |
+    | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **Patch Information** | Three [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
@@ -45,7 +45,7 @@
 
 <br/>
 
-All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it.
+All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it; the **BUG_ID** leads to the log of the bug too.
 
 | Log | What it has |
 |---|---|

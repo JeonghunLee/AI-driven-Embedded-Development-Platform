@@ -39,7 +39,7 @@ flowchart LR
 | State of a patch | Meaning |
 |---|---|
 | **proposed** | Waits for your approval |
-| **approved** | May be applied. The history of the patch says when and on which branch this was done |
+| **approved** | The step of the **commit**, and of the **push** if `push = true`: `apply_patch` may change the source now. The history of the patch says when and on which branch this was done |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
@@ -66,7 +66,7 @@ They are in `~/workspace/mcp/configs/server.toml` and apply to the **source of t
 approval = "ask"
 apply = "source"
 branch = true
-commit = false
+commit = true
 push = false
 ```
 
@@ -89,8 +89,9 @@ push = false
 | | `"yocto"` | The patch file is added next to a recipe, and its name into the recipe. The source stays as it is |
 | **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
 | | `false` | The branch that is checked out is used |
-| **`commit`** | **`false`** (default), `true` | Commit the change |
-| **`push`** | **`false`** (default), `true` | Push the branch to `origin`. Needs `commit = true` |
+| **`commit`** | **`true`** (default) | An approved patch is committed when it is applied |
+| | `false` | You commit it yourself |
+| **`push`** | **`false`** (default), `true` | Option: also push the branch to `origin`, so that [Patch Results](../tests/patch-results.md) has a link to the commit. Needs `commit = true` |
 
 ### Yocto
 

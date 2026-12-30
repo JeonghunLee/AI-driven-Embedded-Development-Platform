@@ -1234,7 +1234,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()}
         steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix"))
         branch = patch.get("db_branch", "-")
-        name, bug, state = f"**[{patch['patch_id']}]({page})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
+        name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**"
         run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
         files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]) if run else "-"
         place = [_text(patch["mode"]), branch_link(patch), files]
