@@ -47,21 +47,21 @@ flowchart LR
 | **7. Correct** | Propose, approve, apply, and run the same tests again | `PATCH_ID` | [Patch Management](code-modification/patch-management.md), [Verify a Patch](code-modification/patch-management.md#verify-a-patch) |
 | **8. Look at the results** | Every job is kept | `RUN_ID` | [Execution Results](tests/index.md) |
 
-!!! example "Try it without a board"
+!!! example "Virtual ESP32: try it without a board"
     The virtual ESP32 does all steps: `run_pipeline("PL-Sim_ESP32-CI-CD-CT-UART-Full-001")`. The same way with a real ESP32, and a real mistake in its firmware, is in [A Bug on a Real Board](pipeline/overview.md#example-a-bug-on-a-real-board).
 
 ## Who Starts It
 
 <br/>
 
+!!! note "Hardware design: it has its own way"
+    A circuit, a PCB, or the logic of an FPGA has no CD and no board yet. It is checked with `DV-*` tests, see [Hardware Verification](hardware/overview.md).
+
 | Start | When | Page |
 |---|---|---|
 | **You, in a terminal** | You know what to run | [CLI Commands](specification/cli-commands.md) |
 | **An AI agent** | You describe the goal, and the agent chooses the steps | [MCP Overview](tools/overview.md) |
 | A GitHub issue | You are not at the server, or somebody else asks | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
-
-!!! note "A hardware design has its own way"
-    A circuit, a PCB, or the logic of an FPGA has no CD and no board yet. It is checked with `DV-*` tests, see [Hardware Verification](hardware/overview.md).
 
 !!! success "Next"
     Learn the names of all these steps in [ID Structure](id-structure.md).

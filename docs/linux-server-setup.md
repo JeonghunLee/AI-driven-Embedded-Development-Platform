@@ -27,7 +27,7 @@ flowchart LR
     | **STDIO** | The agent talks to the MCP server through its input and output, so no port is open |
     | **SSH** | The only way of an agent to the server, also if both are on the same PC |
 
-!!! info "What comes after this page"
+!!! info "Setup steps: what comes after this page"
     | Order | Page | Needed |
     |---|---|---|
     | 1 | **Linux Server Setup**: the server, its workspace, and the login with a key | Always |
@@ -43,7 +43,7 @@ flowchart LR
 !!! danger "Host Tasks: in VS Code Host (your PC)"
     The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in **VS Code Host (your PC, Windows or Linux)**, then select **Terminal → Run Task**. VS Code Remote (Linux server) has [other tasks](vs-code-tasks.md), the **Remote Tasks**.
 
-??? question "What is a Host Task, and how do I start it?"
+??? question "Host Task: what it is and how to start it"
     A **VS Code Task** is a command that you select in a menu instead of typing it. A **Host Task** runs on your PC, and reaches the server through SSH.
 
     | Step | In VS Code Host (your PC) |
@@ -92,6 +92,15 @@ Run the Host Tasks in this order:
 | **2** | **`Host Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |
 | **3** | No task: [connect an agent](ai-agent-setup.md#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
+!!! info "SSH keys: two, both an option"
+    | Task | From → to | What for | Needed only if |
+    |---|---|---|---|
+    | `Host Setup-1: Copy SSH Key` | Your PC → the server | Log in to the server: the AI agent and VS Code. **Not for Git** | The server still asks for a password |
+    | `Remote Setup Option: GitHub SSH Key` | The server → GitHub | **The Git of your target project**, in `target_projects/<name>/` | The server itself pushes it to GitHub |
+
+!!! info "Server OS: the server is a Linux server"
+    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
+
 **What to type as the server:**
 
 | Your server | Type |
@@ -99,15 +108,6 @@ Run the Host Tasks in this order:
 | A Linux computer | `user@IP`, with the account and the IP address of the **server** |
 | WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
 | Has a name in `~/.ssh/config` | The name, such as [`dev-server`](#the-name-dev-server) |
-
-!!! info "Two SSH keys, both an option"
-    | Task | From → to | What for | Needed only if |
-    |---|---|---|---|
-    | `Host Setup-1: Copy SSH Key` | Your PC → the server | Log in to the server: the AI agent and VS Code. **Not for Git** | The server still asks for a password |
-    | `Remote Setup Option: GitHub SSH Key` | The server → GitHub | **The Git of your target project**, in `target_projects/<name>/` | The server itself pushes it to GitHub |
-
-!!! info "The server is a Linux server"
-    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
 
 #### Setup Options
 
@@ -164,7 +164,7 @@ The AI agent and VS Code then log in with a key, without a password. They need t
 
 It must run on the server before the installation.
 
-!!! warning "The server needs an SSH server"
+!!! warning "SSH server: the server needs an SSH server"
     `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:
 
     ```text
@@ -205,18 +205,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | `error` for a board or an instrument | The cable or a program is missing; the `reason` is in the line below | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](ai-agent-setup.md#connect-an-agent) again, and start a new conversation |
 
-**What needs what:** a new installation has only the virtual board `BD-Sim_1`.
-
-| You want to use | Also needed |
-|---|---|
-| `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | Only the tools of the [Virtual Board](tools/virtual-board.md). Tests with `mock` need nothing |
-| A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
-| Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
-| An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
-| **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
-| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
-
-!!! tip "More checks"
+!!! tip "Installation: more checks"
     The folders, the settings, and what to ask the agent are in [Environment Verification](environment-verification.md).
 
 !!! info "Blog, in Korean: Services with systemd"
@@ -228,13 +217,24 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 
     All posts: [Linux-init/systemd](https://ahyuo79.blogspot.com/search/label/Linux-init%2Fsystemd)
 
+**What needs what:** a new installation has only the virtual board `BD-Sim_1`.
+
+| You want to use | Also needed |
+|---|---|
+| `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | Only the tools of the [Virtual Board](tools/virtual-board.md). Tests with `mock` need nothing |
+| A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
+| Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
+| An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
+| **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
+| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
+
 ## Install from the Repository
 
 <br/>
 
 The same installation in a terminal, without VS Code. You clone this repository to your PC, and it installs the server from there. The server gets the programs and the [workspace](environment-verification.md), but no source.
 
-!!! warning "Requirements"
+!!! warning "Installation: what the server needs"
     | Computer | Needs |
     |---|---|
     | Your PC | Python 3.11 or later, Git, and SSH |
@@ -265,15 +265,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
 4. Describe your boards on the server in `~/workspace/mcp/configs/target_boards.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/all-servers.md#saved-settings).
 
-| The script | On the server |
-|---|---|
-| Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
-| Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
-| Creates `target_boards.toml` and `server.toml` | Only if there is no `target_boards.toml`; `~/.config/lnxdev-mcp/target_boards.toml` is a link to it. If you have deleted the workspace, both are made again |
-| **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
-
-??? note "Settings from before 0.26.0"
+??? note "Old settings: settings from before 0.26.0"
     An update gives the files in `mcp/configs/` their new names by itself, and keeps your values:
 
     | Before | Since 0.26.0 |
@@ -283,8 +275,16 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
     The old `devices.toml` stays as `devices.toml.before-v0.26`. If both the old and the new file have boards, the update stops, and names both: put your boards into the new file, and start it again.
 
-!!! tip "Update"
+!!! tip "Update: run the same command again"
     Run the same command again. It installs your last commit, keeps your settings and every file that you have changed, and restarts the Main MCP. Boards in use stay with the processes that use them.
+
+| The script | On the server |
+|---|---|
+| Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
+| Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
+| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
+| Creates `target_boards.toml` and `server.toml` | Only if there is no `target_boards.toml`; `~/.config/lnxdev-mcp/target_boards.toml` is a link to it. If you have deleted the workspace, both are made again |
+| **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
 ### Install Again
 
@@ -296,6 +296,9 @@ To begin with a new workspace, **rename the old one instead of deleting it**. It
 mv ~/workspace ~/workspace_before   # on the server, while no test is running; take a name that does not exist yet
 ```
 
+!!! warning "VS Code Remote: reload VS Code Remote (Linux server)"
+    A window that was open before still looks at the old folder: its files are those of `~/workspace_before`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
+
 **Always keep one old workspace** to compare with, and delete only an older one. Then, in this order:
 
 | Step | What | Check |
@@ -306,8 +309,11 @@ mv ~/workspace ~/workspace_before   # on the server, while no test is running; t
 | 4 | [Docker](toolchains.md#build-in-docker): the images are still there, or come with the first build. Only `lnxdev-cli install host-tools` again, for the new folder | `lnxdev-cli docker` |
 | 5 | Tests, first one that builds: `PL-ESP32-CI-CD-CT-MULTI-Full-001` before `PL-ESP32-CT-ESP32-Crash-001` and `PL-ESP32-CT-MULTI-Profile-001`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
 
-!!! warning "Reload VS Code Remote (Linux server)"
-    A window that was open before still looks at the old folder: its files are those of `~/workspace_before`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
+!!! warning "server.toml: do not copy it without reading it"
+    It can switch on two things at once: `[issues]` with `hil = true` lets GitHub issues use your **real boards**, and `[db_branch]` **publishes results**. Look at both before you copy them.
+
+!!! note "Server development: to develop the server"
+    `bash scripts/setup.sh` creates a `.venv` in this repository on Linux or WSL and runs the tests. On Windows, `scripts/setup.ps1` creates it without the tests. The installed server does not need it.
 
 Take from the old one what you need:
 
@@ -323,12 +329,6 @@ Take from the old one what you need:
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `target_boards.toml` and `test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
 | `result/`, and your sources in `target_projects/` | Empty, and the examples `hello` and `esp32` | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
-
-!!! warning "Do not copy server.toml without reading it"
-    It can switch on two things at once: `[issues]` with `hil = true` lets GitHub issues use your **real boards**, and `[db_branch]` **publishes results**. Look at both before you copy them.
-
-!!! note "To develop the server"
-    `bash scripts/setup.sh` creates a `.venv` in this repository on Linux or WSL and runs the tests. On Windows, `scripts/setup.ps1` creates it without the tests. The installed server does not need it.
 
 !!! success "Next"
     [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).

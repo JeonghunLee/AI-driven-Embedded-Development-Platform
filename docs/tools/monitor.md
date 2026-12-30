@@ -49,7 +49,7 @@ flowchart LR
 
 <br/>
 
-!!! info "It is a Sub MCP"
+!!! info "Monitor MCP: is a Sub MCP"
     | | Monitor MCP | Other Sub MCPs |
     |---|---|---|
     | **Started by** | The Main MCP, together with itself | The Main MCP, with their first job |
@@ -76,12 +76,7 @@ In `~/workspace/mcp/configs/server.toml`. A missing line uses the default, and a
 | `shortest_stalled_seconds` | `60` | 10 to 86400 | A run is never called `stalled` before |
 <!-- --8<-- [end:monitor-settings] -->
 
-```toml
-[monitor]
-stalled_seconds = 600   # for short tests: tell me after 10 minutes, not 30
-```
-
-!!! info "What happens to the programs of a dead Sub MCP"
+!!! info "Dead Sub MCP: what happens to its programs"
     | Program | What the Main MCP does |
     |---|---|
     | **Builds, simulations, and profilers** that it has started | Ends them, also what they have started themselves. Nothing keeps a device or writes into a folder any more |
@@ -90,6 +85,11 @@ stalled_seconds = 600   # for short tests: tell me after 10 minutes, not 30
     | The lock | Stays with the agent that has it |
 
     The same is true if the **Main MCP** itself ends: a job that it can have started is not done twice. Look at the state of the board, and start the job again yourself.
+
+```toml
+[monitor]
+stalled_seconds = 600   # for short tests: tell me after 10 minutes, not 30
+```
 
 ??? example "Screen: a serial port was missing for 10 seconds"
     A part of `lnxdev-cli status`, after the port is back. It was tried with a pretended port, not with a real cable:

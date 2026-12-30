@@ -26,7 +26,7 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
 ```
 
-!!! info "What the picture shows"
+!!! info "Workflow diagram: what the picture shows"
     | Step | Who does it |
     |---|---|
     | 1. Find the issue | `lnxdev-mcp-issues` on the server asks GitHub every 10 minutes. No AI agent and no SSH is needed |
@@ -35,7 +35,7 @@ flowchart LR
     | **4. Show status and result** | The **Main MCP**: `get_job_status` and `get_job_results` show this job to every agent |
     | 5. Answer | The Main MCP keeps the answer until GitHub has it: a comment and a label. Failures are summarized by the local LLM |
 
-!!! info "GitHub only makes the request"
+!!! info "GitHub issue: only makes the request"
     The **Main MCP** knows the real state. The labels in the issue only show it:
 
     | What happens | Main MCP | GitHub |
@@ -57,7 +57,7 @@ flowchart LR
     | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32-CI-CD-CT-MULTI-Debug-001`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
-??? question "Why is this important"
+??? question "Workflow importance: why it matters"
     | Reason | Example |
     |---|---|
     | **One run proves little** | A test that fails once in 100 runs passes almost always |
@@ -68,17 +68,7 @@ flowchart LR
 
 <br/>
 
-The five forms ask for different [IDs](../id-structure.md#all-ids), and each one has only its own choices. **PL** means pipeline, **HW** hardware design, and **PT** patch, see [all letters](../specification/github-issue-forms.md#fields):
-
-| Form | You choose | Example | The answer has |
-|---|---|---|---|
-| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD**: the kept build, and which build is on the board |
-| **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **PL Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
-| **HW Request** | One **BOARD_ID** with one of its designs, an **HW_ID**. All `DV_ID`s of this design run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
-| **PT Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
-
-!!! note "Which CI_ID and CD_ID does a pipeline have?"
+!!! note "Pipeline IDs: which `CI_ID` and `CD_ID` a pipeline has"
     The table in the form lists the `CI_ID`, `CD_ID`, `CT_ID`, and `DV_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no part CI / CD.
 
 !!! info "HW Request: files, not boards"
@@ -93,8 +83,24 @@ The five forms ask for different [IDs](../id-structure.md#all-ids), and each one
     | 2. Run | **The same pipeline** that has found the bug, if it is in `pipelines`, or only its tests. The mode is the same, and without another choice also the number of runs |
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
-!!! danger "A PT Request approves and applies nothing"
+!!! danger "PT Request: approves and applies nothing"
     Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-management.md#verify-a-patch).
+
+The five forms ask for different [IDs](../id-structure.md#all-ids), and each one has only its own choices. **PL** means pipeline, **HW** hardware design, and **PT** patch, see [all letters](../specification/github-issue-forms.md#fields):
+
+| Form | You choose | Example | The answer has |
+|---|---|---|---|
+| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD**: the kept build, and which build is on the board |
+| **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
+| **PL Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
+| **HW Request** | One **BOARD_ID** with one of its designs, an **HW_ID**. All `DV_ID`s of this design run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
+| **PT Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
+
+!!! info "Pipeline IDs: which `CI_ID` and `CD_ID` belong together"
+    Each CD_ID uses the build of one CI_ID, see the table in [CD](../pipeline/ci-cd-ct.md#continuous-deployment-cd). Another combination is refused, and the answer names the right one.
+
+!!! warning "CI source: builds the version on the server"
+    A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 
@@ -104,15 +110,26 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 | Only a **CD_ID** | Brings the newest kept build onto the board, or an older one with its **commit**, for example to go back |
 | **Both** | Builds first, then brings this new build onto the board. After a failed build, the board stays as it is |
 
-!!! info "Which CI_ID and CD_ID belong together"
-    Each CD_ID uses the build of one CI_ID, see the table in [CD](../pipeline/ci-cd-ct.md#continuous-deployment-cd). Another combination is refused, and the answer names the right one.
-
-!!! warning "CI builds the source as it is on the server"
-    A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
-
 ## What Happens
 
 <br/>
+
+!!! danger "Workflow labels: start programs on your server"
+    Tests in `mock` mode, and every PIPELINE_ID, CI_ID, and CD_ID listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
+    Never add `test:start` to an issue template: then anyone could start the tests.
+
+!!! tip "Test request: ask for a test or pipeline"
+    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:start`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title, and what to run, how often, and on which server into the labels. These labels start nothing. The server decides by the labels, [not by the text](#why-labels). After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
+
+!!! info "Result analysis: who analyzes the result"
+    | Step | Who | Starts by itself |
+    |---|---|---|
+    | Run, count, write the comment and the label | The program `lnxdev-mcp-issues`, without AI | Yes |
+    | If a run has failed: group the failures into a short summary in the full report on the server | The [Local LLM](local-llm.md) | Yes, if it is [set up](local-llm.md) |
+    | Find the cause, and propose a fix | An AI agent. It reads the report and the logs of the failed runs through SSH | No, you ask it, for example *"Analyze the issues with test:failed"* |
+
+!!! warning "Issue details: can be internal"
+    By default, comments contain only counts. `publish_details = true` also posts error lines and the summary. It hides the home directory, account name, IP and MAC addresses, but not other internal details.
 
 | Behavior | Detail |
 |---|---|
@@ -137,23 +154,6 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
     | **Request Latency** | Here the request has waited 16 minutes, because other jobs used the board |
     | **PIPELINE Summary** | Result, date, and total time. **Result page** leads to the site, with all logs |
     | Below it | The CT_IDs, the steps, and the pictures |
-
-!!! danger "Labels start programs on your server"
-    Tests in `mock` mode, and every PIPELINE_ID, CI_ID, and CD_ID listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
-    Never add `test:start` to an issue template: then anyone could start the tests.
-
-!!! tip "Ask for a test or a pipeline"
-    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:start`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title, and what to run, how often, and on which server into the labels. These labels start nothing. The server decides by the labels, [not by the text](#why-labels). After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
-
-!!! info "Who analyzes the result"
-    | Step | Who | Starts by itself |
-    |---|---|---|
-    | Run, count, write the comment and the label | The program `lnxdev-mcp-issues`, without AI | Yes |
-    | If a run has failed: group the failures into a short summary in the full report on the server | The [Local LLM](local-llm.md) | Yes, if it is [set up](local-llm.md) |
-    | Find the cause, and propose a fix | An AI agent. It reads the report and the logs of the failed runs through SSH | No, you ask it, for example *"Analyze the issues with test:failed"* |
-
-!!! warning "Details can be internal"
-    By default, comments contain only counts. `publish_details = true` also posts error lines and the summary. It hides the home directory, account name, IP and MAC addresses, but not other internal details.
 
 ### Every Request Gets an Answer
 
@@ -215,7 +215,7 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 
 <br/>
 
-!!! success "You add no label yourself"
+!!! success "Issue labels: you add none yourself"
     Fill in a form. GitHub makes the labels from your answers, and the server changes them while it works. You only read the title and the comments.
 
 #### Why Labels
@@ -239,10 +239,10 @@ flowchart LR
     class RUN,STATE result
 ```
 
-!!! info "Why the server does not read the text"
+!!! info "Issue text: why the server does not read it"
     Everybody can write an issue in a public repository, but only maintainers and GitHub Actions can add a label. So the server decides by the labels. It reads the text only in a request of the owner of the repository, and takes only the choices of the form from it.
 
-!!! success "It also works without labels"
+!!! success "Issue labels: requests work without them"
     GitHub Actions can be switched off or fail, so an issue can stay without labels. The server then looks at it after 3 minutes, reads the form itself, makes the labels, and starts.
 
     | Request without labels | What happens |
@@ -252,6 +252,9 @@ flowchart LR
     | Older than 7 days, or already answered | Is not started again |
 
 #### What Runs
+
+!!! warning "Server settings: must allow a pipeline or ID"
+    A pipeline, a `CI_ID`, and a `CD_ID` must be in `pipelines` of [`[issues]`](../specification/configuration.md#issues). Otherwise the issue gets `test:error` with the reason.
 
 The name of the label is the [term](../id-structure.md) that is used everywhere else.
 
@@ -265,9 +268,6 @@ The name of the label is the [term](../id-structure.md) that is used everywhere 
 | **`HW_ID:`** | `HW_ID:HW-PCB-FILTER-001` | HW Request | All checks of this design |
 | **`BOARD_ID:`** | `BOARD_ID:BD-ESP32`, `BOARD_ID:NoBoard` | CT Request, PL Request, HW Request | The board of the test. Without it, a test runs on `NoBoard`, and a pipeline on its own board. In an HW Request it runs nothing |
 | **`PATCH_ID:`**, **`BUG_ID:`** | `PATCH_ID:PT-UART-001` | PT Request | What has found this bug, once more. Nothing is approved or applied |
-
-!!! warning "The server also has to allow it"
-    A pipeline, a `CI_ID`, and a `CD_ID` must be in `pipelines` of [`[issues]`](../specification/configuration.md#issues). Otherwise the issue gets `test:error` with the reason.
 
 #### How It Runs
 
@@ -316,15 +316,7 @@ To run a request again, add `test:start`. The earlier result label is then remov
 
 #### Which Labels to Create
 
-Only the ten fixed ones:
-
-| Labels | Who creates them |
-|---|---|
-| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error` | You, once: **your repository → Issues → Labels → New label** |
-| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | You, once |
-| All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it |
-
-??? note "Earlier names of the labels"
+??? note "Label names: earlier names were renamed"
     The labels were renamed. Old issues show the new names, because GitHub renames a label everywhere.
 
     | Before | Now |
@@ -336,6 +328,14 @@ Only the ten fixed ones:
     | `bug:`, `patch:` | `BUG_ID:`, `PATCH_ID:` |
     | `test:repeat` | `test:start` |
     | `needs-agent` | `test:failed` |
+
+Only the ten fixed ones:
+
+| Labels | Who creates them |
+|---|---|
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error` | You, once: **your repository → Issues → Labels → New label** |
+| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | You, once |
+| All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it |
 
 ## Choose the Server
 
@@ -358,19 +358,22 @@ flowchart LR
     class A,B focus
 ```
 
-| Label of the issue | Which server runs it |
-|---|---|
-| **`server:Server-JH`** | Only Server-JH. If it is off, the issue waits for it |
-| None (**Any server** in the form) | The first one that looks. Use it only for `mock`, because not every server has the board |
-
-??? question "Why is this important"
+??? question "Server choice: why it matters"
     | Reason | Example |
     |---|---|
     | **Only one server has the board** | `mode:hil` for an ESP32 fails on a server without it |
     | **You can compare servers** | Make two issues with the same test and different servers |
     | You need no login on any of them | One page on GitHub reaches all servers |
 
+| Label of the issue | Which server runs it |
+|---|---|
+| **`server:Server-JH`** | Only Server-JH. If it is off, the issue waits for it |
+| None (**Any server** in the form) | The first one that looks. Use it only for `mock`, because not every server has the board |
+
 ### Add a Server
+
+!!! warning "Server name: must appear in every form"
+    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so all lists stay the same.
 
 Each server looks for its own issues. A new one, here `Server-Lab`, needs a name in two places: on the server, and in the forms.
 
@@ -400,16 +403,13 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:start` if you are not the owner of the repository.
 
-!!! warning "A server without a name"
-    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so all lists stay the same.
-
 ## Find a Request
 
 <br/>
 
 The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
-??? example "Searches"
+??? example "Request search: available searches"
     | Find | Search |
     |---|---|
     | **All CT requests** | [`is:issue label:ct-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Act-request) |

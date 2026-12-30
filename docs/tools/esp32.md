@@ -6,7 +6,7 @@
     Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim_ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**. The same source also runs on an [ESP32-S3 without a debug probe](#an-esp32-s3-without-a-debug-probe) (`BD-ESP32_S3`).
     [Boards](../target-boards.md) · [Pipeline Runner](pipeline-runner.md) · [Virtual Board](virtual-board.md)
 
-!!! success "Works"
+!!! success "ESP32 pipelines: both passed on the virtual and real board"
     Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. The [status](#status) shows each part.
 
 ```mermaid
@@ -37,7 +37,7 @@ flowchart LR
     | **QEMU** | A program that imitates the ESP32, so that firmware runs without a board |
     | **Flash** | The memory that keeps the firmware without power |
 
-??? question "Why is this important"
+??? question "ESP32 importance: why it matters"
     | Reason | |
     |---|---|
     | **Our own firmware** | We know what it must do, so a test can tell right from wrong |
@@ -105,29 +105,21 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32_S3-CI-CD-CT-MULTI-F
 | Registers, GDB, profiler | **Yes** | No |
 | Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
 
-**The settings choose the way**, in `[target.BD-ESP32_S3]`:
-
-| The board is | `equipments` | Flash | `channels` |
-|---|---|---|---|
-| **A Wi-Fi sniffer** | With `test_equipments.wifi_sniffer.toml` | `esptool`, by itself | Both. The sniffer file takes the JTAG away |
-| **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32_S3"]` |
-| **A target board, through its own JTAG** | Without it | `openocd = "BD-ESP32_S3.cfg"` | Both |
-
 !!! warning "From the sniffer to JTAG: UART first"
     The sniffer uses the port USB itself (`303a:4001`), so there is no JTAG yet. Flash the test firmware through UART once. The port then has another number, `303a:1001`. In WSL, share this one once as administrator: `usbipd bind --busid <id>`.
 
-!!! success "Passed on the real board"
+!!! success "ESP32-S3 pipeline: passed on the real board"
     `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
 
     **Through its own JTAG** on 2026-12-30: `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. The profiler of [`CT-JTAG-PROFILE-001`](../test-framework/profilers.md#profile_firmware) too: `busy` with 24.7%. `CT-JTAG-001` needs an FTDI chip.
 
-!!! warning "In WSL, a restart of the chip cuts its JTAG"
+!!! warning "WSL JTAG: a chip restart cuts the connection"
     The debug probe is inside the chip, so it leaves the USB when the chip starts again, for example after `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`. A Linux server finds it again by itself. In WSL, attach it again: `usbipd attach --wsl --busid <id>`.
 
-!!! info "The log is complete"
+!!! info "Firmware log: the first line is captured"
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
 
-!!! danger "It replaces the firmware that was there"
+!!! danger "Firmware: flashing replaces the previous firmware"
     Here this is the [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer). Write it again before you use `CT-SNIFFER-*`: build it from its source, or keep a copy of the whole flash first and write it back. `P` is the left USB port of the board, and the example is for 8 MB:
 
     ```bash
@@ -137,6 +129,14 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32_S3-CI-CD-CT-MULTI-F
     ```
 
     If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
+
+**The settings choose the way**, in `[target.BD-ESP32_S3]`:
+
+| The board is | `equipments` | Flash | `channels` |
+|---|---|---|---|
+| **A Wi-Fi sniffer** | With `test_equipments.wifi_sniffer.toml` | `esptool`, by itself | Both. The sniffer file takes the JTAG away |
+| **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32_S3"]` |
+| **A target board, through its own JTAG** | Without it | `openocd = "BD-ESP32_S3.cfg"` | Both |
 
 ## Names and Tools
 
@@ -161,6 +161,15 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 <br/>
 
+!!! info "Blog, in Korean: ESP32 and ESP-IDF"
+    | Post | Topic |
+    |---|---|
+    | [ESP32 관련구성 및 VSCode](https://ahyuo79.blogspot.com/2021/03/esp32-vscode.html) | ESP32 boards and ESP-IDF |
+    | [Cmake 와 Kconfig](https://ahyuo79.blogspot.com/2022/10/cmake-kconfig.html) | CMake and Kconfig, as ESP-IDF uses them |
+    | [ESP32 와 FreeRTOS](https://ahyuo79.blogspot.com/2021/10/esp32-freertos.html) | FreeRTOS on an ESP32 |
+
+    All posts: [MCU-ESP32](https://ahyuo79.blogspot.com/search/label/MCU-ESP32) · [MCU-ESP32S3](https://ahyuo79.blogspot.com/search/label/MCU-ESP32S3) · [MCU-ESP32-Env](https://ahyuo79.blogspot.com/search/label/MCU-ESP32-Env)
+
 They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system. **With [Docker](../toolchains.md#build-in-docker), ESP-IDF is only in the image**, and the other four are here.
 
 | Tool | Used for | Why this one |
@@ -170,15 +179,6 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | `esptool` of Espressif | Flash `BD-ESP32_S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
 | `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../vs-code-debugging.md) | Part of ESP-IDF |
-
-!!! info "Blog, in Korean: ESP32 and ESP-IDF"
-    | Post | Topic |
-    |---|---|
-    | [ESP32 관련구성 및 VSCode](https://ahyuo79.blogspot.com/2021/03/esp32-vscode.html) | ESP32 boards and ESP-IDF |
-    | [Cmake 와 Kconfig](https://ahyuo79.blogspot.com/2022/10/cmake-kconfig.html) | CMake and Kconfig, as ESP-IDF uses them |
-    | [ESP32 와 FreeRTOS](https://ahyuo79.blogspot.com/2021/10/esp32-freertos.html) | FreeRTOS on an ESP32 |
-
-    All posts: [MCU-ESP32](https://ahyuo79.blogspot.com/search/label/MCU-ESP32) · [MCU-ESP32S3](https://ahyuo79.blogspot.com/search/label/MCU-ESP32S3) · [MCU-ESP32-Env](https://ahyuo79.blogspot.com/search/label/MCU-ESP32-Env)
 
 ## Pipelines
 
@@ -218,6 +218,9 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | Once | The AI agent: `run_pipeline("PL-ESP32-CT-MULTI-Check-001")` |
 | **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-CT-MULTI-Check-001", repeat=20)`, or a [GitHub issue](github-issue-driven-workflow.md) with `runs:100` |
 
+!!! note "Test firmware: run the pipeline once before the first check"
+    The board needs our test firmware. Run the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001` once.
+
 | Step | Pause before | What it proves |
 |---|---|---|
 | **`test.alive`** | - | The firmware runs |
@@ -225,9 +228,6 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | `test.memory` | 1 s | The firmware answers a command with its free memory |
 | `test.jtag` | 2 s | USB-JTAG reads the chip number, stops and continues the processor, and writes the RAM: `CT-JTAG-001`, `002`, and `004` |
 | **`test.after-jtag`** | 2 s | The firmware goes on afterwards |
-
-!!! note "Before the first run"
-    The board needs our test firmware. Run the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001` once.
 
 ## Tests
 
@@ -250,7 +250,7 @@ Only the first test leaves the board alone. The others stop or restart the proce
 
 Two more checks are steps of the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, because they need the firmware that was just built: a **breakpoint** in `tick()`, and the **content of the flash**, which is compared after writing.
 
-!!! bug "Found by these tests"
+!!! bug "JTAG test: found one old byte after OpenOCD"
     `CT-JTAG-001` failed each time directly after OpenOCD had used the adapter: one old byte was left in the FT2232H. The test now discards it first.
 
 !!! info "Blog, in Korean: JTAG with an ESP32"
@@ -268,6 +268,20 @@ Two more checks are steps of the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, b
 
 Some things only the chip itself can test. So the test starts them with a text on the UART, such as `!test wifi`, and reads the result. They need no wires except those of USB-JTAG and USB-UART.
 
+!!! info "Pin test: how to test a pin without a wire"
+    Inside the ESP32, a pin can be an output of one part and an input of another part at the same time. So the signal leaves the first part, goes through the pin, and comes back into the second part.
+
+    | Test | Pins of the ESP32 | Sends | Receives |
+    |---|---|---|---|
+    | `CT-ESP32-007` | `GPIO 4` | The PWM generator (LEDC) | The pulse counter (PCNT), and the level of the pin |
+    | `CT-ESP32-008` | `GPIO 18` clock, `19` MISO, `21` chip select, `23` MOSI | Controller `SPI2` as master | Controller `SPI3` as the chip that answers |
+
+    On an ESP32-S3, the pins of `CT-ESP32-008` are `GPIO 12` clock, `13` MISO, `10` chip select, and `11` MOSI.
+
+    **Leave these pins open.** They are outputs during the tests, and `GPIO 4` stays one until the next restart.
+
+    What they do not show: both sides have the same clock, so a wrong crystal is not seen. For that, an instrument has to measure the pin, see [Wires for the Next Tests](#wires-for-the-next-tests). I2C cannot be tested in this way: both sides drive the same line, and a pin takes only one output.
+
 An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil", board="BD-ESP32")`, after your approval.
 
 | CT_ID | Checks | Result on 2026-12-26, if no other date is named |
@@ -282,25 +296,11 @@ An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil", board="BD
 | **`CT-ESP32-008`** | One SPI controller sends to another one through the pins, in both directions, at 0.1, 1, and 4 MHz | 0 of 10 runs failed on 2026-12-28: 60 transfers each, none with wrong data |
 | [`CT-SNIFFER-*`](../test-framework/test-equipment.md#wi-fi-sniffer) | `!test radio`: the board sends 200 frames, and a second device listens | All 200 were sent |
 
-!!! info "How a pin can be tested without a wire"
-    Inside the ESP32, a pin can be an output of one part and an input of another part at the same time. So the signal leaves the first part, goes through the pin, and comes back into the second part.
-
-    | Test | Pins of the ESP32 | Sends | Receives |
-    |---|---|---|---|
-    | `CT-ESP32-007` | `GPIO 4` | The PWM generator (LEDC) | The pulse counter (PCNT), and the level of the pin |
-    | `CT-ESP32-008` | `GPIO 18` clock, `19` MISO, `21` chip select, `23` MOSI | Controller `SPI2` as master | Controller `SPI3` as the chip that answers |
-
-    On an ESP32-S3, the pins of `CT-ESP32-008` are `GPIO 12` clock, `13` MISO, `10` chip select, and `11` MOSI.
-
-    **Leave these pins open.** They are outputs during the tests, and `GPIO 4` stays one until the next restart.
-
-    What they do not show: both sides have the same clock, so a wrong crystal is not seen. For that, an instrument has to measure the pin, see [Wires for the Next Tests](#wires-for-the-next-tests). I2C cannot be tested in this way: both sides drive the same line, and a pin takes only one output.
-
 #### Wires for the Next Tests
 
 Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens.
 
-!!! danger "First look at `allow_outputs`"
+!!! danger "Digilent outputs: check `allow_outputs` first"
     It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
 
 | From the ESP32 | To the Analog Discovery 2 | For |
@@ -319,16 +319,16 @@ Between pins of the ESP32 itself, for I2C: `GPIO 25` to `GPIO 26` (data), and `G
     | 4 MHz | Only the first bit of the answer | The clock began together with chip select, too early for the chip | `cs_ena_pretrans = 1`: chip select one clock earlier |
     | 0.1 MHz | The last bytes that the chip received | It reports the end with the last clock, before these bytes are in the memory | A receive buffer that is 4 bytes longer than the transfer, so that chip select ends it |
 
-!!! info "Wi-Fi without a password"
+!!! info "Wi-Fi scan: listens without joining a network"
     The board only listens. It joins no network, and the result has only the number of networks and the strength of the strongest one, not the names.
 
-!!! warning "OpenOCD switches the watchdogs off"
+!!! warning "ESP32 watchdogs: OpenOCD switches them off"
     After a debug session, a hanging ESP32 stays silent for ever. A reset by OpenOCD does not help, so these tests restart the board with the reset line of its adapter first.
 
-!!! danger "The first flash deletes the firmware on the board"
+!!! danger "Board firmware: the first flash deletes it"
     It cannot be restored afterwards. So flash a board only when its firmware is not needed any more.
 
-!!! note "USB-JTAG and USB-UART at the same time"
+!!! note "USB-JTAG and USB-UART: both at the same time"
     The FT2232H has two channels: **USB-JTAG** on channel A and the **USB-UART** on channel B. So a test can stop the processor and read the log in the same run.
 
 !!! success "Next"

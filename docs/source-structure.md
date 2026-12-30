@@ -59,6 +59,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   ├── equipment/               # Equipment MCP
 │   │   ├── local_llm/               # Local LLM MCP
 │   │   ├── monitor/                 # Monitor MCP
+│   │   ├── patch/                   # Patch MCP
 │   │   └── profiling/               # Profiling MCP
 │   ├── tools/                       # only a README.md; the programs are installed on the server
 │   └── unittest/                    # tests of the MCPs themselves; not installed on the server
@@ -250,6 +251,9 @@ All names, also those that `htop` shows, are in [Process Names](workspace-struct
 
 <br/>
 
+!!! info "Process state: state between processes"
+    Every connection has its own server process. They share the Main MCP, which knows who uses which device and who waits for it, and files: the job records in `lock_dir` and the results in `result_dir`.
+
 What happens when an agent calls `delegate_work`:
 
 1. `server.py` records the request in `work_queue.py`. The agent is free again.
@@ -259,20 +263,17 @@ What happens when an agent calls `delegate_work`:
 5. `work.py` commits and pushes, if the agent asked for it and every run passed.
 6. `work_queue.py` keeps every result with its time for the report.
 
-!!! info "State between processes"
-    Every connection has its own server process. They share the Main MCP, which knows who uses which device and who waits for it, and files: the job records in `lock_dir` and the results in `result_dir`.
-
 ## Add an MCP Tool
 
 <br/>
+
+!!! warning "MCP messages: never print to stdout"
+    STDIO carries the MCP messages, so a `print` in the server breaks the connection.
 
 1. Write the work in the folder of its MCP. Raise `ToolError` for problems that the agent should read.
 2. Add a short function with `@mcp.tool` in `server.py`. Its docstring tells the agents when to use it.
 3. Test it in `mcp/unittest/`.
 4. Add it to `README.md` and the [MCP Overview](tools/overview.md).
-
-!!! warning "Never print to stdout"
-    STDIO carries the MCP messages, so a `print` in the server breaks the connection.
 
 !!! success "Next"
     Run the tests with the Task `Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).

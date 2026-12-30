@@ -41,6 +41,13 @@ flowchart LR
 
 <br/>
 
+!!! note "Page details: specified on other pages"
+    | What | Page |
+    |---|---|
+    | Every ID and its form | [ID Structure](../id-structure.md) |
+    | Every MCP tool | [MCP Tools](../tools/overview.md) |
+    | Every folder on the server | [Workspace Structure](../workspace-structure.md) |
+
 | Page | Answers | Look here when |
 |---|---|---|
 | **[CLI Commands](cli-commands.md)** | Which commands exist, with which options and exit codes? | You write a script, or use `cron` or GitHub Actions |
@@ -48,16 +55,12 @@ flowchart LR
 | **[GitHub Issue Forms](github-issue-forms.md)** | Which fields does a form have, and which labels do they become? | You write an issue without the form, or a program that does |
 | **[Result Data Format](result-data-format.md)** | Which files does a job write, and what does each field mean? | You read results with a program |
 
-!!! note "Specified on other pages"
-    | What | Page |
-    |---|---|
-    | Every ID and its form | [ID Structure](../id-structure.md) |
-    | Every MCP tool | [MCP Tools](../tools/overview.md) |
-    | Every folder on the server | [Workspace Structure](../workspace-structure.md) |
-
 ## One Job, Four Pages
 
 <br/>
+
+!!! warning "Names in the form: they are fixed"
+    Scripts, issues, and AI agents depend on them. CI compares the commands, the settings, and the tools on these pages with the source, so a name that has changed is noticed.
 
 The same job, a test of the UART that is repeated 10 times, as each page describes it:
 
@@ -67,9 +70,6 @@ The same job, a test of the UART that is repeated 10 times, as each page describ
 | **CLI Commands** | `lnxdev-cli run CT-UART-002 -b BD-ESP32 -m hil -n 10` |
 | **GitHub Issue Forms** | The labels `CT_ID:CT-UART-002`, `BOARD_ID:BD-ESP32`, `mode:hil`, and `repeat:10`, and `test:start` from GitHub for the owner, otherwise from a maintainer |
 | **Result Data Format** | `result/BD-ESP32/<RUN_ID>/report.json`, with `run-001-*` to `run-010-*` |
-
-!!! warning "These names are fixed"
-    Scripts, issues, and AI agents depend on them. CI compares the commands, the settings, and the tools on these pages with the source, so a name that has changed is noticed.
 
 !!! success "Next"
     Start with the [CLI Commands](cli-commands.md).

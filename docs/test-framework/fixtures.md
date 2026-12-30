@@ -7,7 +7,7 @@
     It combines the interface to the target board, the instruments, and the mode into **one ready-to-use set**, with [test tools and a profiler](#test-tools-and-profiler-in-a-fixture) if needed.
     A test asks for one fixture and gets everything connected. It is disconnected afterwards, also after a failure.
 
-??? question "When do you need a fixture?"
+??? question "Fixtures: when you need one"
     Count the **functions**, not the devices. A function belongs to one of these four, and one device can have several:
 
     | Where | Functions, for example |
@@ -37,7 +37,7 @@
     | **Test tools or a profiler beside them** | Network + `tcpdump` + `perf` | **Yes** |
     | A single function | Only `iperf3`, or only the oscilloscope | **No**: the test names the part itself, see [A Test Without a Fixture](#a-test-without-a-fixture) |
 
-!!! warning "Do not confuse the CT_ID with the fixture"
+!!! warning "CT_ID and fixture: do not confuse them"
     | Name | What it is |
     |---|---|
     | **CT_ID** | The **identifier of a test**: it only tells one test from another. Every test has one |
@@ -83,6 +83,9 @@ flowchart LR
 
 <br/>
 
+!!! note "Fixture numbers: some are missing"
+    Some numbers are not used, for example `FIXTURE-003`: these fixtures were removed, or are not written yet. Nothing is missing on your server.
+
 All of them work with `mock`. The list is made from the source, so it shows what really exists:
 
 | Column | Value | Meaning |
@@ -92,9 +95,6 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | | Not needed | Programs that only calculate, such as a simulation. There is no hardware to use |
 | **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [CT Results](../tests/ct-results.md) |
 | | No | The code exists, but nobody has run it with the real devices. It can still have mistakes |
-
-!!! note "Missing numbers"
-    Some numbers are not used, for example `FIXTURE-003`: these fixtures were removed, or are not written yet. Nothing is missing on your server.
 
 <!-- fixtures -->
 
@@ -205,13 +205,13 @@ The function of `FIXTURE-001` gives the UART to the logic analyzer, so the analy
 | Hand over | `yield Fixture001(...)` | The test runs here |
 | Release | End of `with` | In reverse order, also after a failure |
 
-??? example "fixture_001_uart_saleae.py"
+??? example "UART Saleae fixture: `fixture_001_uart_saleae.py`"
 
     ```python
     --8<-- "mcp/pytest/fixtures/fixture_001_uart_saleae.py"
     ```
 
-??? example "test_fixture_001_uart_timing.py"
+??? example "UART timing test: `test_fixture_001_uart_timing.py`"
 
     ```python
     --8<-- "mcp/pytest/test_cases/test_fixture_001_uart_timing.py"
@@ -254,7 +254,7 @@ flowchart LR
 
 The test itself stays short, because it only uses `fixture_010.uart`, `fixture_010.saleae`, and so on.
 
-??? example "fixture_010_full_system.py"
+??? example "Full system fixture: `fixture_010_full_system.py`"
 
     ```python
     --8<-- "mcp/pytest/fixtures/fixture_010_full_system.py"
@@ -320,6 +320,9 @@ with connected(tcpdump, perf, network):
 
 <br/>
 
+!!! tip "`FIXTURE-019`: each test starts only one tool"
+    Tools also measure each other. So in `FIXTURE-019`, each test starts only the one that it needs.
+
 | Part | In | Shows |
 |---|---|---|
 | **Firmware profiler** | `FIXTURE-018` | In which functions the **target board** spends its time, through JTAG |
@@ -338,12 +341,9 @@ with connected(tcpdump, perf, network):
 | **GNU Radio, Xyce** | `FIXTURE-036`, `FIXTURE-037` | Frequencies of a signal, and very large circuits |
 | `usbmon`, `ftrace` | - | Not in a fixture: they need an administrator, and WSL has no `usbmon`. Use them in a [step](../tools/pipeline-runner.md#steps) |
 
-!!! tip "One tool at a time"
-    Tools also measure each other. So in `FIXTURE-019`, each test starts only the one that it needs.
-
 In `mock` mode, a tool returns prepared data, so the test also runs without the tool and its permissions. The profilers of the server are the exception: `iperf3`, `systemd-analyze`, `cyclictest`, and `fio` really run, because they need no board.
 
-!!! warning "A tool changes the time"
+!!! warning "Timing tools: they slow a program down"
     `strace`, `memcheck`, and similar tools slow a program down. Do not combine them with an instrument that measures its timing.
 
 ## Add Your Own
@@ -432,14 +432,14 @@ Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and is
 "functions": {"Digilent": ["Wave Generator", "Oscilloscope"]},
 ```
 
+!!! warning "Fixture number: the same number is needed everywhere"
+    The file, `FIXTURE_META`, the fixture, and the test need the same number. Otherwise no test starts, and the message names the file.
+
 1. Create `fixtures/fixture_<number>_<name>.py` with `FIXTURE_META` and the fixture `fixture_<number>`.
 2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new CT_ID.
 3. Run it without hardware: `run_test("CT-NAME-001")`.
 4. For `hil`, say in `tests.toml` what it needs, in `[needs_channels]` or `[needs_equipments]`, and for a second board, such as a Wi-Fi sniffer, in `[needs_second_board]`. Then it runs only on a board that has this, and locks it. Never name a board there: it is [chosen at the start](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline).
 5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the forms for GitHub issues.
-
-!!! warning "Same number everywhere"
-    The file, `FIXTURE_META`, the fixture, and the test need the same number. Otherwise no test starts, and the message names the file.
 
 !!! success "Next"
     A test has failed? Continue with [Firmware Analysis](../analysis/firmware-analysis.md) or [Linux Analysis](../linux-analysis.md).

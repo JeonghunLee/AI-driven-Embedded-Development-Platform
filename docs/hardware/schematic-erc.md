@@ -28,7 +28,7 @@ flowchart LR
     class LAY,SIM result
 ```
 
-!!! info "What the picture shows"
+!!! info "Circuit diagram: the layout and simulation use it"
     The layout and the simulation both use the circuit diagram. So it is checked first: a mistake here would come back in each later step.
 
 ## Tests
@@ -72,21 +72,21 @@ With `--exit-code-violations`, a broken rule fails the step.
 
 To check your own design, copy its folder to `mcp/pytest/test_tools/pcb/<name>/`, use `fixture_025.kicad.project("<name>")` in a test, and give it a [`HW_ID`](overview.md#hw_id-versions-of-a-design).
 
-!!! warning "Only errors fail a test"
+!!! warning "KiCad warnings: only errors fail a test"
     KiCad also gives warnings, for example that a library is not known on this server. The tests leave them out.
 
 ## EasyEDA
 
 <br/>
 
+!!! danger "EasyEDA import: do not import without a window"
+    `kicad-cli` cannot read EasyEDA. The Python module of KiCad 10 can, but it was tried with a public example and is not reliable: the program crashed, and the check then showed hundreds of mistakes. So look at an imported design yourself before you order it. The way through the window has not been tried on this server yet.
+
 EasyEDA is a program in the browser for circuit diagrams and layouts. You can draw there, but it has **no command line**, so a pipeline cannot check its files. Take the design into KiCad once; from then on, everything of this page works with it.
 
 1. In EasyEDA, save the project as a file (backup).
 2. In the window of KiCad: **File → Import Non-KiCad Project → EasyEDA**.
 3. Look at the result, run ERC and DRC, and save it. Copy the folder to `mcp/pytest/test_tools/pcb/<name>/`.
-
-!!! danger "Do not import without a window"
-    `kicad-cli` cannot read EasyEDA. The Python module of KiCad 10 can, but it was tried with a public example and is not reliable: the program crashed, and the check then showed hundreds of mistakes. So look at an imported design yourself before you order it. The way through the window has not been tried on this server yet.
 
 If you only need the check of the files for the factory, export **Gerber** from EasyEDA and look at them with [Gerbv](pcb-layout-drc.md#gerbv).
 

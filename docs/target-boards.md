@@ -69,17 +69,7 @@ flowchart LR
 
 ### Boards in Use
 
-Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32_S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace-structure.md#example-settings), which are not tried with real hardware yet.
-
-| Board | Real or virtual | What it does here | Connection |
-|---|---|---|---|
-| **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32_S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | Left port: USB-UART, also for [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe). Right port: JTAG, or the frames of the sniffer |
-| **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim_ESP32` | QEMU |
-| **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
-| **Cortex-M3** | Virtual | A small example: `BD-Sim_1` | QEMU |
-
-!!! info "The ESP32-S3 is a board and an instrument"
+!!! info "ESP32-S3: it is a board and an instrument"
     It is a real board with its own firmware, and has a `BOARD_ID` as every board. Its firmware makes it the instrument `wifi-sniffer`, which belongs to it:
 
     ```toml
@@ -94,10 +84,20 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
 
     Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
 
-!!! warning "Only one firmware at a time"
+!!! warning "Board firmware: only one firmware at a time"
     The test firmware of `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` replaces the sniffer, and `CT-SNIFFER-*` then fails until the sniffer is written again. While the sniffer is in `equipments`, there is no JTAG, so no registers and no GDB.
 
     The right USB port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. Use the left port, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
+
+Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32_S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace-structure.md#example-settings), which are not tried with real hardware yet.
+
+| Board | Real or virtual | What it does here | Connection |
+|---|---|---|---|
+| **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32_S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | Left port: USB-UART, also for [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe). Right port: JTAG, or the frames of the sniffer |
+| **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim_ESP32` | QEMU |
+| **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
+| **Cortex-M3** | Virtual | A small example: `BD-Sim_1` | QEMU |
 
 ## Main MCP to Pipeline
 
@@ -185,6 +185,13 @@ flowchart LR
     class B target
 ```
 
+!!! info "Board processes: one process for each board"
+    Every reserved board has a **Target Board MCP**, a process of its own. The Main MCP passes each job to it. Only one process can hold the connection to a board, so its GDB and firmware profiling jobs run there as well. The Debug MCP therefore has no process of its own.
+    Boards of a Main MCP that runs in another Linux account are used directly by the server of the agent.
+
+!!! warning "Interrupted job: a job that was cut off is never repeated"
+    If the Target Board MCP ends during a job, the job fails with the reason, because it may already have changed the board. Check the state of the board first. A virtual board has to be flashed again; the log of a serial port starts again.
+
 | Step | What happens |
 |---|---|
 | **1, 2** | The agent reserves the board for its own work. While it has the board, no pipeline can start on it |
@@ -192,13 +199,6 @@ flowchart LR
 | **4** | The difference to a pipeline: the agent looks at the answer and chooses the next job |
 | 5 | The **Debug MCP** reads the registers and the stack of the same board. It explains only a Cortex-M. An ESP32 prints its own report on the UART; with a debug probe, `run_gdb` also works |
 | 6, 7 | The process of the board ends, and the board is free again. This also happens at the time limit or when the connection closes |
-
-!!! info "One process for each board"
-    Every reserved board has a **Target Board MCP**, a process of its own. The Main MCP passes each job to it. Only one process can hold the connection to a board, so its GDB and firmware profiling jobs run there as well. The Debug MCP therefore has no process of its own.
-    Boards of a Main MCP that runs in another Linux account are used directly by the server of the agent.
-
-!!! warning "A job that was cut off is never repeated"
-    If the Target Board MCP ends during a job, the job fails with the reason, because it may already have changed the board. Check the state of the board first. A virtual board has to be flashed again; the log of a serial port starts again.
 
 ## Which Way
 
@@ -214,7 +214,7 @@ flowchart LR
 
 They belong together: the pipeline finds the failure, the agent finds the cause through the Sub MCPs, corrects the code, and starts the pipeline again.
 
-!!! danger "Real boards"
+!!! danger "Real boards: flashing, resets, and power switching change them"
     Flashing, resetting, and switching the power change a real board. The agent asks for approval first. A virtual board needs none.
 
 !!! success "Next"

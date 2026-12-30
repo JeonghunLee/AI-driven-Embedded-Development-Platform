@@ -32,7 +32,7 @@ flowchart LR
     style BV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
-!!! info "What the picture shows"
+!!! info "Hardware verification: what the picture shows"
     | In the picture | Meaning |
     |---|---|
     | **HW_ID** | One version of a design, such as `HW-PCB-AM62A7-001`. All checks belong to it |
@@ -64,7 +64,7 @@ flowchart LR
     class D1,D2,D3,CT mcp
 ```
 
-!!! info "What the picture shows"
+!!! info "Hardware IDs: what each one stands for"
     | ID | Stands for | Example |
     |---|---|---|
     | **BOARD_ID** | The **whole board**, real or virtual | `BD-ESP32` |
@@ -126,6 +126,9 @@ What works today, and what is still to do: [Simulation Programs](#simulation-pro
 | **[Circuit Simulation](circuit-simulation.md)** | Voltages, currents, and fast signals | `DV-SIM-*` | ngspice, Xyce, FastHenry, FastCap, openEMS, GNU Radio |
 | **[RTL Verification](rtl-verification.md)** | The logic of an FPGA | `DV-RTL-*` | Icarus Verilog, cocotb |
 
+??? question "Verification tools: why they matter"
+    A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
+
 **Board Verification** needs the finished board (**HIL**, Hardware-in-the-Loop):
 
 | Verification | Checks | Tests | Tools |
@@ -133,9 +136,6 @@ What works today, and what is still to do: [Simulation Programs](#simulation-pro
 | **[Board Inspection](board-inspection.md)** | Heat of the board, and the name of the hot part | `CT-THERMAL-*` | Thermal camera |
 | **[Electrical Verification](electrical-verification.md)** | Voltage and current, and whether each chip answers | `CT-BENCH-*`, `CT-JTAG-*`, `CT-UART-*`, and others | [Test Equipment](../test-framework/test-equipment.md), [Test Interfaces](../test-framework/test-interfaces.md) |
 | **[Signal & Waveform Analysis](signal-waveform-analysis.md)** | Level, clock, and time of a signal | `CT-BENCH-002` to `004`, `CT-UART-005` | Oscilloscope, logic analyzer, GTKWave |
-
-??? question "Why is this important"
-    A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
 
 ## Simulation Programs
 
@@ -216,6 +216,9 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 
 <br/>
 
+!!! note "Hardware checks: run them only when named"
+    A [GitHub issue](../tools/github-issue-driven-workflow.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-Filter-DV-MULTI-Design-001`, `PL-AM62A7_Custom-DV-MULTI-Design-001`, `PL-ESP32_S3_Custom-DV-MULTI-Design-001`, and `PL-FPGA-DV-RTL-Logic-001` with the form **PL Request**.
+
 | The AI agent calls | What it checks |
 |---|---|
 | **`run_test("DV-*")`** | All checks of all designs |
@@ -224,9 +227,6 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 | `run_pipeline("PL-ESP32_S3_Custom-DV-MULTI-Design-001")` | The same with a small board, that of Espressif for the ESP32-S3 |
 | `run_pipeline("PL-Filter-DV-MULTI-Design-001")` | The same with a small filter |
 | `run_pipeline("PL-FPGA-DV-RTL-Logic-001")` | The logic of an FPGA, from the inside to the outside |
-
-!!! note "Only when you name them"
-    A [GitHub issue](../tools/github-issue-driven-workflow.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-Filter-DV-MULTI-Design-001`, `PL-AM62A7_Custom-DV-MULTI-Design-001`, `PL-ESP32_S3_Custom-DV-MULTI-Design-001`, and `PL-FPGA-DV-RTL-Logic-001` with the form **PL Request**.
 
 | Where | What |
 |---|---|
@@ -281,7 +281,7 @@ lnxdev-cli install gnuradio openems    # large: 2.4 GB and 3 GB
 
 Then the AI agent checks all designs with `run_test("DV-*")`.
 
-!!! info "Nothing changes in the system"
+!!! info "PCB tools: nothing changes in the system"
     `lnxdev-cli install` needs no `sudo`. It puts the PCB tools into `mcp/tools`, the reference boards into `target_reference`, and you remove a program by deleting its folder there.
     Downloads and builds stay in `~/.cache/pcb-build`, up to 7 GB. Delete this folder after the installation: no tool needs it.
     These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.

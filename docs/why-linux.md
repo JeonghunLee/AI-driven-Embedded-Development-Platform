@@ -26,7 +26,7 @@ flowchart LR
     | **Kernel** | The part of a system that controls the hardware |
     | **`usbipd`** | The program that gives a USB device from Windows to WSL, over a network connection inside the PC |
 
-??? question "Why is this important"
+??? question "Linux tools: why is this important?"
     If a tool is not possible on a system, no installation helps. Who does not know this loses hours, or blames the board.
 
 ## Comparison
@@ -48,6 +48,16 @@ flowchart LR
 
 <br/>
 
+!!! danger "USB recording: usbipd and USBPcap conflict on the same PC"
+    To record USB, Wireshark installs the driver USBPcap on Windows. `usbipd` reports that the two do not work together, and one PC has stopped with a **blue screen** twice. See [Equipment MCP](tools/sub-mcp.md#equipment-mcp).
+
+    | When | Error of Windows | What was running |
+    |---|---|---|
+    | 2026-12-25 | `0x139`, damaged data in the kernel | Around a `usbipd detach` |
+    | 2026-12-26 | `0x10D`, a driver used the Windows driver framework wrongly | A test through JTAG in WSL had just begun, and Windows read the flash of another board |
+
+    Which driver it was is not proven. A blue screen ends every test, and unsaved work is lost. Do not use both programs on one PC, or use a computer with only Linux.
+
 [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) runs its tests with real hardware on Windows. This server exists for what is hard or not possible there:
 
 | Weak point of Windows | On this server | State |
@@ -60,16 +70,6 @@ flowchart LR
 | Network packets need an extra driver | `tcpdump` starts and stops with the test | Implemented, not tried with a real board yet |
 | Somebody is logged in and works on the same PC | A server without a screen: services, SSH, and locks for each device | **Works** |
 | The tools for a Linux board run only on Linux | The same tools on the server and, with SSH, on the board | Implemented, not tried with a real board yet |
-
-!!! danger "usbipd and USBPcap on the same PC"
-    To record USB, Wireshark installs the driver USBPcap on Windows. `usbipd` reports that the two do not work together, and one PC has stopped with a **blue screen** twice. See [Equipment MCP](tools/sub-mcp.md#equipment-mcp).
-
-    | When | Error of Windows | What was running |
-    |---|---|---|
-    | 2026-12-25 | `0x139`, damaged data in the kernel | Around a `usbipd detach` |
-    | 2026-12-26 | `0x10D`, a driver used the Windows driver framework wrongly | A test through JTAG in WSL had just begun, and Windows read the flash of another board |
-
-    Which driver it was is not proven. A blue screen ends every test, and unsaved work is lost. Do not use both programs on one PC, or use a computer with only Linux.
 
 ## Limits of WSL
 
@@ -106,13 +106,13 @@ WSL is Linux, but Windows still owns the hardware. **It is only a stand-in for t
 
 Details:
 
-!!! danger "It stops when Windows stops"
+!!! danger "WSL server: it stops when Windows stops"
     A server has to run day and night. WSL does not: when the PC sleeps, restarts for an update, or is switched off, the Main MCP, running tests, and `cron` stop as well. GitHub issues then wait.
 
-!!! danger "SSH only from this PC"
+!!! danger "WSL SSH: connections only from this PC"
     With the [settings for the SSH server](linux-server-setup.md#ssh-server) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The VS Code Host Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
 
-!!! danger "No real-time kernel, and no sensors of the PC"
+!!! danger "WSL kernel: no real-time kernel or PC sensors"
     The kernel is built with `CONFIG_PREEMPT_NONE`, so a program can wait longer for the processor. `cyclictest` measures here WSL and Windows, not your software. The folders for the CPU frequency and the power are missing or empty in `/sys`.
 
 !!! danger "USB cannot be recorded: `usbmon` is not possible"
@@ -121,19 +121,19 @@ Details:
 !!! danger "No Wi-Fi: the wireless card stays with Windows"
     WSL sees only a virtual network card, so programs such as `iw` and `airmon-ng` find nothing, and Wi-Fi cannot be recorded. Use a separate device through USB, such as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer).
 
-!!! danger "USB is slower"
+!!! danger "WSL USB: transfers are slower"
     Every transfer goes through `usbipd`. With an FT2232H, `CT-FTDI-008` reached about 300 KiB/s in WSL, and about 2000 KiB/s on Windows with another driver. Never compare the speed of different servers.
 
-!!! danger "USB devices are gone after a restart"
+!!! danger "WSL USB devices: they are gone after a restart"
     After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`Host Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
 
-!!! danger "Windows cannot use the device meanwhile"
+!!! danger "USB device access: Windows cannot use the device meanwhile"
     A device belongs to WSL **or** to Windows. Close programs such as WaveForms in Windows before you attach it.
 
-!!! danger "Exact times are not reliable"
+!!! danger "WSL timing: exact times are not reliable"
     WSL runs in a virtual machine, and USB takes a detour. Let an instrument such as a [logic analyzer](test-framework/test-equipment.md) measure the time, not the server.
 
-!!! danger "The clock of WSL can be 3 % too slow"
+!!! danger "WSL clock: it can be 3 % too slow"
     To correct its time, WSL lets its clock run slower or faster for a while, for example after a restart of the PC. On 2026-12-26, `CT-UART-003` measured 0.97 seconds for each exact second of the ESP32, and failed in 9 of 10 runs. The board was right.
 
     | Clock in Python | Value for one second |
@@ -143,13 +143,13 @@ Details:
 
     The tests of the UART measure with the second one. Do the same in a test of your own that compares a time with the board.
 
-!!! danger "`wsl --shutdown` stops everything"
+!!! danger "`wsl --shutdown`: stops everything"
     It also ends the Main MCP, running tests, and the connections to the boards. Look at `lnxdev-cli status` first.
 
-!!! danger "`perf` complains about the kernel"
+!!! danger "WSL `perf`: it complains about the kernel"
     Ubuntu has no `perf` for the kernel of WSL: `perf not found for kernel ...-microsoft`. This server finds one that works by itself. If you type `perf` yourself, you see this message.
 
-!!! danger "The server cannot imitate a USB device, and has no SPI or I2C of its own"
+!!! danger "WSL hardware: no USB device emulation, SPI, or I2C"
     The kernel of WSL is built without USB gadgets and without SPI (`CONFIG_USB_GADGET`, `CONFIG_SPI`), and there is no I2C device in `/dev`. For SPI and I2C, use an adapter with an [FTDI chip](test-framework/test-equipment.md#ftdi).
 
 !!! info "Blog, in Korean: WSL"
@@ -222,16 +222,16 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 
 These are the same on every Linux:
 
-!!! danger "KiCad of Ubuntu 24.04 is too old"
+!!! danger "Ubuntu 24.04 KiCad: it is too old"
     It is version 7, which cannot check the rules without a window. [Tool Installation](tool-installation.md) uses the repository of KiCad.
 
-!!! danger "Gerbv reports success for a broken file"
+!!! danger "Gerbv: reports success for a broken file"
     It ends with 0 even if a file is missing. The [tests](hardware/pcb-layout-drc.md#gerbv) read its messages instead.
 
-!!! danger "WaveForms does not install on a server without a desktop"
+!!! danger "WaveForms: it does not install on a server without a desktop"
     Two folders for a menu are missing. `Remote Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
-!!! danger "Some permissions end with a restart"
+!!! danger "Permissions: some are lost after restart"
     Those for `perf` and `usbmon` are gone after a restart. The [checklist](tool-installation.md#permissions) then shows `NO PERMISSION`.
 
 !!! success "Next"

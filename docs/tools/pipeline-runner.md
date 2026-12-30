@@ -15,7 +15,7 @@ A **pipeline** connects **at least two steps**, runs them one after another, and
 
 It is a **macro**: a fixed list of steps, written once in a file and started with one command. Each step starts only when the one before has ended.
 
-!!! info "PIPELINE_ID and CT_ID"
+!!! info "Pipeline IDs: `PIPELINE_ID` and `CT_ID`"
     Both are explained in [ID Structure](../id-structure.md#all-ids).
 
     | | **PIPELINE_ID** | **CT_ID** |
@@ -57,7 +57,7 @@ flowchart LR
     style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
 
-!!! info "Every request goes through the Main MCP"
+!!! info "Main MCP: every request goes through it"
     An AI agent, a GitHub issue, and a command all ask the **Main MCP**, which registers the job and gives the board. A command [comes last](device-locks.md#commands-come-last). So two requests never use the same board at the same time. The Sub MCPs are left out in the picture, because a pipeline runs its steps itself.
 
 | Part | What it does | Example |
@@ -115,16 +115,6 @@ flowchart LR
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle`; one whose cable is gone stays `missing` |
 
-See the channels of all pipelines before you start one:
-
-```console
-$ lnxdev-cli list
-PL-ESP32-CI-CD-CT-MULTI-Full-001: HIL BD-ESP32, in ~/workspace/target_projects/hello
-  channels: IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
-PL-Sim_Linux-CD-CT-UART-Boot-001: MOCK BD-Sim_Linux, in ~/workspace/target_projects/linux-arm64
-  channels: IF-MO-UART-Sim_Linux
-```
-
 !!! warning "One common channel or build folder is enough: the second pipeline waits"
     Two pipelines run at the same time **only when they have no channel, no `CI_ID` or `CD_ID`, and no build folder in common**. A CI has [no channel](sub-mcp.md#status-channel-and-phase); a CD needs those of its board. Otherwise the second one waits in line, and starts by itself when the first one has ended.
 
@@ -135,6 +125,16 @@ PL-Sim_Linux-CD-CT-UART-Boot-001: MOCK BD-Sim_Linux, in ~/workspace/target_proje
     | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` and `PL-Sim_1-CI-CD-CT-UART-Stress-001` | `IF-MO-UART-Sim_1` | **No**, a virtual board is a board too |
     | Two with different `CI_ID`s of one source, each with its own [`build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id) | Nothing | **Yes** |
     | Two with the same `CI_ID`, or without `build_folder` in the same source | The `CI_ID` or the source | **No**, until the first has kept its build or has ended |
+
+See the channels of all pipelines before you start one:
+
+```console
+$ lnxdev-cli list
+PL-ESP32-CI-CD-CT-MULTI-Full-001: HIL BD-ESP32, in ~/workspace/target_projects/hello
+  channels: IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+PL-Sim_Linux-CD-CT-UART-Boot-001: MOCK BD-Sim_Linux, in ~/workspace/target_projects/linux-arm64
+  channels: IF-MO-UART-Sim_Linux
+```
 
 An agent reads the same in `channels` of `get_pipelines`, and the report of each run has them in its table **Environment**.
 
@@ -200,7 +200,7 @@ flowchart TB
 
     You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `run_test("CT-UART-001")`.
 
-??? question "What does a pipeline give you?"
+??? question "Pipeline: what it gives you"
     | Reason | What it means |
     |---|---|
     | **Fast repetition** | No language model between two steps, so a test can run hundreds of times, for example during the night |
@@ -211,7 +211,7 @@ flowchart TB
     | Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
     | Time for other work | The agent can write code while the pipeline runs |
 
-!!! tip "When not to use one"
+!!! tip "Pipeline: when not to use one"
     For a **single new question**, such as reading one register after a crash, use the MCP tools. If you repeat the same steps, make a pipeline of them.
 
 #### Role of the AI Agent
@@ -244,6 +244,12 @@ mcp/pipeline_runner/
     └── README.md          # what it is for
 ```
 
+!!! success "Real boards: the main pipeline passed on 2026-12-26"
+    `PL-ESP32-CI-CD-CT-MULTI-Debug-001` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-CI-CD-CT-MULTI-Full-001`, and those with Check, Profile, Crash, and Radio, **passed** on 2026-12-27, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
+
+!!! tip "Pipeline example: copy and rename its folder and files"
+    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
+
 These pipelines are ready; the installation adds them:
 
 | Pipeline | What it does | Hardware |
@@ -273,12 +279,6 @@ These pipelines are ready; the installation adds them:
 | `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` | CI, CD, and tests of the real ESP32-S3 through its USB-UART. It replaces the firmware of the Wi-Fi sniffer | **Real, needs an approval** |
 | `PL-ESP32-CT-MULTI-Radio-001` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
 
-!!! success "Tried with the real boards"
-    `PL-ESP32-CI-CD-CT-MULTI-Debug-001` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-CI-CD-CT-MULTI-Full-001`, and those with Check, Profile, Crash, and Radio, **passed** on 2026-12-27, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
-
-!!! tip "Start with an example"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
-
 `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` is the simplest one, on a [Virtual Board](virtual-board.md):
 
 ```toml
@@ -297,6 +297,9 @@ step print --gdb "break print" --gdb "continue" --gdb "bt" --expect "print"
 step hot-spots --profile 3
 ```
 
+!!! danger "Development server scripts: only reviewed files belong in `mcp/pipeline_runner/`"
+    A script can run anything on the development server. Only files that the user has reviewed belong in `mcp/pipeline_runner/`.
+
 **You decide what is in it:** CI, CI / CD, CI / CD / CT, or only CT, with two steps or more.
 
 | Rule | Detail |
@@ -307,9 +310,6 @@ step hot-spots --profile 3
 | `on_failure` | A function of the script that runs once after a failure, to find its cause. Only measure and read in it: nothing checks this |
 | Change | Used by the next run, without a restart; a running one keeps its version, which is also in its result folder |
 | Mistake in a file | Only this pipeline cannot run; `get_pipelines` and `lnxdev-cli list` show the reason |
-
-!!! danger "Who may write there"
-    A script can run anything on the development server. Only files that the user has reviewed belong in `mcp/pipeline_runner/`.
 
 ### Settings
 
@@ -400,7 +400,7 @@ step board     --test "CT-ESP32-001" --mode hil
     A CT_ID with a [fixture](../test-framework/fixtures.md) is **one step**. Inside it, the fixture can use several devices at the same time, such as one board that sends and another one that listens. The next step starts when the fixture has closed all of them.
     Name every instrument of the fixture in `uses`, so that it stays reserved during the whole run.
 
-!!! note "The USB-UART belongs to one program at a time"
+!!! note "USB-UART: the runner keeps it open for `device`"
     The runner keeps the USB-UART of `device` open, for `--expect` and for the log. For a step with `lnxdev-pytest`, it closes the USB-UART first and opens it again afterwards. So `--expect` and CT_IDs work in the same pipeline.
     Write `lnxdev-pytest` directly in the step. Hidden in a function that `bash -c` calls, the runner does not recognize it and keeps the USB-UART.
     What the board prints during such a step is only in the log of the tests, and a later `--expect` does not see it.
@@ -411,7 +411,7 @@ step board     --test "CT-ESP32-001" --mode hil
 !!! abstract "Order"
     **Steps always run one after another**, from top to bottom. The runner accepts only one step at a time: the next one starts when the one before it has ended. So no two steps use the board at the same time.
 
-!!! note "The unit is a run"
+!!! note "Run timing: a pause is inside a run; an interval is between runs"
     A **run** goes once through all steps. A **pause in run** is inside a run, before one step. A **run interval** is between two runs. `-n 3` makes three runs with one [`RUN_ID`](../id-structure.md), and their files begin with `run-001`, `run-002`, and `run-003`.
 
 In these pictures **time goes to the right**, and the server and **each device have their own row**. The signal is high while a step runs there. Every pipeline with a build starts on the server: `build`, then `flash`, then the tests.
@@ -468,18 +468,18 @@ values = { volts = { min = 3.2 } }
 sec_pause_in_run = 3        # or msec_pause_in_run = 300
 ```
 
-| Wait for | Use | When |
-|---|---|---|
-| **A text of the board** | `--expect "Ready"` of `boot`, and no pause | The board says when it is ready. This is the best: never too short, and never longer than needed |
-| **A fixed time** | `sec_pause_in_run` or `msec_pause_in_run` of `measure` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
-| **Both** | As in the example | The board is ready, but the value needs a moment more |
-
-!!! warning "Milliseconds are the shortest time, not the exact one"
+!!! warning "Pause timing: milliseconds are the shortest time, not exact"
     | Pause that was set | Real time between two steps |
     |---|---|
     | `--pause-ms 300` | **332 to 403 ms**, in 5 runs on Server-JH on 2026-12-29 |
 
     The pause is never shorter. Starting the next step takes about 30 to 100 ms more, and opening an instrument comes on top. So a pause of 5 ms makes no difference. To measure how long the board needs to start, use [`CT-BENCH-003`](../test-framework/test-equipment.md#bench-tests): the instrument records from before power on.
+
+| Wait for | Use | When |
+|---|---|---|
+| **A text of the board** | `--expect "Ready"` of `boot`, and no pause | The board says when it is ready. This is the best: never too short, and never longer than needed |
+| **A fixed time** | `sec_pause_in_run` or `msec_pause_in_run` of `measure` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
+| **Both** | As in the example | The board is ready, but the value needs a moment more |
 
 #### Two Pipelines at Once
 
@@ -487,7 +487,7 @@ sec_pause_in_run = 3        # or msec_pause_in_run = 300
 
 `PL-A` and `PL-B` have no [channel](#channels-of-a-pipeline) in common, so they run at the same time, each with its own run interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
 
-!!! info "Pause in run or run interval"
+!!! info "Pause timing: compare pause in run with run interval"
     | | **Pause in Run** | **Run Interval** |
     |---|---|---|
     | Where | Before **one step** | Between **two runs** |
@@ -504,6 +504,9 @@ step boot --pause 2 --expect "tick"              # starts 2 seconds after the fl
 step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot has passed
 ```
 
+!!! tip "Pause or `--expect`: wait for board text when possible"
+    When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
+
 | Rule | Detail |
 |---|---|
 | Without `--pause` | The next step starts at once |
@@ -511,9 +514,6 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 | `timeout_seconds` of the script | Contains all pauses, so raise it for long ones |
 | During a pause in run | The board and the instruments stay reserved, the status says `pause of 5 s before test.echo`, and the run can be stopped |
 | **Run interval** (`sec_run_interval`, `--interval`) | Is something else: the time between two **runs** |
-
-!!! tip "Pause or text?"
-    When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
 
 #### Steps in target_boards.toml
 
@@ -580,6 +580,9 @@ Pipelines differ in what is connected to the board. Describe it once in `target_
 
 A `uart_command` needs an open shell on the console of the board. If the board asks for a login without a password, add a step before it: `login = { send = "root\n", expect = "# " }`. Never put a password into a pipeline.
 
+!!! warning "SSH keys: the pipeline account must log in without a password or question"
+    The login must work without a password and without a question. Log in once by hand as the account that runs the pipeline, so that the key of the board is known. Set the port and the key in `~/.ssh/config`.
+
 An `ssh_command` waits until the login works, for example after a boot, and then runs once. Put UART steps before it, because they still work when the network does not:
 
 ```toml
@@ -591,9 +594,6 @@ device = "BD-A"
 boot = { power = "cycle", expect = "login:", timeout_seconds = 60 }
 link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 ```
-
-!!! warning "SSH keys"
-    The login must work without a password and without a question. Log in once by hand as the account that runs the pipeline, so that the key of the board is known. Set the port and the key in `~/.ssh/config`.
 
 #### Test Equipment
 
@@ -685,18 +685,18 @@ step sensor   --i2c digilent --channels D4,D5 --address 0x68 --send "75" --read 
 
 SPI uses mode 0 with the highest bit first. After each step, all pins are released.
 
-!!! danger "These steps drive pins with 3.3 V"
+!!! danger "Output pins: these steps drive pins with 3.3 V"
     A board with 1.8 V can be damaged. So the step runs only when `allow_outputs = true` is set for this instrument, never on a pin in `input_only_pins` (such as `DIO3`), and only after your approval. It is not possible in a `check` step.
 
-!!! warning "Not yet tried with a real device"
+!!! warning "Real device: not yet tried with a real device"
     It is tested with an imitated WaveForms SDK. A real chip on real wires has not answered yet.
 
 A real board with `openocd` or `esptool` is flashed with `firmware`: by `step flash` or a step with `--cd` in the script. Without both, leave out `firmware` and flash it with a `deploy` command.
 
-!!! warning "Current limit"
+!!! warning "Current limit: two high measurements switch off the output"
     `max_current` in ampere is required. If two measurements in a row are above it, the run switches the output off and fails. This check is slow, so also set the limit on the power supply itself.
 
-!!! note "Digilent and Saleae"
+!!! note "Instrument measurements: Digilent and Saleae tests use multiple instruments"
     For one measurement, use `--measure`, as [above](#measure-in-a-step). The tests [`CT-BENCH-*`](../test-framework/test-equipment.md#bench) use several instruments together, in a step such as `step signals lnxdev-pytest "$MCP_DIR/pytest" --test-id "CT-BENCH-002" --fixture-mode hil`. Without a pipeline, an AI agent measures with the [Equipment MCP](sub-mcp.md#equipment-mcp). For any other instrument, write a script that prints lines such as `rail 3.31`, and check them with `--min` and `--max`.
 
 ## Run a Pipeline
@@ -707,7 +707,7 @@ Through an AI agent or a [GitHub issue](github-issue-driven-workflow.md). A comm
 
 ### Run Without MCP
 
-!!! warning "Not recommended"
+!!! warning "Commands: running without MCP is not recommended"
     A command [comes last](device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. Use an AI agent or a GitHub issue.
 
 `lnxdev-cli run` runs a pipeline from a shell or `cron`. It locks the board and the instruments itself, so do not lock them before.
@@ -739,11 +739,22 @@ lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 -t 480     # again and again fo
 
 They can be combined: `lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 -n 100 -x -c`.
 
-!!! tip "Long names"
+!!! tip "Run options: short options have long names"
     The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, `-b` is `--board`, and `-m` is `--fixture-mode`.
     `--publish` and `--approved` have **no short form on purpose**, so that nobody types them by mistake.
 
 **Read the result:** open `report.md` in the result folder that is printed at the end. After `delegate_work`, it also has the summary of the local LLM, marked as unverified.
+
+!!! info "Firmware check: the runner compares the board with the firmware file"
+    Before each repeated run, the runner compares the board with the firmware file. It writes nothing, so the flash memory does not wear out.
+
+    | Board | How |
+    |---|---|
+    | Virtual | The checksum of the file that was started |
+    | ESP32 with `openocd` | The board tells the checksum of the firmware that it runs |
+    | Other board with `openocd` | OpenOCD compares the flash with the file, then **restarts the board** |
+    | ESP32 with `esptool` | The board gives the checksum of its flash, then **it restarts** |
+    | Without both | Not possible: the runner trusts the last run |
 
 With `-c`, a run after the first one skips build, deploy, and flash:
 
@@ -756,16 +767,8 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | The run before has failed | Everything, because the board may be in a bad state |
 | The folder is not in Git | Everything, every time |
 
-!!! info "How the firmware on the board is checked"
-    Before each repeated run, the runner compares the board with the firmware file. It writes nothing, so the flash memory does not wear out.
-
-    | Board | How |
-    |---|---|
-    | Virtual | The checksum of the file that was started |
-    | ESP32 with `openocd` | The board tells the checksum of the firmware that it runs |
-    | Other board with `openocd` | OpenOCD compares the flash with the file, then **restarts the board** |
-    | ESP32 with `esptool` | The board gives the checksum of its flash, then **it restarts** |
-    | Without both | Not possible: the runner trusts the last run |
+!!! danger "Real hardware: the command needs approval"
+    For a real board or instrument, the command shows the steps and asks. Without a terminal it refuses, unless `--approved` is set. **An agent may set `--approved` only after the user has approved this pipeline and the number of runs or the time.**
 
 | Exit code | Meaning |
 |---|---|
@@ -774,13 +777,20 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | 2 | Not started or stopped early, for example because the board is in use |
 | 130 | Interrupted with Ctrl+C or `SIGTERM`; the commands are ended and the board is released |
 
-!!! danger "Real hardware needs an approval"
-    For a real board or instrument, the command shows the steps and asks. Without a terminal it refuses, unless `--approved` is set. **An agent may set `--approved` only after the user has approved this pipeline and the number of runs or the time.**
-
 ### Run With MCP
 
-!!! example "Prompt"
+!!! example "Pipeline prompt: lock BD-Sim_1 and run the specified pipeline"
     Lock BD-Sim_1, run the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline, and fix the errors and warnings it reports.
+
+!!! tip "Pipeline results: set `result_dir` to keep each job folder"
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../environment-verification.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
+    Without it, they are deleted when the agent disconnects.
+
+!!! warning "Pipeline issues: keywords mark lines; step results determine pass or fail"
+    Words such as `error`, `fault`, and `warning` mark a line. A step passes or fails by its result, not by its issues.
+
+!!! danger "Real devices: agents need approval before `run_pipeline`"
+    On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-cli use` for the same device inside a step: it would wait for the lock of the run.
 
 | Behavior | Detail |
 |---|---|
@@ -801,16 +811,6 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | `diagnose.proc-sys`, `diagnose.proc-sys-board` | Next: what is unusual in `/proc` and `/sys`, such as full memory or heat |
 | Crash | If a test fails and the virtual board has crashed, the crash dump is added |
 | End | Commands stop when the agent disconnects |
-
-!!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../environment-verification.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
-    Without it, they are deleted when the agent disconnects.
-
-!!! warning "Issues are found by keywords"
-    Words such as `error`, `fault`, and `warning` mark a line. A step passes or fails by its result, not by its issues.
-
-!!! danger "Pipelines can change real devices"
-    On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-cli use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
     Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md). Explain a crash with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis), or look closer with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md) and [Profilers](../test-framework/profilers.md).

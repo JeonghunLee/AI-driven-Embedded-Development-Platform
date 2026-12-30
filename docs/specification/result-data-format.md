@@ -40,17 +40,20 @@ From the whole job down to one test:
 
 <br/>
 
---8<-- "README.md:result-folder"
-
-??? question "Which forms are there for people?"
+??? question "Result forms: which forms are there for people?"
     --8<-- "README.md:result-forms"
 
-!!! warning "What is never published"
+!!! warning "Published results: what is never published"
     --8<-- "README.md:result-safety"
+
+--8<-- "README.md:result-folder"
 
 ### Report of a Job
 
 <br/>
+
+!!! info "Job reports: stopped jobs and older results"
+    A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
 
 `result/<BOARD_ID>/<RUN_ID>/report.json`:
 
@@ -71,9 +74,6 @@ From the whole job down to one test:
 | `sec_run_interval` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |
 | `tests` | Table | For each `CT_ID` or `DV_ID`, and each other test in a JUnit file, by its class and name, such as `uart.echo`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
-
-!!! info "Stopped jobs and older results"
-    A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
 
 ### Report of a Run
 
@@ -119,7 +119,7 @@ Every step that has run has two files with the same name: `run-001-test-uart.log
 
 The table **Steps of the Last Run** of a [published result](../tests/index.md) links both files, and so do the tables of the `CI_ID`s, `CD_ID`s, and `CT_ID`s, and the answer to a GitHub issue. A step without output has a log that says so. The published JSON has the results of the tests inside. The log, `failure`, and `issues` are published only with `publish_details = true`.
 
-!!! note "A step with the name of a test"
+!!! note "Test step: a step with the name of a test"
     `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. Both share the log of the step. A step that never started has no files.
 
 ### Each Test
@@ -158,6 +158,19 @@ slowest_stop_ms = 114.7
 ...
 ```
 
+??? tip "Something takes long: where is the time?"
+    | Step | Look at |
+    |---|---|
+    | **1. Which step?** | `seconds` of each step in `run-001-report.json`, and `sec_pause_in_run`, a pause that is wanted |
+    | **2. Which test?** | The first line of `run-001-test-<CT_ID>.log`: `PASS after 0.539 s` |
+    | **3. Which action?** | **What happened** in this log: the time of each call is behind it, such as `HILProcessor.halt()  (103.1 ms)` |
+    | 4. Was it only waiting? | `lnxdev-cli status`, while it runs: the waiting line names the `RUN_ID` that is in the way |
+
+    A first ESP-IDF build compiles about 1000 files and takes more than a minute. The next one compiles only what has changed.
+
+??? note "Test results: what is not in it"
+    What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-MEMCHECK-001`, the bytes are not seen.
+
 | Part | What it shows |
 |---|---|
 | **What a tool has found** | The complete analysis of a Linux tool, such as `--- What strace has found ---`. Only tests with [such a tool](../test-framework/profilers.md#tests-and-their-logs) have it |
@@ -171,19 +184,6 @@ slowest_stop_ms = 114.7
     | **Why, and in which order?** | `.log`: each action with its time, and what the board has printed |
 
     The server deletes no results by itself, so a run can still be analyzed later: `get_job_log` finds it by its `RUN_ID`.
-
-??? tip "Something takes long: where is the time?"
-    | Step | Look at |
-    |---|---|
-    | **1. Which step?** | `seconds` of each step in `run-001-report.json`, and `sec_pause_in_run`, a pause that is wanted |
-    | **2. Which test?** | The first line of `run-001-test-<CT_ID>.log`: `PASS after 0.539 s` |
-    | **3. Which action?** | **What happened** in this log: the time of each call is behind it, such as `HILProcessor.halt()  (103.1 ms)` |
-    | 4. Was it only waiting? | `lnxdev-cli status`, while it runs: the waiting line names the `RUN_ID` that is in the way |
-
-    A first ESP-IDF build compiles about 1000 files and takes more than a minute. The next one compiles only what has changed.
-
-??? note "What is not in it"
-    What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-MEMCHECK-001`, the bytes are not seen.
 
 A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT Results (All)**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
@@ -206,14 +206,14 @@ The folder of a job has **only files**. The name of each file of a repetition is
 | `<PIPELINE_ID>.sh`, without a repetition | The script of the pipeline as it was at the start | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001.sh` |
 | `log-` | UART, Docker, kernel, and the script itself. **`log-uart.log` has the whole run**: also what the tests have read while they had the serial port, each below the name of its test | `run-001-log-uart.log`, `run-001-log-docker.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
+!!! info "Repeated job files: many repetitions"
+    A job with 500 repetitions has about 3000 files. Start with `report.md`: it names the failed repetitions and links to their logs.
+    Until v0.14.1, each repetition had its own folder `run-001/` with `build/`, `deploy/`, `test/`, `debug/`, `profiling/`, and `logs/`. These older results stay as they are.
+
 ```bash
 ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-*-test-CT-UART-001.json      # one test in all repetitions
 ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # everything of one repetition
 ```
-
-!!! info "Many repetitions"
-    A job with 500 repetitions has about 3000 files. Start with `report.md`: it names the failed repetitions and links to their logs.
-    Until v0.14.1, each repetition had its own folder `run-001/` with `build/`, `deploy/`, `test/`, `debug/`, `profiling/`, and `logs/`. These older results stay as they are.
 
 ## Other Records
 
@@ -239,19 +239,19 @@ Next to it are `source.json` and `source.diff`: which [source](../code-modificat
 
 <br/>
 
+!!! info "Old bug records: older results"
+    Until v0.14.1, the files called the `RUN_ID` `job_id`, and a patch had `failed_job` and `verified_job`. The server and this site still read these files, and show the new names.
+
+!!! warning "Bug and patch records: only read these files"
+    The server writes them and compares them with the jobs. A file that was changed by hand makes the record wrong. See [Bug Management](../code-modification/bug-management.md) and [Patch Management](../code-modification/patch-management.md).
+
+!!! danger "Result paths: paths are internal"
+    `directory`, `folder`, and `log` contain the account name of the server. Results on the [DB Branch](../tests/index.md#server-and-db-branch) are published without them; do not put a `report.json` into an issue.
+
 | File | Fields |
 |---|---|
 | `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `run_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches`, `runs_of`: how often each test ran in this job, and `project`: its folder in `target_projects`, empty in results until v0.20.0 |
 | `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_run`, `commit`, `tested` (the build that has passed), and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_run`, `project` |
-
-!!! info "Older results"
-    Until v0.14.1, the files called the `RUN_ID` `job_id`, and a patch had `failed_job` and `verified_job`. The server and this site still read these files, and show the new names.
-
-!!! warning "Only read these files"
-    The server writes them and compares them with the jobs. A file that was changed by hand makes the record wrong. See [Bug Management](../code-modification/bug-management.md) and [Patch Management](../code-modification/patch-management.md).
-
-!!! danger "Paths are internal"
-    `directory`, `folder`, and `log` contain the account name of the server. Results on the [DB Branch](../tests/index.md#server-and-db-branch) are published without them; do not put a `report.json` into an issue.
 
 !!! success "Next"
     See real results in [Execution Results](../tests/index.md).

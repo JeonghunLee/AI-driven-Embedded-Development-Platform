@@ -105,6 +105,9 @@ First measure how often it happens, then follow the signal from the pin to the c
 | 3 | Compare the bytes on the wire with the bytes in the log | Right on the wire, wrong in the log: the receiver or the cable. Wrong on the wire: the firmware |
 | 4 | Set a breakpoint in the function that sends, with [GDB](../development/serial-gdb-crash.md#gdb) | Whether the data was wrong before it was sent |
 
+!!! note "UART log: step 2 on a real board"
+    `FIXTURE-031` works only with `mock` until now. On a real board, connect TX of the board to a pin of the instrument, and lock the instrument, and record it with [`capture_logic`](../tools/sub-mcp.md#equipment-mcp) of the Equipment MCP: its inputs never drive the board.
+
 This is the test of step 2. It asks the fixture for both sides, and compares them:
 
 ```python
@@ -113,9 +116,6 @@ capture = fixture_031.digilent.capture_logic(sample_rate=5e6)      # outside: wh
 assert 1 / capture.shortest_pulse(0) == pytest.approx(uart.baudrate, rel=0.03)
 assert capture.decode_uart(0, uart.baudrate) == b"UART-OK"
 ```
-
-!!! note "Step 2 on a real board"
-    `FIXTURE-031` works only with `mock` until now. On a real board, connect TX of the board to a pin of the instrument, and lock the instrument, and record it with [`capture_logic`](../tools/sub-mcp.md#equipment-mcp) of the Equipment MCP: its inputs never drive the board.
 
 ### In a Pipeline
 
@@ -130,13 +130,13 @@ step clock  --measure digilent --channels D0 --min D0_hertz=990 --max D0_hertz=1
 
 For your own combination, write a fixture: [Structure of a Fixture](../test-framework/fixtures.md#structure-of-a-fixture).
 
-!!! danger "Before you connect an instrument"
+!!! danger "Instrument connection: connect ground first"
     Connect ground first, and check the voltage of the pin. Do not stop the processor with JTAG while you measure a time: the signal would stop as well.
 
-!!! warning "Try the same build first"
+!!! warning "Failed test: try the same build first"
     Run the failed test again with the same `CD_ID` and commit. A failure that comes only sometimes needs many runs: `run_test("CT-UART-003", fixture_mode="hil", board="BD-ESP32", repeat=100)`.
 
-!!! danger "These steps change the board"
+!!! danger "Board changes: these steps need approval on a real board"
     A flash, a reset, a stop with GDB, and a test with `hil` need the approval of the user on a real board. The virtual boards do not.
 
 !!! success "Next"

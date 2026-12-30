@@ -10,6 +10,9 @@
 
 <br/>
 
+??? question "MCP tools: why not a command?"
+    The agent, the issue, and the command all ask the Main MCP, but a command [comes last](../tools/device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. For a run that takes hours, a GitHub issue is the best way: it needs no open connection and no terminal.
+
 You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-issue-driven-workflow.md) does the same without an agent:
 
 | You want | MCP tool of the AI agent | Form of a GitHub issue |
@@ -22,9 +25,6 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | **Check a design** | `run_test("DV-ERC-001")` | HW Request |
 | See what is in use | `get_mcp_status` | - |
 | See the latest results | `get_job_results`, `get_job_log` | The answer in the issue |
-
-??? question "Why not a command?"
-    The agent, the issue, and the command all ask the Main MCP, but a command [comes last](../tools/device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. For a run that takes hours, a GitHub issue is the best way: it needs no open connection and no terminal.
 
 ## One Command
 
@@ -56,7 +56,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 
 `lnxdev-cli <name> --help` shows all options, for example `lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 --help`.
 
-??? question "Why one command?"
+??? question "Commands: why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
 #### If Something Is in Use
@@ -89,6 +89,9 @@ They still work, but a later release removes them. Each one tells its new name:
 
 #### Started by the Server or the Agent
 
+!!! note "`lnxdev-mcp-issues`: it has no options"
+    It looks once for new issues, runs them, and ends. Its settings are in [`[issues]`](configuration.md#issues).
+
 You do not type them:
 
 | Process name | What it does | Used by |
@@ -99,9 +102,6 @@ You do not type them:
 | [`lnxdev-mcp-issues`](../tools/github-issue-driven-workflow.md) | [Tests from GitHub issues](../tools/github-issue-driven-workflow.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
 
-!!! note "`lnxdev-mcp-issues` has no options"
-    It looks once for new issues, runs them, and ends. Its settings are in [`[issues]`](configuration.md#issues).
-
 ## Options
 
 <br/>
@@ -110,7 +110,7 @@ You do not type them:
 
 ### lnxdev-cli run
 
-!!! warning "Not recommended"
+!!! warning "`lnxdev-cli run`: not recommended"
     It [comes last](../tools/device-locks.md#commands-come-last), and stops when an agent or an issue needs its board. It is for a quick try, and for `cron`. The AI agent uses `run_pipeline`, `delegate_work`, or `run_test`.
 
 The first two letters of the ID say what runs, so the ID comes first and its options after it:
@@ -265,29 +265,17 @@ It ends with `0`, or with `1` if nothing was changed because of a mistake or ano
 
 ### Other Commands
 
-`list`, `status`, and `issues` have no options. These have their own page, and all their options are here:
-
-| Command | What it needs | Default |
-|---|---|---|
-| `lnxdev-cli debug <board> [ELF]` | The board, and for a virtual one the ELF file | A real board goes on with its own firmware |
-| `lnxdev-cli report html`, `docx` `[RUN_ID]` | Nothing more | The latest job |
-| `lnxdev-cli report install` | Nothing: downloads Pandoc once | - |
-| `lnxdev-cli thermal <image.csv>` | A CSV file of a thermal camera | Options below |
-| `lnxdev-cli pr` | The local LLM | Options below |
-| `lnxdev-cli pcb-order look`, `price`, `cart` `<board.zip>` | The Gerber files | Options below |
-| `lnxdev-cli pcb-order state <order>` | The order number | - |
-
-??? info "Options of `lnxdev-cli thermal`"
+??? info "`lnxdev-cli thermal`: options"
     --8<-- "docs/tools/sub-mcp.md:thermal-options"
 
     With the layout of KiCad:
 
     --8<-- "docs/tools/sub-mcp.md:thermal-parts"
 
-??? info "Options of `lnxdev-cli pr`"
+??? info "`lnxdev-cli pr`: options"
     --8<-- "docs/tools/local-llm.md:pr-options"
 
-??? info "Options of `lnxdev-cli pcb-order`"
+??? info "`lnxdev-cli pcb-order`: options"
     For the board, with `price` and `cart`; `look` has only `--size`:
 
     --8<-- "docs/hardware/pcb-layout-drc.md:order-options"
@@ -302,6 +290,18 @@ It ends with `0`, or with `1` if nothing was changed because of a mistake or ano
     |---|---|---|
     | `--days` | Required | Days of production, from the answer to `price` |
     | **`--approved`** | Not approved | A person has allowed this upload of the design |
+
+`list`, `status`, and `issues` have no options. These have their own page, and all their options are here:
+
+| Command | What it needs | Default |
+|---|---|---|
+| `lnxdev-cli debug <board> [ELF]` | The board, and for a virtual one the ELF file | A real board goes on with its own firmware |
+| `lnxdev-cli report html`, `docx` `[RUN_ID]` | Nothing more | The latest job |
+| `lnxdev-cli report install` | Nothing: downloads Pandoc once | - |
+| `lnxdev-cli thermal <image.csv>` | A CSV file of a thermal camera | Options below |
+| `lnxdev-cli pr` | The local LLM | Options below |
+| `lnxdev-cli pcb-order look`, `price`, `cart` `<board.zip>` | The Gerber files | Options below |
+| `lnxdev-cli pcb-order state <order>` | The order number | - |
 
 #### lnxdev-cli ai-log
 

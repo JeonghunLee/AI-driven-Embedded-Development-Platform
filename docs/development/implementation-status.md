@@ -150,6 +150,9 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 
 <br/>
 
+??? question "Server tools list: how it is kept right"
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [Tests With Real Hardware](#tests-with-real-hardware).
+
 | Part | State | Tried with |
 |---|---|---|
 | gdb, valgrind, strace, ltrace, tcpdump, perf, uftrace, iperf3 | Works | The real programs |
@@ -158,9 +161,6 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | ftrace, bpftrace | Works, only for `root` | The real programs, on the server as `root` |
 | LTTng | Works | The real program with the events of a program; events of the kernel were not tried |
 | Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
-
-??? question "How is this list kept right"
-    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [Tests With Real Hardware](#tests-with-real-hardware).
 
 !!! success "Next"
     What comes next: [Development Roadmap](development-roadmap.md).

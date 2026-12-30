@@ -45,6 +45,9 @@ Every interface in `test_interfaces/` has the same methods, from `TestInterface`
 
 <br/>
 
+!!! info "Ethernet: one connection, several names"
+    In the source and in the names of the tests, Ethernet is `network`: `test_interfaces/network/` and `CT-NETWORK-*`.
+
 Each kind of connection to a board, also those that are not ready yet:
 
 | Interface | Used for | Tests | `mock` | `hil` with a real board |
@@ -59,9 +62,6 @@ Each kind of connection to a board, also those that are not ready yet:
 | **[MDIO](#mdio-ethernet-phy)** | Ethernet PHY of the board: number, link, and speed | `CT-MDIO-001` | **Yes** | Ready, but **not tried**: needs the same |
 | **[FIFO](#ftdi-extension-fifo-cpld-and-fpga)** | **FTDI Extension**: fast data between the PC and a CPLD or FPGA with your own logic | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
-
-!!! info "One connection, several names"
-    In the source and in the names of the tests, Ethernet is `network`: `test_interfaces/network/` and `CT-NETWORK-*`.
 
 ### FTDI
 
@@ -129,14 +129,14 @@ A = ["spi"]      # or jtag, i2c, mdio, gpio, fifo
 B = ["uart"]
 ```
 
+!!! danger "FT2232H pins: check the voltage before connecting wires"
+    The pins of an FT2232H have 3.3 V. Many Ethernet PHYs and processors use 1.8 V or 2.5 V: put a level shifter between them.
+
 If no channel is set for a test, it does not run, and says why:
 
 ```text
 NOT RUN CT-SPI-001: ft2232 needs one channel for spi alone, such as A = ["spi"] in [equipment.ft2232.channels]. Now: A = jtag, B = uart.
 ```
-
-!!! danger "Check the voltage before you connect wires"
-    The pins of an FT2232H have 3.3 V. Many Ethernet PHYs and processors use 1.8 V or 2.5 V: put a level shifter between them.
 
 The tests `CT-FTDI-012` to `018` check the same functions in the adapter itself, without a board: see [What the Tests Show](test-equipment.md#what-the-tests-show). Which chip has which channels is in [Chips](test-equipment.md#chips), and the pin numbers are in [Pins](test-equipment.md#pins).
 
@@ -152,10 +152,10 @@ An Ethernet PHY is the chip between the processor and the network cable. MDIO is
 
 It only reads. No link is no failure, because the cable can be missing.
 
-!!! warning "Only one master on the bus"
+!!! warning "MDIO bus: only one master"
     The processor of the board normally uses MDIO itself. Keep it in reset during the test, or ask Linux on the board instead, with `ethtool` or `mdio-tools`.
 
-!!! note "Not tried with a real PHY"
+!!! note "Real PHY: not tried with one yet"
     `mock` simulates a PHY bit by bit at its two pins, so the real code makes every bit. The bus uses the frames of IEEE 802.3 clause 22, as PHYs up to 1000 Mbit/s do. Clause 45 of faster PHYs is not supported.
 
 ### FTDI Extension: FIFO, CPLD, and FPGA
@@ -205,15 +205,15 @@ flowchart LR
 | **Speed** | SPI at most 30 Mbit/s, UART 12 Mbaud | Up to 40 MB/s, about ten times SPI |
 | **Exact time** | Python and USB: about a millisecond | The clock of the CPLD or FPGA: nanoseconds. It answers the board itself, and the server only gets the result |
 
+!!! warning "FTDI extension: not on Server-JH today"
+    The ESP-Prog has no wires for it, and USB in WSL reaches only about 0.3 MB/s. This is the preparation for a later extension.
+
 | Step of the extension | State |
 |---|---|
 | Send and receive through the asynchronous FIFO, `CT-FIFO-001` | **Ready**, checked with `mock` |
 | Logic for the FPGA: send back, counter, multiplier, record signals, `DV-RTL-002` to `005` | **Works** in the [simulation](../hardware/rtl-verification.md), for the synchronous FIFO |
 | The faster synchronous FIFO with a real adapter | **Planned** |
 | A real CPLD or FPGA, and an instrument of your own in it | **Planned**: needs an adapter for it, a board with this chip, and a server with Linux itself |
-
-!!! warning "Not on Server-JH today"
-    The ESP-Prog has no wires for it, and USB in WSL reaches only about 0.3 MB/s. This is the preparation for a later extension.
 
 How a FIFO works, its pins, and the speed of each chip: [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h).
 
@@ -256,6 +256,9 @@ flowchart TD
     style LOGIC fill:#0c857911,stroke:#0c8579,stroke-width:3px
 ```
 
+!!! note "CPLD or FPGA logic: what exists"
+    The logic for a PWM (`DV-RTL-001`) and for recording signals (`DV-RTL-005`) works in the [simulation](../hardware/rtl-verification.md). The command controller and the other blocks are **Planned**.
+
 The blocks differ in how much logic and memory they need, and this decides about the chip:
 
 | Block | What it does | CPLD | FPGA |
@@ -266,9 +269,6 @@ The blocks differ in how much logic and memory they need, and this decides about
 | **Trigger** | Waits for an event at the pins, and answers within nanoseconds | Yes | Yes |
 | **Capture** | Records the signals of the board | Only straight into the FIFO: it has hardly any memory | Yes, first into its own memory, then slowly to the server |
 | **Bus emulation** | Plays a chip that the board expects, such as a sensor or a memory | A few registers | Yes, also with much data |
-
-!!! note "What exists of it"
-    The logic for a PWM (`DV-RTL-001`) and for recording signals (`DV-RTL-005`) works in the [simulation](../hardware/rtl-verification.md). The command controller and the other blocks are **Planned**.
 
 #### CPLD or FPGA
 
@@ -337,16 +337,19 @@ def test_extension(fifo: FifoPort) -> None:
 | Fixture | None: only USB-JTAG is used | The run locks the adapter, and with it the board |
 | Test | `CT-JTAG-001` | The chip number is valid, and the same in each of 10 reads. If a read has no answer, the result tells which one |
 
+!!! warning "USB-JTAG: permission for JTAG"
+    The channel must be for JTAG alone: `A = ["jtag"]` in `[equipment.ft2232.channels]` of `test_equipments.ft2232.toml`. It does not need `allow_outputs = true`, which would also allow the other tests to drive pins.
+
 | Rule | Reason |
 |---|---|
 | **Only the chip number is read** | The flash and the memory of the board belong to its owner |
 | No reset, no halt, and the serial port stays closed | The firmware goes on, and its output is not recorded |
 | Drives only TCK, TDI, and TMS | They are the three inputs of JTAG; every other pin stays an input |
 
-!!! warning "Permission for JTAG"
-    The channel must be for JTAG alone: `A = ["jtag"]` in `[equipment.ft2232.channels]` of `test_equipments.ft2232.toml`. It does not need `allow_outputs = true`, which would also allow the other tests to drive pins.
-
 ### USB-UART of the Target Board
+
+!!! bug "USB-UART tests: what they found"
+    Opening a serial port and then switching DTR and RTS one after another **restarts an ESP32**. The tests leave both alone.
 
 These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001` on the board (`PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` for an ESP32-S3), and `serial` in `target_boards.toml`.
 
@@ -355,9 +358,6 @@ These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP3
 | **`CT-UART-002`** | 1252 bytes with difficult patterns come back unchanged | 0 wrong |
 | `CT-UART-003` | One tick each second, and none is missing | 1001.7 ms |
 | `CT-UART-004` | After a restart through JTAG, the board prints `boot` | 320 ms at most |
-
-!!! bug "Found by these tests"
-    Opening a serial port and then switching DTR and RTS one after another **restarts an ESP32**. The tests leave both alone.
 
 ### HDMI
 
@@ -371,7 +371,7 @@ These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP3
 
 What the server can check today is only the design of the connection: `DV-DRC-008` measures the [HDMI tracks of a circuit board](../hardware/pcb-layout-drc.md).
 
-!!! info "A real target board today"
+!!! info "HDMI: a real target board today"
     Use the steps of a [pipeline](../tools/pipeline-runner.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).
 
 ## Tests

@@ -79,16 +79,7 @@ A `PIPELINE_ID` contains what you want:
 | **Test a board that is ready** | Only `CT_ID`, several of them |
 | **Flash again, then test** | `CD_ID`, then `CT_ID` |
 
-The script of a pipeline names them instead of the single commands:
-
-```bash
-# PL-ESP32-CI-CD-CT-MULTI-Check-001.sh, with device = "BD-ESP32" in its .toml
-step build --ci CI-ESP32-001
-step flash --cd CD-ESP32-001
-step test  --test "CT-UART-*,CT-JTAG-*"
-```
-
-!!! info "What the script says"
+!!! info "Script options: what the script says"
     | Option | Meaning |
     |---|---|
     | `--ci CI-ESP32-001` | All steps of this `CI_ID`, then the build is kept |
@@ -96,7 +87,7 @@ step test  --test "CT-UART-*,CT-JTAG-*"
     | `--test "..."` | One `CT_ID` or `DV_ID`, several with commas, or a group with `*` |
     | `--mode hil` | Tests with the real board. Default: `mock`, or what `--fixture-mode` says |
 
-!!! note "One ID alone needs no pipeline"
+!!! note "Pipeline: one ID alone needs no pipeline"
     A pipeline connects at least two steps. One ID runs by itself, also many times:
 
     | ID | MCP tool of the AI agent | Command |
@@ -106,17 +97,18 @@ step test  --test "CT-UART-*,CT-JTAG-*"
     | `CD_ID` | `run_pipeline("CD-ESP32-001")` | `lnxdev-cli run CD-ESP32-001` |
     | `CT_ID` | `run_test("CT-UART-001")` | `lnxdev-cli run CT-UART-001` |
 
+The script of a pipeline names them instead of the single commands:
+
+```bash
+# PL-ESP32-CI-CD-CT-MULTI-Check-001.sh, with device = "BD-ESP32" in its .toml
+step build --ci CI-ESP32-001
+step flash --cd CD-ESP32-001
+step test  --test "CT-UART-*,CT-JTAG-*"
+```
+
 ### From CI to CD
 
-CD needs no source and no toolchain, only the build that CI has kept:
-
-| Part | Meaning |
-|---|---|
-| `result/BD-ESP32/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
-| `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
-| `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
-
-!!! note "Name of a kept build"
+!!! note "Kept build name: name of a kept build"
     | Name | Source |
     |---|---|
     | `6a48ae7` | Exactly this commit |
@@ -125,8 +117,16 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
     Only a build whose steps have **all passed** is kept. A new build of the same commit replaces the old one. Nothing deletes the others: remove folders that you no longer need.
 
-!!! note "Without an ID"
+!!! note "Build ID: without an ID"
     `step build make` and `step flash` still work in a script, but keep no build.
+
+CD needs no source and no toolchain, only the build that CI has kept:
+
+| Part | Meaning |
+|---|---|
+| `result/BD-ESP32/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
+| `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
+| `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
 
 ## From a Failure to a Patch
 
@@ -173,6 +173,9 @@ flowchart LR
 
 ### Example: A Bug on a Real Board
 
+!!! success "Real board bug: what this shows"
+    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`BD-Sim_ESP32`) finds the same mistake without a board.
+
 Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A mistake was written into a **copy** of its test firmware: the counter leaves out every fourth number.
 
 | Step | ID | Result |
@@ -185,9 +188,6 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | 6. Propose the change | `PT-UART-001` | Approved by the user |
 | 7. Build, flash, and test again | The same IDs | **Passed**: the patch is `verified`, the bug is `closed` |
 | 8. Go back to the first build | `CD-ESP32-001@<build>` | Passed, without building it again |
-
-!!! success "What this shows"
-    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`BD-Sim_ESP32`) finds the same mistake without a board.
 
 ### What Belongs to Which ID
 

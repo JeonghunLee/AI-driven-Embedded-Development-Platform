@@ -16,19 +16,12 @@
 
 The settings of the **target** are beside them, in `~/workspace/`: [`target_tools/` and `target_dockers/`](#target-config-target_tools-target_dockers).
 
-??? question "Why several files"
+??? question "Configuration files: why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
 
 ## MCP Server Config: `configs/`
 
 <br/>
-
-| File in `~/workspace/mcp/configs/` | What it sets | Explained in |
-|---|---|---|
-| **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
-| **`server.toml`** | The MCP server itself | [Below](#lock_dir-result_dir-pipelines_dir) |
-| `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
-| `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 
 !!! warning "Important: the file is ~/workspace/mcp/configs/server.toml"
     | Where | Path |
@@ -37,6 +30,13 @@ The settings of the **target** are beside them, in `~/workspace/`: [`target_tool
     | In this repository, only the defaults | `mcp/configs/server.toml` |
 
     The installation copies the defaults to the server, if there is no file yet. Change only the one on the server.
+
+| File in `~/workspace/mcp/configs/` | What it sets | Explained in |
+|---|---|---|
+| **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`server.toml`** | The MCP server itself | [Below](#lock_dir-result_dir-pipelines_dir) |
+| `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 
 **Example:** [server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml), the file with all defaults. In yours, `[issues]` and `[db_branch]` have no `#` when you use them.
 
@@ -86,7 +86,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
-!!! tip "Rename a folder"
+!!! tip "`[folders]`: rename a folder"
     Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
 
 ### `[local_llm]`
@@ -175,12 +175,12 @@ Where results are published, and the name of this server, see [Results](../tests
 
 <br/>
 
+!!! warning "Important: the file is ~/workspace/mcp/pytest/tests.toml"
+    **On the server**, this is the one that is used. In this repository, it is `mcp/pytest/tests.toml`. It holds for every test, alone or in a pipeline.
+
 | File in `~/workspace/mcp/pytest/` | What it sets | Explained in |
 |---|---|---|
 | `tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
-
-!!! warning "Important: the file is ~/workspace/mcp/pytest/tests.toml"
-    **On the server**, this is the one that is used. In this repository, it is `mcp/pytest/tests.toml`. It holds for every test, alone or in a pipeline.
 
 #### `timeout_seconds`, `sec_run_interval`
 
@@ -260,15 +260,15 @@ The files are in these folders:
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
 | **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
 
+!!! tip "Command settings: an update keeps your settings"
+    The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
+
 **Two environment variables**, only for special cases:
 
 | Variable | Meaning | Default |
 |---|---|---|
 | `LNXDEV_MCP_CONFIG` | Another `target_boards.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/target_boards.toml` |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token` |
-
-!!! tip "An update keeps your settings"
-    The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
 
 !!! success "Next"
     What a job leaves behind: [Result Data Format](result-data-format.md).

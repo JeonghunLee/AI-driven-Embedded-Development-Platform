@@ -79,6 +79,9 @@ The AI agent measures memory, tasks, and functions, one after another, with `run
 
 ### A Profiler in a Fixture
 
+!!! tip "Timing: exact times need an instrument"
+    A profiler looks only now and then, and slows the program down. For a time in microseconds, let the firmware switch a pin and measure it from outside, see [Measure With a Fixture](firmware-analysis.md#measure-with-a-fixture).
+
 A profiler alone shows that something is slow. Together with an interface, a [fixture](../test-framework/fixtures.md#test-tools-and-profiler-in-a-fixture) shows **what the board did meanwhile**:
 
 | Fixture | Combines | Answers | Real board |
@@ -88,12 +91,12 @@ A profiler alone shows that something is slow. Together with an interface, a [fi
 | `FIXTURE-021` | UART + `massif` + `time` and other tools | How much time and memory does a program need that talks to the board? | **Passed**, ESP32 |
 | `FIXTURE-014` | Network + `tcpdump` + `perf` | Is the network slow, or the program? | Ready, **not tried** |
 
-!!! tip "Exact times need an instrument"
-    A profiler looks only now and then, and slows the program down. For a time in microseconds, let the firmware switch a pin and measure it from outside, see [Measure With a Fixture](firmware-analysis.md#measure-with-a-fixture).
-
 ## Trust the Numbers
 
 <br/>
+
+!!! warning "Profiler: it costs time itself"
+    `valgrind` makes a program many times slower, and `perf` hardly at all. So use `valgrind` for mistakes and counts, not for times.
 
 | Rule | Reason |
 |---|---|
@@ -102,9 +105,6 @@ A profiler alone shows that something is slow. Together with an interface, a [fi
 | **Set a limit** | `step size --max .text=2000 ...` finds the next change that makes it worse, see [Steps](../tools/pipeline-runner.md#steps) |
 | Change one thing at a time | Otherwise nobody knows what has helped |
 | Compare only the same server | [WSL](../why-linux.md#limits-of-wsl) and a computer with Linux have different times |
-
-!!! warning "A profiler costs time itself"
-    `valgrind` makes a program many times slower, and `perf` hardly at all. So use `valgrind` for mistakes and counts, not for times.
 
 !!! success "Next"
     Is it the network? See [Network Analysis](network-analysis.md).

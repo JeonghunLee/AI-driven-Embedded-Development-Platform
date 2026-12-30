@@ -41,12 +41,15 @@ flowchart LR
     | **`lnxdev-cli debug`** | Asks the Main MCP for the board first, then connects it with GDB. VS Code starts it, you never type it |
     | OpenOCD, QEMU | OpenOCD talks to a real board through its debug probe. QEMU is the virtual board |
 
-??? question "Why is this important"
+??? question "VS Code debugger: why is this important?"
     A log shows what the firmware has said. With a debugger you see **where it is** and what is in each variable, without another build. And because the board is reserved, no AI agent and no GitHub issue flashes it while you look.
 
 ## Extensions
 
 <br/>
+
+!!! warning "VS Code Remote: server extensions run in its window"
+    An extension that is installed only on your PC does not work in VS Code Remote (Linux server). There, its button says **Install in SSH: dev-server**.
 
 VS Code needs an **extension** for each language and kind of debugging. The installation writes the list into `~/workspace/.vscode/extensions.json`, so **VS Code offers to install them** when you open the folder: select **Install**. To see them later, type `@recommended` in the **Extensions** view.
 
@@ -57,12 +60,31 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 | **Python** | `ms-python.python` | On the server | Shows the tests in the [Testing view](vs-code-tasks.md#tests-in-the-testing-view) |
 | **Python Debugger** | `ms-python.debugpy` | On the server | [Debug a test](#debug-a-test) |
 
-!!! warning "On the server means in its window"
-    An extension that is installed only on your PC does not work in VS Code Remote (Linux server). There, its button says **Install in SSH: dev-server**.
-
 ### More Extensions for the Tools
 
 <br/>
+
+!!! warning "Few people use these: look at them before you install one"
+    An extension runs with **your rights on the server**. The number is that of its installations on 2026-12-29.
+
+    | Tool | Extension | ID | Installations |
+    |---|---|---|---|
+    | `tcpdump`, `tshark` | vsc-webshark | `mbehr1.vsc-webshark` | 38,000 |
+    | `uftrace` | Perfetto Trace | `drain99.perfetto-trace` | 6,900 |
+    | `perf` | Speedscope in VSCode | `sransara.speedscope-in-vscode` | 4,600 |
+    | `lttng` | Trace Viewer for VSCode | `eclipse-cdt.vscode-trace-extension` | 3,300 |
+    | `kicad-cli` | KiCad Viewer | `LukasLang.kicad-viewer` | 1,000 |
+
+    The programs in [See It as a Graph](tool-installation.md#see-it-as-a-graph) open the same files without an extension.
+
+!!! danger "Board access: these extensions take a board without asking the Main MCP"
+    They open the serial port or the debug probe themselves. An AI agent or a GitHub issue can then flash the board meanwhile, and both fail.
+
+    | Extension | ID | Use instead |
+    |---|---|---|
+    | Serial Monitor | `ms-vscode.vscode-serial-monitor` | [`lnxdev-cli use`](tools/device-locks.md#use-from-a-terminal), or the UART log in `result/` |
+    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `CI-ESP32-001` and `CD-ESP32-001`, then `Board: BD-ESP32` |
+    | Cortex-Debug | `marus25.cortex-debug` | The entries in [The Menu](#the-menu): they reserve the board |
 
 None of these is necessary, and the installation does not offer them. Install only what you use, **in VS Code Remote (Linux server)**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
 
@@ -86,28 +108,6 @@ None of these is necessary, and the installation does not offer them. Install on
 |  | Hex Editor | `ms-vscode.hexeditor` | `.bin` files of a firmware |
 |  | SVG | `jock.svg` | `.svg` pictures of the tests |
 |  | vscode-pdf | `tomoki1207.pdf` | `.pdf` files, such as a circuit or a data sheet |
-
-!!! warning "Few people use these: look at them before you install one"
-    An extension runs with **your rights on the server**. The number is that of its installations on 2026-12-29.
-
-    | Tool | Extension | ID | Installations |
-    |---|---|---|---|
-    | `tcpdump`, `tshark` | vsc-webshark | `mbehr1.vsc-webshark` | 38,000 |
-    | `uftrace` | Perfetto Trace | `drain99.perfetto-trace` | 6,900 |
-    | `perf` | Speedscope in VSCode | `sransara.speedscope-in-vscode` | 4,600 |
-    | `lttng` | Trace Viewer for VSCode | `eclipse-cdt.vscode-trace-extension` | 3,300 |
-    | `kicad-cli` | KiCad Viewer | `LukasLang.kicad-viewer` | 1,000 |
-
-    The programs in [See It as a Graph](tool-installation.md#see-it-as-a-graph) open the same files without an extension.
-
-!!! danger "These take a board without asking the Main MCP"
-    They open the serial port or the debug probe themselves. An AI agent or a GitHub issue can then flash the board meanwhile, and both fail.
-
-    | Extension | ID | Use instead |
-    |---|---|---|
-    | Serial Monitor | `ms-vscode.vscode-serial-monitor` | [`lnxdev-cli use`](tools/device-locks.md#use-from-a-terminal), or the UART log in `result/` |
-    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `CI-ESP32-001` and `CD-ESP32-001`, then `Board: BD-ESP32` |
-    | Cortex-Debug | `marus25.cortex-debug` | The entries in [The Menu](#the-menu): they reserve the board |
 
 ## The Menu
 
@@ -161,14 +161,17 @@ Try it with the virtual board first:
 
 <br/>
 
+!!! warning "Debugger views: the three views are empty while firmware runs"
+    Then nobody knows the values. If nothing seems to happen after ++f5++, it runs and no breakpoint was reached: press ++f6++ to stop it where it is, or set a breakpoint.
+
 | View | Shows | Example of the virtual ESP32 |
 |---|---|---|
 | **Call Stack** | Which function is running, and who has called it | `tick` line 58, from `app_main` line 328 |
 | **Variables** | The variables of this function, and the registers | `pc = 0x400dd317` |
 | **Watch** | What you type there: a variable, or an expression | `tick_count = 1`, `tick_count+100 = 101` |
 
-!!! warning "The three views are empty while the firmware runs"
-    Then nobody knows the values. If nothing seems to happen after ++f5++, it runs and no breakpoint was reached: press ++f6++ to stop it where it is, or set a breakpoint.
+!!! warning "Debug session: the board is yours while you debug"
+    AI agents and GitHub issues **wait** until you press ++shift+f5++. `lnxdev-cli status` shows `debug in VS Code` for them. If you close VS Code, or if it crashes, the board becomes free by itself, and the firmware goes on.
 
 **For the real ESP32**, its flash and the ELF file must be the same build, or the lines are wrong:
 
@@ -177,9 +180,6 @@ Try it with the virtual board first:
 | 1 | Ask the AI agent to run `CI-ESP32-001` and `CD-ESP32-001`, or do it with the task `CLI: Run` |
 | 2 | Set a breakpoint in the function `tick` of `target_projects/esp32/main/main.c`. The ESP32 has only **two** for code in its flash |
 | 3 | Select `Board: BD-ESP32`, and press ++f5++. The board restarts |
-
-!!! warning "While you debug, the board is yours"
-    AI agents and GitHub issues **wait** until you press ++shift+f5++. `lnxdev-cli status` shows `debug in VS Code` for them. If you close VS Code, or if it crashes, the board becomes free by itself, and the firmware goes on.
 
 | You see | Cause | What to do |
 |---|---|---|
@@ -222,21 +222,11 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
 }
 ```
 
-| Line | Meaning |
-|---|---|
-| `program` | The ELF file, built with debug information (`-g`) |
-| `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
-| **`lnxdev-cli debug BD-A`** | The board of [`target_boards.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
-| `monitor reset halt` | Restarts the board and stops it at the beginning |
-
-!!! note "What cannot be debugged here"
+!!! note "Debugging limits: what cannot be debugged here"
     The virtual board with Linux, and a board without a debug probe. On an ESP32, you see the task that runs, not all tasks of FreeRTOS.
 
-!!! success "Tried on 2026-12-29"
+!!! success "Debugger test: tried on 2026-12-29"
     With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim_1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim_ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim_ESP32`. ++f6++ was not tried.
-
-!!! success "Next"
-    Let the AI agent look for the cause: [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md).
 
 !!! info "Blog, in Korean: Debug with VS Code"
     | Post | Topic |
@@ -245,3 +235,13 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
     | [VS Code Extension](https://ahyuo79.blogspot.com/2022/09/vs-code-extension.html) | Extensions |
 
     All posts: [IDE-VS Code](https://ahyuo79.blogspot.com/search/label/IDE-VS%20Code)
+
+| Line | Meaning |
+|---|---|
+| `program` | The ELF file, built with debug information (`-g`) |
+| `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
+| **`lnxdev-cli debug BD-A`** | The board of [`target_boards.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
+| `monitor reset halt` | Restarts the board and stops it at the beginning |
+
+!!! success "Next"
+    Let the AI agent look for the cause: [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md).

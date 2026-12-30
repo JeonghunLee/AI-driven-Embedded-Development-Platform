@@ -29,7 +29,7 @@ flowchart LR
     class D result
 ```
 
-!!! danger "No patch without your approval"
+!!! danger "Source changes: no patch without your approval"
     The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
 
 !!! info "How to read the picture"
@@ -44,7 +44,7 @@ flowchart LR
     | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch-management.md#options) | `apply_patch` |
     | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
 
-!!! note "A new feature"
+!!! note "New feature: it needs your approval"
     Nothing has failed, so it has no `BUG_ID` and no `PATCH_ID`, and the server cannot check it. It needs your approval in the same way: the agent says what it wants to change and why, and waits.
 
 ## Where the Source Is
@@ -60,6 +60,9 @@ flowchart LR
 ## Change It Step by Step
 
 <br/>
+
+??? question "CI build: why commit before CI"
+    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: Git does not have this source; what was changed is in its [record](code-modification/patch-management.md#source-in-a-build).
 
 For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modification/patch-management.md#options) say. For everything else, such as a new feature:
 
@@ -83,12 +86,12 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
 
 7. **Merge it into `main`**, only when all of them have passed and you ask for it.
 
-??? question "Why commit before CI"
-    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: Git does not have this source; what was changed is in its [record](code-modification/patch-management.md#source-in-a-build).
-
 ## Bug and Patch
 
 <br/>
+
+!!! tip "PT Request: test it again from GitHub"
+    The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/github-issue-driven-workflow.md#five-forms).
 
 A change that fixes a failure has two records. A new feature has none, because nothing has failed before.
 
@@ -99,12 +102,12 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **[Source in a Build](code-modification/patch-management.md#source-in-a-build)** | Which commit, patches, and other changes are in this build? |
 | **[Verify a Patch](code-modification/patch-management.md#verify-a-patch)** | Who has to agree, and how is it proven? |
 
-!!! tip "Test it again from GitHub"
-    The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/github-issue-driven-workflow.md#five-forms).
-
 ## Who Does What
 
 <br/>
+
+!!! danger "Earlier build: go back when a change is bad"
+    The builds before the change are still there: `run_pipeline("CD-HELLO-001@6a48ae7")` brings the one of an older commit onto the board, without building it again.
 
 | | Does |
 |---|---|
@@ -113,9 +116,6 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **Development Agent** | Writes the tests, and the patch with its `PATCH_ID`, on its branch |
 | **Review Agent** | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing |
 | **Local LLM** | Finds the errors in logs and in the output of tests, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |
-
-!!! danger "Go back when a change is bad"
-    The builds before the change are still there: `run_pipeline("CD-HELLO-001@6a48ae7")` brings the one of an older commit onto the board, without building it again.
 
 !!! success "Next"
     Prove the change with the [CI/CD/CT Pipeline](pipeline/overview.md).

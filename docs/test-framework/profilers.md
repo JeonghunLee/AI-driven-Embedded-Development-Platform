@@ -36,7 +36,7 @@ flowchart LR
     | **Jitter** | How irregular the packets arrive |
     | **Service** | A program that systemd starts in the background, such as the network |
 
-??? question "Why is this important"
+??? question "Profilers: why they are important"
     | Reason | Example |
     |---|---|
     | **Guesses are often wrong** | The slow function is often not the one that looks complicated |
@@ -95,6 +95,9 @@ They look into the **target board**, real or virtual.
 
 #### profile_firmware
 
+!!! note "`profile_firmware`: limits"
+    It needs the symbols in the ELF file. QEMU does not model cycle timing, so compare shares, not durations.
+
 Shows in which functions the firmware spends its time.
 
 | About | Details |
@@ -104,13 +107,16 @@ Shows in which functions the firmware spends its time.
 | Method | Looks many times at the program counter, on a real board through JTAG |
 | Checked with | `CT-JTAG-PROFILE-001` |
 
-!!! example "Prompt"
+!!! example "`profile_firmware`: a prompt for the agent"
     Flash hello.elf on BD-Sim_1 and show in which functions it spends its time.
 
-!!! note "Limits"
-    It needs the symbols in the ELF file. QEMU does not model cycle timing, so compare shares, not durations.
-
 #### On a Real Board
+
+!!! success "`busy` time: checked on 2026-12-26"
+    The test firmware works for exactly **25%** of the time in the function `busy`. `CT-JTAG-PROFILE-001` measured **21% to 24%** on the real ESP32, in 4 runs with about 200 samples each. All were a little too low, so do not rely on differences of a few percent.
+
+!!! warning "Board timing: the board runs slower meanwhile"
+    The shares stay right, but the times on the board do not. Ask the user first, and do not measure the timing of a signal at the same time.
 
 Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/.../esp32_test.elf")`. In a pipeline, `step hot-spots --profile 25` knows it already.
 
@@ -135,12 +141,6 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
 
     `busy` uses 25% of **one** of the two processors, so about 12.5% of both. The screen shows 11.9%, because 10 seconds give only few samples. Measure longer for a better value.
 
-!!! success "Checked on 2026-12-26"
-    The test firmware works for exactly **25%** of the time in the function `busy`. `CT-JTAG-PROFILE-001` measured **21% to 24%** on the real ESP32, in 4 runs with about 200 samples each. All were a little too low, so do not rely on differences of a few percent.
-
-!!! warning "The board runs slower meanwhile"
-    The shares stay right, but the times on the board do not. Ask the user first, and do not measure the timing of a signal at the same time.
-
 #### FreeRTOS
 
 Shows how much time each **task** of the firmware needs. FreeRTOS measures it itself, so no JTAG is needed.
@@ -151,13 +151,7 @@ Shows how much time each **task** of the firmware needs. FreeRTOS measures it it
 | Settings of the firmware | `CONFIG_FREERTOS_USE_TRACE_FACILITY` and `CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS` |
 | Checked with | `CT-ESP32-005`: the task `work` needs a quarter of one processor. **Passed** on the real ESP32 on 2026-12-26: 25.0% |
 
-| | FreeRTOS | [profile_firmware](#profile_firmware) |
-|---|---|---|
-| **Shows** | Tasks | Functions |
-| Needs | A setting in the firmware | JTAG and the ELF file |
-| Board meanwhile | Runs almost at full speed | Is stopped again and again; an ESP32-S3 is not |
-
-!!! success "Checked on 2026-12-26"
+!!! success "`busy` time: checked on 2026-12-26"
     Both profilers looked at the same firmware on the real ESP32. The task `work` runs the function `busy` for exactly 25% of the time:
 
     | Profiler | Measured |
@@ -165,8 +159,14 @@ Shows how much time each **task** of the firmware needs. FreeRTOS measures it it
     | **FreeRTOS** | 25.0% |
     | `profile_firmware`, 209 samples | 23.4% |
 
-!!! tip "The tasks `IDLE0` and `IDLE1`"
+!!! tip "`IDLE0` and `IDLE1`: the processors run them when idle"
     They run when nothing else has to be done, one on each processor. A high value is good: this processor has time left.
+
+| | FreeRTOS | [profile_firmware](#profile_firmware) |
+|---|---|---|
+| **Shows** | Tasks | Functions |
+| Needs | A setting in the firmware | JTAG and the ELF file |
+| Board meanwhile | Runs almost at full speed | Is stopped again and again; an ESP32-S3 is not |
 
 ### Program Profilers
 
@@ -186,6 +186,15 @@ Five profilers show **each function**. Choose by what you need:
 
 #### perf
 
+!!! tip "`perf`: it waits instead of computing"
+    `perf` shows only the time of the processor. If a program waits for a file or the network, use [strace](test-tools.md#strace).
+
+!!! danger "`perf`: it complains about the kernel in WSL"
+    Ubuntu has no `perf` for this kernel. The server finds one that works by itself, see [Limits of WSL](../why-linux.md#limits-of-wsl).
+
+!!! warning "`perf`: it needs a permission"
+    `perf` can usually profile only your own processes. If it is refused, check `/proc/sys/kernel/perf_event_paranoid`.
+
 Shows in which functions a program of the server spends the time of the processor.
 
 | About | Details |
@@ -195,15 +204,6 @@ Shows in which functions a program of the server spends the time of the processo
 | Use it when | The program computes too long |
 | Look at everything | `perf report -i run-001-profiling-speed.perf`, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
 | Checked with | `CT-PROFILE-PERF-001` |
-
-!!! tip "It waits instead of computing"
-    `perf` shows only the time of the processor. If a program waits for a file or the network, use [strace](test-tools.md#strace).
-
-!!! danger "In WSL, `perf` complains about the kernel"
-    Ubuntu has no `perf` for this kernel. The server finds one that works by itself, see [Limits of WSL](../why-linux.md#limits-of-wsl).
-
-!!! warning "Permission"
-    `perf` can usually profile only your own processes. If it is refused, check `/proc/sys/kernel/perf_event_paranoid`.
 
 #### gprof
 
@@ -235,10 +235,13 @@ Records the begin and the end of **every call**, so its times are exact also for
 
 This is from Server-JH: `small` needs only 2 ms, but it is called 20 times.
 
-!!! note "`Nothing was measured`"
+!!! note "`uftrace`: `Nothing was measured`"
     The program was built without `-pg`. Clean the project first: old object files are not compiled again by themselves.
 
 #### callgrind
+
+!!! note "`callgrind`: slow"
+    `callgrind` makes a program many times slower. It counts instructions and not time, so waiting is not shown: use [perf](#perf) or [strace](test-tools.md#strace) for it.
 
 Counts **every instruction** of a program, for each function. It is a part of `valgrind`.
 
@@ -248,9 +251,6 @@ Counts **every instruction** of a program, for each function. It is a part of `v
 | **Report shows** | The number of instructions, and the functions with the most of them |
 | Use it when | You compare two versions: the number is almost the same in each run, but a time is not |
 | Look at everything | `callgrind_annotate <file>`, or the program KCachegrind |
-
-!!! note "Slow"
-    `callgrind` makes a program many times slower. It counts instructions and not time, so waiting is not shown: use [perf](#perf) or [strace](test-tools.md#strace) for it.
 
 #### time
 
@@ -264,6 +264,9 @@ Gives a first overview of one program.
 
 #### massif
 
+!!! note "`massif`: slow"
+    `massif` makes a program many times slower, so set `--timeout`, and do not use it for tests of time.
+
 Shows who asks for the memory. It is a part of `valgrind`.
 
 | About | Details |
@@ -272,9 +275,6 @@ Shows who asks for the memory. It is a part of `valgrind`.
 | **Report shows** | Highest use of the heap, and the function that asked for it |
 | Use it when | A program needs too much memory |
 | Checked with | `CT-PROFILE-MASSIF-001`: one megabyte more is found |
-
-!!! note "Slow"
-    `massif` makes a program many times slower, so set `--timeout`, and do not use it for tests of time.
 
 ### Server Monitors
 
@@ -328,14 +328,6 @@ Measures how fast the disk writes one large file, and reads small blocks at rand
 
 #### get_memory_usage
 
-Lists the Linux processes that use the most memory.
-
-| About | Details |
-|---|---|
-| **AI agent** | `get_memory_usage`, up to 100 processes, `10` if not set |
-| Method | Reads `/proc` |
-| Next step | Give the PID to `get_cpu_profile` |
-
 !!! info "Blog, in Korean: State of a Linux server"
     | Post | Topic |
     |---|---|
@@ -344,13 +336,21 @@ Lists the Linux processes that use the most memory.
 
     All posts: [Debug-Kernel](https://ahyuo79.blogspot.com/search/label/Debug-Kernel) · [Debug-Info](https://ahyuo79.blogspot.com/search/label/Debug-Info)
 
+Lists the Linux processes that use the most memory.
+
+| About | Details |
+|---|---|
+| **AI agent** | `get_memory_usage`, up to 100 processes, `10` if not set |
+| Method | Reads `/proc` |
+| Next step | Give the PID to `get_cpu_profile` |
+
 ### Kernel Profilers
 
 <br/>
 
 They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) first: most causes are already there.
 
-!!! warning "Permissions, and what was tried"
+!!! warning "Kernel profilers: permissions and what was tried"
     | Profiler | Needs | Tried with the real program |
     |---|---|---|
     | `cyclictest` | Permission for real-time priority | No |
@@ -385,6 +385,13 @@ Records which program runs when, and each interrupt. It is built into the kernel
 
 #### bpftrace (eBPF)
 
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **eBPF** | The technique: the kernel checks a small program, and then runs it inside itself |
+    | **bpftrace** | The tool that starts such programs. This project uses eBPF only with this tool |
+    | **Tracepoint** | A named place in the kernel where a program can listen, such as `block:block_rq_issue`. `sudo bpftrace -l` lists them |
+
 Uses **eBPF**: a small, checked program runs inside the kernel and adds up the times there, so that little data has to be saved.
 
 | About | Details |
@@ -394,13 +401,6 @@ Uses **eBPF**: a small, checked program runs inside the kernel and adds up the t
 | Use it when | A program is late although it has little to compute |
 | **Your own program** | `step disk --with bpftrace=disk.bt ./app`, see below |
 | Package | `bpftrace` |
-
-!!! info "Terms"
-    | Term | Meaning |
-    |---|---|
-    | **eBPF** | The technique: the kernel checks a small program, and then runs it inside itself |
-    | **bpftrace** | The tool that starts such programs. This project uses eBPF only with this tool |
-    | **Tracepoint** | A named place in the kernel where a program can listen, such as `block:block_rq_issue`. `sudo bpftrace -l` lists them |
 
 #### Your own eBPF program
 
@@ -421,14 +421,14 @@ tracepoint:block:block_rq_complete /@begin[args->dev, args->sector]/ {
 END { clear(@begin); }
 ```
 
+!!! tip "eBPF program: what it should do"
+    Add up in maps (`@name`) and let `bpftrace` print them at the end. A `printf` for each event makes much output, and slows the measured app down.
+
 | Where | How |
 |---|---|
 | **Script of a pipeline** | `step disk --with bpftrace=disk.bt ./app` |
 | TOML file | `profiler = "bpftrace=disk.bt"` |
 | **Report shows** | The last 20 lines that the program prints. The whole output is in `run-001-profiling-*` |
-
-!!! tip "What the program should do"
-    Add up in maps (`@name`) and let `bpftrace` print them at the end. A `printf` for each event makes much output, and slows the measured app down.
 
 #### LTTng
 
@@ -448,10 +448,10 @@ Records events of the kernel and of your own app on one time line, also over a l
 
 They look into a program that computes on a **GPU of NVIDIA**. The other profilers of this page see only the processor.
 
-!!! warning "Only for NVIDIA, and not tried yet"
+!!! warning "NVIDIA GPU profilers: only for NVIDIA, not tried yet"
     They need an NVIDIA GPU that Linux can see: a server with such a card, or a Jetson board. The [checklist](../tool-installation.md#the-checklist) looks for it: without one, it says `not possible`.
 
-!!! example "The GPU of Server-JH"
+!!! example "Server-JH GPU: what Nsight Systems needs"
     | What | On 2026-12-29 | Nsight Systems needs |
     |---|---|---|
     | **GPU** | GeForce RTX 2060, of the Turing generation | Turing or newer: **fits** |
@@ -504,17 +504,7 @@ It shows the whole program over time, on the CPU and the GPU:
 
 #### Nsight Compute
 
-It looks into a single kernel on the GPU:
-
-| About | Details |
-|---|---|
-| **Install** | [Download](https://developer.nvidia.com/tools-overview/nsight-compute/get-started) from NVIDIA |
-| **Record** | `ncu -o app ./app` writes `app.ncu-rep` |
-| **Pipeline** | `step kernels ncu -o "$RUN_PREFIX-profiling-kernels" ./app` |
-| As text | `ncu --import app.ncu-rep` |
-| **As a graph** | Open the file in the program Nsight Compute on your PC |
-
-!!! tip "Debug CUDA in VS Code"
+!!! tip "Nsight Visual Studio Code Edition: debug CUDA in VS Code"
     The extension **Nsight Visual Studio Code Edition** (`nvidia.nsight-vscode-edition`) stops a CUDA program at a line of its source. It does not measure.
 
 !!! info "Blog, in Korean: Nsight"
@@ -525,6 +515,16 @@ It looks into a single kernel on the GPU:
     | [Nsight Eclipse Edition](https://ahyuo79.blogspot.com/2019/07/nsight-eclipse-edition.html) | Nsight in Eclipse |
 
     All posts: [IDE-Nsight](https://ahyuo79.blogspot.com/search/label/IDE-Nsight)
+
+It looks into a single kernel on the GPU:
+
+| About | Details |
+|---|---|
+| **Install** | [Download](https://developer.nvidia.com/tools-overview/nsight-compute/get-started) from NVIDIA |
+| **Record** | `ncu -o app ./app` writes `app.ncu-rep` |
+| **Pipeline** | `step kernels ncu -o "$RUN_PREFIX-profiling-kernels" ./app` |
+| As text | `ncu --import app.ncu-rep` |
+| **As a graph** | Open the file in the program Nsight Compute on your PC |
 
 ### Network Profilers
 
@@ -574,10 +574,10 @@ Tried with the virtual board on 2026-12-27, not yet with a real one.
     | **A much shorter bar** | The sender had to wait: the processor was busy, or packets were lost |
     | **Orange points**, below | The change to the bar before, in percent. Near 0 is steady; far away from 0 is a sudden change |
 
-??? question "Why measure inside the server first"
+??? question "`iperf3`: why measure inside the server first"
     It shows the highest speed that the server can reach. A board can never be measured faster than this, so a low value here would make each measurement of a board wrong.
 
-!!! danger "`iperf3` fills the network"
+!!! danger "`iperf3`: it fills the network"
     Everybody else in the network has almost no speed meanwhile. The tests stay inside the server, so they disturb nobody.
 
 ### Boot Profilers
@@ -587,6 +587,19 @@ Tried with the virtual board on 2026-12-27, not yet with a real one.
 They show what a computer did **while it started**.
 
 #### bootchart
+
+!!! warning "Bootchart: a long bar is not always the reason"
+    Services start at the same time. A slow one matters only if others wait for it: `systemd-analyze critical-chain` shows these.
+
+!!! info "Blog, in Korean: Start of Linux"
+    | Post | Topic |
+    |---|---|
+    | [bootchart](https://ahyuo79.blogspot.com/2017/03/bootchart.html) | The program `bootchart` |
+    | [dmesg 와 systemd-analyze 비교](https://ahyuo79.blogspot.com/2017/04/systemd-analyze.html) | `dmesg` and `systemd-analyze` compared |
+    | [Boot Time 관련 정리](https://ahyuo79.blogspot.com/2017/04/boot-speed.html) | Overview of the boot time |
+    | [Linux Boot 속도개선](https://ahyuo79.blogspot.com/2016/10/linux-boot.html) | Make the start of Linux faster |
+
+    All posts: [Debug-BootChart](https://ahyuo79.blogspot.com/search/label/Debug-BootChart) · [Linux-BootTime](https://ahyuo79.blogspot.com/search/label/Linux-BootTime)
 
 One bar for each service, from its begin until it is ready. The program `bootchart` is old: today systemd records the same, and `systemd-analyze` reads it.
 
@@ -609,19 +622,6 @@ One bar for each service, from its begin until it is ready. The program `bootcha
     | **Length and number** | Seconds until it is ready |
     | **`systemd-tmpfiles-setup`** | The slowest one with 7.5 seconds: it cleans up and creates temporary files. Look here first |
     | Bars that begin only after its end | They may have waited for it |
-
-!!! warning "A long bar is not always the reason"
-    Services start at the same time. A slow one matters only if others wait for it: `systemd-analyze critical-chain` shows these.
-
-!!! info "Blog, in Korean: Start of Linux"
-    | Post | Topic |
-    |---|---|
-    | [bootchart](https://ahyuo79.blogspot.com/2017/03/bootchart.html) | The program `bootchart` |
-    | [dmesg 와 systemd-analyze 비교](https://ahyuo79.blogspot.com/2017/04/systemd-analyze.html) | `dmesg` and `systemd-analyze` compared |
-    | [Boot Time 관련 정리](https://ahyuo79.blogspot.com/2017/04/boot-speed.html) | Overview of the boot time |
-    | [Linux Boot 속도개선](https://ahyuo79.blogspot.com/2016/10/linux-boot.html) | Make the start of Linux faster |
-
-    All posts: [Debug-BootChart](https://ahyuo79.blogspot.com/search/label/Debug-BootChart) · [Linux-BootTime](https://ahyuo79.blogspot.com/search/label/Linux-BootTime)
 
 ## Tests and Their Logs
 

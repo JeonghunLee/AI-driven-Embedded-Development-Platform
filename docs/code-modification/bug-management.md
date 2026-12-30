@@ -54,7 +54,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 | **`get_bugs`** | The open bugs and their patches; all with `state=null` |
 | **`report_bug`** | Write a new one |
 
-!!! example "Prompt"
+!!! example "Bug prompt: ask whether the bug is known"
     CT-UART-003 has failed in the last job. Look whether the bug is known. If not, find the cause and report it. Change nothing.
 
 ## States

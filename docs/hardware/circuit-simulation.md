@@ -34,7 +34,7 @@ flowchart LR
     class RES result
 ```
 
-!!! info "What the picture shows"
+!!! info "Circuit simulation: what the picture shows"
     The simulation reads the circuit diagram itself, so nobody types the circuit again. The tracks of the layout can be a part of it, because each one also has an inductance and a capacitance.
 
 ## Tests
@@ -164,7 +164,7 @@ Calculates the electromagnetic field around the copper in three dimensions. It a
 
     A line that goes up and down shows reflections, or a calculation with too little space around the track.
 
-!!! note "No cable and no instrument needed"
+!!! note "openEMS: no cable or instrument is needed"
     It is only a calculation on the server. To **measure** a real board, you would need a 50 ohm cable and a network analyzer (VNA), which most people do not have at home. The Analog Discovery 2 is too slow for this. So the test compares the calculation with a known formula.
 
 ## FastHenry and FastCap
@@ -190,7 +190,7 @@ The impedance of a track follows from both together. `DV-SIM-005` compares it wi
 
     A chip for 3.3 V can be damaged by 5.8 V. Look at this for every fast line that is longer than a few centimeters.
 
-!!! note "Which program for which track?"
+!!! note "FastCap: which program suits each track"
     FastCap is right for a track **on the outside** of a board. For a thin track **between** two layers it was tried with the board of TI and gave wrong values. There, use the calculation of the cross section of `DV-SIM-010`: put the width, the distance, and the layers of your board into `mcp/pytest/test_tools/stackup.py`.
 
 To calculate your own track, call `fixture_035.copper.track(width, height)` in a test, in mm. It is in air; on FR4 the impedance is lower, see [openEMS](#openems).
@@ -213,7 +213,7 @@ Shows which frequencies a signal contains. A clock of 10 MHz also sends at 30, 5
 
     If a board disturbs radios, make the edges slower first. Many chips have a setting for it.
 
-!!! note "No receiver here"
+!!! note "GNU Radio: no receiver is available"
     GNU Radio can also receive **real** radio signals of a board. This needs a receiver, called SDR, which this server does not have. So the test uses only a calculated signal.
 
 !!! success "Next"
