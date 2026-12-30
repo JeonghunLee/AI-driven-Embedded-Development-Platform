@@ -13,6 +13,22 @@
     | **[Continuous Patches](#continuous-patches)** | Both kinds, because it shows the state today | Yes: the newest result of each patch |
     | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
 
+## Patches and Commits
+
+<br/>
+
+<!-- commit-table -->
+
+??? info "Patches and Commits: what the columns mean"
+    | Column | Meaning |
+    |---|---|
+    | **Patch** | Its name: what it changes |
+    | **Project** | The source of the target board, one folder in `target_projects/` |
+    | **Commit with the bug** | The commit that was built when the test has failed. "with changes": something was not committed yet |
+    | **Commit with the patch** | The commit that has the correction |
+
+    A commit has a **link only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+
 ## GitHub Issue
 
 <br/>
@@ -94,6 +110,7 @@
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
+    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, and its two commits: with the bug, and with the correction |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
