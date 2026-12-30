@@ -40,7 +40,7 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 
 <br/>
 
-!!! info "File: ~/workspace/mcp/configs/server.toml"
+!!! warning "Important: the file is ~/workspace/mcp/configs/server.toml"
     | Where | Path |
     |---|---|
     | **On the server**, the one that is used | **`~/workspace/mcp/configs/server.toml`** |
