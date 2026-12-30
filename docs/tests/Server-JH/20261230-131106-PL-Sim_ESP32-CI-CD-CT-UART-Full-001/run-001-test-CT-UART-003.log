@@ -1,0 +1,56 @@
+CT-UART-003, mock: FAIL after 7.379 s, ended 2026-12-30 13:11:44
+What it checks: The target board sends its tick once a second, and none is missing
+Board: BD-Sim_ESP32
+Interfaces: USB-UART
+
+--- Steps of the test ---
+PASS Every tick arrives
+FAIL No tick is missing
+
+--- Values ---
+period_ms = 1402.5
+jitter_ms = 1023.4
+board = virtual ESP32
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  VirtualBoardUART.connect() (0.1 ms)
+    0.001 s  VirtualBoardUART.ticks(6) -> [[2, 82381.5], [3, 82382.5], [5, 82384.5], [6, 82385.5], [7, 82386.5], [9, 82388.5]] (7378.9 ms)
+    7.380 s  step: PASS Every tick arrives
+    7.380 s  step: FAIL No tick is missing
+    7.424 s  VirtualBoardUART.disconnect() (0.0 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.367 s  RX  tick 2
+    1.364 s  RX  tick 3
+    3.373 s  RX  tick 5
+    4.372 s  RX  tick 6
+    5.364 s  RX  tick 7
+    7.379 s  RX  tick 9
+
+--- Why it has failed ---
+uart = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x7ce2472afbc0>
+ct_result = CTResultRecorder(metrics={'period_ms': 1402.5, 'jitter_ms': 1023.4}, statistics={'board': 'virtual ESP32'}, sub_tests=...ves', 'status': 'PASS', 'svg': '', 'vcd': ''}, {'name': 'No tick is missing', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-003",
+        category="timing",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="The target board sends its tick once a second, and none is missing",
+    )
+    def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        ticks = uart.ticks(TICKS)
+        with ct_result.sub_test("Every tick arrives"):
+            assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 on the board?"
+        numbers = [number for number, _ in ticks]
+        periods = [1000 * (after - before) for (_, before), (_, after) in zip(ticks, ticks[1:])]
+        ct_result.metrics.update({"period_ms": round(sum(periods) / len(periods), 1), "jitter_ms": round(max(periods) - min(periods), 1)})
+        with ct_result.sub_test("No tick is missing"):
+>           assert numbers == list(range(numbers[0], numbers[0] + TICKS)), numbers
+E           AssertionError: [2, 3, 5, 6, 7, 9]
+E           assert [2, 3, 5, 6, 7, 9] == [2, 3, 4, 5, 6, 7]
+E             
+E             At index 2 diff: 5 != 4
+E             Use -v to get more diff
+
+../../mcp/pytest/test_cases/test_board_uart.py:61: AssertionError
