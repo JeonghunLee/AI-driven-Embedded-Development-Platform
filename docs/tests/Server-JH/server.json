@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.34.0",
-  "updated": "2026-12-30 23:55",
+  "updated": "2026-12-31 02:43",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 877 GiB free"
+      "1007 GiB, 866 GiB free"
     ],
     [
       "GPU",
@@ -217,20 +217,20 @@
     [
       "PCB tools",
       "gnuradio-python",
-      "-",
-      "Not installed"
+      "3.14.10",
+      "Installed"
     ],
     [
       "PCB tools",
       "openems-python",
-      "-",
-      "Not installed"
+      "3.12.15",
+      "Installed"
     ],
     [
       "PCB tools",
       "Xyce",
-      "-",
-      "Not installed"
+      "7.10.0",
+      "Installed"
     ],
     [
       "Profilers",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [

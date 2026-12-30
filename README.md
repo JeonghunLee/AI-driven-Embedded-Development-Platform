@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result |
 |---|---|---|---|---|---|
+| [20261231-024233-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261231-024233-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
 | [20261230-235227-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-235227-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>10 / 10 |
 | [20261230-235011-CT-UART-all](docs/tests/Server-JH/20261230-235011-CT-UART-all.md) | Server-JH | CT-UART-* | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
 | [20261230-222813-CT-DIGILENT-all](docs/tests/Server-JH/20261230-222813-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | MOCK | **passed**<br/>10 / 10 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055637-CT-UART-002](docs/tests/Server-JH/20261230-055637-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed**<br/>10 / 10 |
 | [20261230-055637-CT-DIGILENT-all](docs/tests/Server-JH/20261230-055637-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed**<br/>20 / 20 |
 | [20261230-055636-CT-UART-003](docs/tests/Server-JH/20261230-055636-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32-S3 | **passed**<br/>10 / 10 |
-| [20261230-055636-CT-FTDI-all](docs/tests/Server-JH/20261230-055636-CT-FTDI-all.md) | Server-JH | CT-FTDI-* | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
 
-The latest 100 of 636 reports. All are in `docs/tests`.
+The latest 100 of 637 reports. All are in `docs/tests`.

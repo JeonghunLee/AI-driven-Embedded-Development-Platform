@@ -82,22 +82,22 @@
     },
     {
       "patch_id": "PT-UART-003",
-      "state": "proposed",
+      "state": "verified",
       "bug_id": "BG-UART-002",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "347e1d5",
       "failed_run": "20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
-      "approved_in": "",
+      "verified_run": "20261231-024233-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "approved_in": "terminal",
       "shown_in": 201,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:43",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 128)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "UART echo clears the high bit of binary data",
@@ -108,28 +108,31 @@
       "summary": "Remove the 7-bit mask so the UART echo preserves every input byte.",
       "failed_commit": "1e2c09c1700cf2a3fdad8429ba7e481d21b14550",
       "failed_branch": "practice/echo-ascii",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "347e1d532a4b3d95ed510388063a6c6b1519861e",
+      "verified_branch": "fix/pt-uart-003",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-003",
         "practice/echo-ascii"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-003.diff"
     },
     {
       "patch_id": "PT-UART-004",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-003",
       "issue": null,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
+      "approved_in": "terminal",
       "shown_in": 202,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:42",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -158,16 +161,16 @@
     },
     {
       "patch_id": "PT-UART-005",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-004",
       "issue": null,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
+      "approved_in": "terminal",
       "shown_in": 203,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:42",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -234,16 +237,16 @@
     },
     {
       "patch_id": "PT-UART-007",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-005",
       "issue": null,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
+      "approved_in": "terminal",
       "shown_in": 204,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:42",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -272,16 +275,16 @@
     },
     {
       "patch_id": "PT-UART-008",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-006",
       "issue": null,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
+      "approved_in": "terminal",
       "shown_in": 205,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:42",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -310,16 +313,16 @@
     },
     {
       "patch_id": "PT-UART-009",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-007",
       "issue": null,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-131106-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
+      "approved_in": "terminal",
       "shown_in": 206,
-      "date": "2026-12-30 23:14",
+      "date": "2026-12-31 02:42",
       "tests": [
         {
           "test_id": "CT-UART-003",
