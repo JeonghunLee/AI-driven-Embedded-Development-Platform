@@ -1,0 +1,22 @@
+$timescale 1 ns $end
+$scope module capture $end
+$var wire 1 ! DIO_0 $end
+$upscope $end
+$enddefinitions $end
+#0
+1!
+#500000
+0!
+#1000000
+1!
+#1500000
+0!
+#2000000
+1!
+#2500000
+0!
+#3000000
+1!
+#3500000
+0!
+#4000000
