@@ -132,7 +132,12 @@ def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
             return NOT_BUILT
     if not server or board in ("none", "-", "", "imitated (mock)", "NoBoard", NOT_BUILT) or "[" in board:
         return board
-    return "<br/>".join(f"[{name}]({folder}{server}/server.md#setup-target-board)" for name in board.split(", "))
+    return "<br/>".join(f"[{name}]({folder}{server}/server.md#{board_anchor(name)})" for name in board.split(", "))
+
+
+def board_anchor(board: str) -> str:
+    """Return the address of a board on the page of its server. The name can have "(virtual)" behind it."""
+    return board.partition(" ")[0].lower()
 
 
 def pipeline_link(name: str) -> str:
@@ -160,7 +165,7 @@ def link_ids(line: str, folder: str, boards: str | set[str] = "", tests: dict[st
         if kind == "PL":
             return pipeline_link(name)
         address = {
-            "CI": f"{folder}../{CI_CD_PAGES['CI']}", "CD": f"{folder}../{CI_CD_PAGES['CD']}", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
+            "CI": f"{folder}../{CI_CD_PAGES['CI']}", "CD": f"{folder}../{CI_CD_PAGES['CD']}", "HW": f"{folder}{HW_PAGE}", "BD": f"{boards}#{board_anchor(name)}" if boards and isinstance(boards, str) else f"#{board_anchor(name)}" if name in boards else "",
         }.get(kind) or (tests or {}).get(name)  # fmt: skip
         return f"[{name}]({address})" if address else name
 
@@ -830,7 +835,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             if place is not None:
                 lines.insert(place, f"| GitHub Issue | {issue} |")
         server = known.get(data["server"])
-        lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
+        lines = link_tables(lines, "../", f"../{server}/server.md" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [results of the same test](#compare-results-of-the-same-test)"]
         lines = with_requests(lines, data.get("requests", []))
@@ -961,7 +966,40 @@ def setting_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> li
     return lines or ["", "None."]
 
 
-def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = ()) -> list[str]:
+def project_folders(settings: Path) -> dict[str, str]:
+    """Return the folder in target_projects of each board. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
+    folders = {}
+    try:
+        boards = tomllib.loads((settings / "target_boards.toml").read_text(encoding="utf-8")).get("target", {})
+        builds = tomllib.loads(Path("mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
+        for board, data in boards.items():
+            names = [builds[ci_id].get("directory", "{target_projects}/hello").removeprefix("{target_projects}/") for ci_id in data.get("ci_ids", []) if ci_id in builds]
+            if names := [name for name in dict.fromkeys(names) if re.fullmatch(r"[\w.-]+", name)]:
+                folders[board] = "<br/>".join(f"**{name}**<br/>`~/workspace/target_projects/{name}`" for name in names)
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass  # an older server has not published it
+    return folders
+
+
+WORKSPACE_BOX = """\
+??? info "Workspace: where is what on the server"
+    The **workspace** is the folder `~/workspace` on this server: `~` is the home folder of the user who installed it.
+    The column **Project folder, Path** is the source of the firmware of a board. A `-` means that the board has no project there.
+
+    | Folder | Path on the server | What is in it |
+    | --- | --- | --- |
+    | **target_projects** | `~/workspace/target_projects/<PROJECT>` | The source of the boards, one folder for each project. Several boards can use the same one |
+    | **target_tools** | `~/workspace/target_tools` | Tools that the boards need on the server, and cross compilers without Docker |
+    | **target_dockers** | `~/workspace/target_dockers` | Dockerfiles for the builds |
+    | **target_reference** | `~/workspace/target_reference` | Designs of other companies, only to read |
+    | **mcp/configs** | `~/workspace/mcp/configs/target_boards.toml` | The settings of the boards: this table comes from there |
+    | **mcp/pipeline_runner** | `~/workspace/mcp/pipeline_runner` | The pipelines, and `ci_cd_ids.toml`: there a `CI_ID` names its project folder |
+    | **mcp/pytest** | `~/workspace/mcp/pytest` | The tests of the boards |
+    | **mcp/tools** | `~/workspace/mcp/tools` | Programs of the server itself, such as KiCad libraries |
+    | **result** | `~/workspace/result/<BOARD_ID>` | The results, and the builds that are kept: one folder for each board |"""
+
+
+def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = (), folders: dict[str, str] | None = None) -> list[str]:
     """Return one table with every connection of each board. It has the settings already, except for the designs in a board.
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
@@ -970,13 +1008,15 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|"]
+    lines = ["", "| BOARD_ID | Project folder, Path | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
     for name in names:
+        place = f'<span id="{board_anchor(name)}"></span>' if re.fullmatch(r"[\w.-]+", name) else ""  # only once: links lead to it
         for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
-            lines.append(_row([f"**{name}**", "Virtual" if through == "QEMU" else "Real", interface, through, settings, state]))
+            lines.append(f"| {place}**{_row([name])[2:-2]}** | {(folders or {}).get(name, '-')} {_row(['Virtual' if through == 'QEMU' else 'Real', interface, through, settings, state])}")
+            place = ""
     for name, what, *_, state in instruments:
         product = what.rpartition(" on ")[2]
-        lines.append(f"{_row([f'**{product}**'])[:-1]}| Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
+        lines.append(f"{_row([f'**{product}**'])[:-1]}| - | Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
     designs = [_row([f"**{part.removeprefix(BOARD)}**", value]) for part, name, value, _ in rows if part.startswith(BOARD) and name == "hw_ids"]
     return lines + (["", "| BOARD_ID | HW_ID |", "|---|---|", *designs] if designs else [])
 
@@ -1016,7 +1056,7 @@ def _names(rows: list[list[str]], column: int) -> str:
 
 def _boards(server: str, data: dict) -> str:
     """Return the boards of a server for a list, each with a link to its settings."""
-    return link_ids(f"|{_names(data['interfaces'], 1)}", "", f"{server}/server.md#setup-target-board")[1:]
+    return link_ids(f"|{_names(data['interfaces'], 1)}", "", f"{server}/server.md")[1:]
 
 
 def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
@@ -1054,7 +1094,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
         ("Pipeline Results", "pipeline-results.md", brief(continuous_table(pipelines, "pipeline", known), pipelines)),
         (CI_CD_TITLE, CI_CD_PAGE, brief(ci_cd_state(built, known), built)),
         ("CT Results", "ct-results.md", brief(continuous_table(tests, "test", known), tests)),
-        ("Patch Results", PATCH_PAGE, brief(patch_parts(mine, own, known, {})["continuous-table"]) if mine else []),
+        ("Patch Results", PATCH_PAGE, brief(patch_parts([(name, patch | {"issue": None}) for name, patch in mine], own, known, {})["continuous-table"]) if mine else []),  # those of issues too
         ("Hardware Results", HW_PAGE, brief(hw_state(hardware, known, boards), hardware)),
     ]
     lines = []
@@ -1066,7 +1106,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     return lines
 
 
-def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = (), branch: str = "") -> str:
+def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = (), branch: str = "", folders: dict[str, str] | None = None) -> str:
     """Return the page of one server: its results, then what it is."""
     lines = [f"# {data['server']}", "", "Go Back to [All Servers](../all-servers.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
@@ -1078,7 +1118,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
     for title, key, columns in SERVER_TABLES:
         settings = data.get("settings", [])  # from version 0.9.0
         if key == "boards":
-            lines += ["", f"## {title}", *board_tables(settings, data["interfaces"], data["equipment"])]
+            lines += ["", f"## {title}", "", *WORKSPACE_BOX.splitlines(), *board_tables(settings, data["interfaces"], data["equipment"], folders)]
             continue
         rows = data[key]
         if key == "software":
@@ -1117,7 +1157,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
         cells = [str(len(own)), date_of(own[0]) if own else "-"]
         stored.append(f"| **{name}** | {'<br/>'.join(f'[{branch}]({url}/tree/{branch})' if url else branch for branch in branches) or '-'} |")
         try:
-            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""))
+            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings"))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             rows.append(_row([name, *cells]))
         else:
