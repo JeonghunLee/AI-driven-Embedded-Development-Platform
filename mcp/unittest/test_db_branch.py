@@ -256,6 +256,31 @@ def test_page_on_the_site(remote, tmp_path, monkeypatch, site):
     assert not db_branch.wait_for_page(published)
 
 
+def test_older_results_without_a_board_are_counted_with_the_new_ones(remote, tmp_path, monkeypatch):
+    """Before v0.26.0, a test or a pipeline without a board had the board none. A build still has it."""
+    names = {}
+    for kind in ("pipeline", "CI"):
+        results, reports = job(tmp_path)
+        db_branch.publish(replace(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), kind=kind), results, reports)
+        names[kind] = results.path.name
+    clone = tmp_path / "clone"
+    git("clone", "--quiet", "--branch", "db_result_00", str(remote), str(clone), folder=tmp_path)
+    for path in (clone / "docs/tests/server-a").glob("*-PL-*.*"):
+        path.write_text(path.read_text().replace('"target_board": "NoBoard"', '"target_board": "none"').replace("| **BOARD_ID** | NoBoard |", "| **BOARD_ID** | none |").replace('"board": "NoBoard"', '"board": "no board"'))
+    git("-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "--quiet", "-am", "older results", folder=clone)
+    git("update-ref", "refs/remotes/origin/db_result_00", "HEAD", folder=clone)
+    monkeypatch.chdir(clone)
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import read_branch
+
+    results = []
+    read_branch("db_result_00", results, tmp_path / "site", {}, {}, [])
+    assert {data["run_id"]: data["target_board"] for data in results} == {names["pipeline"]: "NoBoard", names["CI"]: "none"}
+    assert not [data for data in results if data["board"] == "no board"]
+    assert "| **BOARD_ID** | NoBoard |" in (tmp_path / f"site/docs/tests/server-a/{names['pipeline']}.md").read_text()
+    assert "| **BOARD_ID** | none |" in (tmp_path / f"site/docs/tests/server-a/{names['CI']}.md").read_text()
+
+
 def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     monkeypatch.setattr(db_branch, "MOST_REPORTS", 1)
     names = []

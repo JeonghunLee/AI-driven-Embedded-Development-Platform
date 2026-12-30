@@ -1534,7 +1534,13 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
                     continue
                 row(data, {})  # a result without everything that a row needs is not used
                 data["db_branch"] = branch
-                if (root / name).with_suffix(".md").is_file():  # without its page, there is nothing to link
+                if data["board"] == "no board":  # its name before v0.26.0; results with the same board are compared
+                    data["board"] = "NoBoard"
+                page = (root / name).with_suffix(".md")
+                if page.is_file() and data.get("target_board") == "none" and kind_of(data) != "ci-cd":  # an older test or pipeline; a build still has none
+                    data["target_board"] = "NoBoard"
+                    page.write_text(page.read_text(encoding="utf-8").replace("| **BOARD_ID** | none |", "| **BOARD_ID** | NoBoard |"), encoding="utf-8")
+                if page.is_file():  # without its page, there is nothing to link
                     results.append(data)
             except (OSError, ValueError, KeyError, IndexError, TypeError):
                 print(f"{name} is not a report.")
