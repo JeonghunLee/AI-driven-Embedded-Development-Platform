@@ -15,7 +15,7 @@ FIXTURE_META = {
     "instrument": "digilent",
     "modes": {
         "mock": {"enabled": True},
-        "hil": {"enabled": True},
+        "hil": {"enabled": True, "tried": "2026-12-30"},
     },
 }
 
