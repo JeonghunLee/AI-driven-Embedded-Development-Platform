@@ -15,6 +15,7 @@ import runpy
 import subprocess
 import tarfile
 import tomllib
+import urllib.parse
 from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -1501,6 +1502,42 @@ def use_new_names(files: list[Path]) -> None:
                 path.write_bytes(new.encode("utf-8", "surrogateescape"))
 
 
+VIEWER_LINK = re.compile(r"(\(https://app\.surfer-project\.org/\?load_url=[^)&]+)(\), or \[download for GTKWave\]\(([\w./-]+\.vcd)\))")
+MOST_VOLTAGES = 20  # Surfer gives the first 26 signals one letter each
+
+
+def viewer_commands(vcd: str) -> str:
+    """Return what Surfer does after it has loaded a recording. Without this, it draws no signal, and the page looks empty."""
+    scopes, kinds, depth = [], [], 0
+    for words in (part.split() for part in vcd.partition("$enddefinitions")[0].split("$end")):
+        if words[:1] == ["$scope"]:
+            scopes += [words[2]] if depth == 0 and re.fullmatch(r"\w+", words[2]) else []
+            depth += 1
+        elif words[:1] == ["$upscope"]:
+            depth -= 1
+        elif words[:1] == ["$var"]:
+            kinds.append(words[1])
+    commands = [f"scope_add_recursive {scope}" for scope in scopes]
+    if set(kinds) == {"real"} and len(kinds) <= MOST_VOLTAGES:  # as a line; otherwise Surfer writes the numbers
+        for index in range(len(kinds)):
+            commands += [f"item_focus {chr(ord('a') + index)}", "item_set_analog interpolated", "item_set_height 8"]
+        commands.append("item_unfocus")
+    return ";".join([*commands, "zoom_fit"]) if commands else ""
+
+
+def show_signals(pages: list[Path]) -> None:
+    """Let the links to Surfer also draw the signals, in older results too. The files on the db branches stay as they are."""
+
+    def link(match: re.Match, page: Path) -> str:
+        recording = page.parent / match[3]
+        commands = viewer_commands(recording.read_text(encoding="utf-8", errors="replace")) if recording.is_file() else ""
+        return f"{match[1]}&startup_commands={urllib.parse.quote(commands, safe='')}{match[2]}" if commands else match[0]
+
+    for page in pages:
+        if page.suffix == ".md" and page.is_file() and VIEWER_LINK.search(old := page.read_bytes().decode("utf-8", "surrogateescape")):
+            page.write_bytes(VIEWER_LINK.sub(lambda match: link(match, page), old).encode("utf-8", "surrogateescape"))
+
+
 def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]], requests: list[dict]) -> None:
     """Copy the files of a branch to root, and add their data to the results, servers, patches, and requests to an AI."""
     names = [name for name in git("ls-tree", "-r", "--name-only", f"origin/{branch}", f"{RESULTS}/").splitlines()]
@@ -1509,6 +1546,7 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
         with tarfile.open(fileobj=io.BytesIO(files)) as archive:
             archive.extractall(root, filter="data")
         use_new_names([root / name for name in names])
+        show_signals([root / name for name in names])
     for name in names:
         if name.endswith(".json") and name.count("/") == 4 and name.split("/")[3] == AI_FOLDER:
             try:
