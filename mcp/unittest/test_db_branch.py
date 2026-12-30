@@ -960,6 +960,29 @@ def test_the_log_of_git_says_whether_a_patch_is_pushed(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    ("facts", "current", "following"),
+    [
+        ({"state": "proposed"}, "propose", "approve or reject (you)"),
+        ({"state": "approved", "approved_in": "terminal"}, "propose -> approve (checked)", "apply and test (server)"),
+        ({"state": "verified", "commit": "a" * 40, "merge": ""}, "propose -> approve (checked) -> verified", "merge (you)"),
+        ({"state": "verified", "commit": "a" * 40, "merge": "main", "approved_in": "auto"}, "propose -> approve (automatic) -> verified -> merged", "none"),
+        ({"state": "verified"}, "propose -> approve (checked) -> verified", "commit and merge (you)"),
+        ({"state": "rejected"}, "propose -> rejected", "none"),
+    ],
+)  # fmt: skip
+def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, following):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import patch_json, patch_logs
+
+    patch = {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "date": "", "mode": "mock", "tests": [], "failed_run": "", "verified_run": "", "commit": ""} | facts
+    assert f"State:        {facts['state']}\nCurrent Step: {current}\nNext Step:    {following}\n" in patch_logs(patch, {})["Git"]
+    text = patch_logs(patch | {"failed_run": "RUN-1", "root_cause": "word " * 30}, {})["Git"]
+    assert "Analysis:     word word" in text and f"\n{'':<14}word" in text and text.index("Analysis:") < text.index("RUN_ID:       RUN-1") < text.index("With the patch:")
+    data = json.loads(patch_json(patch, {}))
+    assert (data["current_step"], data["next_step"]) == (current, following)
+
+
+@pytest.mark.parametrize(
     ("pulls", "status", "expected"),
     [
         ([], "diverged", {"merge": "", "pull_request": None}), ([], "behind", {"merge": "main", "pull_request": None}),

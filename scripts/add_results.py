@@ -14,6 +14,7 @@ import re
 import runpy
 import subprocess
 import tarfile
+import textwrap
 import tomllib
 import urllib.parse
 from collections import Counter
@@ -1194,6 +1195,19 @@ def branch_of(branch: str, repository: str) -> str:
     return f"[{branch}]({repository}/tree/{branch})" if repository and re.fullmatch(r"[\w./-]+", branch) else _text(branch)
 
 
+def patch_steps(patch: dict) -> tuple[str, str]:
+    """Return the steps of a patch until now, and the next one with who does it."""
+    approved = "approve (automatic)" if patch.get("approved_in") == "auto" else "approve (checked)"
+    into = patch.get("merge")
+    done, following = {
+        "proposed": ([], "approve or reject (you)"),
+        "approved": ([approved], "apply and test (server)" if "approved_in" in patch else "apply and test (AI agent)"),
+        "verified": ([approved, "verified", *(["merged"] if into else [])], "none" if into else "merge (you)" if patch.get("commit") else "commit and merge (you)"),
+        "rejected": (["rejected"], "none"),
+    }[patch["state"]]
+    return " -> ".join(["propose", *done]), following
+
+
 def approved_in(patch: dict) -> str:
     """Return where a patch was approved. A server until v0.28 does not say it."""
     place = {"issue": "Issue", "terminal": "Local", "auto": "automatic"}.get(patch.get("approved_in", ""))
@@ -1254,9 +1268,11 @@ def patch_logs(patch: dict, runs: dict[str, dict]) -> dict[str, str]:
     if patch.get("root_cause"):
         places = ["", "Source:", *(f"    {place}" for place in patch["references"])] if patch.get("references") else []
         logs["Analysis"] = "\n".join([*lines_of(head), "", patch["root_cause"], *places])
-    state = [*head, ("State", patch["state"])]
+    current, following = patch_steps(patch)
+    state = [*head, ("State", patch["state"]), ("Current Step", current), ("Next Step", following)]
     logs["Fix"] = "\n".join([*lines_of([*state, ("Verified in", patch["verified_run"])]), "", patch.get("summary", ""), "", "Test after the patch:", *tests("after")])
-    with_bug = [*in_git(patch.get("failed_commit", ""), patch.get("failed_branch", "")), ("Result", test_result(patch, "failed_run", runs)), ("RUN_ID", patch["failed_run"])]
+    analysis = f"\n{'':<14}".join(textwrap.wrap(patch.get("root_cause", ""), 100, break_long_words=False, break_on_hyphens=False))  # of the BUG_ID
+    with_bug = [*in_git(patch.get("failed_commit", ""), patch.get("failed_branch", "")), ("Result", test_result(patch, "failed_run", runs)), ("Analysis", analysis), ("RUN_ID", patch["failed_run"])]
     with_patch = [*in_git(patch["commit"] or patch.get("verified_commit", ""), patch.get("verified_branch", "")), *merged(), ("Result", test_result(patch, "verified_run", runs) or "not verified yet"), ("RUN_ID", patch["verified_run"])]
     logs["Git"] = "\n".join([*lines_of(state), "", "With the bug:", *lines_of(with_bug), "", "With the patch:", *lines_of(with_patch)])
     return {name: re.sub(r"\n{3,}", "\n\n", text) + "\n" for name, text in logs.items()}
@@ -1279,8 +1295,9 @@ def patch_json(patch: dict, runs: dict[str, dict]) -> str:
         }  # fmt: skip
 
     fix = place(patch["commit"] or patch.get("verified_commit", ""), patch.get("verified_branch", ""), "verified_run")
+    current, following = patch_steps(patch)
     data = {
-        "patch_id": patch["patch_id"], "bug_id": patch["bug_id"], "state": patch["state"], "date": patch["date"], "repository": patch.get("repository") or None,
+        "patch_id": patch["patch_id"], "bug_id": patch["bug_id"], "state": patch["state"], "current_step": current, "next_step": following, "date": patch["date"], "repository": patch.get("repository") or None,
         "with_the_bug": place(patch.get("failed_commit", ""), patch.get("failed_branch", ""), "failed_run"),
         "with_the_patch": fix | {"merge": patch.get("merge"), "pull_request": patch.get("pull_request")},
     }  # fmt: skip
