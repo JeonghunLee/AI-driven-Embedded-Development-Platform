@@ -2,6 +2,7 @@
 
     lnxdev-cli patch approve                            # choose the project, then y or n for each patch that waits
     lnxdev-cli patch approve BD-ESP32                   # the same for the project of this board, or for the name of a project
+    lnxdev-cli patch merge                              # choose the project, then y or n for each verified patch; the server tests it again, and merges it
     lnxdev-cli patch list                               # the patches that wait for you
     lnxdev-cli patch list --all                         # every patch of every project
     lnxdev-cli patch list --target                      # choose the project, then all of its patches; or: patch list BD-ESP32
@@ -14,13 +15,14 @@
     lnxdev-cli patch changes CI-HELLO-001 --since 6a48ae7   # what is in the newest build, and new after an earlier one
 
 Each patch can also be approved in its GitHub issue, with the label patch:approved. The first answer counts.
-An AI agent cannot approve its own patch, unless [patches] of server.toml has "auto" for this kind.
+An AI agent never merges a patch, and cannot approve its own one, unless [patches] of server.toml has "auto" for this kind.
 """
 
 import argparse
 import re
 import signal
 import sys
+from collections.abc import Callable
 from contextlib import suppress
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -28,6 +30,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import is_board, load_config, load_patches_config, sources_of_board
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records, open_records
+from pipeline_runner.patch_merge import can_merge, describe_merge, merge, target_of
 from pipeline_runner.patch_run import describe as describe_steps, follow
 from pipeline_runner.pipeline_cli import start_command
 from sub_mcp.patch.source_changes import as_text, source_changes
@@ -71,6 +74,10 @@ def patches_of(records: Records, name: str) -> list[Patch]:
     return [patch for patch in patches if patch.project in projects]
 
 
+def mergeable(patches: list[Patch]) -> str:
+    return f"{len(patches) or 'no'} patch{'es' if len(patches) > 1 else ''} can be merged"
+
+
 def waits(patches: list[Patch]) -> str:
     count = sum(patch.state == "proposed" for patch in patches)
     return f"{count or 'no'} patch{'es' if count > 1 else ''} wait{'' if count > 1 else 's'} for you"
@@ -83,7 +90,7 @@ def by_project(patches: list[Patch]) -> dict[str, list[Patch]]:
     return groups
 
 
-def choose(patches: list[Patch]) -> list[Patch]:
+def choose(patches: list[Patch], count: Callable[[list[Patch]], str] = waits) -> list[Patch]:
     """Let the user choose a project by its number, and return its patches. Nobody has to know a PATCH_ID."""
     groups = list(by_project(patches).items())
     if len(groups) < 2:
@@ -92,7 +99,7 @@ def choose(patches: list[Patch]) -> list[Patch]:
         raise ToolError("Give the project or the board: lnxdev-cli patch list shows them.")
     print("Which target project?\n")
     for number, (project, own) in enumerate(groups, 1):
-        print(f"  {number}  {project or 'without a project':<24} {', '.join(boards_of(project)) or 'NoBoard':<40} {waits(own)}")
+        print(f"  {number}  {project or 'without a project':<24} {', '.join(boards_of(project)) or 'NoBoard':<40} {count(own)}")
     print("\nNumber: ", end="", flush=True)
     answer = sys.stdin.readline().strip()
     if answer not in [str(number) for number in range(1, len(groups) + 1)]:
@@ -105,7 +112,7 @@ def show_list(patches: list[Patch]) -> None:
     for project, own in by_project(patches).items():
         print(f"{project or 'without a project'} ({', '.join(boards_of(project)) or 'NoBoard'}): {waits(own)}")
         for patch in own:
-            print(f"  {patch.patch_id}  {patch.state:<9} {patch.bug_id}  {f'issue #{patch.issue}' if patch.issue else 'local':<11} {patch.summary}")
+            print(f"  {patch.patch_id}  {'merged' if patch.merged_into else patch.state:<9} {patch.bug_id}  {f'issue #{patch.issue}' if patch.issue else 'local':<11} {patch.summary}")
         print()
 
 
@@ -140,6 +147,36 @@ def approve_all(records: Records, names: list[str]) -> list[str]:
     return approved
 
 
+def ask_merge(records: Records, names: list[str]) -> list[str]:
+    """Ask about the merge of every patch, and return those with a yes."""
+    yes = []
+    for name in dict.fromkeys(names):
+        try:
+            print(f"\n{describe_merge(records, records.patch(name))}\nMerge {name}? [y/n] ", end="", flush=True)
+            if sys.stdin.readline().strip().lower() in ("y", "yes"):
+                yes.append(name)
+        except ToolError as exc:
+            print(exc, file=sys.stderr)
+    return yes
+
+
+def merge_all(records: Records, names: list[str], publish: bool) -> int:
+    """Merge one patch after another. It goes on when the terminal is closed."""
+    if hasattr(signal, "SIGHUP"):
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    failed = 0
+    for name in names:
+        _tell(f"\n== {name}")
+        try:
+            done = merge(records, name, USER, "terminal", WAIT_SECONDS, _tell, publish)
+            failed += not done.passed
+            _tell(done.text)
+        except (ToolError, OSError) as exc:
+            failed += 1
+            _tell(f"{name} was not merged, and stays verified: {exc}")
+    return 1 if failed else 0
+
+
 def _tell(text: str) -> None:
     with suppress(OSError):  # somebody has closed the terminal
         print(text, flush=True)
@@ -170,11 +207,11 @@ def main() -> int:
     command.add_argument("names", metavar="NAME", nargs="*", help="only those of this project or BOARD_ID, in every state (default: all projects)")
     command.add_argument("--all", action="store_true", help="every patch of every project, also the verified and rejected ones")
     command.add_argument("--target", action="store_true", help="choose a project by its number, and show all of its patches")
-    for action, text in (("show", "the bug, its cause, and the change"), ("approve", "show the change and ask, then apply and test it; needs a terminal"), ("apply", "apply and test an approved patch again"), ("reject", "refuse it; it stays in the records")):
+    for action, text in (("show", "the bug, its cause, and the change"), ("approve", "show the change and ask, then apply and test it; needs a terminal"), ("merge", "ask, then test a verified patch again together with the branch of its bug, and merge it; needs a terminal"), ("apply", "apply and test an approved patch again"), ("reject", "refuse it; it stays in the records")):
         command = actions.add_parser(action, help=text)
-        if action in ("approve", "apply"):
-            if action == "approve":
-                command.add_argument("patch_ids", metavar="NAME", nargs="*", help="PATCH_ID, or a project or BOARD_ID for all of its patches that wait (default: choose the project)")
+        if action in ("approve", "merge", "apply"):
+            if action != "apply":
+                command.add_argument("patch_ids", metavar="NAME", nargs="*", help="PATCH_ID, or a project or BOARD_ID for all of its patches (default: choose the project)")
             else:
                 command.add_argument("patch_ids", metavar="PATCH_ID", nargs="+")
             command.add_argument("--publish", action=argparse.BooleanOptionalAction, default=True, help="send the result to the DB Branch, which can be public (default: send it)")
@@ -222,6 +259,23 @@ def main() -> int:
             approved = approve_all(records, [*chosen, *names])
             missing = not {*chosen} <= {*approved}
             return start_command(lambda: apply_all(records, approved, arguments.publish)) or int(missing)
+        elif arguments.action == "merge":
+            if not sys.stdin.isatty():
+                raise ToolError("Only a person can merge a patch, in a terminal. An AI agent shows the patch to the user and waits.")
+            chosen = [name for name in arguments.patch_ids if name.startswith("PT-")]
+            for name in chosen:
+                target_of(records, records.patch(name))  # says why not
+            found = [patch for name in arguments.patch_ids if name not in chosen for patch in patches_of(records, name)] if arguments.patch_ids else records.patches()
+            found = [patch for patch in found if can_merge(records, patch)]
+            if not arguments.patch_ids:
+                found = choose(found, mergeable)
+            for project, own in by_project(found).items():
+                print(f"{project or 'without a project'}: {mergeable(own)}. y merges one, n leaves it as it is.")
+            if not chosen and not found:
+                print("No patch can be merged.")
+                return 0
+            merged = ask_merge(records, [*chosen, *(patch.patch_id for patch in found)])
+            return start_command(lambda: merge_all(records, merged, arguments.publish)) or int(not {*chosen} <= {*merged})
         elif arguments.action == "apply":
             return start_command(lambda: apply_all(records, arguments.patch_ids, arguments.publish))
         else:

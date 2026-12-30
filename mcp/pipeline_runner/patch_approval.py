@@ -19,14 +19,17 @@ from main_mcp.config import IssuesConfig, PipelineConfig, has_db_branch, load_db
 from pipeline_runner import db_branch, github
 from main_mcp.locks import DeviceBusy
 from pipeline_runner.bugs import Patch, Records, open_records
+from pipeline_runner.patch_merge import can_merge, describe_merge, merge
 from pipeline_runner.patch_run import describe, follow
 
 PROPOSED, APPROVED, REJECTED, VERIFIED = "patch:proposed", "patch:approved", "patch:rejected", "patch:verified"
+MERGE, MERGED = "patch:merge", "patch:merged"  # the owner asks for it, the server has done it
 FAILED, PASSED = "test:failed", "test:passed"
-LABELS = {"proposed": PROPOSED, "approved": APPROVED, "verified": VERIFIED, "rejected": REJECTED}  # of an issue with several patches: the first one that fits
+LABELS = {"proposed": PROPOSED, "approved": APPROVED, "verified": VERIFIED, "rejected": REJECTED, "merged": MERGED}  # of an issue with several patches: the first one that fits
 IN_TERMINAL = {
     "approved": "It was approved in a terminal of the server. That answer came first, so a label here changes nothing. The result follows.",
     "verified": "It was approved in a terminal of the server. The server has applied it, and all its tests have passed.",
+    "merged": "It was merged in a terminal of the server, after its test has passed again.",
     "not verified": "It was approved in a terminal of the server, but its tests have not all passed. An analysis is needed.",
     "rejected": "It was refused in a terminal of the server. That answer came first, so a label here changes nothing.",
 }  # fmt: skip
@@ -65,6 +68,7 @@ def decide(config: IssuesConfig, test_of: Callable[[str], PipelineConfig]) -> No
         if patch.state == "approved" and patch.approved_in == "issue" and not patch.followed:
             _follow(config, records, patch, test_of)
     _show(config, records)
+    _merge(config, records)
 
 
 def issue_of(patch: Patch) -> int | None:
@@ -91,6 +95,8 @@ def _opened(config: IssuesConfig, title: str) -> int | None:
 
 
 def _progress(patch: Patch) -> str:
+    if patch.merged_into:
+        return "merged"
     return "not verified" if patch.state == "approved" and patch.followed else patch.state
 
 
@@ -104,12 +110,14 @@ def _show(config: IssuesConfig, records: Records) -> None:
         news = [patch for patch in patches if patch.state != "proposed" and patch.told != _progress(patch)]
         if not news:
             continue
-        states = {patch.state for patch in patches}
         try:
-            _labels(config, number, next(label for state, label in LABELS.items() if state in states))
+            _labels(config, number, _label_of(patches))
             for patch in news:  # after the labels, and kept one by one: no comment comes twice
-                if patch.approved_in == "terminal" or (patch.state == "rejected" and not patch.approved_in):
-                    github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{IN_TERMINAL[_progress(patch)]}\n")
+                if (patch.merged_in or patch.approved_in) == "terminal" or (patch.state == "rejected" and not patch.approved_in):
+                    question = _ask_merge(records, patch)
+                    github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{IN_TERMINAL[_progress(patch)]}\n{question}")
+                    if question:
+                        records.merge_asked(patch.patch_id, _now())
                 records.told({patch.patch_id: _progress(patch)})
         except UNREACHED as exc:
             print(f"#{number}: GitHub was not reached: {exc}", file=sys.stderr, flush=True)
@@ -129,9 +137,87 @@ def _follow(config: IssuesConfig, records: Records, patch: Patch, test_of: Calla
         print(f"#{number}: {name}: {exc}", file=sys.stderr, flush=True)
         title, text = "Not tested", f"The server could not do it by itself. The reason is in `lnxdev-cli patch show {name}` on the server."
     try:
-        github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {title}: {name}\n\n{text}\n")
+        question = _ask_merge(records, records.patch(name))
+        github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {title}: {name}\n\n{text}\n{question}")
+        if question:
+            records.merge_asked(name, _now())
     except ToolError as exc:
         print(f"#{number}: GitHub was not reached: {exc}", file=sys.stderr, flush=True)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _label_of(patches: list[Patch]) -> str:
+    """Return the label of an issue: that of the first step which one of its patches still has to do."""
+    states = {"merged" if patch.merged_into else patch.state for patch in patches}
+    return next(label for state, label in LABELS.items() if state in states)
+
+
+def _ask_merge(records: Records, patch: Patch) -> str:
+    """Return the question about the merge of a verified patch, or "" when the server cannot merge it."""
+    if not can_merge(records, patch):
+        return ""
+    try:
+        text = describe_merge(records, patch)
+    except ToolError as exc:  # such as a pipeline that does not exist any more
+        print(f"{patch.patch_id} cannot be merged by the server: {exc}", file=sys.stderr, flush=True)
+        return ""
+    return (
+        f"\n## Merge it?\n\n{text}\n\n**To merge it, add the label `{MERGE}`.** Only the label of the owner of this repository counts, and only after this comment. "
+        f"**An AI agent never adds it.** Or in a terminal of the server: `lnxdev-cli patch merge`.\n"
+    )
+
+
+def _merge(config: IssuesConfig, records: Records) -> None:
+    """Merge the patches of each issue in which the owner has asked for it with a label."""
+    issues: dict[int, list[Patch]] = {}
+    for patch in records.patches():
+        if patch.merge_asked and issue_of(patch) and can_merge(records, patch):
+            issues.setdefault(issue_of(patch), []).append(patch)
+    if not issues:
+        return
+    try:
+        answer = github.call("list_issues", config.repository, state="OPEN", labels=[MERGE], fields=["number"], perPage=100)
+        wanted = {int(issue["number"]) for issue in answer["issues"]} & {*issues}
+    except UNREACHED as exc:
+        print(f"The merges wait, GitHub was not reached: {exc}", file=sys.stderr, flush=True)
+        return
+    for number in sorted(wanted):
+        try:
+            _merge_in(config, records, number, issues[number])
+        except UNREACHED as exc:
+            print(f"#{number}: the merge waits: {exc}", file=sys.stderr, flush=True)
+
+
+def _merge_in(config: IssuesConfig, records: Records, number: int, patches: list[Patch]) -> None:
+    """Merge the patches of one issue, and answer there. The reason of a failure can be internal, so it stays on the server."""
+    def answer(text: str) -> None:
+        github.call("add_issue_comment", config.repository, issue_number=number, body=text)
+
+    if problem := _wrong_label(config, number, MERGE, max(patch.merge_asked for patch in patches)):
+        _labels(config, number, _label_of(patches), answered=True)
+        answer(f"# Not merged: {_names(patches)}\n\n{problem}\n")
+        return
+    for name in [patch.patch_id for patch in patches]:
+        try:
+            done = merge(records, name, OWNER, "issue", WAIT_SECONDS, lambda text: print(f"#{number}: {text}", flush=True))
+            text = done.text if done.passed else f"Its test has failed in `{done.run_id}` together with the present source. An analysis is needed."
+        except DeviceBusy as exc:  # the label stays, so the next start goes on
+            print(f"#{number}: {name} waits: {exc}", flush=True)
+            return
+        except (ToolError, OSError) as exc:
+            done, text = None, f"The server could not do it by itself. The reason is in `lnxdev-cli patch show {name}` on the server."
+            records.not_merged(name, " ".join(str(exc).split())[:300])
+            print(f"#{number}: {name}: {exc}", file=sys.stderr, flush=True)
+        if done and done.passed:
+            records.told({name: "merged"})
+            answer(f"# Merged: {name}\n\n{text}\n")
+        else:
+            answer(f"# Not merged: {name}\n\n{text} The branch is as it was, and the patch stays verified. Add the label `{MERGE}` again to try it once more.\n")
+            records.merge_asked(name, _now())
+    _labels(config, number, _label_of([patch for patch in records.patches() if issue_of(patch) == number]), answered=True)
 
 
 def _publish() -> None:
@@ -223,14 +309,14 @@ def label_events(repository: str, number: int) -> list[dict]:
     raise ToolError(f"Issue #{number} has too many events.")  # the newest ones are missing, so nothing is certain
 
 
-def _labels(config: IssuesConfig, number: int, wanted: str, patches: Sequence[Patch] = ()) -> None:
+def _labels(config: IssuesConfig, number: int, wanted: str, patches: Sequence[Patch] = (), answered: bool = False) -> None:
     """Give the issue one label about the state of its patch, and keep all others. The list of the issues shows the names of the patches.
 
     They are not PATCH_ID:<PATCH_ID>: that asks for a test, and an issue asks for one thing.
     """
     old = {label["name"] for label in github.call("issue_read", config.repository, method="get_labels", issue_number=number)["labels"]}
-    new = old - {PROPOSED, APPROVED, REJECTED, VERIFIED} | {wanted, *(f"patch:{patch.patch_id}" for patch in patches)}
-    if wanted == VERIFIED and FAILED in new:
+    new = old - {PROPOSED, APPROVED, REJECTED, VERIFIED, MERGED, *([MERGE] if answered else [])} | {wanted, *(f"patch:{patch.patch_id}" for patch in patches)}
+    if wanted in (VERIFIED, MERGED) and FAILED in new:
         new = new - {FAILED} | {PASSED}
     if new != old:
         github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(new))

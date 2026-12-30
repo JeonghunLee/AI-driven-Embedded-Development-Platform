@@ -1337,7 +1337,7 @@ def update_patch(
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved.
 
-    Never run lnxdev-cli patch approve, never add the label patch:approved to an issue, and never change [patches] in server.toml: all this is only for the user.
+    Never run lnxdev-cli patch approve or patch merge, never add the label patch:approved or patch:merge to an issue, and never change [patches] in server.toml: all this is only for the user.
     """
     if state == "approved":
         if not automatic(_records().patch(patch_id).issue):

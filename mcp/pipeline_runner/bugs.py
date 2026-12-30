@@ -79,6 +79,11 @@ class Patch:
     told: str = ""  # the state that this issue shows
     followed: str = ""  # when the server has applied and tested it by itself, without success; empty: not yet, or verified
     verified_run: str = ""
+    merged_into: str = ""  # the branch, after the merge
+    merge_commit: str = ""  # empty: it was in the branch already
+    merged_in: str = ""  # where the user has said yes: "issue" or "terminal"
+    merge_asked: str = ""  # when the owner was asked in the GitHub issue about the merge
+    jobs: dict[str, str] = field(default_factory=dict)  # each RUN_ID in which the server has built or tested it, and why: "tested", or "merged"
     commit: str = ""  # of the change
     tested: str = ""  # the build that has passed, such as CI-HELLO-001@6a48ae7
     # A copy of what the bug says, because the project is also read where result/ does not exist
@@ -231,6 +236,35 @@ class Records:
             patch = self.patch(patch_id)
             patch.followed = _now()
             patch.history.append(f"{_now()} {text}")
+            self._save(patch)
+
+    def merged(self, patch_id: str, branch: str, commit: str, by: str, place: str) -> None:
+        """Keep into which branch a verified patch was merged."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.merged_into, patch.merge_commit, patch.merged_in = branch, commit, place
+            patch.history.append(f"{_now()} merged into {branch}{f', commit {commit}' if commit else ', it was there already'}, by {by}")
+            self._save(patch)
+
+    def not_merged(self, patch_id: str, why: str) -> None:
+        """Keep why a merge has not worked. The patch stays verified."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.history.append(f"{_now()} not merged: {why}")
+            self._save(patch)
+
+    def tested(self, patch_id: str, run_ids: list[str], why: str) -> None:
+        """Keep the jobs of a patch, so that the results of CI, CD, and CT can name it."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.jobs |= dict.fromkeys(run_ids, why)
+            self._save(patch)
+
+    def merge_asked(self, patch_id: str, when: str) -> None:
+        """Keep when the owner was asked on GitHub about the merge: only a later label counts."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.merge_asked = when
             self._save(patch)
 
     def _contents(self, bug: Bug) -> list[dict[str, str]]:
@@ -445,7 +479,7 @@ def patch_list(patches: list[Patch], project: Callable[[Patch], str] | None = No
 
 def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     """Return what the site shows: never the diff, and the texts about the source only with details."""
-    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in", "shown_in"]
+    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in", "shown_in", "jobs"]
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}

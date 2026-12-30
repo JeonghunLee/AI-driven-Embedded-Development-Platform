@@ -213,3 +213,58 @@ def test_all_events_of_a_long_issue_are_read(monkeypatch):
     monkeypatch.setattr(approval.github, "read_token", lambda: "")
     monkeypatch.setattr(approval.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(json.dumps(pages[int(request.full_url.rpartition("=")[2])]).encode()))
     assert len(approval.label_events("owner/name", 7)) == 101 and approval.label_events("owner/name", 7)[-1]["event"] == "labeled"
+
+
+@pytest.fixture
+def verified(github, monkeypatch):
+    """A patch that was verified after the approval in issue 7, and can be merged."""
+    name = github.patch(1, 7)
+    github.records.update_patch(name, "approved", "", "", "", "user", "issue")
+    path = next((github.settings.parent / "result").rglob(f"{name}/patch.json"))
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"state": "verified", "told": "verified"}))
+    github.records.merge_asked(name, "2026-01-01T00:00:00+00:00")
+    monkeypatch.setattr(approval, "can_merge", lambda records, patch: patch.state == "verified" and not patch.merged_into)
+    monkeypatch.setattr(approval, "describe_merge", lambda records, patch: "What happens")
+    github.answers = []
+
+    def merge(records, name, by, place, *_):
+        answer = github.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        if answer:
+            records.merged(name, "work", "abc", by, place)
+        return SimpleNamespace(passed=answer, text="It is merged.", run_id="RUN-1")
+
+    monkeypatch.setattr(approval, "merge", merge)
+    old = approval.github.call
+    monkeypatch.setattr(approval.github, "call", lambda tool, repository, **values: {"issues": [{"number": 7}] if "patch:merge" in github.labels else []} if tool == "list_issues" and values.get("labels") == ["patch:merge"] else old(tool, repository, **values))
+    return name
+
+
+def test_the_owner_merges_with_a_label(github, verified):
+    approval._merge(CONFIG, github.records)
+    assert not github.comments  # nobody has asked for it
+    github.answers = [DeviceBusy("in use"), False, True]
+    github.label("patch:merge")
+    approval._merge(CONFIG, github.records)
+    assert "patch:merge" in github.labels and not github.comments  # it goes on with the next start
+    approval._merge(CONFIG, github.records)
+    assert "patch:merge" not in github.labels and github.comments[-1].startswith("# Not merged") and "RUN-1" in github.comments[-1]
+    github.labels.add("patch:merge")
+    github.records.merge_asked(verified, "2026-01-01T00:00:00+00:00")
+    approval._merge(CONFIG, github.records)
+    assert "patch:merged" in github.labels and "patch:merge" not in github.labels and github.comments[-1].startswith("# Merged")
+    assert github.records.patch(verified).merged_in == "issue"
+
+
+def test_only_the_owner_can_merge_with_a_label(github, verified):
+    github.label("patch:merge", "somebody")
+    approval._merge(CONFIG, github.records)
+    assert not github.records.patch(verified).merged_into and "patch:merge" not in github.labels and github.comments[-1].startswith("# Not merged")
+
+
+def test_the_reason_of_a_merge_that_failed_stays_on_the_server(github, verified):
+    github.answers = [ToolError("Internal reason")]
+    github.label("patch:merge")
+    approval._merge(CONFIG, github.records)
+    assert "Internal" not in github.comments[-1] and "Internal reason" in github.records.patch(verified).history[-1]

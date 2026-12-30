@@ -268,6 +268,13 @@
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "approve"],
             "problemMatcher": []
+        },
+        {
+            "label": "Target Patch: Merge",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "merge"],
+            "problemMatcher": []
         }
     ]
 }

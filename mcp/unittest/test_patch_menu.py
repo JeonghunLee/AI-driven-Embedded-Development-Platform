@@ -14,7 +14,7 @@ NAMES = {"PT-UART-001": ("esp32", "verified"), "PT-UART-002": ("esp32", "propose
 @pytest.fixture
 def terminal(monkeypatch):
     """Run the command with typed answers, and return its exit code, the approved patches, and those that were applied."""
-    patches = [SimpleNamespace(patch_id=name, project=project, state=state, bug_id="BG-UART-001", issue=None, summary=f"summary {name}") for name, (project, state) in NAMES.items()]
+    patches = [SimpleNamespace(patch_id=name, project=project, state=state, bug_id="BG-UART-001", issue=None, merged_into="", summary=f"summary {name}") for name, (project, state) in NAMES.items()]
     records = SimpleNamespace(patches=lambda: patches, patch=lambda name: next(patch for patch in patches if patch.patch_id == name))
     folders = {"BD-A": [Path("/x/esp32")], "BD-B": [Path("/x/hello")], "BD-C": []}
     monkeypatch.setattr(patch_cli, "open_records", lambda: records)

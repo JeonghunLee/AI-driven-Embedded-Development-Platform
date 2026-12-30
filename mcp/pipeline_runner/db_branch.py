@@ -95,7 +95,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
             more += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
     page = public_page(data, captures, more, other_logs(data, logs), recordings, f"{settings.site}/tests/{settings.server}" if settings.site else "")
     try:
-        server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
+        server, saved = _describe(settings), _saved_files(settings)
     except Exception as exc:  # the result is more important
         print(f"The server is not described: {exc}", file=sys.stderr)
         server = None
@@ -125,7 +125,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
 def publish_server() -> str:
     """Push only the description of this server. Return why the site is not built again, or ""."""
     settings = load_db_branch_config()
-    server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
+    server, saved = _describe(settings), _saved_files(settings)
     for attempt in range(1, ATTEMPTS + 1):
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
@@ -135,6 +135,15 @@ def publish_server() -> str:
             if _push(Path(folder), settings, branch, f"server: {settings.server}", attempt == ATTEMPTS):
                 return build_site(settings.repository) if settings.site else ""
     raise AssertionError  # the last attempt returns or raises
+
+
+def _describe(settings: DbBranchConfig) -> dict:
+    """Describe the server, with the repository of each project if everybody can open it. The name of a private one stays here."""
+    server = describe_server(settings.server, settings.former_names)
+    if settings.publish_details:
+        projects = load_projects()
+        server["repositories"] = {name: public_repository(projects.find(name)) or "No public repository" for name in projects.names}
+    return server
 
 
 def _saved_files(settings: DbBranchConfig) -> dict[str, str]:
@@ -231,6 +240,8 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
                             token = read_token(address)
                         merged[address, fixed] = merge_of(load_projects().find(patch.project), address, fixed, token) if pushed[address, fixed] else {"merge": "", "pull_request": None}
                     entry |= merged[address, fixed]
+                    if patch.merged_into:  # this server has done it, maybe into another branch than the default one
+                        entry["merge"] = patch.merged_into
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
                 entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
     shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more

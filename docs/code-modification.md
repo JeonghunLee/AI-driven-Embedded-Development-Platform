@@ -18,6 +18,7 @@ flowchart LR
     A -->|yes| C["SERVER applies it <br/> on a new branch"]
     C -->|test again| M
     V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
+    D -->|YOU merge| G["MERGED <br/> into the branch <br/> with the bug"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
@@ -26,7 +27,7 @@ flowchart LR
     class Q,N,H entry
     class V,B,P,C build
     class M,A focus
-    class D result
+    class D,G result
 ```
 
 !!! danger "Source changes: no patch without your approval"
@@ -43,6 +44,7 @@ flowchart LR
     | **6. Approval** | **You** | Read the patch, and say yes or no in its GitHub issue or in a terminal. With `auto`, the patch is approved at once | None: `lnxdev-cli patch` |
     | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch-management.md#options) | `apply_patch` |
     | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
+    | **9. Merge** | **You** | Say yes with the task `Target Patch: Merge`, the label `patch:merge`, or a pull request, see [Merge a Patch](code-modification/patch-management.md#merge-a-patch) | None: `lnxdev-cli patch merge` |
 
 !!! note "New feature: it needs your approval"
     Nothing has failed, so it has no `BUG_ID` and no `PATCH_ID`, and the server cannot check it. It needs your approval in the same way: the agent says what it wants to change and why, and waits.

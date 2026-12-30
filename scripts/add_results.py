@@ -420,7 +420,7 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
     }
 
 
-CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | PIPELINE_ID | Mode | Result | DB Branch | Log, JSON |"
+CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | PIPELINE_ID, Patch | Mode | Result | DB Branch | Log, JSON |"
 
 
 def ci_cd_counts(data: dict) -> dict[str, tuple[int, int]]:
@@ -430,6 +430,19 @@ def ci_cd_counts(data: dict) -> dict[str, tuple[int, int]]:
         return dict.fromkeys(CI_CD_ID.findall(data["pipeline"]), (runs - data["statistics"]["failed_runs"], runs))
     counts = {name: (entry["passed"], entry["passed"] + entry["failed"]) for name, entry in (data.get("ci_cd") or {}).items() if CI_CD_ID.fullmatch(name)}
     return {name: count for name, count in counts.items() if count[1]}  # one that was only skipped has no result
+
+
+def link_patches(results: list[dict], patches: list[tuple[str, dict]]) -> None:
+    """Tell each job which bug it has found, and which patch it has tested."""
+    runs = {data["run_id"]: data for data in results}
+    for server, patch in patches:
+        if not PATCH_ID.fullmatch(patch["patch_id"]):
+            continue
+        page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}"
+        jobs = {patch["verified_run"]: "tested"} | (patch.get("jobs") or {})
+        for run_id, link in [(patch["failed_run"], f"[{_text(patch['bug_id'])}]({page}.md) found"), *((run_id, f"[{patch['patch_id']}]({page}.md) {_text(why)}") for run_id, why in jobs.items())]:
+            if (data := runs.get(run_id)) and not any(other.partition("]")[0] == link.partition("]")[0] for other in data.setdefault("patch_links", [])):  # two patches can be for one bug
+                data["patch_links"].append(link)
 
 
 def ci_cd_jobs(results: list[dict]) -> list[dict]:
@@ -448,7 +461,7 @@ def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
     for data in results:
         counts, page = ci_cd_counts(data), f"{data['server']}/{data['run_id']}.md"
         links = ["<br/>".join(f"[{name}]({page})" for name in counts if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
-        links.append("-" if kind_of(data) == CI_CD else f"[{data['pipeline']}]({page})")
+        links.append("<br/>".join(["-" if kind_of(data) == CI_CD else f"[{data['pipeline']}]({page})", *data.get("patch_links", [])]))
         board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "-")
         good, runs = min(counts.values(), key=lambda count: count[0] - count[1])  # the one that has failed most often
         rows.append(
@@ -968,16 +981,22 @@ def setting_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> li
     return lines or ["", "None."]
 
 
-def project_folders(settings: Path) -> dict[str, str]:
-    """Return the folder in target_projects of each board. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
+def project_folders(settings: Path, repositories: dict[str, str] | None = None) -> dict[str, str]:
+    """Return the folder in target_projects of each board, with its path and its repository on GitHub. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
     folders = {}
+
+    def place(name: str) -> str:
+        address = (repositories or {}).get(name, "")
+        link = f"[{address.removeprefix('https://github.com/')}]({address})" if re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+", address) else _text(address)
+        return f"**{name}**<br/>`~/workspace/target_projects/{name}`" + (f"<br/>{link}" if link else "")
+
     try:
         boards = tomllib.loads((settings / "target_boards.toml").read_text(encoding="utf-8")).get("target", {})
         builds = tomllib.loads(Path("mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
         for board, data in boards.items():
             names = [builds[ci_id].get("directory", "{target_projects}/hello").removeprefix("{target_projects}/") for ci_id in data.get("ci_ids", []) if ci_id in builds]
             if names := [name for name in dict.fromkeys(names) if re.fullmatch(r"[\w.-]+", name)]:
-                folders[board] = "<br/>".join(f"**{name}**<br/>`~/workspace/target_projects/{name}`" for name in names)
+                folders[board] = "<br/>".join(place(name) for name in names)
     except (OSError, ValueError, AttributeError, TypeError):
         pass  # an older server has not published it
     return folders
@@ -986,7 +1005,7 @@ def project_folders(settings: Path) -> dict[str, str]:
 WORKSPACE_BOX = """\
 ??? info "Workspace: where is what on the server"
     The **workspace** is the folder `~/workspace` on this server: `~` is the home folder of the user who installed it.
-    The column **Project folder, Path** is the source of the firmware of a board. A `-` means that the board has no project there.
+    The column **Target Path, Repo Link** is the source of the firmware of a board: its folder on the server, and its repository on GitHub. A `-` means that the board has no project there.
 
     | Folder | Path on the server | What is in it |
     | --- | --- | --- |
@@ -1010,7 +1029,7 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Project folder, Path | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
+    lines = ["", "| BOARD_ID | Target Path, Repo Link | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
     for name in names:
         place = f'<span id="{board_anchor(name)}"></span>' if re.fullmatch(r"[\w.-]+", name) else ""  # only once: links lead to it
         for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
@@ -1159,7 +1178,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
         cells = [str(len(own)), date_of(own[0]) if own else "-"]
         stored.append(f"| **{name}** | {'<br/>'.join(f'[{branch}]({url}/tree/{branch})' if url else branch for branch in branches) or '-'} |")
         try:
-            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings"))
+            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings", servers[name].get("repositories") or {patch["project"]: patch["repository"] for server, patch in patches if known.get(server, server) == name and patch.get("repository")}))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             rows.append(_row([name, *cells]))
         else:
@@ -1402,7 +1421,9 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}.md"
         tests, logs = patch["tests"], patch_logs(patch, runs)
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
-        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + f", [JSON]({page.removesuffix('.md')}.json)"
+        text, address = merge_link(patch)
+        merge = f"merged into {_text(patch['merge'])}" if patch.get("merge") else f"[{text}]({address})" if address else ""
+        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + (f" → Merge: {merge}" if merge else "") + f", [JSON]({page.removesuffix('.md')}.json)"
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"
 
@@ -1416,11 +1437,11 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             return f"**{'FAIL' if failed else 'PASS'}** {log}"
 
         files = "<br/>".join(text for key in ("failed_run", "verified_run") if (text := tested(key)) != "-")
-        place = [_text(patch["mode"]), branch_link(patch)]
+        tested_on = runs.get(patch["verified_run"]) or runs.get(patch["failed_run"])
+        board = board_link(tested_on, known) if tested_on else "-"
+        place = [board, _text(patch["mode"]), branch_link(patch)]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
-        text, address = merge_link(patch)
-        merge = f"merged into {_text(patch['merge'])}" if patch.get("merge") else f"[{text}]({address})" if address else ""
-        named = "<br/>".join(filter(None, (name, state, merge)))
+        named = "<br/>".join(filter(None, (name, state, f"merged into {_text(patch['merge'])}" if patch.get("merge") else "")))
         date = "<br/>".join(filter(None, (f'<span class="one-line">{_text(patch["date"])}</span>', issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
@@ -1444,7 +1465,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
             ("State", state), ("Merge or Pull Request", merge), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
-            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
+            ("BOARD_ID", board.strip("-")), ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
         ]  # fmt: skip
         lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         lines += [f"## {title_of_tests([test['test_id'] for test in tests])} Results", "", "| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
@@ -1455,7 +1476,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | BOARD_ID | Mode | DB Branch |"
     return {
         "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
@@ -1666,6 +1687,7 @@ def collect(root: Path) -> dict[str, dict[str, str]]:
     add_requests(results, requests)
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
+    link_patches(results, found)
     tables, pages = patch_tables_and_pages(found, results, known, servers)
     add_patch_pages(pages, root, found)
     return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: tables, SERVER_PAGE: server_table(servers, results, root, known, found)} | {

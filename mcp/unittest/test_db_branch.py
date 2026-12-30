@@ -444,6 +444,8 @@ def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
     (tmp_path / "target_boards.toml").write_text('[target.BD-A]\nci_ids = ["CI-ESP32-001", "CI-ESP32-002"]\n[target.BD-B]\nci_ids = ["CI-HELLO-001"]\n[target.BD-C]\nci_ids = []\n')
     folders = project_folders(tmp_path)
     assert folders == {"BD-A": "**esp32-test-firmware**<br/>`~/workspace/target_projects/esp32-test-firmware`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
+    linked = project_folders(tmp_path, {"esp32-test-firmware": "https://github.com/owner/esp32-test-firmware", "hello": "No public repository"})
+    assert linked["BD-A"] == folders["BD-A"] + "<br/>[owner/esp32-test-firmware](https://github.com/owner/esp32-test-firmware)" and linked["BD-B"] == folders["BD-B"] + "<br/>No public repository"
     assert f'| <span id="bd-a"></span>**BD-A** | {folders["BD-A"]} | Virtual | GDB | QEMU | - | - |' in board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
 
 
@@ -807,7 +809,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     monkeypatch.setattr(db_branch, "public_branches", lambda project: {"main", "work/uart"})
     monkeypatch.setattr(db_branch, "is_pushed", lambda project, address, commit: True)
     monkeypatch.setattr(db_branch, "merge_of", lambda *arguments: pytest.fail("the patch has no commit yet"))
-    monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
+    monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path, names=["firmware"]))
     patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
     patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
     db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
@@ -854,7 +856,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
     branch = "[work/uart](https://github.com/owner/firmware/tree/work/uart) " if details else ""
     two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
-    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | mock |" in of_issue and "| Target Repo / Branch / Commit | Mode |" in of_issue
+    assert re.search(re.escape(f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | ") + r"[^|]+ \| mock \|", of_issue) and "| Target Repo / Branch / Commit | BOARD_ID | Mode |" in of_issue
     assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "or with this command: the first answer counts" in each and "lnxdev-cli patch approve PT-UART-001 " in each
@@ -985,6 +987,18 @@ def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, fo
     assert "Analysis:     word word" in text and f"\n{'':<14}word" in text and text.index("Analysis:") < text.index("RUN_ID:       RUN-1") < text.index("With the patch:")
     data = json.loads(patch_json(patch, {}))
     assert (data["current_step"], data["next_step"]) == (current, following)
+
+
+def test_ci_and_cd_name_the_patch_that_they_have_tested(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import link_patches
+
+    jobs = [{"run_id": name} for name in ("RUN-1", "RUN-2", "RUN-3", "RUN-4")]
+    patch = {"patch_id": "PT-UART-001", "bug_id": "BG-UART-001", "failed_run": "RUN-1", "verified_run": "RUN-2", "jobs": {"RUN-2": "tested", "RUN-3": "merged"}}
+    link_patches(jobs, [("s", patch), ("s", patch | {"patch_id": "PT-UART-002", "verified_run": "", "jobs": {}})])
+    links = [job.get("patch_links") for job in jobs]
+    assert [len(own or []) for own in links] == [1, 1, 1, 0]
+    assert links[0][0].startswith("[BG-UART-001](s/") and links[1][0].endswith("PT-UART-001.md) tested") and links[2][0].endswith(" merged")
 
 
 def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):

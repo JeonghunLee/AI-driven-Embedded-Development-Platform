@@ -92,6 +92,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Target Patch: List All` | Shows every [patch](code-modification/patch-management.md) of all projects, below its project and boards | `lnxdev-cli patch list --all` | - |
 | `Target Patch: List Target` | Shows the patches of one project, which you choose by its number | `lnxdev-cli patch list --target` | The number of the project, in the terminal |
 | `Target Patch: Approve` | Shows each patch of a project that waits, and asks `y/n`; then applies and tests the approved ones. Only you do this, and you need no `PATCH_ID` | `lnxdev-cli patch approve` | The number of the project if several wait, then `y` or `n` |
+| **`Target Patch: Merge`** | Shows verified patches that can be merged, and asks `y/n` for each one. Only you do this | `lnxdev-cli patch merge` | The number of the project, then `y` or `n` |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
 

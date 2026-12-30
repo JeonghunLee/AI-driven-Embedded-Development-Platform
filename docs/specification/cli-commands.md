@@ -258,8 +258,9 @@ It shows the patches, and only people approve or reject them with it:
 | **`approve`** | **You need no `PATCH_ID`:** choose the project by its number, then answer `[y/n]` for each patch that waits. Or name it: `approve <PROJECT>`, `approve <BOARD_ID>`. Here `n` is an answer, not a mistake |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
+| **`merge`** | Merges verified patches: choose the project by its number, then answer `[y/n]` for each one. The server [tests it again](../code-modification/patch-management.md#merge-a-patch) together with the branch of the bug, and pushes only if it passes. Or name it: `merge <PATCH_ID>`, `<PROJECT>`, `<BOARD_ID>`. Needs a terminal |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
-| `--no-publish`, with `approve` and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
+| `--no-publish`, with `approve`, `merge`, and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |

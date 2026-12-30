@@ -6,13 +6,22 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
-??? info "State of a patch: proposed → approved → verified, or rejected"
+??? info "State of a patch: proposed → approved → verified → merged, or rejected"
     | State | What it means | Who sets it | Next step |
     |---|---|---|---|
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
     | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**: in the GitHub issue, or in a terminal without an issue | The test of the bug runs again |
-    | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | AI agent, only with a job that has passed | Finished |
+    | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | The server, only with a job that has passed. With Yocto, the AI agent | **Merge or pull request**, see below |
+    | **4. merged** | The change is in the branch with the bug, such as `main`. The table says `merged into <branch>` | **Only you**: with the Task `Target Patch: Merge`, the label `patch:merge`, or a pull request on GitHub | Finished |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
+
+    **How do I merge a verified patch?** Choose one way, see [Merge a Patch](../code-modification/patch-management.md#merge-a-patch):
+
+    | Way | What you do | Is it tested again? |
+    |---|---|---|
+    | **VS Code Task** `Target Patch: Merge` | Choose the project, then `y` or `n` for each patch | **Yes**, and only pushed if it passes |
+    | **GitHub issue** | Add the label `patch:merge` | **Yes**, the same |
+    | **Pull request** | Open the link `merge or pull request` in the table, and merge it on GitHub | No, only what your repository checks itself |
 
     `approved (Issue)`, `approved (Local)`, and `approved (automatic)` say where, see [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
@@ -89,11 +98,12 @@
 ??? info "The tables: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. A **verified** patch has the link `merge or pull request`: GitHub shows its change, and you open the pull request there. Afterwards it says where the patch was merged |
+    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. After the merge, also the branch: `merged into <branch>` |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **CT_ID or DV_ID** | The tests that have found the bug, and must pass with the patch |
-    | **Patch Information** | The logs, in the order of the work: Bug → Analysis → Fix → Git |
+    | **Patch Information** | The steps in the order of the work, each with its log: Bug → Analysis → Fix → Git → **Merge**. The last one is there for a **verified** patch: `merge or pull request` opens its change on GitHub, where you make the pull request; after the merge it names the branch |
     | **Target Repo / Branch / Commit** | Where the source of the target board is on GitHub. Below it the branch and the commit with the bug, and as soon as there is one, the branch and the commit with the patch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
+    | **BOARD_ID** | The board on which the patch was tested. The build (`CI_ID`) and the flash (`CD_ID`) of this test are in the [CI/CD Results](ci-cd-results.md), with the `PATCH_ID` |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 

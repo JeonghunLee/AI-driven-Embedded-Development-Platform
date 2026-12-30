@@ -16,6 +16,8 @@
 
     A `CI_ID` or `CD_ID` that ran **inside a pipeline** is here too, with its `PIPELINE_ID`. Select this to see the whole job, which is also in the [Pipeline Results](pipeline-results.md).
 
+    **Below it is the patch**, if there is one: the `BUG_ID` that this job has found, or the `PATCH_ID` that it has tested. See [Patch Results](patch-results.md).
+
 ## GitHub Issue
 
 <br/>

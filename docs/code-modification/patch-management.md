@@ -10,6 +10,7 @@
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
     A --> S["SOURCE <br/> the server applies <br/> and tests it"] -->|tests passed| V["verified"]
+    V -->|YOU merge| M["merged"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
     S & Y -->|did not help| R
@@ -21,7 +22,7 @@ flowchart LR
     class B,H,P entry
     class A focus
     class S,Y build
-    class V,R result
+    class V,R,M result
 ```
 
 !!! info "How to read the picture"
@@ -30,6 +31,7 @@ flowchart LR
     | **approved** | With `"ask"`, only you can bring a patch into this state. Before it, the source is not changed |
     | **Source** or **Yocto** | Two ways to apply it. You choose one in the settings |
     | verified | The server accepts it only after the tests of the bug have passed |
+    | **merged** | After your yes, the server tests it again together with the branch of the bug, and merges it |
     | rejected | You did not want it, or it did not help. The record stays, so nobody proposes it again |
 
 ## States
@@ -41,6 +43,7 @@ flowchart LR
 | **proposed** | Waits for your approval |
 | **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails or cannot start, the patch stays approved, and its history says why. Start it again with `lnxdev-cli patch apply <PATCH_ID>` |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
+| **merged** | You have merged it: the change is in the branch with the bug, see [Merge a Patch](#merge-a-patch). In the records the state stays `verified`, with the branch in `merged_into` |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
 ## Tools
@@ -53,7 +56,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
-In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, and `Target Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, rejects, and merges patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, `Target Patch: Approve`, and `Target Patch: Merge`.
 
 ## Options
 
@@ -322,20 +325,22 @@ A regression is an old function that a new change has broken. There is **no spec
 
 <br/>
 
-**The server never merges.** It ends with a tested branch, such as `fix/pt-uart-001`. You decide what comes into `main`:
+**You choose a verified patch. The server merges and tests it for you.** It uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
 
 ```mermaid
 flowchart LR
-    F["fix/pt-uart-001 <br/> applied, committed, <br/> pushed"] --> V["verified <br/> by the server"] --> G["REGRESSION <br/> the whole pipeline <br/> of the board"] --> D{"YOU decide"}
-    D -->|merge| M["main"]
-    D -->|not yet| F
+    F["fix/pt-uart-001 <br/> patch verified"] --> G["REGRESSION <br/> optional: whole pipeline <br/> of the board"] --> D{"YOU choose"}
+    D -->|merge| S["Server branch <br/> merge/pt-uart-001"] --> C["CI <br/> build the joined source"] --> B["CD <br/> onto the board"] --> T["CT <br/> the tests of the bug"]
+    T -->|passed| M["merged into <br/> the branch with the bug"]
+    C & B & T -.->|failed| F
+    S -.->|conflict| F
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class F entry
-    class V,G build
+    class G,S,C,B,T build
     class D focus
     class M result
 ```
@@ -343,30 +348,37 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Who | Meaning |
     |---|---|---|
-    | **Applied, committed, pushed** | Server | After your approval, as [`[patches]`](#options) says |
-    | **verified** | Server | The test of the bug passes. This says nothing about the other functions |
-    | **Regression** | You, or an AI agent for you | [All tests of the board](#regression-testing), with the branch `fix/…` |
-    | **You decide** | **You** | There is no setting that merges |
+    | **Patch verified** | Server | The test of the bug passed on the patch branch |
+    | **Regression** | You | For a full regression, run the whole pipeline of the board before the merge |
+    | **You choose** | **You** | Only you can start the merge |
+    | **CI** | Server | Build and verify the joined source, with the `CI_ID` of the project |
+    | **CD** | Server | Bring this build onto the board, with its `CD_ID`. Without a board there is no CD |
+    | **CT** | Server | The tests that have found the bug, as often as they ran before |
+    | **Merged** | Server | Only a passing test is pushed into the branch with the bug |
 
-Ask an AI agent: *"Merge PT-UART-001"*. Or do it yourself on the server:
+Choose a project by its number, then answer `y` or `n` for each patch that can be merged:
 
 ```bash
-cd ~/workspace/target_projects/<PROJECT>
-git switch main
-git merge --no-ff fix/pt-uart-001
-git push                                  # with your own login to GitHub
+lnxdev-cli patch merge                          # choose the project
+lnxdev-cli patch merge BD-ESP32                 # the project of this board, or the name of a project
+lnxdev-cli patch merge PT-UART-001              # only this one
 ```
 
-[Patch Results](../tests/patch-results.md) then shows the merge in **Git**.
+In VS Code, run **Target Patch: Merge**. In a GitHub issue, after the server asks about the merge in a comment, the owner can add `patch:merge`. This label works only for patches verified since version 0.36.0.
+
+The server refuses local commits that GitHub does not have, uncommitted changes, and Yocto patches. It never force pushes. If there is a conflict or the test fails, the branch with the bug stays as it was, and the patch stays verified. With `push = false` in `[patches]`, the merge stays on the server.
+
+[Patch Results](../tests/patch-results.md) then says **merged into `<branch>`**. The issue gets the label `patch:merged`.
+
+An AI agent never merges a patch. It never runs `lnxdev-cli patch merge` or adds `patch:merge`. You can also use the **merge or pull request** link in Patch Results, or merge with Git by hand.
 
 | Question | Answer |
 |---|---|
-| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#register-the-target-token-or-key) is only used by the server, for the branches of patches |
-| Several patches at once? | Merge one after another, and run the pipeline again after the last one |
+| Which jobs run during the merge? | The pipeline that has found the bug: it has CI, CD, and CT. If a single test has found it, the `CI_ID` and `CD_ID` of the board run first |
+| Where are their results? | In [CI/CD Results](../tests/ci-cd-results.md) and [CT Results](../tests/ct-results.md), with `PT-… merged` next to them |
+| How do I check for a full regression? | Run the whole pipeline of the board before the merge |
+| Several patches at once? | Choose each patch in turn. Run the whole pipeline after the merges if you want a full regression |
 | **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
-
-??? question "Automatic merge: why is there none?"
-    The server repeats the test that has found the bug. Whether another function is broken now, only the other tests can say. And `main` is the start of the next work: a wrong merge reaches everybody.
 
 ## Source in a Build
 
