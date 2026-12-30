@@ -1270,7 +1270,8 @@ def patch_logs(patch: dict, runs: dict[str, dict]) -> dict[str, str]:
     current, following = patch_steps(patch)
     state = [*head, ("State", patch["state"]), ("Current Step", current), ("Next Step", following)]
     logs["Fix"] = "\n".join([*lines_of([*state, ("Verified in", patch["verified_run"])]), "", patch.get("summary", ""), "", "Test after the patch:", *tests("after")])
-    with_bug = [*in_git(patch.get("failed_commit", ""), patch.get("failed_branch", "")), ("Result", test_result(patch, "failed_run", runs)), ("RUN_ID", patch["failed_run"])]
+    analysis = f"\n{'':<14}".join(textwrap.wrap(patch.get("root_cause", ""), 100, break_long_words=False, break_on_hyphens=False))  # of the BUG_ID
+    with_bug = [*in_git(patch.get("failed_commit", ""), patch.get("failed_branch", "")), ("Result", test_result(patch, "failed_run", runs)), ("Analysis", analysis), ("RUN_ID", patch["failed_run"])]
     with_patch = [*in_git(patch["commit"] or patch.get("verified_commit", ""), patch.get("verified_branch", "")), *merged(), ("Result", test_result(patch, "verified_run", runs) or "not verified yet"), ("RUN_ID", patch["verified_run"])]
     logs["Git"] = "\n".join([*lines_of(state), "", "With the bug:", *lines_of(with_bug), "", "With the patch:", *lines_of(with_patch)])
     return {name: re.sub(r"\n{3,}", "\n\n", text) + "\n" for name, text in logs.items()}

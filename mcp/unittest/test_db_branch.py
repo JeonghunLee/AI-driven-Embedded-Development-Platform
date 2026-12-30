@@ -976,6 +976,8 @@ def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, fo
 
     patch = {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "date": "", "mode": "mock", "tests": [], "failed_run": "", "verified_run": "", "commit": ""} | facts
     assert f"State:        {facts['state']}\nCurrent Step: {current}\nNext Step:    {following}\n" in patch_logs(patch, {})["Git"]
+    text = patch_logs(patch | {"failed_run": "RUN-1", "root_cause": "word " * 30}, {})["Git"]
+    assert "Analysis:     word word" in text and f"\n{'':<14}word" in text and text.index("Analysis:") < text.index("RUN_ID:       RUN-1") < text.index("With the patch:")
     data = json.loads(patch_json(patch, {}))
     assert (data["current_step"], data["next_step"]) == (current, following)
 
