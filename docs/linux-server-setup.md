@@ -330,7 +330,17 @@ Take from the old one what you need:
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32-test-firmware.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `target_boards.toml` and `test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
-| `result/`, and your sources in `target_projects/` | Empty, and the examples `hello` and `esp32-test-firmware` | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
+| Your sources in `target_projects/` | Only the examples `hello` and `esp32-test-firmware` | Copy the folders of your projects from the old workspace, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
+| **Results, bugs, and patches**, `result/` and `target_projects/patch/` | Empty: the next bug and patch begin with `001` again | Copy them, see the commands below |
+
+!!! warning "Records: copy them before server.toml"
+    The numbers of `BUG_ID` and `PATCH_ID` come from `result/`. If GitHub issues or the result site are switched on in `server.toml` while it is empty, new bugs get numbers that the site already uses. So copy the records first, and `server.toml` last:
+
+    ```bash
+    cp -a --update=none ~/workspace_before/result/. ~/workspace/result/
+    cp -a ~/workspace_before/target_projects/patch ~/workspace/target_projects/   # only if it exists
+    lnxdev-cli patch list                                                          # the patches that you had
+    ```
 
 !!! success "Next"
     [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).
