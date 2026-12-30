@@ -12,7 +12,7 @@
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
     | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**: in the GitHub issue, or in a terminal without an issue | The test of the bug runs again |
     | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | The server, only with a job that has passed. With Yocto, the AI agent | **Merge or pull request**, see below |
-    | **4. merged** | The change is in the branch with the bug, such as `main`. The table says `merged into <branch>` | **Only you**: with the Task `Target Patch: Merge`, the label `patch:merge`, or a pull request on GitHub | Finished |
+    | **4. merged** | The change is in the branch with the bug, such as `main`. The table says `merged into <branch>` | **Only you**: with the Task `Target Patch: Merge`, the label `patch:merge`, in VS Code by hand, or with a pull request on GitHub | Finished |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
 
     **How do I merge a verified patch?** Choose one way, see [Merge a Patch](../code-modification/patch-management.md#merge-a-patch):
@@ -21,7 +21,8 @@
     |---|---|---|
     | **VS Code Task** `Target Patch: Merge` | Choose the project, then `y` or `n` for each patch | **Yes**, and only pushed if it passes |
     | **GitHub issue** | Add the label `patch:merge` | **Yes**, the same |
-    | **Pull request** | Open the link `merge or pull request` in the table, and merge it on GitHub | No, only what your repository checks itself |
+    | **Pull request** | Open the link `merge or pull request` in the table, and merge it on GitHub | Not before the merge, only what your repository checks itself. **After it**, start `Target Patch: Merge`: the server notices the merge, and tests it after your `y` |
+    | **VS Code**, or `git merge` | [Merge it by hand](../code-modification/patch-management.md#merge-a-patch), such as after a conflict | The same: after the merge, before you push |
 
     `approved (Issue)`, `approved (Local)`, and `approved (automatic)` say where, see [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
@@ -144,7 +145,7 @@
     lnxdev-cli config --server --publish
     ```
 
-??? danger "Public page: what everybody can see"
+!!! danger "Public page: what everybody can see"
     The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
 ??? info "DB Branch: where the results of a server are"

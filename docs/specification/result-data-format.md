@@ -169,7 +169,7 @@ slowest_stop_ms = 114.7
     A first ESP-IDF build compiles about 1000 files and takes more than a minute. The next one compiles only what has changed.
 
 ??? note "Test results: what is not in it"
-    What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-MEMCHECK-001`, the bytes are not seen.
+    What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only the number of bytes. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-MEMCHECK-001`, the bytes are not seen.
 
 | Part | What it shows |
 |---|---|

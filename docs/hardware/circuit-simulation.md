@@ -188,7 +188,7 @@ The impedance of a track follows from both together. `DV-SIM-005` compares it wi
     | **Line that swings** | The output has 10 ohm, the track 50 ohm. The signal comes back from the end and adds up to 5.8 V |
     | **Line that stays at 3.3 V** | A resistor that fits the track. This is why fast lines often have a small resistor near the output |
 
-    A chip for 3.3 V can be damaged by 5.8 V. Look at this for every fast line that is longer than a few centimeters.
+    **A chip for 3.3 V can be damaged by 5.8 V.** Look at this for every fast line that is longer than a few centimeters.
 
 !!! note "FastCap: which program suits each track"
     FastCap is right for a track **on the outside** of a board. For a thin track **between** two layers it was tried with the board of TI and gave wrong values. There, use the calculation of the cross section of `DV-SIM-010`: put the width, the distance, and the layers of your board into `mcp/pytest/test_tools/stackup.py`.

@@ -64,7 +64,7 @@
         |---|---|
         | **The line is missing**, or begins with `#` | The **default** is used |
         | The line has a **wrong name or value** | **An error**, which names the setting. The default is not used |
-        | The file is no correct TOML, such as `[folders` | An error for every setting |
+        | The file is not valid TOML, such as `[folders` | An error for every setting |
         | **`[issues]` or `[db_branch]` is missing** | This function is off |
         | `[local_llm]` is missing | There is no local LLM: the agents do its work |
 

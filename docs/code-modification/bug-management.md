@@ -70,7 +70,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 | State of a bug | Meaning |
 |---|---|
 | **open** | Analyzed, and has to be fixed |
-| **closed** | A patch has passed the test of the bug. **After your merge, the branch with the bug has the change as well** |
+| **closed** | A patch has passed the test of the bug. **The branch with the bug gets the change only after your merge** |
 
 A bug is closed by the server when its patch is verified, never by hand.
 

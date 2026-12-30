@@ -6,6 +6,12 @@
     **Optional.** The server works with GitHub and Docker Hub by itself. It needs a **Host Token** for this platform, a **Target Token** for each target project that it pushes, and a **Docker Token** for own images. You create each one once.
     Before: [AI Agent Setup](ai-agent-setup.md) · Next: [Environment Verification](environment-verification.md)
 
+!!! warning "Git service: only GitHub, not GitLab"
+    | | GitHub | GitLab and others |
+    |---|---|---|
+    | **Tests from issues, results on a site, links to a pull request** | **Yes** | **No** |
+    | Build, flash, test, and patches of a project | **Yes** | They use only Git, with an SSH key. Not tried yet |
+
 ## How It Works
 
 <br/>

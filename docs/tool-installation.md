@@ -303,7 +303,10 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 `nsys` and `ncu` are only for an NVIDIA GPU. The checklist looks for the GPU: without one that Linux can see, they are `not possible`. With one, they are `MISSING` until you install them from the page of NVIDIA, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers).
 
-The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://github.com/JeonghunLee/wifisniffer). Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
+The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://github.com/JeonghunLee/wifisniffer).
+
+!!! warning "Wi-Fi sniffer: it replaces the firmware of the ESP32-S3"
+    The installation does not write it. You do that yourself, when you do not need the firmware on this board any more.
 
 <!-- tools:own -->
 

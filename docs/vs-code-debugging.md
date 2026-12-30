@@ -178,7 +178,7 @@ Try it with the virtual board first:
 | Step | What you do |
 |---|---|
 | 1 | Run the task `Build: BD-ESP32`. Then use `CLI: Run` with `CD-ESP32-001` to write that build to flash |
-| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 has only **two** for code in its flash |
+| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 can have only **two breakpoints** in code in its flash |
 | 3 | Select `Board: BD-ESP32`, and press ++f5++. VS Code builds the firmware before the board restarts |
 
 | You see | Cause | What to do |

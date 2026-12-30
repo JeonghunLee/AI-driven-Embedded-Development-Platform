@@ -309,7 +309,7 @@ flowchart LR
 | Build MCP | No | `build_project` reserves the project itself |
 | Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
-| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
+| **Any of them in a pipeline** | **No**, except for an AI agent with [`run_pipeline`](#who-locks): the board | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 

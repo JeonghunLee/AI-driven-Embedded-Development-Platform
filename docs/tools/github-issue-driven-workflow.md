@@ -319,7 +319,7 @@ flowchart LR
 | <span class="nowrap">**`patch:approved`**</span>, <span class="nowrap">**`patch:rejected`**</span> | **Only you**, the owner | Your answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
 | <span class="nowrap">**`patch:verified`**</span> | Runner | The server has applied the patch on a branch of its own, and its test has passed there. `test:failed` becomes `test:passed` |
 | <span class="nowrap">**`patch:merge`**</span> | **Only you**, the owner | After the server asks in a comment, choose to merge a verified patch. Works only for patches verified since version 0.36.0 |
-| <span class="nowrap">`patch:merged`</span> | Runner | The server merged the patch into the branch with the bug after its test passed |
+| <span class="nowrap">`patch:merged`</span> | Runner | The patch is in the branch with the bug: the server has merged it after its test, or you with Git |
 | <span class="nowrap">`patch:PT-UART-001`</span> | Runner | The name of the patch, for the list of the issues. It starts nothing; `PATCH_ID:` asks for a test |
 | <span class="nowrap">**`test:error`**</span> | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
 
