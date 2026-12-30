@@ -376,21 +376,21 @@
     },
     {
       "patch_id": "PT-UART-011",
-      "state": "proposed",
+      "state": "verified",
       "bug_id": "BG-UART-009",
       "issue": 198,
       "mode": "mock",
-      "commit": "",
+      "commit": "988045c",
       "failed_run": "20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
-      "approved_in": "",
-      "date": "2026-12-30 16:20",
+      "verified_run": "20261230-221014-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "approved_in": "issue",
+      "date": "2026-12-30 22:11",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 1)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "The echo leaves out every byte 0xff",
@@ -401,27 +401,30 @@
       "summary": "Send every byte that was received, also 0xff.",
       "failed_commit": "23ed4ba6b6a04e375c49143d5a19cace0c12f1a2",
       "failed_branch": "practice/echo-idle-line",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "988045ce9f97346faa6b8277f5ee2be028e1084f",
+      "verified_branch": "fix/pt-uart-011",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-011",
         "practice/echo-idle-line"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-011.diff"
     },
     {
       "patch_id": "PT-UART-012",
-      "state": "proposed",
+      "state": "approved",
       "bug_id": "BG-UART-010",
       "issue": 200,
       "mode": "mock",
       "commit": "",
       "failed_run": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
-      "approved_in": "",
-      "date": "2026-12-30 16:20",
+      "approved_in": "issue",
+      "date": "2026-12-30 22:10",
       "tests": [
         {
           "test_id": "CT-UART-003",
