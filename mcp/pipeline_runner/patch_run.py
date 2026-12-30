@@ -79,6 +79,20 @@ def builds_of(config: PipelineConfig, project: Path) -> list[PipelineConfig]:
     return [load_id(name) for name in own]
 
 
+def full_pipeline(config: PipelineConfig, bug: Bug, project: Path) -> PipelineConfig | None:
+    """Return the board's full pipeline if it builds this project and is not the bug's pipeline."""
+    if bug.mode != "hil" or not config.device or config.device == NO_BOARD:
+        return None
+    pipelines, _ = load_pipelines()
+    name = next((name for name in sorted(pipelines) if "-CI-CD-CT-" in name and "Full" in name.split("-") and pipelines[name].device == config.device), "")
+    if not name or name == config.name:
+        return None
+    full = load_pipeline(name)
+    words = full.script.split()
+    sources = [full.directory, *(ci.directory for ci_id, ci in load_ids()[0].items() if ci_id in words)]
+    return full if any(source.resolve().is_relative_to(project.resolve()) for source in sources) else None
+
+
 def steps_of(config: PipelineConfig, bug: Bug, project: Path) -> str:
     """Return what runs, in its order, for the question."""
     return ", then ".join([*(build.name for build in builds_of(config, project)), ", ".join(bug.test_ids) if config.kind == "test" else config.name])

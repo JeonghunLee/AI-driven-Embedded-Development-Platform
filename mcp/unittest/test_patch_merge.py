@@ -1,6 +1,7 @@
 """After a verified patch passes again, the server merges it into the branch with its bug."""
 
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,6 +26,110 @@ def server(tmp_path, monkeypatch):
     result.approve(name)
     assert result.follow(name).passed
     return result
+
+
+@pytest.fixture
+def hil_merge(server, monkeypatch):
+    patch = server.records.patch("PT-UART-001")
+    bug = replace(server.records.bug(patch.bug_id), mode="hil", runs_of={"CT-UART-001": 3})
+    config = SimpleNamespace(name="test", kind="test", device="BD-A", board_id="BD-A")
+    full = SimpleNamespace(name="PL-A-CI-CD-CT-MULTI-Full-001", device="BD-A", directory=server.project.parent, script="step build --ci CI-A-001 # CI\n")
+    pipelines = {full.name: full}
+    ci = {"CI-A-001": SimpleNamespace(directory=server.project / "src"), "CI-B-001": SimpleNamespace(directory=server.project.parent / "other")}
+    monkeypatch.setattr(server.records, "bug", lambda _: bug)
+    monkeypatch.setattr(patch_merge, "test_of", lambda _: config)
+    monkeypatch.setattr(patch_merge, "require_everything", lambda _: None)
+    monkeypatch.setattr(patch_run, "load_pipelines", lambda: (pipelines, {"PL-B-CI-CD-CT-MULTI-Full-001": "Cannot read settings"}))
+    monkeypatch.setattr(patch_run, "load_pipeline", pipelines.__getitem__)
+    monkeypatch.setattr(patch_run, "load_ids", lambda: (ci, {}, {}))
+    return bug, config, full, pipelines
+
+
+@pytest.mark.parametrize("bug_passed, full_passed, by_hand", [(True, True, False), (True, False, False), (False, True, False), (True, True, True), (True, False, True)])
+def test_the_full_pipeline_checks_the_joined_source(server, monkeypatch, hil_merge, bug_passed, full_passed, by_hand):
+    _, config, full, _ = hil_merge
+    name = "PT-UART-001"
+    origin = server.git("ls-remote", "origin", "refs/heads/work")
+    ran, told, required = [], [], []
+    if by_hand:
+        server.git("switch", "-q", "work")
+        server.git("merge", "-q", "--no-ff", "-m", "Merge patch", "fix/pt-uart-001")
+        assert patch_merge.merged_by_hand(server.records) == [name]
+
+    def check(chosen, project, repeat, *args):
+        assert required == [config, full]
+        assert (chosen, project, repeat) == (config, server.project, 3)
+        ran.append("RUN-BUG")
+        return [(config, [SimpleNamespace(passed=bug_passed)], SimpleNamespace(path=Path("RUN-BUG")))]
+
+    def test(chosen, repeat, *args):
+        assert (chosen, repeat) == (full, 1)
+        assert ran == ["RUN-BUG"] and full.name in told[-1]
+        assert server.git("branch", "--show-current") == "merge/pt-uart-001"
+        assert server.git("show", "HEAD:src/uart.c") == "new"
+        assert server.git("ls-remote", "origin", "refs/heads/work") == origin
+        ran.append("RUN-FULL")
+        return [SimpleNamespace(passed=full_passed)], SimpleNamespace(path=Path("RUN-FULL"))
+
+    monkeypatch.setattr(patch_merge, "require_everything", required.append)
+    monkeypatch.setattr(patch_merge, "check", check)
+    monkeypatch.setattr(patch_merge, "_test", test)
+    monkeypatch.setattr(patch_merge, "describe_problems", lambda _: "failed")
+
+    done = patch_merge.merge(server.records, name, "user", "terminal", tell=told.append, publish=False)
+
+    assert ran == (["RUN-BUG", "RUN-FULL"] if bug_passed else ["RUN-BUG"])
+    assert done.passed == (bug_passed and full_passed)
+    assert done.run_id == ran[-1] and done.run_id in done.text
+    patch = server.records.patch(name)
+    assert [patch.jobs[run_id] for run_id in ran] == ["merged" if done.passed else "merge failed"] * len(ran)
+    assert patch.merged_into == ("work" if done.passed or by_hand else "")
+    assert patch_merge.needs_test(patch) == (by_hand and not done.passed)
+    if done.passed and not by_hand:
+        assert server.git("show", "origin/work:src/uart.c") == "new"
+    else:
+        assert server.git("ls-remote", "origin", "refs/heads/work") == origin
+
+
+@pytest.mark.parametrize("skip", ["same pipeline", "no full pipeline", "other project", "mock"])
+def test_the_merge_can_need_only_the_bug_check(server, monkeypatch, hil_merge, skip):
+    bug, config, full, pipelines = hil_merge
+    if skip == "same pipeline":
+        config = full
+        monkeypatch.setattr(patch_merge, "test_of", lambda _: config)
+    elif skip == "no full pipeline":
+        pipelines.clear()
+    elif skip == "other project":
+        full.script = "step build --ci CI-B-001\n"
+    else:
+        monkeypatch.setattr(server.records, "bug", lambda _: replace(bug, mode="mock"))
+    monkeypatch.setattr(patch_merge, "check", lambda *args: [(config, [SimpleNamespace(passed=True)], SimpleNamespace(path=Path("RUN-BUG")))])
+    monkeypatch.setattr(patch_merge, "_test", lambda *args: pytest.fail("The full pipeline started"))
+
+    done = patch_merge.merge(server.records, "PT-UART-001", "user", "terminal", publish=False)
+
+    assert done.passed and done.run_id == "RUN-BUG"
+    assert server.git("show", "origin/work:src/uart.c") == "new"
+
+
+def test_the_merge_question_names_the_full_pipeline(server, monkeypatch, hil_merge):
+    _, _, full, pipelines = hil_merge
+    name = "PT-UART-001"
+    monkeypatch.setattr(patch_run, "builds_of", lambda *args: [SimpleNamespace(name="CI-A-001-CD-A-001")])
+    runs = "runs CI-A-001-CD-A-001, then CT-UART-001 on BD-A 3 times"
+    pipelines.clear()
+    assert f"{runs}." in patch_merge.describe_merge(server.records, server.records.patch(name))
+
+    full.directory = server.project / "src"
+    full.script = ""
+    pipelines[full.name] = full
+    runs += f", then {full.name} once."
+    assert runs in patch_merge.describe_merge(server.records, server.records.patch(name))
+
+    server.git("switch", "-q", "work")
+    server.git("merge", "-q", "--no-ff", "-m", "Merge patch", "fix/pt-uart-001")
+    assert patch_merge.merged_by_hand(server.records) == [name]
+    assert f"The server {runs}" in patch_merge.describe_merge(server.records, server.records.patch(name))
 
 
 def test_verified_patch_is_merged_and_pushed(server):

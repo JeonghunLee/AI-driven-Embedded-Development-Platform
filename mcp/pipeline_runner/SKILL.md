@@ -28,7 +28,7 @@ Every kind of `step` is in [`README.md`](README.md#steps) of this folder.
    | Board | Its `BOARD_ID` without `BD-`, or `NoBoard`; for a design the board that it belongs to. Exactly as the board is named | `ESP32`, `ESP32_S3` |
    | Stages | Only those that it has, in the order `CI`, `CD`, `CT`; a design has `DV` | `CI-CD-CT` |
    | Kind | The group or tool of its tests if there is one, `MULTI` with two or more. Without a test, leave it out | `UART`, `GDB`, `MULTI` |
-   | Purpose | One word, only its first letter is a capital one, so that the name never ends like a `CT_ID` | `Full`, `Check` |
+   | Purpose | One word, only its first letter is a capital one, so that the name never ends like a `CT_ID` | `Full`: everything of the board, and the server runs it before it merges a patch; `Check` |
    | Number | Three digits, the next free one | `001` |
 
    `-` separates the parts, and `_` the words of one part. At most 38 characters: GitHub allows 50 in a label, with `PIPELINE_ID:`.
