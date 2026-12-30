@@ -416,7 +416,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 | **`target_boards.toml`** | Boards; it grows with every board |
 | **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
 | **`test_equipments.<name>.toml`** | Instruments, one file for each kind: `ft2232`, `ft4232`, `ft232h`, `cp210x`, `digilent`, `saleae`, `power_supply`, `multimeter`, `wifi_sniffer`, and `mock` |
-| `server.toml` | Everything else: the [names of the folders](../specification/configuration.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
+| `server.toml` | Everything else: the [names of the folders](../specification/configuration.md#mcp-server-config-folders), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
 
 !!! warning "Keep the real files private"
     They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.

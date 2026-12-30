@@ -100,7 +100,7 @@ You do not type them:
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
 
 !!! note "`lnxdev-mcp-issues` has no options"
-    It looks once for new issues, runs them, and ends. Its settings are in [`[issues]`](configuration.md#settings-of-the-server).
+    It looks once for new issues, runs them, and ends. Its settings are in [`[issues]`](configuration.md#mcp-server-config).
 
 ## Options
 

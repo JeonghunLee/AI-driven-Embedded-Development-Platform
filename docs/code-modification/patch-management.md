@@ -149,7 +149,7 @@ A patch is not the only thing that needs it:
 | **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: type `yes`. Without a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
-| `hil` from a GitHub issue | Once, by the owner of the server | `hil = true` in [`[issues]`](../specification/configuration.md#settings-of-the-server) |
+| `hil` from a GitHub issue | Once, by the owner of the server | `hil = true` in [`[issues]`](../specification/configuration.md#mcp-server-config) |
 | Virtual boards, `mock`, builds, and reading | None | - |
 
 ## Verify a Patch

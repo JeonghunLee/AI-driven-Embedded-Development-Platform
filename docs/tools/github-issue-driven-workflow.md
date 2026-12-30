@@ -267,7 +267,7 @@ The name of the label is the [term](../id-structure.md) that is used everywhere 
 | **`PATCH_ID:`**, **`BUG_ID:`** | `PATCH_ID:PT-UART-001` | PT Request | What has found this bug, once more. Nothing is approved or applied |
 
 !!! warning "The server also has to allow it"
-    A pipeline, a `CI_ID`, and a `CD_ID` must be in `pipelines` of [`[issues]`](../specification/configuration.md#settings-of-the-server). Otherwise the issue gets `test:error` with the reason.
+    A pipeline, a `CI_ID`, and a `CD_ID` must be in `pipelines` of [`[issues]`](../specification/configuration.md#mcp-server-config). Otherwise the issue gets `test:error` with the reason.
 
 #### How It Runs
 

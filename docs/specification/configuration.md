@@ -17,7 +17,7 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 | File in `~/workspace/mcp/` | What it sets | Explained in |
 |---|---|---|
 | **`configs/target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
-| **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
+| **`configs/server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
 | `configs/test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
@@ -36,25 +36,25 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 ??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
 
-## Settings of the Server
+## MCP Server Config
 
 <br/>
 
-The tables of `server.toml`:
+All settings of the MCP server are in one file, `mcp/configs/server.toml`. Its tables:
 
 | Table or setting | Meaning | Explained in |
 |---|---|---|
 | `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
 | `result_dir` | Where all results are kept | [Result Data Format](result-data-format.md) |
 | `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](#folder-names) |
+| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [MCP Server Config: Folders](#mcp-server-config-folders) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
 | `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
 
-### Every Key and Its Default
+### MCP Server Config: Every Key
 
 **All keys that the server reads from `server.toml`.** In `[patches]`, `[github]`, `[issues]`, `[db_branch]`, and `[local_llm]`, a wrong key is refused with an error. In `[folders]`, you can add names of your own:
 
@@ -92,9 +92,9 @@ The tables of `server.toml`:
 
 --8<-- "docs/tools/local-llm.md:llm-settings"
 
-### Folder Names
+### MCP Server Config: Folders
 
-**A setting of the MCP, not of a target board.** The names of the folders are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
+**Where the MCP server finds its folders.** Their names are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
 
 ```toml
 lock_dir = "{mcp}"
