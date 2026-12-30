@@ -5,12 +5,12 @@
     "version": "0.2.0",
     "configurations": [
         {
-            // Open a test of mcp/pytest/test_cases first. It runs without hardware.
-            "name": "Test: This File",
+            // Asks for the CT_ID of a test in mcp/pytest/test_cases, whatever file is open. It runs without hardware.
+            "name": "Test: CT_ID",
             "type": "debugpy",
             "request": "launch",
             "module": "pytest",
-            "args": ["${file}", "--fixture-mode", "mock"],
+            "args": ["${workspaceFolder}/mcp/pytest/test_cases", "--test-id", "${input:testId}", "--fixture-mode", "mock"],
             "cwd": "${workspaceFolder}",
             "python": "${userHome}/.local/share/lnxdev-mcp/bin/python",
             "console": "integratedTerminal",
@@ -78,6 +78,14 @@
                 { "text": "monitor reset halt" },
                 { "text": "maintenance flush register-cache" }
             ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testId",
+            "type": "promptString",
+            "description": "CT_ID or DV_ID of the test. The task CLI: List shows all",
+            "default": "CT-UART-003"
         }
     ]
 }

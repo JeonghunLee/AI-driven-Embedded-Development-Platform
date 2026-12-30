@@ -117,7 +117,7 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 
 | Entry | What it does | Hardware |
 |---|---|---|
-| **`Test: This File`** | Runs the open file of `mcp/pytest/test_cases`, and stops at your breakpoints | None, `mock` |
+| **`Test: CT_ID`** | Asks for a `CT_ID`, runs this test, and stops at your breakpoints in its Python file. It does not matter which file is open | None, `mock` |
 | **`Board: BD-Sim_1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
 | **`Board: BD-Sim_ESP32`** | Builds the test firmware and starts it on the virtual ESP32 | None |
 | **`Board: BD-ESP32`** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
@@ -187,7 +187,7 @@ Try it with the virtual board first:
 | The same with an ESP32, each time | Until v0.30.0, the GDB of the ESP32 stopped `lnxdev-cli debug` with its own Python settings | Update the server; it replaces `launch.json` |
 | Call Stack, Variables, and Watch are empty | The firmware runs | Set a breakpoint, or press ++f6++ |
 | The breakpoint is grey | The ELF file may be missing or may come from other source | Check that the build passed and that the source matches the ELF file |
-| `unrecognized arguments: --fixture-mode` | `Test: This File` runs the file that is open, and this is not a test | Open a file of `mcp/pytest/test_cases` first, and click into it |
+| `unrecognized arguments: --fixture-mode` | Until v0.30.0, the entry `Test: This File` ran the open file, and this was not a test | Update the server, and use `Test: CT_ID` |
 | `Cannot insert hardware breakpoint` | More than two breakpoints on the ESP32 | Remove one |
 | `openocd-esp32 is not installed` | ESP-IDF is missing | `Remote Setup-2: Install Missing Tools` |
 
@@ -198,7 +198,7 @@ Try it with the virtual board first:
 | Way | What you do |
 |---|---|
 | **Testing view** | Right-click the test, then **Debug Test** |
-| **Run and Debug** | Open the file of the test, select `Test: This File`, and press ++f5++ |
+| **Run and Debug** | Set a breakpoint in the file of the test, select `Test: CT_ID`, press ++f5++, and type its `CT_ID` |
 
 Both run it as `mock`, so no board is touched.
 
