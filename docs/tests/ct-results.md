@@ -20,7 +20,7 @@
     | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Local |
     | **[Local](#local-ct-result)** | It was started on the server itself | No, never in GitHub Issue |
 
-    Both have the same two tables, and count only their own jobs. **Continuous** is the statistics: how often each test has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Continuous.
+    Both have the same two tables, and count only their own jobs. **Statistics** tells how often each test has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Statistics.
 
     A test that ran inside a pipeline is also in the [Pipeline Results](pipeline-results.md), as a part of this pipeline.
 
@@ -33,7 +33,7 @@
 
     Select the **number** to open the issue with the request and the answer, the **CT_ID** to see the result, or the **PIPELINE_ID** to see the whole pipeline.
 
-### GitHub Continuous Tests
+### GitHub Test Statistics
 
 !!! note "Statistics, so without the PIPELINE_ID"
     One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
@@ -51,9 +51,9 @@
 ??? info "About these jobs"
     Started on the server itself, and published with the option [`--publish`](../specification/cli-commands.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [CT Request](../tools/github-issue-driven-workflow.md#five-forms), are published by themselves.
 
-    **Continuous** counts how often each test has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
+    **Statistics** tells how often each test has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
-### Continuous Tests
+### Test Statistics
 
 !!! note "Statistics, so without the PIPELINE_ID"
     One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
@@ -82,7 +82,8 @@
     | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran the test as one of its steps. `-` means that the test ran alone |
     | **BOARD_ID** | The board that was tested. |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
-    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Continuous:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
+    | **Result (Test Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What this test has written, and its result for programs, both of the newest job. `9 Logs` leads to the table with the log of each test |
 
@@ -91,7 +92,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local CT Result](#local-ct-result)** | Started by a person or an AI agent, directly on the server |
-    | **[GitHub Continuous Tests](#github-continuous-tests)**, **[Continuous Tests](#continuous-tests)** | **Statistics**: how often each test has run, and its latest result. One for GitHub issues, one for local jobs |
+    | **[GitHub Test Statistics](#github-test-statistics)**, **[Test Statistics](#test-statistics)** | How often each test has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Tests](#recent-tests)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"

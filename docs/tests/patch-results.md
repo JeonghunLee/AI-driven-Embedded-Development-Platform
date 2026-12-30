@@ -22,14 +22,12 @@
     | Table | Which patches | Listed twice |
     |---|---|---|
     | **[GitHub Issue](#github-issue)** | A test of a GitHub issue has found the bug | No, never in Recent |
-    | **[Continuous Patches](#continuous-patches)** | Both kinds, because it counts all patches of a repository | Only as a number |
+    | **Statistics**, of both | Counts the patches of its own kind for each repository | No, each patch is counted once |
     | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
 
 ## GitHub Issue
 
 <br/>
-
-<!-- issue-table -->
 
 ??? info "About these jobs"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
@@ -38,6 +36,14 @@
 
     Select the **number** to open the issue, or the **PATCH_ID** to see the patch.
 
+### GitHub Patch Statistics
+
+<!-- issue-continuous-table -->
+
+### GitHub Recent Patches
+
+<!-- issue-table -->
+
 ## Local Patch Result
 
 <br/>
@@ -45,12 +51,12 @@
 ??? info "About these patches"
     The bug was found in a job on the server itself, without an issue.
 
-    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each repository, with its counts.
+    **The two tables below show the same patches.** Recent has one row for each patch, the newest first, and Statistics one row for each repository, with its counts.
 
-### Continuous Patches
+### Patch Statistics
 
-??? info "Continuous Patches: Patch Count of each repository"
-    Simple statistics: one row for each repository, also with the patches of GitHub issues.
+??? info "Patch Statistics: Patch Count of each repository"
+    Simple statistics: one row for each repository. Patches of GitHub issues are counted in **GitHub Patch Statistics**, with the same columns.
 
     | Column | Meaning |
     |---|---|
@@ -77,8 +83,8 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |
-    | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
+    | **[GitHub Patch Statistics](#github-patch-statistics)**, **[Patch Statistics](#patch-statistics)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |
+    | **[GitHub Recent](#github-recent-patches)**, **[Recent Patches](#recent-patches)** | Each patch, with their logs and commits |
 
 ??? info "The tables: what the columns mean"
     | Column | Meaning |
