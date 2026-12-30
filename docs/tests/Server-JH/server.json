@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.29.0",
-  "updated": "2026-12-30 16:49",
+  "version": "v0.32.1",
+  "updated": "2026-12-30 19:35",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 875 GiB free"
+      "1007 GiB, 879 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.29.0"
+      "v0.32.1"
     ],
     [
       "Tests from GitHub issues",
@@ -392,11 +392,11 @@
     ],
     [
       "Speed",
-      "59 tokens per second"
+      "42 tokens per second"
     ],
     [
       "Time to load",
-      "0 s"
+      "5 s"
     ],
     [
       "Context",
@@ -432,7 +432,7 @@
     ],
     [
       "Checked",
-      "2026-12-30 11:05"
+      "2026-12-30 18:19"
     ]
   ],
   "interfaces": [

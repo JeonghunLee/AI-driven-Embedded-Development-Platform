@@ -11,7 +11,7 @@
       "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:06",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -48,7 +48,7 @@
       "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:06",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -85,7 +85,7 @@
       "failed_run": "20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:09",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -122,7 +122,7 @@
       "failed_run": "20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:10",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -159,7 +159,7 @@
       "failed_run": "20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:11",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -196,7 +196,7 @@
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:13",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -233,7 +233,7 @@
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:14",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -270,7 +270,7 @@
       "failed_run": "20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:14",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -307,7 +307,7 @@
       "failed_run": "20261230-131106-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 13:14",
       "tests": [
         {
           "test_id": "CT-UART-003",
@@ -344,7 +344,7 @@
       "failed_run": "20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 16:20",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -381,7 +381,7 @@
       "failed_run": "20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 16:20",
       "tests": [
         {
           "test_id": "CT-UART-002",
@@ -418,7 +418,7 @@
       "failed_run": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
       "approved_in": "",
-      "date": "2026-12-30",
+      "date": "2026-12-30 16:20",
       "tests": [
         {
           "test_id": "CT-UART-003",
