@@ -15,7 +15,8 @@ def worktree(tmp_path, connect):
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             prompt = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"][-1]["content"]
-            answer = "`fix: change a`" if "commit message" in prompt else f"grouped {prompt.count('1x ')}"
+            problems = [line for line in prompt.split("\n") if "1x " in line and "1x diagnose." not in line]  # not what the kernel of this computer reports
+            answer = "`fix: change a`" if "commit message" in prompt else f"grouped {len(problems)}"
             data = json.dumps({"message": {"content": answer}, "done_reason": "stop"}).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(data)))
