@@ -12,21 +12,31 @@
 
 There are two sides: settings of the **MCP**, and settings of the **target**.
 
-**MCP: files in `~/workspace/mcp/`**
+**MCP: the server, the boards, and the instruments**
 
-| File in `~/workspace/mcp/` | What it sets | Explained in |
+| File in `~/workspace/mcp/configs/` | What it sets | Explained in |
 |---|---|---|
-| **`configs/target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
-| **`configs/server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
-| `configs/test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
-| `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
-| **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
-| `pipeline_runner/hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
-| `pipeline_runner/pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
-| `pipeline_runner/PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| `pytest/tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
+| **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
+| `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 
-**Target: files in `~/workspace/`**
+**MCP: the pipelines**
+
+| File in `~/workspace/mcp/pipeline_runner/` | What it sets | Explained in |
+|---|---|---|
+| **`ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
+| `hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
+| `pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
+| `PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
+
+**MCP: the tests**
+
+| File in `~/workspace/mcp/pytest/` | What it sets | Explained in |
+|---|---|---|
+| `tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
+
+**Target: the cross compilers and Docker**
 
 | File in `~/workspace/` | What it sets | Explained in |
 |---|---|---|
