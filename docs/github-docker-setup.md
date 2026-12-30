@@ -157,12 +157,12 @@ Only if the server also pushes the source of a board, such as the branches with 
 | File in `~/.config/lnxdev-mcp/` | For | Permissions |
 |---|---|---|
 | `github-token` | This server: issues and results | Contents and Issues, as above |
-| **`target-github-token-<repository>`**, such as `target-github-token-esp32-test-firmware` | The push of this project | Only this repository, **Contents: Read and write** |
+| **`github-token-target-<repository>`**, such as `github-token-target-esp32-test-firmware` | The push of this project | Only this repository, **Contents: Read and write** |
 
 Create it in the same way, and save it in its own file:
 
 ```bash
-file=~/.config/lnxdev-mcp/target-github-token-esp32-test-firmware
+file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
 read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
 ```
 

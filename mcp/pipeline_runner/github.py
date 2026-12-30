@@ -64,12 +64,12 @@ def unpack(data: bytes, checksum: str, folder: Path, name: str = NAME, member: s
 def read_token(address: str = "") -> str:
     """Return the token from the environment or from the file, or "" without one.
 
-    With the address of a project, its own token comes first, such as target-github-token-esp32-test-firmware: so the token of the
+    With the address of a project, its own token comes first, such as github-token-target-esp32-test-firmware: so the token of the
     server needs no access to the project, and that of the project none to the issues.
     """
     path = TOKEN_FILE.expanduser()
     name = address.rstrip("/").rpartition("/")[2].removesuffix(".git")
-    if re.fullmatch(r"[\w.-]+", name) and (own := path.with_name(f"target-{path.name}-{name}")).exists():
+    if re.fullmatch(r"[\w.-]+", name) and (own := path.with_name(f"{path.name}-target-{name}")).exists():
         path = own
     elif token := os.environ.get(TOKEN, "").strip():
         return token
