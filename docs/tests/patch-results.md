@@ -6,7 +6,7 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
-!!! info "State of a patch: proposed → approved → verified, or rejected"
+??? info "State of a patch: proposed → approved → verified, or rejected"
     | State | What it means | Who sets it | Next step |
     |---|---|---|---|
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
