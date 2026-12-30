@@ -1,0 +1,44 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+__________________________________ test_ticks __________________________________
+
+uart = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x7017395eaff0>
+ct_result = CTResultRecorder(metrics={'period_ms': 920.7, 'jitter_ms': 793.6}, statistics={'board': 'virtual ESP32'}, sub_tests=[{...tus': 'PASS', 'svg': '', 'vcd': ''}, {'name': 'One second between two ticks', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-003",
+        category="timing",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="The target board sends its tick once a second, and none is missing",
+    )
+    def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        ticks = uart.ticks(TICKS)
+        with ct_result.sub_test("Every tick arrives"):
+            assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 on the board?"
+        numbers = [number for number, _ in ticks]
+        periods = [1000 * (after - before) for (_, before), (_, after) in zip(ticks, ticks[1:])]
+        ct_result.metrics.update({"period_ms": round(sum(periods) / len(periods), 1), "jitter_ms": round(max(periods) - min(periods), 1)})
+        with ct_result.sub_test("No tick is missing"):
+            assert numbers == list(range(numbers[0], numbers[0] + TICKS)), numbers
+        with ct_result.sub_test("One second between two ticks"):
+>           assert abs(sum(periods) / len(periods) - 1000) < uart.period_ms and max(periods) - min(periods) < uart.jitter_ms, periods
+E           AssertionError: [602.8184000024339, 1396.4013999939198, 604.6631000062916, 1393.8702000014018, 605.87499999383]
+E           assert (79.27438000042457 < 50)
+E            +  where 79.27438000042457 = abs(((4603.628099997877 / 5) - 1000))
+E            +    where 4603.628099997877 = sum([602.8184000024339, 1396.4013999939198, 604.6631000062916, 1393.8702000014018, 605.87499999383])
+E            +    and   5 = len([602.8184000024339, 1396.4013999939198, 604.6631000062916, 1393.8702000014018, 605.87499999383])
+E            +  and   50 = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x7017395eaff0>.period_ms
+
+../../mcp/pytest/test_cases/test_board_uart.py:63: AssertionError
+PASS CT-UART-002 MOCK
+  bytes 1252
+  wrong_bytes 0
+  board virtual ESP32
+FAIL CT-UART-003 MOCK
+  period_ms 920.7
+  jitter_ms 793.6
+  board virtual ESP32
+=========================== short test summary info ============================
+FAILED ../../mcp/pytest/test_cases/test_board_uart.py::test_ticks - Assertion...
+1 failed, 1 passed in 5.89s

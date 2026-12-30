@@ -1,0 +1,125 @@
+{
+  "run_id": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "started": "2026-12-30T13:21:46+09:00",
+  "step": "test.test",
+  "status": "failed",
+  "seconds": 7.7,
+  "values": {},
+  "tests": {
+    "CT-UART-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.405,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-003": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 5.269,
+      "values": {
+        "period_ms": [
+          920.7,
+          920.7,
+          920.7
+        ],
+        "jitter_ms": [
+          793.6,
+          793.6,
+          793.6
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "Exit code 1.",
+  "issues": [
+    {
+      "level": "error",
+      "line": 2,
+      "count": 1,
+      "text": "=================================== FAILURES ==================================="
+    },
+    {
+      "level": "error",
+      "line": 18,
+      "count": 1,
+      "text": "assert len(ticks) == TICKS, f\"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 on the board?\""
+    },
+    {
+      "level": "error",
+      "line": 23,
+      "count": 1,
+      "text": "assert numbers == list(range(numbers[0], numbers[0] + TICKS)), numbers"
+    },
+    {
+      "level": "error",
+      "line": 25,
+      "count": 1,
+      "text": ">           assert abs(sum(periods) / len(periods) - 1000) < uart.period_ms and max(periods) - min(periods) < uart.jitter_ms, periods"
+    },
+    {
+      "level": "error",
+      "line": 26,
+      "count": 1,
+      "text": "E           AssertionError: [602.8184000024339, 1396.4013999939198, 604.6631000062916, 1393.8702000014018, 605.87499999383]"
+    },
+    {
+      "level": "error",
+      "line": 27,
+      "count": 1,
+      "text": "E           assert (79.27438000042457 < 50)"
+    },
+    {
+      "level": "error",
+      "line": 33,
+      "count": 1,
+      "text": "../../mcp/pytest/test_cases/test_board_uart.py:63: AssertionError"
+    },
+    {
+      "level": "error",
+      "line": 43,
+      "count": 1,
+      "text": "FAILED ../../mcp/pytest/test_cases/test_board_uart.py::test_ticks - Assertion..."
+    },
+    {
+      "level": "error",
+      "line": 44,
+      "count": 1,
+      "text": "1 failed, 1 passed in 5.89s"
+    }
+  ],
+  "log": "run-001-test-test.log"
+}
