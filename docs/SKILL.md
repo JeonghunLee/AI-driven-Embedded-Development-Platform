@@ -163,6 +163,8 @@ Every screen capture needs all of this:
 |---|---|
 | Always give a short title in quotes | The title is what readers scan |
 | Keep each box to one topic | Several small boxes read better than one long box |
+| **Begin the title of a box with what it is about**, then `:` and the message: `!!! warning "Size of the model: only 6 GB was tried"`. Fixed titles such as "Next", "Terms", and "How to read the picture" stay | The title alone tells the reader where to look, also when the box is closed |
+| **Put a box, `!!!` and `???`, directly above what it is about**: the table, the list, or the steps, and below the heading | Below it, nobody reads it. Only the explanation of a picture is below it, and in `docs/tests/` the result comes first |
 | Tables and lists may go inside a box | Indent them by 4 spaces like any other body text |
 | In `docs/tests/`, close every explanation with `???`; only `abstract`, `warning`, and `danger` stay open | The reader comes for the results, and opens a box with a click on its title |
 | Begin a table of results with `Date, Total Time`, with the GitHub issue in the same cell if there is one, and sort it by this date | The newest result is what the reader looks for |

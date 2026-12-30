@@ -73,3 +73,11 @@ apply = "source"        # change the source. "yocto": only add the patch as a fi
 branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
 commit = false          # true: commit the change
 push = false            # true: also push the branch; needs commit = true
+
+# How often the Monitor MCP checks the server, and when a run counts as stalled. All in seconds. Changes apply to the next check.
+[monitor]
+check_seconds = 10              # cables, tools, and runs
+llm_seconds = 60                # the local LLM
+output_seconds = 10             # how often a step reports when it has last printed something
+stalled_seconds = 1800          # in one step, for a run with fewer than 5 earlier runs: its usual time is not known
+shortest_stalled_seconds = 60   # never stalled before

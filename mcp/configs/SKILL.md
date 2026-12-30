@@ -207,6 +207,7 @@ a comment in the file.
 | `[db_branch]` | Publish the results. Use no real host name for `server` |
 | `[issues]` | Start tests from GitHub issues. **Ask the user first**: pipelines in this list run without approval |
 | `[patches]` | Decide about patches. **Only the user changes it** |
+| `[monitor]` | Change how often the server is checked, and when a run counts as `stalled` |
 
 ```toml
 [db_branch]

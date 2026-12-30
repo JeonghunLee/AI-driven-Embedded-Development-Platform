@@ -1,7 +1,8 @@
 """The Monitor MCP: checks the other Sub MCPs, the tools, the cables, and the runs all the time.
 
 The Main MCP starts this process together with itself. It finds what is wrong and reports it; it changes nothing itself.
-A Sub MCP that is dead is started again by the Main MCP, which looks itself whether this is right. The Monitor MCP never
+A Sub MCP that is dead is started again by the Main MCP, which looks itself whether this is right. When a run makes no progress,
+the Local LLM MCP gets the end of its log, through the Main MCP, and tells why. The Monitor MCP never
 opens a UART or an instrument and never ends a run, because that would disturb the work of others.
 """
 
@@ -16,28 +17,33 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_config
+from main_mcp.config import MonitorConfig, load_config, load_local_llm_config, load_monitor_config, load_result_dir
 from main_mcp.channels import NEW, all_channels
 from main_mcp.locks import MainClient
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
 from main_mcp.process_name import show_sub_mcp
 from main_mcp.request_queue import SILENT_SECONDS, follow_log
+from pipeline_runner.result_folders import job_folders
+from sub_mcp.local_llm.local_llm import run_task
+from sub_mcp.local_llm.work_queue import ticket
 
 LOOK_SECONDS = 1  # at the processes
-CHECK_SECONDS = 10  # of cables, tools, and runs
-LLM_SECONDS = 60
 NEW_SECONDS = 2  # Linux gives a port its rights a moment after it has appeared; until then no job may use it
 STUCK_SECONDS = 120  # without a finished check this process is no use: it ends, and the Main MCP starts it again
-SHORTEST_STALL = 60  # a run is never called stalled before
-UNKNOWN_STALL = 1800  # for a run without enough earlier runs to know its usual time
 SETTINGS = "Settings"
+LOG_END = 6000  # characters of the log for the local LLM
+STALL_TASK = (
+    "This is the end of the log of a test or build that makes no progress now. Tell in at most 2 short sentences what it did last, "
+    "and what it probably waits for. Copy names exactly. If the log does not show it, say so."
+)
 
 
 @dataclass
 class Monitor:
     """What was found, and what has changed since the last look."""
 
+    times: MonitorConfig = field(default_factory=MonitorConfig)
     problems: dict[str, str] = field(default_factory=dict)  # by the name of the MCP
     stalled: dict[str, str] = field(default_factory=dict)  # by the resource, such as "pipeline/PL-Sim_1-CI-CD-CT-MULTI-Hello-001 in /home/me/project"
     _events: list[dict] = field(default_factory=list)
@@ -117,8 +123,12 @@ class Monitor:
             self._places, self._looked = {name: one.place for name, one in now.items()}, True
         return [asdict(one) for one in now.values()]
 
-    def look_at_runs(self, claims: list[Claim], now: float) -> None:
-        """Find runs that stay in the same step for longer than the whole run usually takes."""
+    def note(self, name: str, text: str) -> None:
+        with self._mutex:
+            self._event(name, text)
+
+    def look_at_runs(self, claims: list[Claim], now: float) -> list[Claim]:
+        """Find runs that stay in the same step for longer than the whole run usually takes. Return those that were not among them before."""
         with self._mutex:
             runs = [claim for claim in claims if claim.resource.startswith(("pipeline/", "test/", "CI/", "CD/"))]
             progress, stalled = {}, {}
@@ -127,18 +137,44 @@ class Monitor:
                 text, since = self._progress.get(key, ("", now))
                 progress[key] = (run.progress, since if text == run.progress else now)
                 quiet = now - progress[key][1]
-                if quiet < SHORTEST_STALL:
+                if quiet < self.times.shortest_stalled_seconds:
                     continue
                 estimate = run_estimate(run)
-                if quiet >= (max(SHORTEST_STALL, estimate.slow_seconds) if estimate else UNKNOWN_STALL):
-                    stalled[run.resource] = f"no progress for {describe_seconds(quiet)}"
-            for name in stalled.keys() - self.stalled.keys():
+                if quiet >= (max(self.times.shortest_stalled_seconds, estimate.slow_seconds) if estimate else self.times.stalled_seconds):
+                    stalled[run.resource] = f"no progress for {describe_seconds(quiet)}" + (f", {run.output}" if run.output else "")
+            new = stalled.keys() - self.stalled.keys()
+            for name in new:
                 self._event(name, f"stalled: {stalled[name]}")
             self._progress, self.stalled = progress, stalled
+        return [run for run in runs if run.resource in new]
+
+
+def explain(monitor: Monitor, run: Claim) -> None:
+    """Let the local LLM read the end of the log of a run without progress. Its answer is an event, so the AI agent sees it with the state of the server."""
+    try:
+        results = load_result_dir()
+        folders = job_folders(results, run.run_id) if results and run.run_id else []
+        logs = [log for folder in folders for log in folder.glob("run-*.log")]
+        if not logs:
+            return
+        log = max(logs, key=lambda path: path.stat().st_mtime)
+        with log.open("rb") as file:
+            file.seek(max(0, log.stat().st_size - LOG_END))
+            text = file.read().decode(errors="replace")
+        config = load_local_llm_config()
+        with ticket(config, "Monitor MCP", f"Why does {run.run_id} make no progress?", "low", run.run_id) as job:
+            state = f"Step: {run.progress}. {run.output}\n\n{text}"
+            answers = run_task(job, config, config.model, STALL_TASK, [(log.name, state)], private=True).answers
+            answer = " ".join(" ".join(answer.answer for answer in answers).split())[:400]
+            job.add("Answer", answer)
+        monitor.note(run.resource, f"the local LLM about {log.name}: {answer}")
+    except (ToolError, OSError) as exc:  # without a local LLM, the run is only shown as stalled
+        print(f"No answer of the local LLM about {run.run_id}: {exc}", file=sys.stderr, flush=True)
 
 
 def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> None:
     try:
+        monitor.times = load_monitor_config()  # a change needs no restart; with a mistake in it, the times from before go on
         problems = {name: text for name, text in missing_parts().items() if text}
         if text := llm():
             problems[LOCAL_LLM] = text
@@ -146,7 +182,8 @@ def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> N
         problems = {SETTINGS: str(exc)}
     monitor.look_at_parts(problems)
     try:
-        monitor.look_at_runs(client.status(), time.monotonic())
+        for run in monitor.look_at_runs(client.status(), time.monotonic()):
+            threading.Thread(target=explain, args=(monitor, run), daemon=True).start()  # the checks go on meanwhile
     except ToolError as exc:
         print(exc, file=sys.stderr, flush=True)
 
@@ -159,14 +196,14 @@ def main() -> int:
 
     def llm() -> str:
         if time.monotonic() >= answers["next"]:
-            answers["text"], answers["next"] = local_llm_missing(), time.monotonic() + LLM_SECONDS
+            answers["text"], answers["next"] = local_llm_missing(), time.monotonic() + monitor.times.llm_seconds
         return answers["text"]
 
     def check() -> None:
         while True:
             check_all(monitor, checks, llm)
             finished[0] = time.monotonic()
-            time.sleep(CHECK_SECONDS)
+            time.sleep(monitor.times.check_seconds)
 
     def wait_for_the_end() -> None:
         sys.stdin.buffer.read()

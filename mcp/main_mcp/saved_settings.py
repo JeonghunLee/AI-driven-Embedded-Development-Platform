@@ -37,6 +37,7 @@ SERVER = {  # hil of [issues] and approval of [patches] are missing for the same
     "local_llm": {"url", "model", "context_tokens", "timeout_seconds", "parallel_jobs", "queue", "queue_limit", "think", "output_dir"},
     "github": {"toolsets"},
     "patches": {"apply", "branch", "commit", "push"},
+    "monitor": {"check_seconds", "llm_seconds", "output_seconds", "stalled_seconds", "shortest_stalled_seconds"},
     "issues": {"repository", "pipelines", "repeat", "most_repeats", "worktree", "publish_details"},
     "db_branch": {"repository", "server", "former_names", "site", "publish_details", "settings_versions"},
 }

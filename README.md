@@ -488,10 +488,12 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Is a Sub MCP dead?** It has ended, or gives no sign of life for 30 seconds | Every second | It tells the Main MCP, which looks itself and **starts it again**. A job on a board is never repeated, because it may have changed the board |
 | **Is a tool or a cable missing?** Also a mistake in the settings | Every 10 seconds, Ollama every 60 | Written down with the time, also when it **works again**. So a loose cable is seen later as well |
-| **Does a run make no progress?** It stays in one step for longer than the whole run usually takes | Every 10 seconds | Shown as `stalled`. The run goes on: it ends at its own time limit |
+| **Does a run make no progress?** It stays in one step for longer than the whole run usually takes | Every 10 seconds | Shown as `stalled`. **The Local LLM reads the end of its log and tells why.** The run goes on: it ends at its own time limit |
 
 - **It never opens a UART or an instrument** and never resets a board, because that would disturb the running test.
+- **Each step reports every 10 seconds when it has last printed something**, such as `last output 11:32:10, 128 lines`. An old time means that it hangs, a new one that it is only slow. A step that prints nothing has no such report.
 - For a pipeline with fewer than 5 earlier runs, the usual time is not known. Then only 30 minutes without progress count as `stalled`.
+- The times can be changed with `[monitor]` in `server.toml`.
 - **If the Monitor MCP itself is dead**, the Main MCP starts it again and checks the others until then.
 <!-- --8<-- [end:monitor-mcp] -->
 

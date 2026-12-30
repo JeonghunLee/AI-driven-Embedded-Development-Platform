@@ -61,6 +61,7 @@ class Claim:
     job: str = ""  # which job of the client uses it; empty for an agent that has locked it itself
     beside: str = ""  # the board of this job: it is locked by the one who has started the job
     run_id: str = ""  # RUN_ID of the run that uses it, the name of its result folder
+    output: str = ""  # when its step has last printed something, and how many lines so far
 
     def hardware(self) -> set[str]:
         return {self.resource, *self.equipments}
@@ -276,7 +277,14 @@ class Registry:
         with self._mutex:
             claim = self._claims.get(resource)
             if claim and claim.client == client:
-                claim.progress = text  # not saved: the next step reports again
+                claim.progress, claim.output = text, ""  # not saved: the next step reports again
+        return {"ok": True}
+
+    def output(self, client: str, resource: str, text: str) -> dict:
+        with self._mutex:
+            claim = self._claims.get(resource)
+            if claim and claim.client == client:
+                claim.output = text
         return {"ok": True}
 
     def owner(self, resource: str) -> str | None:
@@ -590,6 +598,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = registry.release(client, message["resource"])
                     elif action == "progress":
                         answer = registry.progress(client, message["resource"], str(message["text"])[:500])
+                    elif action == "output":
+                        answer = registry.output(client, message["resource"], str(message["text"])[:100])
                     elif action == "report":
                         answer = self.server.results.add(message["job"])
                     elif action in ("issue", "issues", "notice") and uid != os.getuid():  # the answers go to GitHub in the name of this account
@@ -718,6 +728,8 @@ def _print_status() -> int:
             text += f", RUN_ID {claim.run_id}"
         if claim.progress:
             text += f", {claim.progress}"
+        if claim.output:
+            text += f", {claim.output}"
         print(f"{text}, {run_time(claim).describe()}")
     if jobs := main_client().request("results")["jobs"][:5]:
         print("\nLatest results:")

@@ -273,15 +273,7 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
 
 ### Channel & Phase
 
-**A channel is a device, or a part of it, that only one job can use at a time:**
-
---8<-- "docs/tools/sub-mcp.md:channel-kinds"
-
-**A phase is the state of a channel now:**
-
---8<-- "docs/tools/sub-mcp.md:phases"
-
-!!! danger "`CD_ID` and `CT_ID` check their channels before they start"
+!!! danger "Channels of a `CD_ID` and a `CT_ID`: checked before they start"
     Both work on real devices, so the server knows **which channels each one uses**, and looks at their phase:
 
     | ID | Channels that it checks |
@@ -300,7 +292,7 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
 
     **See it before the start:** `channels`, `busy` (who has them now), and `error` in `get_pipelines` for a `CD_ID` and in `get_test_list` for a `CT_ID`, or `lnxdev-cli list`.
 
-!!! success "`CI_ID` needs no channel, so builds run in parallel"
+??? success "Channels of a `CI_ID`: none, so builds run in parallel"
     **A `CI_ID` is the ID of a target project**: one source in `target_projects/`, built for one target board. It works only with files on the server and touches no device, so there is no channel that two builds could fight for.
 
     | Two builds | At the same time? |
@@ -311,6 +303,14 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
     | The same `CI_ID` twice | No, never |
 
     In Docker, one build runs for every 4 processors of the server.
+
+**A channel is a device, or a part of it, that only one job can use at a time:**
+
+--8<-- "docs/tools/sub-mcp.md:channel-kinds"
+
+**A phase is the state of a channel now:**
+
+--8<-- "docs/tools/sub-mcp.md:phases"
 
 ### BOARD_ID of a Test and a Pipeline
 

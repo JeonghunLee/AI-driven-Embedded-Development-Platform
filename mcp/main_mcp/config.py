@@ -674,6 +674,34 @@ def load_patches_config() -> PatchesConfig:
     return config
 
 
+@dataclass
+class MonitorConfig:
+    """How often the server is checked, and when a run counts as stalled. All in seconds."""
+
+    check_seconds: int = 10  # between two checks of cables, tools, and runs
+    llm_seconds: int = 60  # between two checks of the local LLM
+    output_seconds: int = 10  # how often a step reports when it has last printed something
+    stalled_seconds: int = 1800  # in one step, for a run whose usual time is not known
+    shortest_stalled_seconds: int = 60  # a run is never called stalled before
+
+
+MONITOR_LIMITS = {"check_seconds": (1, 60), "llm_seconds": (10, 3600), "output_seconds": (1, 600), "stalled_seconds": (60, 86400), "shortest_stalled_seconds": (10, 86400)}
+
+
+def load_monitor_config() -> MonitorConfig:
+    path, data = _read_config(server=True)
+    entry = data.get("monitor", {})
+    if not isinstance(entry, dict):
+        raise ToolError(f"[monitor] in {path} must be a table.")
+    if unknown := entry.keys() - MONITOR_LIMITS.keys():
+        raise ToolError(f"Unknown [monitor] setting in {path}: {', '.join(sorted(unknown))}.")
+    for name, value in entry.items():
+        least, most = MONITOR_LIMITS[name]
+        if type(value) is not int or not least <= value <= most:
+            raise ToolError(f"{name} of [monitor] in {path} must be a whole number from {least} to {most}.")
+    return MonitorConfig(**entry)
+
+
 def has_db_branch() -> bool:
     return "db_branch" in _read_config(server=True)[1]
 

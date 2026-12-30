@@ -1092,6 +1092,9 @@ class PipelineActions:
     def progress(self, config: PipelineConfig, text: str) -> None:
         locks.progress(run_name(config), text)
 
+    def output(self, config: PipelineConfig, text: str) -> None:
+        locks.output(run_name(config), text)
+
     def other_firmware(self, device: str, firmware: Path) -> str:
         return board_job(device, "other_firmware", firmware=str(firmware))
 
