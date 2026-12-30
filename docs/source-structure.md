@@ -128,6 +128,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `patch_apply.py` | Applies an approved patch to the source of the target board, or adds it to a recipe of Yocto |
 | | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
 | | `patch_approval.py` | Asks the owner about a patch in its GitHub issue, and reads the answer: the labels `patch:approved` and `patch:rejected` |
+| | `patch_run.py` | What follows an approval, without an AI agent: apply, commit, test again, and record |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `docker_build.py` | Runs the steps of a `CI_ID` in the container of its project, one build for every 4 processors, and gets or makes the image |

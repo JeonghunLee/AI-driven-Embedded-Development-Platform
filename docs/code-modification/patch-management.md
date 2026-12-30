@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
-    A --> S["SOURCE <br/> apply_patch, <br/> on a branch"] -->|tests passed| V["verified"]
+    A --> S["SOURCE <br/> the server applies <br/> and tests it"] -->|tests passed| V["verified"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
     S & Y -->|did not help| R
@@ -39,7 +39,7 @@ flowchart LR
 | State of a patch | Meaning |
 |---|---|
 | **proposed** | Waits for your approval |
-| **approved** | The step of the **commit**, and of the **push** if `push = true`: `apply_patch` may change the source now. The history of the patch says when and on which branch this was done |
+| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails, it stays in this state, and its history says why |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
@@ -50,7 +50,7 @@ flowchart LR
 | MCP tool | Purpose |
 |---|---|
 | **`propose_patch`** | Write the proposal: one sentence, and the change as a diff. The source stays as it is |
-| **`apply_patch`** | Apply an approved patch in the project, as the options below say |
+| **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
 In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Patch: List` and `Patch: Approve`.
@@ -148,7 +148,8 @@ Without your approval, no patch gets into the source, unless you have chosen `au
 | 1 | AI agent | Records the patch with `propose_patch` |
 | 2 | Server | Writes a comment into the issue, with a link to the bug, the analysis, and the change, and adds `patch:proposed` |
 | 3 | **You** | Read it, and add `patch:approved` or `patch:rejected` |
-| 4 | Server | Checks who has added the label and when, records your answer, and writes a comment |
+| 4 | Server | Checks who has added the label and when, and records your answer |
+| 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue |
 
 The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`.
 
@@ -166,14 +167,50 @@ The server looks at the issues every 10 minutes, or at once with `lnxdev-cli iss
 ```bash
 lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
-lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; only Enter does not approve
+lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; then the server applies and tests it
+lnxdev-cli patch approve PT-UART-001 PT-UART-002  # asks about all of them first, and then does one after another
+lnxdev-cli patch apply PT-UART-001              # an approved patch again, such as after an interruption
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
 ```
 
-Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
+Only Enter does not approve. You can close the terminal after your answers: the server goes on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
 
 !!! warning "Patch protection: it protects against mistakes, not attacks"
     An agent with a shell on the server works with your account. It could change the settings. `AGENTS.md` forbids it, and the history of each patch shows how it was approved.
+
+### What Happens After Your Approval
+
+**The server goes on by itself. No AI agent is needed:**
+
+```mermaid
+flowchart LR
+    Y["YOUR YES <br/> label or terminal"] --> A["APPLY <br/> branch fix/pt-uart-001"] --> C["COMMIT <br/> and push, if set"] --> T["SAME TEST <br/> same pipeline and board, <br/> as often as before"]
+    T -->|passed| V["verified <br/> BUG_ID closed"]
+    T -->|failed| N["stays approved <br/> needs an analysis"]
+    V & N --> R["Patch Results <br/> and the issue"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class Y focus
+    class A,C,T build
+    class V,N,R result
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Your yes** | The question already names the pipeline, the board, and the number of runs. So your yes is also the approval to flash a **real board** for it |
+    | **Apply** | From the branch in which the bug was found. After the test, the project is on its earlier branch again |
+    | **Commit** | With `commit = false`, the change stays in the files, and the next patch has to wait for your commit |
+    | **Same test** | The server waits while the board or the project is in use |
+    | Stays approved | It does not try again by itself. An AI agent analyzes it, or you start `lnxdev-cli patch apply` |
+
+!!! warning "Push: the server needs its own access to the project"
+    With `push = true`, run the VS Code Task **`Remote Setup Option: GitHub SSH Key`** once for each project. Without it, everything else works, and the branch stays on the server.
+
+An AI agent is still needed to find the cause of a bug, to write the patch, and for a recipe of [Yocto](#yocto).
 
 #### What Needs Your Approval
 
@@ -198,7 +235,7 @@ Passed tests have to prove that the bug is gone, and that nothing else is broken
 flowchart LR
     B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"APPROVAL <br/> ask: you <br/> auto: at once"}
     Y -->|no| N["rejected"]
-    Y -->|yes| C["apply_patch"]
+    Y -->|yes| C["Applied <br/> by the server"]
     C --> S["Same test, <br/> as often as before"]
     S --> R["REGRESSION <br/> all other tests"]
     R --> V["verified, <br/> then merge"]

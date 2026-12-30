@@ -1210,6 +1210,8 @@ def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
     in_issue = "approved_in" in patch and bool(patch["issue"])  # a server until v0.28 approves all patches in a terminal
     steps += [f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"] if state == "proposed" and not in_issue else []
     ask = f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}. Only when it passes, the patch is **verified**."
+    if "approved_in" in patch:  # the server goes on by itself after the approval
+        ask = f"After your approval the server applies it by itself, makes a commit, and has to {again}. Only when it passes, the patch is **verified**." if state == "proposed" else f"The server applies an approved patch by itself, and has to {again}. If it was interrupted: `lnxdev-cli patch apply {name}`"
     lines = [title, "", "### On the Server", "", "```bash", *steps, "```", "", *([f"**You approve it in GitHub issue #{patch['issue']}**, with the label `patch:approved`; an AI agent never does it.", ""] if state == "proposed" and in_issue else []), ask if state in ("proposed", "approved") else "It is in the source already, and its test has passed.", ""]
     commit, bug, file, site = patch["commit"].rstrip("+"), patch.get("failed_commit", "").rstrip("+"), patch.get("file", ""), repository()
     raw = f"{site.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{patch.get('db_branch', '')}/{RESULTS}/{server}/{file}"

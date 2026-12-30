@@ -84,7 +84,7 @@ flowchart LR
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
 !!! danger "PT Request: approves and applies nothing"
-    Everybody can write an issue, so this form approves nothing. The owner approves [a patch of an issue](../code-modification/patch-management.md#approve-a-patch) with the label `patch:approved`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-management.md#verify-a-patch).
+    Everybody can write an issue, so this form approves nothing. The owner approves [a patch of an issue](../code-modification/patch-management.md#approve-a-patch) with the label `patch:approved`. The server then [applies and tests it by itself](../code-modification/patch-management.md#what-happens-after-your-approval). This form only tests the source that is there. An AI agent can use the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-management.md#verify-a-patch).
 
 The five forms ask for different [IDs](../id-structure.md#all-ids), and each one has only its own choices. **PL** means pipeline, **HW** hardware design, and **PT** patch, see [all letters](../specification/github-issue-forms.md#fields):
 

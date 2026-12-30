@@ -15,7 +15,7 @@ flowchart LR
     H --> P["PATCH_ID <br/> patch is created, <br/> source unchanged"]
     P --> A{"APPROVAL <br/> ask: you <br/> auto: at once"}
     A -->|no, another way| H
-    A -->|yes| C["apply_patch <br/> source or Yocto, <br/> on a new branch"]
+    A -->|yes| C["SERVER applies it <br/> on a new branch"]
     C -->|test again| M
     V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
 
