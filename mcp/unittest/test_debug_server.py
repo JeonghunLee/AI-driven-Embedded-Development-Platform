@@ -86,7 +86,7 @@ def test_the_menu_fits_to_the_server():
     assert {entry["preLaunchTask"] for entry in entries if "preLaunchTask" in entry} <= tasks
     for entry in entries:
         if entry["type"] == "cppdbg":
-            assert entry["miDebuggerServerAddress"].startswith("| ${userHome}/.local/bin/lnxdev-cli debug BD-")
+            assert entry["miDebuggerServerAddress"].startswith("| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-")  # the GDB of the ESP32 sets both
             assert (ROOT / entry["cwd"].removeprefix("${workspaceFolder}/")).is_dir()
     page = (ROOT / "docs/vs-code-debugging.md").read_text(encoding="utf-8")
     assert all(f"`{entry['name']}`" in page for entry in entries)

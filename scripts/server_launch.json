@@ -1,6 +1,7 @@
 {
     // Run and Debug of the development server. The installation writes this file into ~/workspace/.vscode/launch.json on the server.
     // Open Run and Debug (Ctrl+Shift+D), select a line, and press F5. A board is reserved until you stop.
+    // The GDB of the ESP32 sets PYTHONHOME and PYTHONPATH for its own Python. "env -u" keeps them away from lnxdev-cli.
     "version": "0.2.0",
     "configurations": [
         {
@@ -22,11 +23,11 @@
             "request": "launch",
             "program": "${workspaceFolder}/target_projects/hello/hello.elf",
             "cwd": "${workspaceFolder}/target_projects/hello",
-            "preLaunchTask": "Project: Build hello",
+            "preLaunchTask": "Target Project: Build hello",
             "targetArchitecture": "arm",
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/bin/gdb-multiarch",
-            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-Sim_1 ${workspaceFolder}/target_projects/hello/hello.elf",
+            "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-Sim_1 ${workspaceFolder}/target_projects/hello/hello.elf",
             "setupCommands": [{ "text": "set remotetimeout 20" }],
             // It stops at the first line, so that you see that it works. F5 goes on to your breakpoint.
             "stopAtConnect": true
@@ -40,7 +41,7 @@
             "cwd": "${workspaceFolder}/target_projects/esp32-test-firmware",
             "MIMode": "gdb",
             "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
-            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-Sim_ESP32 ${workspaceFolder}/target_projects/esp32-test-firmware/build-sim/esp32_test.elf",
+            "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-Sim_ESP32 ${workspaceFolder}/target_projects/esp32-test-firmware/build-sim/esp32_test.elf",
             "setupCommands": [{ "text": "set remotetimeout 20" }]
         },
         {
@@ -52,7 +53,7 @@
             "cwd": "${workspaceFolder}/target_projects/esp32-test-firmware",
             "MIMode": "gdb",
             "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
-            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-ESP32",
+            "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-ESP32",
             "setupCommands": [{ "text": "set remotetimeout 20" }],
             "postRemoteConnectCommands": [
                 { "text": "monitor reset halt" },

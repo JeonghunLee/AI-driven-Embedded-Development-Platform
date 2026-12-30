@@ -184,8 +184,10 @@ Try it with the virtual board first:
 | You see | Cause | What to do |
 |---|---|---|
 | `Remote communication error` | Somebody has the board: an agent, an issue, or **your own session that still runs** | Press ++shift+f5++, then ++f5++. If it comes again, `CLI: Status` shows who has the board |
+| The same with an ESP32, each time | Until v0.30.0, the GDB of the ESP32 stopped `lnxdev-cli debug` with its own Python settings | Update the server; it replaces `launch.json` |
 | Call Stack, Variables, and Watch are empty | The firmware runs | Set a breakpoint, or press ++f6++ |
 | The breakpoint is grey | The ELF file is missing, or belongs to other source | Build it again |
+| `unrecognized arguments: --fixture-mode` | `Test: This File` runs the file that is open, and this is not a test | Open a file of `mcp/pytest/test_cases` first, and click into it |
 | `Cannot insert hardware breakpoint` | More than two breakpoints on the ESP32 | Remove one |
 | `openocd-esp32 is not installed` | ESP-IDF is missing | `Remote Setup-2: Install Missing Tools` |
 
