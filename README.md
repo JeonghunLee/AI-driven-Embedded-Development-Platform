@@ -48,6 +48,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed**<br/>0 / 1 |
 | [20261230-085059-CT-TOOL-LTRACE-001](docs/tests/Server-JH/20261230-085059-CT-TOOL-LTRACE-001.md) | Server-JH | CT-TOOL-LTRACE-001 | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
 | [20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001](docs/tests/Server-JH/20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001.md) | Server-JH | - | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 | HIL BD-ESP32_S3 | **passed**<br/>1 / 1 |
+| [20261230-082835-PL-FPGA-DV-RTL-Logic-001](docs/tests/Server-JH/20261230-082835-PL-FPGA-DV-RTL-Logic-001.md) | Server-JH | - | PL-FPGA-DV-RTL-Logic-001 | NoBoard | **passed**<br/>1 / 1 |
 | [20261230-080749-CI-ESP32-001-CD-ESP32-001](docs/tests/Server-JH/20261230-080749-CI-ESP32-001-CD-ESP32-001.md) | Server-JH | - | CI-ESP32-001-CD-ESP32-001 | HIL BD-ESP32 | **passed**<br/>1 / 1 |
 | [20261230-080139-CT-JTAG-all](docs/tests/Server-JH/20261230-080139-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
 | [20261230-080120-PL-ESP32-Check](docs/tests/Server-JH/20261230-080120-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed**<br/>1 / 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055533-CT-SNIFFER-all](docs/tests/Server-JH/20261230-055533-CT-SNIFFER-all.md) | Server-JH | CT-SNIFFER-* | - | MOCK | **passed**<br/>1 / 1 |
 | [20261230-055533-CT-SALEAE-all](docs/tests/Server-JH/20261230-055533-CT-SALEAE-all.md) | Server-JH | CT-SALEAE-* | - | MOCK | **passed**<br/>1 / 1 |
 | [20261230-055532-CT-PROFILE-all](docs/tests/Server-JH/20261230-055532-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | MOCK | **passed**<br/>1 / 1 |
-| [20261230-055532-CT-NETWORK-all](docs/tests/Server-JH/20261230-055532-CT-NETWORK-all.md) | Server-JH | CT-NETWORK-* | - | MOCK | **passed**<br/>1 / 1 |
 
-The latest 100 of 623 reports. All are in `docs/tests`.
+The latest 100 of 624 reports. All are in `docs/tests`.

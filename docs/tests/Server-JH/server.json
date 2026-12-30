@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.29.0",
-  "updated": "2026-12-30 16:20",
+  "updated": "2026-12-30 16:49",
   "system": [
     [
       "OS",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [

@@ -1,0 +1,9 @@
+.                                                                        [100%]
+PASS DV-RTL-001 MOCK
+  periods 14
+  period_ns_min 2000.0
+  period_ns_max 2000.0
+  duty_25 25.0
+  duty_50 50.0
+  duty_80 80.0
+1 passed in 1.01s
