@@ -45,7 +45,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of the local jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Execution Count** how often all tests of this design have run. The ID leads to the newest result.
+    The statistics of the local jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Execution Count** how many runs of all tests of this design have passed. The ID leads to the newest result.
 
 ### Recent Hardware
 
@@ -71,7 +71,7 @@
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `target_boards.toml`. They count for every design in the board |
-    | **Execution Count** | How often all tests of this design have run. GitHub Issue and Local are counted separately |
+    | **Execution Count** | How many runs of all tests of this design have passed: `8 / 9, pass` means that they have run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |

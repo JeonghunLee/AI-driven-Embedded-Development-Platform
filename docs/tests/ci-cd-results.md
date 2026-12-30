@@ -68,9 +68,9 @@
     | **CD_ID** | Which build is brought onto which board, such as `CD-HELLO-001` |
     | **Build**, on the page of a result | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
     | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
-    | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one |
+    | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one. `none` for a `CI_ID`, because it needs no board |
     | **Latest** | `passed` or `failed` in the newest job |
-    | **Execution Count** | How often it has run. GitHub Issue and Local are counted separately |
+    | **Execution Count** | How many of all runs have passed: `8 / 9, pass` means that it has run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
