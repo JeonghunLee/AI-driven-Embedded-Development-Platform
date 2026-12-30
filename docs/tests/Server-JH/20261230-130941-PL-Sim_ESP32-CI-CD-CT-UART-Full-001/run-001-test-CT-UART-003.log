@@ -1,0 +1,61 @@
+CT-UART-003, mock: FAIL after 6.026 s, ended 2026-12-30 13:10:18
+What it checks: The target board sends its tick once a second, and none is missing
+Board: BD-Sim_ESP32
+Interfaces: USB-UART
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+FAIL One second between two ticks
+
+--- Values ---
+period_ms = 1099.5
+jitter_ms = 6.2
+board = virtual ESP32
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  VirtualBoardUART.connect() (0.1 ms)
+    0.001 s  VirtualBoardUART.ticks(6) -> [[2, 82296.6], [3, 82297.7], [4, 82298.8], [5, 82299.9], [6, 82301], [7, 82302.1]] (6025.6 ms)
+    6.026 s  step: PASS Every tick arrives
+    6.026 s  step: PASS No tick is missing
+    6.027 s  step: FAIL One second between two ticks
+    6.071 s  VirtualBoardUART.disconnect() (0.0 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.529 s  RX  tick 2
+    1.627 s  RX  tick 3
+    2.725 s  RX  tick 4
+    3.823 s  RX  tick 5
+    4.927 s  RX  tick 6
+    6.026 s  RX  tick 7
+
+--- Why it has failed ---
+uart = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x78147e5be300>
+ct_result = CTResultRecorder(metrics={'period_ms': 1099.5, 'jitter_ms': 6.2}, statistics={'board': 'virtual ESP32'}, sub_tests=[{'...tus': 'PASS', 'svg': '', 'vcd': ''}, {'name': 'One second between two ticks', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-003",
+        category="timing",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="The target board sends its tick once a second, and none is missing",
+    )
+    def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        ticks = uart.ticks(TICKS)
+        with ct_result.sub_test("Every tick arrives"):
+            assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 on the board?"
+        numbers = [number for number, _ in ticks]
+        periods = [1000 * (after - before) for (_, before), (_, after) in zip(ticks, ticks[1:])]
+        ct_result.metrics.update({"period_ms": round(sum(periods) / len(periods), 1), "jitter_ms": round(max(periods) - min(periods), 1)})
+        with ct_result.sub_test("No tick is missing"):
+            assert numbers == list(range(numbers[0], numbers[0] + TICKS)), numbers
+        with ct_result.sub_test("One second between two ticks"):
+>           assert abs(sum(periods) / len(periods) - 1000) < uart.period_ms and max(periods) - min(periods) < uart.jitter_ms, periods
+E           AssertionError: [1097.935800004052, 1098.0129999952624, 1098.7017000006745, 1104.1349000006448, 1098.7032999983057]
+E           assert (99.49773999978788 < 50)
+E            +  where 99.49773999978788 = abs(((5497.488699998939 / 5) - 1000))
+E            +    where 5497.488699998939 = sum([1097.935800004052, 1098.0129999952624, 1098.7017000006745, 1104.1349000006448, 1098.7032999983057])
+E            +    and   5 = len([1097.935800004052, 1098.0129999952624, 1098.7017000006745, 1104.1349000006448, 1098.7032999983057])
+E            +  and   50 = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x78147e5be300>.period_ms
+
+../../mcp/pytest/test_cases/test_board_uart.py:63: AssertionError
