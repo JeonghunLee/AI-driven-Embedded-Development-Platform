@@ -538,7 +538,7 @@ With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A resu
 
 ### AI Logs
 
-Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: look at **Other Logs** on it, next to the logs of the UART and of Docker.
+Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: look at **Run Logs** on it, next to the logs of the UART and of Docker.
 
 An analysis by Codex, a review, and all work on the source, such as a commit message, are **not published**. They stay on the server, where [`lnxdev-cli ai-log`](../specification/cli-commands.md#lnxdev-cli-ai-log) shows them.
 

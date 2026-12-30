@@ -356,7 +356,7 @@ def other_logs(data: dict, logs: dict[str, tuple[str, str]]) -> str:
     for name in logs.keys() - {step.get("log") for step in data["last_run"]}:
         repetition, what = re.fullmatch(r"(?:(run-\d+)-)?(?:log-)?(.+)\.log", name).groups()
         rows.append(f"| {what} | {repetition or '-'} | [Log]({data['run_id']}/{name}) |\n")
-    return "\n### Other Logs\n\n| Of | Run | Log |\n|---|---|---|\n" + "".join(sorted(rows)) if rows else ""
+    return "\n### Run Logs\n\n| Of | Run | Log |\n|---|---|---|\n" + "".join(sorted(rows)) if rows else ""
 
 
 def _file_name(name: str) -> str:

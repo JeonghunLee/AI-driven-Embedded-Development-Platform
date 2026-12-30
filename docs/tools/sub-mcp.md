@@ -908,7 +908,7 @@ The images are on **Docker Hub**: getting one needs no token, registering your o
 | **4** | **Exchange the image** of a project, also back to an older version | `use_docker_image`, `lnxdev-cli docker use` |
 | **5** | **Report to the Main MCP**, every second, with a new look every 5 seconds: does Docker run, and which `RUN_ID` builds in it | `get_mcp_status`, entry `Docker MCP` |
 
-**Which containers has a job used?** Its result page links the **docker** log under **Other Logs**, and `get_job_log` reads `run-001-log-docker.log`. It also has the calls of KiCad, ngspice, and Gerbv.
+**Which containers has a job used?** Its result page links the **docker** log under **Run Logs**, and `get_job_log` reads `run-001-log-docker.log`. It also has the calls of KiCad, ngspice, and Gerbv.
 
 A build gets its image by itself. You need none of this for the daily work. Install Docker: [Docker Images](../github-docker-setup.md#docker-images).
 

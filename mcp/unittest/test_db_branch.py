@@ -140,7 +140,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
-    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Other Logs", "### Compare Results of the Same Test", "## Errors and Warnings")]
+    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Run Logs", "### Compare Results of the Same Test", "## Errors and Warnings")]
     assert places == sorted(places)
     assert f"| Report | [JSON]({results.path.name}.json) |" in page and "```" not in page.partition("## Errors and Warnings")[0]  # links instead of long boxes
 
@@ -537,7 +537,7 @@ def test_each_test_links_its_own_log_and_json(remote, tmp_path, monkeypatch):
         assert published.tests["CT-UART-001"]["json"] == "run-001-test-CT-UART-001.json"
         if details:
             assert show(remote, f"db_result_00:{folder}/{day}/run-001-test-CT-UART-001.log").strip() == "CT-UART-001, mock: PASS at <address>"
-            assert "run-001-test-CT-UART-001.log" not in page.partition("## Other Logs")[2].partition("\n## ")[0]
+            assert "run-001-test-CT-UART-001.log" not in page.partition("## Run Logs")[2].partition("\n## ")[0]
 
 
 def test_details_of_older_tests_get_their_files(monkeypatch):
@@ -645,9 +645,10 @@ def test_older_pages_get_the_order_of_today(monkeypatch):
            "## Log", "", "- [run-001-log-uart.log](r/run-001-log-uart.log)", "- [run-001-test-a.log](r/run-001-test-a.log)"]  # fmt: skip
     data = {"run_id": "r", "tests": {"CT-A-001": {}}}
     new = in_order_of_today(old, data)
-    assert [line for line in new if line.startswith("#")] == ["# x", "## PIPELINE Summary", "## CT", "## Steps of the Last Run", "## Other Logs", "## CT Details", "### CT-A-001"]
+    assert [line for line in new if line.startswith("#")] == ["# x", "## PIPELINE Summary", "## CT", "## Steps of the Last Run", "## Run Logs", "## CT Details", "### CT-A-001"]
     assert "| Report | [JSON](r.json) |" in new and "| uart | run-001 | [Log](r/run-001-log-uart.log) |" in new
     assert sum("run-001-test-a.log" in line for line in new) == 1 and in_order_of_today(list(new), data) == new
+    assert in_order_of_today(["# x", "### Other Logs"], data) == ["# x", "### Run Logs"]  # its name until v0.27.1
 
 
 def test_parts_say_that_all_results_are_in_them(monkeypatch):
