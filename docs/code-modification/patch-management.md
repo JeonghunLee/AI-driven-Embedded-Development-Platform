@@ -27,7 +27,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **approved** | With `approval = "ask"`, only you can bring a patch into this state. Before it, the source is not changed |
+    | **approved** | With `"ask"`, only you can bring a patch into this state. Before it, the source is not changed |
     | **Source** or **Yocto** | Two ways to apply it. You choose one in the settings |
     | verified | The server accepts it only after the tests of the bug have passed |
     | rejected | You did not want it, or it did not help. The record stays, so nobody proposes it again |
@@ -63,7 +63,8 @@ They are in `~/workspace/mcp/configs/server.toml` and apply to the **source of t
 
 ```toml
 [patches]
-approval = "ask"
+approval_issue = "ask"
+approval_local = "ask"
 apply = "source"
 branch = true
 commit = true
@@ -83,8 +84,9 @@ push = false
 
 | Option | Value | What happens |
 |---|---|---|
-| **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-cli patch approve <PATCH_ID>` |
-| | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
+| **`approval_issue`** | **`"ask"`** (default) | A patch of a GitHub issue: you approve it there, with the label `patch:approved` |
+| **`approval_local`** | **`"ask"`** (default) | Every other patch: you approve it with `lnxdev-cli patch approve <PATCH_ID>` |
+| Both | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
 | | `"yocto"` | The patch file is added next to a recipe, and its name into the recipe. The source stays as it is |
 | **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
@@ -126,7 +128,40 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 
 <br/>
 
-Without your approval, no patch gets into the source, unless you have chosen `auto`:
+Without your approval, no patch gets into the source, unless you have chosen `auto`. **Where you approve it depends on where the bug was found:**
+
+| | Patch of a GitHub issue | Local patch |
+|---|---|---|
+| **The bug was found by** | A test that a GitHub issue has asked for | A test on the server itself |
+| **You approve it** | **In this issue**, with the label `patch:approved` | **In a terminal**, with `lnxdev-cli patch approve` |
+| **You refuse it** | The label `patch:rejected` | `lnxdev-cli patch reject` |
+| **Who may do it** | Only the owner of the repository. GitHub says who has added the label | Who can log in on the server |
+| **Setting** | `approval_issue` | `approval_local` |
+| **Patch Results** shows | approved (Issue) | approved (Local) |
+
+### Patch of a GitHub Issue
+
+<br/>
+
+| Step | Who | What happens |
+|---|---|---|
+| 1 | AI agent | Records the patch with `propose_patch` |
+| 2 | Server | Writes a comment into the issue, with a link to the bug, the analysis, and the change, and adds `patch:proposed` |
+| 3 | **You** | Read it, and add `patch:approved` or `patch:rejected` |
+| 4 | Server | Checks who has added the label and when, records your answer, and writes a comment |
+
+The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`.
+
+!!! warning "A label that does not count"
+    | Label | What the server does |
+    |---|---|
+    | Of somebody else, or older than the question | Removes it, and says why. The patch still waits |
+    | Both labels | The same |
+    | **Of an AI agent with your account** | **It cannot see the difference.** `AGENTS.md` forbids it. If this is not enough for you, give the agents a GitHub account of their own |
+
+### Local Patch
+
+<br/>
 
 ```bash
 lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
@@ -146,7 +181,7 @@ A patch is not the only thing that needs it:
 
 | Action | Approval | Checked by |
 |---|---|---|
-| **A patch (`PATCH_ID`)** | Each one, or none with `approval = "auto"` in [`[patches]`](#options) | `lnxdev-cli patch approve`. Without it, `apply_patch` refuses the patch |
+| **A patch (`PATCH_ID`)** | Each one, or none with `"auto"` in [`[patches]`](#options) | The label `patch:approved` of the owner, or `lnxdev-cli patch approve`. Without it, `apply_patch` refuses the patch |
 | **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: type `yes`. Without a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
@@ -179,7 +214,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Approval** | With `ask`, a program cannot do it for you: the command needs a person in a terminal. With `auto`, nobody is asked |
+    | **Approval** | With `ask`, only you can do it: [in the issue or in a terminal](#approve-a-patch). With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
     | **Regression** | Proves that nothing else is broken |
 
@@ -213,7 +248,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
 | **There is a patch** | The bug is open and has no other patch that waits, and **Git can read the change**. A change that is cut off is refused before you approve it |
-| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
+| **The patch is approved** | Never with `"ask"`: only you can, [in the issue or in a terminal](#approve-a-patch). With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
 

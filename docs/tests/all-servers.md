@@ -174,7 +174,7 @@ flowchart LR
 |---|---|
 | Boards, instruments, channels, limits, local LLM, folders | **Saved** |
 | Serial port, `serial_number`, `ssh`, network addresses | **Only the name**, such as `# private: serial`. A serial port also has the USB ID of its adapter, such as `# private: serial on 10c4:ea60`, and is found again if this adapter is connected once |
-| `allow_outputs`, `hil` of `[issues]`, and `approval` of `[patches]` | **Only the name**: decide again on the new server whether programs may drive pins, use real boards, and change the source |
+| `allow_outputs`, `hil` of `[issues]`, and `approval_issue` and `approval_local` of `[patches]` | **Only the name**: decide again on the new server whether programs may drive pins, use real boards, and change the source |
 | **Own pipelines**: settings, steps, and README | **Saved** with `publish_details = true`, because each server has other ones. Those of the repository come with the installation |
 | A pipeline with an address, an account, or a password in its files | Not saved; `lnxdev-cli config --server` names it |
 | Comments in the settings, tokens, SSH keys | Never |

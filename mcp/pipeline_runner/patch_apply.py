@@ -30,7 +30,7 @@ class Applied:
     warnings: list[str] = field(default_factory=list)
 
 
-def _git(project: Path, *arguments: str, text: str | None = None) -> str:
+def git(project: Path, *arguments: str, text: str | None = None) -> str:
     try:
         done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -71,14 +71,14 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
     """Apply it completely or not at all. Changes that somebody has not committed are never touched."""
     if patch.state != "approved":
         raise ToolError(f"{patch.patch_id} is {patch.state}. Only an approved patch may be applied.")
-    if Path(_git(project, "rev-parse", "--show-toplevel")).resolve() != project.resolve():
+    if Path(git(project, "rev-parse", "--show-toplevel")).resolve() != project.resolve():
         raise ToolError(f"{project} is not a Git repository of its own.")
     yocto = config.apply == "yocto"
     if bool(recipe) != yocto:
         raise ToolError('recipe is needed, and only used, with apply = "yocto" in [patches] of server.toml.')
-    if changed := _git(project, "status", "--porcelain", "--", ".", ":(exclude)patches"):
+    if changed := git(project, "status", "--porcelain", "--", ".", ":(exclude)patches"):
         raise ToolError(f"The project has changes that are not committed. Ask the user first:\n{changed[:1000]}")
-    before, branch = _git(project, "branch", "--show-current"), f"fix/{patch.patch_id.lower()}"
+    before, branch = git(project, "branch", "--show-current"), f"fix/{patch.patch_id.lower()}"
     if not config.branch:
         if not before:
             raise ToolError("The project is on no branch.")
@@ -86,23 +86,23 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
     diff = patch.diff.rstrip("\n") + "\n"
     place = _check_recipe(project, recipe, patch) if yocto else None
     if not yocto:
-        _git(project, "apply", "--check", "-", text=diff)
+        git(project, "apply", "--check", "-", text=diff)
     if config.branch:
-        _git(project, "switch", "--create", branch)  # fails if there is one with this name
+        git(project, "switch", "--create", branch)  # fails if there is one with this name
     if place:
         files = _add_to_recipe(project, place, patch)
     else:
-        _git(project, "apply", "-", text=diff)
-        files = [line.split("\t", 2)[2] for line in _git(project, "apply", "--numstat", "-", text=diff).splitlines()]
+        git(project, "apply", "-", text=diff)
+        files = [line.split("\t", 2)[2] for line in git(project, "apply", "--numstat", "-", text=diff).splitlines()]
     done = Applied(patch.patch_id, str(project), branch, files)
     if config.commit:
         pages = [path for path in (f"patches/{patch.patch_id}.md", f"patches/{patch.patch_id}.diff", "patches/PATCHES.md") if (project / path).exists()]
         try:
-            _git(project, "add", "--all", "--", *files, *pages)
-            _git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
-            done.commit = _git(project, "rev-parse", "--short", "HEAD")
+            git(project, "add", "--all", "--", *files, *pages)
+            git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
+            done.commit = git(project, "rev-parse", "--short", "HEAD")
             if config.push:
-                _git(project, "push", "--set-upstream", "origin", branch)
+                git(project, "push", "--set-upstream", "origin", branch)
                 done.pushed = True
         except ToolError as exc:
             done.warnings.append(str(exc))  # the change itself is there

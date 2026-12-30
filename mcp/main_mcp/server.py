@@ -46,6 +46,8 @@ from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records, open_
 from pipeline_runner.documents import find_job
 from pipeline_runner.job_logs import LogPart, read_log
 from pipeline_runner.patch_apply import Applied, bring_in
+from pipeline_runner.patch_approval import place_of
+from pipeline_runner.patch_run import require_free
 from pipeline_runner.pipeline import Issue, PipelineReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import TimeEstimate
@@ -1282,12 +1284,13 @@ def propose_patch(
 ) -> Patch:
     """Record a recommended fix for a bug (PATCH_ID). It changes no source.
 
-    Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-cli patch approve <PATCH_ID>, and
-    wait. "approved": the settings of the server allow patches without asking. Then use apply_patch.
+    Look at "state" of the answer. "proposed": show the patch to the user, and wait. The user approves it with lnxdev-cli patch approve
+    <PATCH_ID>, and a patch of a GitHub issue with the label patch:approved there. The server asks in the issue by itself. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
     target_projects/patch/<project>/ gets <PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. The project itself stays as it is.
     """
-    return _records().propose_patch(bug_id, summary, diff, _agent(ctx), load_patches_config().approval == "auto")
+    records = _records()
+    return records.propose_patch(bug_id, summary, diff, _agent(ctx), place_of(records.bug(bug_id).issue) == "auto")
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
@@ -1306,9 +1309,7 @@ def apply_patch(
     if not (project := records.project_of(patch)).is_dir():
         raise ToolError(f"There is no project {project}. Set project in [folders] of server.toml.")
     name = project_name(project)
-    if busy := [claim for claim in main_client().status() if claim.command != STOPS and (claim.resource.startswith(f"{name}#") or not claim.resource.startswith("project/") and str(project) in claim.resource)]:
-        raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")
-    check_project(project)
+    require_free(project)
     mine = locks.held_by_agent(name)
     if not mine:
         reserve_project(name, _agent(ctx), f"apply {patch_id}", 600)
@@ -1327,7 +1328,7 @@ def update_patch(
     patch_id: str,
     state: Annotated[
         Literal["approved", "verified", "rejected"],
-        Field(description="approved: refused, unless the settings of the server have approval = \"auto\"; else only the user can do it. verified: the tests of the bug pass now, which also closes it. rejected: not wanted, or it has not helped"),
+        Field(description="approved: refused, unless the settings of the server have \"auto\" for this kind of patch; else only the user can do it. verified: the tests of the bug pass now, which also closes it. rejected: not wanted, or it has not helped"),
     ],
     ctx: Context,
     reason: Annotated[str, Field(description="Needed for rejected")] = "",
@@ -1336,13 +1337,15 @@ def update_patch(
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved.
 
-    Never run lnxdev-cli patch approve yourself, and never change [patches] in server.toml: both are only for the user.
+    Never run lnxdev-cli patch approve, never add the label patch:approved to an issue, and never change [patches] in server.toml: all this is only for the user.
     """
     if state == "approved":
-        if load_patches_config().approval != "auto":
-            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it in a terminal with: lnxdev-cli patch approve {patch_id}")
+        issue = _records().patch(patch_id).issue
+        if (place := place_of(issue)) != "auto":
+            how = f"in GitHub issue #{issue}, with the label patch:approved" if place == "issue" else f"in a terminal with: lnxdev-cli patch approve {patch_id}"
+            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it {how}")
         reason = AUTOMATIC
-    return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx))
+    return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx), "auto" if state == "approved" else "")
 
 
 def main() -> None:

@@ -105,15 +105,18 @@ How a patch gets into the source of the target board, see [Patch Management](../
 
 | Key | Default | Meaning |
 |---|---|---|
-| `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
+| `approval_issue` | `"ask"` | Patches of a GitHub issue: you approve each one there, with the label `patch:approved`. `"auto"`: agents apply them without asking |
+| `approval_local` | `"ask"` | All other patches: you approve each one in a terminal. `"auto"`: agents apply them without asking |
 | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
 | `branch` | `true` | A new branch for each patch |
 | `commit` | `true` | Commit the change when it is applied. `false`: you commit it yourself |
 | `push` | `false` | Option: also push the branch. Needs `commit = true` |
 
+The older setting `approval` still works, for both kinds.
+
 ### `[monitor]`
 
-**Example:** [`[monitor]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L55)
+**Example:** [`[monitor]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L56)
 
 How often the server is checked, and when a run counts as `stalled`, see [Monitor MCP](../tools/monitor.md#monitor-mcp). All in seconds:
 
@@ -121,7 +124,7 @@ How often the server is checked, and when a run counts as `stalled`, see [Monito
 
 ### `[github]`
 
-**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L63)
+**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L64)
 
 What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#github-mcp).
 
@@ -131,7 +134,7 @@ What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#gi
 
 ### `[issues]`
 
-**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L69)
+**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L70)
 
 What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup). Without this table, no issue starts anything.
 
@@ -147,7 +150,7 @@ What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/githu
 
 ### `[db_branch]`
 
-**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L80)
+**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L81)
 
 Where results are published, and the name of this server, see [Results](../tests/index.md#setup). Without this table, nothing is published.
 

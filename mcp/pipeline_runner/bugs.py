@@ -38,7 +38,7 @@ COMMIT = re.compile(r"[0-9a-f]{7,40}")
 GITHUB = re.compile(r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([\w-]+/[\w.-]+?)(?:\.git)?/?")
 BugState = Literal["open", "closed"]
 PatchState = Literal["proposed", "approved", "verified", "rejected"]
-AUTOMATIC = 'automatically: approval = "auto" in the settings of the server, nobody was asked'
+AUTOMATIC = "automatically: the settings of the server have auto, nobody was asked"
 NEXT = {"proposed": ("approved", "rejected"), "approved": ("verified", "rejected"), "verified": (), "rejected": ()}
 
 
@@ -73,6 +73,9 @@ class Patch:
     proposed_by: str
     history: list[str]  # when each state has started, and why
     approved: str = ""  # time, as at the start of a run_id
+    approved_in: str = ""  # "issue", "terminal", or "auto"; empty in older records
+    asked: str = ""  # when the owner was asked in the GitHub issue
+    followed: str = ""  # when the server has applied and tested it by itself, without success; empty: not yet, or verified
     verified_run: str = ""
     commit: str = ""  # of the change
     tested: str = ""  # the build that has passed, such as CI-HELLO-001@6a48ae7
@@ -154,14 +157,15 @@ class Records:
                 root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id, project=bug.project,
             )  # fmt: skip
             if automatic:
-                patch.state, patch.approved = "approved", f"{datetime.now():%Y%m%d-%H%M%S}"
+                patch.state, patch.approved, patch.approved_in = "approved", f"{datetime.now():%Y%m%d-%H%M%S}", "auto"
                 patch.history.append(f"{_now()} approved, {AUTOMATIC}")
             bug.patches.append(patch.patch_id)
             self._save(patch)
             self._save(bug)
         return patch
 
-    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str) -> Patch:
+    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str, place: str = "") -> Patch:
+        """place is where a patch was approved."""
         if commit and not COMMIT.fullmatch(commit):
             raise ToolError("commit must have 7 to 40 characters, such as 6a48ae7.")
         with self._locked():
@@ -179,7 +183,7 @@ class Records:
                 for test in patch.tests:
                     test["after"] = _result(results[test["test_id"]])
             if state == "approved":
-                patch.approved = f"{datetime.now():%Y%m%d-%H%M%S}"
+                patch.approved, patch.approved_in = f"{datetime.now():%Y%m%d-%H%M%S}", place
             patch.state, patch.commit = state, commit or patch.commit
             why = " ".join(reason.split())[:500] or (f"passed in {run_id} with {patch.tested or 'a source that the job does not name'}" if state == "verified" else "")
             patch.history.append(f"{_now()} {state}, written by {agent}" + (f": {why}" if why else ""))
@@ -187,11 +191,28 @@ class Records:
             self._save(bug)
         return patch
 
+    def asked(self, patch_ids: list[str], when: str) -> None:
+        """Keep when the owner was asked on GitHub about these patches."""
+        with self._locked():
+            for name in patch_ids:
+                patch = self.patch(name)
+                patch.asked = when
+                patch.history.append(f"{_now()} asked in GitHub issue #{patch.issue}")
+                self._save(patch)
+
     def applied(self, patch_id: str, text: str, commit: str) -> None:
         """Keep where the patch was applied."""
         with self._locked():
             patch = self.patch(patch_id)
             patch.commit = commit or patch.commit
+            patch.history.append(f"{_now()} {text}")
+            self._save(patch)
+
+    def followed(self, patch_id: str, text: str) -> None:
+        """Keep why the server could not verify an approved patch by itself. It does not try again without a new request."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.followed = _now()
             patch.history.append(f"{_now()} {text}")
             self._save(patch)
 
@@ -407,7 +428,7 @@ def patch_list(patches: list[Patch], project: Callable[[Patch], str] | None = No
 
 def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     """Return what the site shows: never the diff, and the texts about the source only with details."""
-    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run"]
+    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in"]
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}

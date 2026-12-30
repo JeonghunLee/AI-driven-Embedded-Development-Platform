@@ -33,7 +33,7 @@ DEVICE = {  # allow_outputs is missing on purpose: somebody has to decide it aga
     "analog_sample_rate", "capture_seconds", "limits", "drive", "hw_ids", "ci_ids", "cd_ids", "equipments", "power", "digilent",
     "mock", "usb_port", "board_changes", *ADDRESSES,
 }  # fmt: skip
-SERVER = {  # hil of [issues] and approval of [patches] are missing for the same reason
+SERVER = {  # hil of [issues], and approval_issue and approval_local of [patches], are missing for the same reason
     "local_llm": {"url", "model", "context_tokens", "timeout_seconds", "parallel_jobs", "queue", "queue_limit", "think", "output_dir"},
     "github": {"toolsets"},
     "patches": {"apply", "branch", "commit", "push"},

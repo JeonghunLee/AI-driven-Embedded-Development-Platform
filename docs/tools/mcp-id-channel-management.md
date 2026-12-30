@@ -683,7 +683,7 @@ A tool that starts work returns its **`RUN_ID`** at once. Use the same one every
     | 3. Is it known? | `get_bugs(test_id="CT-UART-001")` | `CT_ID`, `BUG_ID` |
     | 4. Record the problem after the analysis | `report_bug(run_id="<RUN_ID>", test_ids=["CT-UART-001"], ...)` | `RUN_ID`, then a new `BUG_ID` |
     | 5. Recommend a change | `propose_patch(bug_id="<BUG_ID>", ...)` | `BUG_ID`, then a new `PATCH_ID` |
-    | 6. After your approval with `lnxdev-cli patch approve`: apply it | `apply_patch(patch_id="<PATCH_ID>")` | `PATCH_ID` |
+    | 6. After [your approval](../code-modification/patch-management.md#approve-a-patch): apply it | `apply_patch(patch_id="<PATCH_ID>")` | `PATCH_ID` |
     | 7. Build, flash, and test again | `run_pipeline(pipeline="<PIPELINE_ID>")` | `PIPELINE_ID`, then a new `RUN_ID` |
     | 8. The test has passed | `update_patch(patch_id="<PATCH_ID>", state="verified", run_id="<RUN_ID>")` | `PATCH_ID`, `RUN_ID` |
 

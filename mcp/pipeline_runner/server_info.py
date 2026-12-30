@@ -212,7 +212,8 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
     try:
         patches = load_patches_config()
         add("Code Modification",
-            ("approval", patches.approval, "ask: a person approves each patch; auto: AI agents apply their patches without asking"),
+            ("approval_issue", patches.approval_issue, "Patches of a GitHub issue. ask: the owner approves each one there; auto: AI agents apply them without asking"),
+            ("approval_local", patches.approval_local, "All other patches. ask: a person approves each one on the server; auto: AI agents apply them without asking"),
             ("apply", patches.apply, "source: change the source; yocto: add the patch to a recipe"),
             ("branch", patches.branch, "Whether each patch gets a branch of its own"),
             ("commit", patches.commit, "Whether the patch is committed at once"),

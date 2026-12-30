@@ -649,7 +649,8 @@ def load_github_toolsets() -> list[str]:
 class PatchesConfig:
     """What happens with a PATCH_ID in the project of the target board."""
 
-    approval: str = "ask"  # "ask": the user approves each patch; "auto": an agent applies its own patches
+    approval_issue: str = "ask"  # patches of a GitHub issue. "ask": the owner approves each one there, with a label; "auto": an agent applies its own patches
+    approval_local: str = "ask"  # all other patches. "ask": the user approves each one in a terminal
     apply: str = "source"  # or "yocto": add the patch as a file to a recipe
     branch: bool = True  # a new branch for each patch
     commit: bool = True  # the step after the approval
@@ -659,7 +660,7 @@ class PatchesConfig:
 def load_patches_config() -> PatchesConfig:
     path, data = _read_config(server=True)
     entry = data.get("patches", {})
-    known = {"approval": ("ask", "auto"), "apply": ("source", "yocto"), "branch": (True, False), "commit": (True, False), "push": (True, False)}
+    known = {"approval": ("ask", "auto"), "approval_issue": ("ask", "auto"), "approval_local": ("ask", "auto"), "apply": ("source", "yocto"), "branch": (True, False), "commit": (True, False), "push": (True, False)}
     if not isinstance(entry, dict):
         raise ToolError(f"[patches] in {path} must be a table.")
     if unknown := entry.keys() - known.keys():
@@ -668,7 +669,8 @@ def load_patches_config() -> PatchesConfig:
         if not any(value is choice or isinstance(value, str) and value == choice for choice in known[name]):
             choices = " or ".join(f'"{choice}"' if isinstance(choice, str) else str(choice).lower() for choice in known[name])
             raise ToolError(f"{name} of [patches] in {path} must be {choices}.")
-    config = PatchesConfig(**entry)
+    both = {name: entry["approval"] for name in ("approval_issue", "approval_local") if "approval" in entry}  # until v0.28, one setting for both
+    config = PatchesConfig(**both | {name: value for name, value in entry.items() if name != "approval"})
     if config.push and not config.commit:
         raise ToolError(f"push of [patches] in {path} also needs commit = true.")
     return config

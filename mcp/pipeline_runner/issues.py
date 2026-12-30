@@ -58,9 +58,10 @@ from main_mcp.queue_plan import describe_start, plan_job
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import program, show_command
-from pipeline_runner import db_branch, github
+from pipeline_runner import db_branch, github, patch_approval
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.issue_form import PREFIXES, describe
+from pipeline_runner.patch_run import job_of_bug
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_result, find_job
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
@@ -401,18 +402,10 @@ def select_retest(config: IssuesConfig, label: str) -> PipelineConfig:
         raise ToolError(f"{patch.patch_id} was rejected. Ask for {BUG_PREFIX}{bug.bug_id}, or for a newer patch.")
     if bug.mode == "hil" and not config.hil:
         raise ToolError("Tests with real hardware are not enabled for issues on this server.")
-    try:
-        name = json.loads((find_job(load_result_dir(), bug.run_id) / "report.json").read_text(encoding="utf-8"))["pipeline"]
-    except (ToolError, OSError, ValueError, KeyError, TypeError):
-        name = TEST_JOB  # somebody has deleted the old job
-    board = board_of_result(load_result_dir(), bug.run_id).partition("/")[0]  # the same board again, and never another one
-    board = board_of_today(board, load_config().devices)
-    known = board in load_config().devices
-    if bug.mode == "hil" and not known and board != NO_BOARD:
-        raise ToolError(f"The bug was found on {board}, which is no longer in target_boards.toml.")
+    name, board = job_of_bug(bug)
     if name == TEST_JOB:
-        return load_chosen_tests(bug.test_ids, bug.mode, board if known else None)
-    return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}", *([f"{BOARD_PREFIX}{board}"] if known else [])})  # with the build: so the answer shows which one was tested
+        return load_chosen_tests(bug.test_ids, bug.mode, board)
+    return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}", *([f"{BOARD_PREFIX}{board}"] if board else [])})  # with the build: so the answer shows which one was tested
 
 
 def describe_request(labels: set[str], tests: dict[str, dict], run_id: str) -> list[str]:
@@ -794,6 +787,10 @@ def main() -> int:
             tell_all_waiting(config)
             return 0
         deliver_open(config)
+        try:
+            patch_approval.decide(config, lambda patch_id: select_retest(config, f"{PATCH_PREFIX}{patch_id}"))
+        except ToolError as exc:  # such as a wrong setting in [patches]: the requests are answered all the same
+            print(f"No patch was approved: {exc}", file=sys.stderr)
         problems = []
 
         def answer(number: int, finish: Callable[[], str]) -> None:

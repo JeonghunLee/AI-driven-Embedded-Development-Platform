@@ -9,6 +9,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import server
 from main_mcp.config import Projects, load_patches_config
+from pipeline_runner import patch_run
 from pipeline_runner.bugs import Records, _contains
 from sub_mcp.boards import devices
 from test_bugs import DIFF, job, report
@@ -133,13 +134,13 @@ def test_not_while_another_agent_or_a_pipeline_works_there(project, monkeypatch)
     for resource, reason in ((f"project/{project.path}", "is reserved by"), (f"pipeline/x in {project.path}", "still running"), (f"project/{project.path}#build", "still running")):
         claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later", command="", hardware=lambda resource=resource: {resource})
         with monkeypatch.context() as patched, pytest.raises(ToolError, match=reason):
-            for place in (server, devices):
+            for place in (patch_run, devices):
                 patched.setattr(place, "main_client", lambda claim=claim: SimpleNamespace(status=lambda: [claim]))
             server.apply_patch(name, AGENT)
     assert project.source() == "old\n"
 
 
-@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "commit = false\npush = true", "merge = true", 'approval = "no"'])
+@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "commit = false\npush = true", "merge = true", 'approval = "no"', 'approval_issue = "label"', 'approval_local = "yes"'])
 def test_wrong_settings(project, text):
     project.set(text)
     with pytest.raises(ToolError, match=r"\[patches\]"):

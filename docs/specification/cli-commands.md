@@ -253,7 +253,7 @@ It shows the patches, and only people approve or reject them with it:
 |---|---|
 | **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
-| **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
+| **`approve <PATCH_ID>`** | Shows the patch and asks `[y/n]`. Needs a terminal. A patch of a GitHub issue is refused: it is approved in the issue |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |

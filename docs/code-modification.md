@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 !!! danger "Source changes: no patch without your approval"
-    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: in the GitHub issue with the label `patch:approved`, or without an issue with `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `"auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
 
 !!! info "How to read the picture"
     | Step | Who | What happens | MCP tool |
