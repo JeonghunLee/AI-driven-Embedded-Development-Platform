@@ -1,0 +1,47 @@
+{
+  "run_id": "20261230-210616-CT-DIGILENT-013",
+  "server": "Server-JH",
+  "started": "2026-12-30T21:06:18+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 3.9,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-013": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.703,
+      "values": {
+        "sine_rms_v": [
+          0.7059426735721983,
+          0.7059426735721983,
+          0.7059426735721983
+        ],
+        "square_rms_v": [
+          1.0006972054166838,
+          1.0006972054166838,
+          1.0006972054166838
+        ],
+        "triangle_rms_v": [
+          0.5765011056825652,
+          0.5765011056825652,
+          0.5765011056825652
+        ]
+      },
+      "description": "Generate sine, square, and triangle waves on W1 and check their RMS values",
+      "category": "functional",
+      "fixture_id": "FIXTURE-027",
+      "picture": "The same signal in three shapes: round for sine, flat tops for square, and straight lines for triangle. All have the same height and the same period.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-013 HIL
+  sine_rms_v 0.7059426735721983
+  square_rms_v 1.0006972054166838
+  triangle_rms_v 0.5765011056825652
+  wiring W1 to 1+, GND to 1-
+1 passed in 2.53s

@@ -1,0 +1,45 @@
+{
+  "run_id": "20261230-210616-CT-DIGILENT-013",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-013",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.703,
+  "category": "functional",
+  "fixture_id": "FIXTURE-027",
+  "ended": "2026-12-30T21:06:21+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "sine_rms_v": 0.7059426735721983,
+    "square_rms_v": 1.0006972054166838,
+    "triangle_rms_v": 0.5765011056825652
+  },
+  "statistics": {
+    "wiring": "W1 to 1+, GND to 1-"
+  },
+  "sub_tests": [
+    {
+      "name": "Sine",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-013-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-013-1.vcd"
+    },
+    {
+      "name": "Square",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-013-2.svg",
+      "waveform": "run-001-test-CT-DIGILENT-013-2.vcd"
+    },
+    {
+      "name": "Triangle",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-013-3.svg",
+      "waveform": "run-001-test-CT-DIGILENT-013-3.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-013.log"
+}

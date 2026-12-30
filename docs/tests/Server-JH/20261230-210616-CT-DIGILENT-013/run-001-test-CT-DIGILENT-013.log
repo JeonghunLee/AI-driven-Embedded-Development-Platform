@@ -1,0 +1,29 @@
+CT-DIGILENT-013, hil: PASS after 1.703 s, ended 2026-12-30 21:06:21
+What it checks: Generate sine, square, and triangle waves on W1 and check their RMS values
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Sine
+PASS Square
+PASS Triangle
+
+--- Values ---
+sine_rms_v = 0.7059426735721983
+square_rms_v = 1.0006972054166838
+triangle_rms_v = 0.5765011056825652
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (609.1 ms)
+    0.610 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1, shape='sine') (21.3 ms)
+    0.632 s  HILWaveFormsController.capture_scope(samples=8000) -> ScopeCapture(sample_rate=1e+06, channels=[8000 entries [0.421232, 0.413874, 0.410195, ...], 8000 entries [-0.0100434, -0.0100434, -0.0100434, ...]]) (531.6 ms)
+    1.182 s  step: PASS Sine
+    1.182 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1, shape='square') (19.7 ms)
+    1.202 s  HILWaveFormsController.capture_scope(samples=8000) -> ScopeCapture(sample_rate=1e+06, channels=[8000 entries [0.998848, 1.00253, 1.00253, ...], 8000 entries [-0.00632184, -0.00260024, -0.00260024, ...]]) (526.6 ms)
+    1.743 s  step: PASS Square
+    1.743 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1, shape='triangle') (22.3 ms)
+    1.765 s  HILWaveFormsController.capture_scope(samples=8000) -> ScopeCapture(sample_rate=1e+06, channels=[8000 entries [0.527925, 0.516888, 0.516888, ...], 8000 entries [-0.0100434, -0.0100434, -0.013765, ...]]) (531.5 ms)
+    2.313 s  step: PASS Triangle
+    2.314 s  HILWaveFormsController.disconnect() (18.1 ms)
