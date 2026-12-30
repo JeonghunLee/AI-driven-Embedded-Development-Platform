@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.32.1",
-  "updated": "2026-12-30 21:06",
+  "version": "v0.33.0",
+  "updated": "2026-12-30 21:43",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.32.1"
+      "v0.33.0"
     ],
     [
       "Tests from GitHub issues",
@@ -740,7 +740,7 @@
     [
       "Equipment: digilent",
       "allow_outputs",
-      "on",
+      "off",
       "Whether tests may drive its pins and supplies"
     ],
     [
@@ -833,91 +833,91 @@
       "CT-DIGILENT-004",
       "Drive DIO 0 with the pattern generator and read it with the logic analyzer",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-005",
       "Generate a sine wave on W1 and measure it on oscilloscope channel 1",
       "Yes",
-      "Needs wires: W1 to 1+, GND to 1-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-006",
       "Set the V+ supply and measure it on oscilloscope channel 2",
       "Yes",
-      "Needs wires: V+ to 2+, GND to 2-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-007",
       "Measure DC, AC RMS, and true RMS of a known signal with the voltmeter",
       "Yes",
-      "Needs wires: W1 to 1+, GND to 1-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-008",
       "Check the level and distortion of a sine wave with the spectrum analyzer",
       "Yes",
-      "Needs wires: W1 to 1+, GND to 1-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-009",
       "Start the oscilloscope capture on a rising edge at 0.5 V",
       "Yes",
-      "Needs wires: W1 to 1+, GND to 1-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-010",
       "Send UART data from DIO 1 and receive it on DIO 2",
       "Yes",
-      "Needs wires: DIO 1 to DIO 2"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-011",
       "Measure a 1 kOhm resistor with the impedance analyzer",
       "Yes",
-      "Needs wires: 1 kOhm resistors on W1, 1+, and 2+"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-012",
       "Drive an 8-pin pattern on DIO 8 to 15 and check every pin",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-013",
       "Generate sine, square, and triangle waves on W1 and check their RMS values",
       "Yes",
-      "Needs wires: W1 to 1+, GND to 1-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-014",
       "Generate two sine waves with a 90 degree phase and measure both channels",
       "Yes",
-      "Needs wires: W1 to 1+, W2 to 2+, GND to 1- and 2-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-015",
       "Sweep W1 from 100 Hz to 100 kHz and check a flat response with the network analyzer",
       "Yes",
-      "Needs wires: W1 to 1+ and 2+, GND to 1- and 2-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-016",
       "Send SPI data at 1 MHz and read it back on MISO",
       "Yes",
-      "Needs wires: DIO 1 to DIO 2"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-017",
       "Check that the I2C bus is idle and scan it for devices",
       "Yes",
-      "Needs wires: DIO 5 and 6 with pull-up resistors"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-018",
       "Set the V- supply to -3.3 V and measure it on oscilloscope channel 2",
       "Yes",
-      "Needs wires: V- to 2+, GND to 2-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-019",
@@ -929,43 +929,43 @@
       "CT-DIGILENT-020",
       "Drive each digital pin and read the level of all pins back",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-021",
       "Generate four duty cycles and measure them on the same pins",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-022",
       "Generate two signals with a 90 degree phase and measure the shift",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-023",
       "Generate 1 MHz and sample it at 100 MHz",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-024",
       "Generate 100 Hz and sample it at 50 kHz",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-025",
       "Measure one 100 kHz pattern at four logic sample rates",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-026",
       "Trigger the logic analyzer on a rising edge of DIO 0",
       "Yes",
-      "Yes"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-027",
@@ -983,7 +983,7 @@
       "CT-DIGILENT-029",
       "Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable",
       "Yes",
-      "Needs wires: V+ to 2+, GND to 2-"
+      "Off: it drives pins, and allow_outputs is false"
     ],
     [
       "CT-DIGILENT-030",

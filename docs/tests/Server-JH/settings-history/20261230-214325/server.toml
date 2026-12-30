@@ -27,8 +27,8 @@ output_dir = "{result}/*/drafts"
 [patches]
 apply = "source"
 branch = true
-commit = false
-push = false
+commit = true
+push = true
 # private: approval
 
 [github]
