@@ -11,9 +11,13 @@
   server ACTION            state, restart, or log of the Main MCP
   project ACTION           put the source of the target board into Git: state, init, or clone
   issues                   look for new GitHub issues now, instead of waiting for cron
-  patch ACTION             show, approve, merge, or reject patches
+  bug [ACTION]             show the bugs of the target source, or record one after a failed test
+  patch ACTION             show, propose, approve, merge, or reject patches
   report FORMAT [RUN_ID]   a report as HTML or Word
   publish [RUN_ID ...]     send stored results to GitHub; without RUN_ID, show which are missing there
+  log [RUN_ID] [FILE]      stored files of a job: build, flash, test, UART, and kernel
+  kernel [BOARD]           kernel messages, or the state of /proc and /sys, of this server or of a board with Linux
+  measure [NAME] [WHAT]    voltage, current, waveform, or digital signals of an instrument
   outputs [NAME]           allow an instrument to drive its pins, or switch that off again
   thermal IMAGE            temperatures of a thermal image
   model [--check, --fix, --try]  does the GPU calculate the local LLM, and which model fits this server
@@ -39,9 +43,13 @@ OTHERS = {  # each has its own options
     "server": "sub_mcp.cli.service",
     "project": "sub_mcp.cli.project",
     "issues": "pipeline_runner.issues",
+    "bug": "pipeline_runner.bug_cli",
     "patch": "pipeline_runner.patch_cli",
     "report": "pipeline_runner.documents",
     "publish": "pipeline_runner.publish_cli",
+    "log": "sub_mcp.cli.job_log",
+    "kernel": "sub_mcp.cli.kernel",
+    "measure": "sub_mcp.equipment.measure",
     "outputs": "sub_mcp.equipment.outputs",
     "thermal": "sub_mcp.equipment.thermal",
     "model": "sub_mcp.local_llm.models",

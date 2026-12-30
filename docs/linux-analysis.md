@@ -172,6 +172,14 @@ Shows what the kernel and its drivers have reported.
 !!! example "Kernel log: a prompt for the agent"
     The test on BD-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
 
+??? tip "VS Code Task: Remote: Kernel Log"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote: Kernel Log`** |
+    | **What it does** | Shows warnings and errors of the kernel of this server |
+    | **Then you see** | Time, level, and text of each message |
+    | A board with Linux | In a terminal: `lnxdev-cli kernel <BOARD>` |
+
 ### /proc and /sys
 
 Shows how the kernel is doing at this moment.
@@ -191,6 +199,14 @@ Shows how the kernel is doing at this moment.
 | **Heat** | Above 90 °C | A processor that slows down or switches off |
 | **Waiting** | Programs waited more than 40% of the last 10 seconds for the processor, memory, or disk | Tests that are too late |
 | **Network errors** | The counter of a connection is not 0 | Lost packets, a bad cable |
+
+??? tip "VS Code Task: Remote: Kernel State"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote: Kernel State`** |
+    | **What it does** | Shows memory, load, temperature, network errors, disk, and USB of this server |
+    | **Then you see** | One value for each line, and a warning if one is bad |
+    | A board with Linux | In a terminal: `lnxdev-cli kernel <BOARD> --state` |
 
 ### Trace the Kernel
 

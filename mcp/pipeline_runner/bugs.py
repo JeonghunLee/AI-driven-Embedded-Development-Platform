@@ -114,8 +114,8 @@ class Records:
         self, title: str, run_id: str, test_ids: list[str], root_cause: str, references: list[str],
         commit: str, issue: int | None, agent: str, project: str = "",
     ) -> Bug:  # fmt: skip
-        tests = self._tests(run_id)
-        failed = [name for name, test in tests.items() if test["failed"] and TEST_ID.fullmatch(name)]
+        tests = self.failed_tests(run_id)
+        failed = list(tests)
         if not failed:
             raise ToolError(f"No CT_ID or DV_ID has failed in {run_id}, so there is no bug to record.")
         chosen = list(dict.fromkeys(test_ids)) or failed
@@ -146,7 +146,9 @@ class Records:
     def propose_patch(self, bug_id: str, summary: str, diff: str, agent: str, automatic: bool = False) -> Patch:
         """With automatic, the settings of the server approve the patch at once."""
         summary = _line(summary, "summary")
-        if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
+        if not re.search(r"^diff --git ", diff, re.MULTILINE) and not (
+            re.search(r"^@@ .*@@", diff, re.MULTILINE) and re.search(r"^\+\+\+ ", diff, re.MULTILINE)
+        ):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
         _check_diff(diff)
         with self._locked():
@@ -426,6 +428,14 @@ class Records:
     def _name(self, record: Bug | Patch) -> str:
         """Return the name of its project, also if the folder is gone."""
         return record.project or (self._projects.default.name if self._projects.default else "")
+
+    def failed_tests(self, run_id: str) -> dict[str, dict]:
+        """Return the CT_IDs and DV_IDs that failed in this job."""
+        return {name: test for name, test in self._tests(run_id).items() if TEST_ID.fullmatch(name) and test["failed"]}
+
+    def project_of_run(self, run_id: str) -> Path:
+        """Return the project that the job used, or the default one."""
+        return self._projects.find(self._project_of_job(run_id) if self._projects.folder else "")
 
     def _project_of_job(self, run_id: str) -> str:
         """Return the project that a job has built or used, or "" for the default one."""

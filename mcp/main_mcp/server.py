@@ -63,6 +63,8 @@ from sub_mcp.boards.devices import (
     lock_for,
     lock_name,
     project_name,
+    record_logic,
+    record_waveform,
     reserve_project,
     resources_of,
     locks,
@@ -516,21 +518,9 @@ def capture_waveform(
     Requires lock_device. It only measures. It also saves the samples as CSV, for MATLAB, and for GTKWave, and draws the important part as SVG.
     Give the user the path of the picture, and read the CSV file only if the values are not enough.
     """
-    if len(set(channels)) != len(channels):
-        raise ToolError("Name each channel once.")
-    if samples / sample_rate > 15:
-        raise ToolError("The recording may last at most 15 seconds. Use fewer samples or a higher sample rate.")
-    trigger = None
-    if trigger_level is not None:
-        trigger = {
-            "channel": trigger_channel or channels[0], "level": trigger_level, "edge": trigger_edge,
-            "timeout_seconds": trigger_timeout_seconds,
-        }  # fmt: skip
-        if trigger["channel"] not in channels:
-            raise ToolError("trigger_channel must be one of channels.")
-    return Waveform(**board_job(
-        device, "capture_waveform", channels=channels, sample_rate=sample_rate, samples=samples,
-        range_volts=range_volts, trigger=trigger,
+    return Waveform(**record_waveform(
+        device, channels, sample_rate, samples, range_volts, trigger_level, trigger_edge,
+        trigger_channel, trigger_timeout_seconds,
     ))  # fmt: skip
 
 
@@ -566,9 +556,7 @@ def capture_logic(
 
     Requires lock_device. It only measures: all pins are inputs. Give the user the path of the picture.
     """
-    if not digital and not analog or len({*digital}) != len(digital) or len({*analog}) != len(analog):
-        raise ToolError("Name at least one channel, and each one once.")
-    return LogicCapture(**board_job(device, "capture_logic", digital=digital, analog=analog, seconds=seconds))
+    return LogicCapture(**record_logic(device, digital, analog, seconds))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))

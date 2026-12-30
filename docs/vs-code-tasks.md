@@ -89,7 +89,14 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
+| **`Results: Show Log`** | Shows a [stored log](specification/cli-commands.md#lnxdev-cli-log) of a job: build, flash, test, UART, or kernel | `lnxdev-cli log` | The number of the job, then of the file |
+| `Remote: Kernel Log` | Shows warnings and errors of the [Linux kernel](linux-analysis.md#dmesg) of this server | `lnxdev-cli kernel` | - |
+| `Remote: Kernel State` | Shows [memory, load, temperature, network, and USB](linux-analysis.md#proc-and-sys) of this server | `lnxdev-cli kernel --state` | - |
+| **`Equipment: Measure`** | [Measures](test-framework/test-equipment.md#measure-by-hand) voltage, current, a waveform, or digital signals. It drives no pin | `lnxdev-cli measure` | The numbers of the instrument and of the measurement |
 | **`Equipment: Allow Outputs`** | Lets tests [drive the pins of an instrument](test-framework/test-equipment.md#allow-the-outputs), or switches that off again. Only you do this, with the wires in view | `lnxdev-cli outputs` | The number of the instrument, then `y` or `n` |
+| `Target Bug: List` | Shows the open [bugs](code-modification/bug-management.md) of all projects | `lnxdev-cli bug` | - |
+| **`Target Bug: Record`** | [Records a bug](code-modification/bug-management.md#record-a-bug-yourself) after a failed test | `lnxdev-cli bug add` | The number of the job, title, root cause, place in the source, then `y` or `n` |
+| **`Target Patch: Propose`** | [Records your own change](code-modification/patch-management.md#propose-your-own-change) of the source as a patch | `lnxdev-cli patch propose` | The number of the bug, one line about the change, then `y` or `n` |
 | `Target Patch: List All` | Shows every [patch](code-modification/patch-management.md) of all projects, below its project and boards | `lnxdev-cli patch list --all` | - |
 | `Target Patch: List Target` | Shows the patches of one project, which you choose by its number | `lnxdev-cli patch list --target` | The number of the project, in the terminal |
 | `Target Patch: Approve` | Shows each patch of a project that waits, and asks `y/n`; then applies and tests the approved ones. Only you do this, and you need no `PATCH_ID` | `lnxdev-cli patch approve` | The number of the project if several wait, then `y` or `n` |

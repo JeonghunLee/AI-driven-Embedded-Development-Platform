@@ -101,6 +101,19 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 
     An AI agent changes this only after your yes, and sets it back after the test.
 
+#### Measure by Hand
+
+??? tip "VS Code Task: Equipment: Measure"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Equipment: Measure`** |
+    | **What it does** | Measures once with an instrument. It drives no pin, so it needs no `allow_outputs` |
+    | **It asks for** | The number of the instrument, then of the measurement |
+    | **Then you see** | The values with their units, and the paths of the pictures and files |
+    | In a terminal | `lnxdev-cli measure` |
+
+For a trigger, another channel, or a longer recording, use the [options of the command](../specification/cli-commands.md#lnxdev-cli-measure).
+
 ## The Instruments
 
 <br/>

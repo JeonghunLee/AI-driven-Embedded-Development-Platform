@@ -60,6 +60,18 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 ??? question "Commands: why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
+#### Without an AI Agent
+
+These commands do what an AI agent does with an MCP tool. All of them ask for what you do not name:
+
+| Command | What it does | VS Code Task |
+|---|---|---|
+| **[`lnxdev-cli log`](#lnxdev-cli-log)** | Shows the stored files of a job, and searches in them | `Results: Show Log` |
+| **[`lnxdev-cli kernel`](#lnxdev-cli-kernel)** | Kernel messages, or the state of `/proc` and `/sys` | `Remote: Kernel Log`, `Remote: Kernel State` |
+| **[`lnxdev-cli measure`](#lnxdev-cli-measure)** | Measures with an instrument. It drives no pin | `Equipment: Measure` |
+| **[`lnxdev-cli bug`](#lnxdev-cli-bug)** | Shows the bugs, or records one after a failed test | `Target Bug: List`, `Target Bug: Record` |
+| **[`lnxdev-cli patch propose`](#lnxdev-cli-patch)** | Records your own change of the source as a patch | `Target Patch: Propose` |
+
 #### If Something Is in Use
 
 The command ends with the exit code `2`, and tells who has it:
@@ -258,6 +270,7 @@ It shows the patches, and only people approve or reject them with it:
 | **`list --target`** | Only one project, which you choose by its number, with all of its patches. Or name it: `list <PROJECT>`, `list <BOARD_ID>` |
 | **`approve`** | **You need no `PATCH_ID`:** choose the project by its number, then answer `[y/n]` for each patch that waits. Or name it: `approve <PROJECT>`, `approve <BOARD_ID>`. Here `n` is an answer, not a mistake |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
+| **`propose [BUG_ID]`** | [Records your own change](../code-modification/patch-management.md#propose-your-own-change) of the source that is not committed yet. `--summary`, `-m`: what it changes. Default: it asks. It approves nothing |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
 | **`merge`** | Merges verified patches: choose the project by its number, then answer `[y/n]` for each one. The server [tests it again](../code-modification/patch-management.md#merge-a-patch) together with the branch of the bug, and pushes only if it passes. Or name it: `merge <PATCH_ID>`, `<PROJECT>`, `<BOARD_ID>`. Needs a terminal |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
@@ -311,6 +324,59 @@ It ends with `0`, or with `1` after a mistake, another answer than yes, or a pat
 | `lnxdev-cli pcb-order look`, `price`, `cart` `<board.zip>` | The Gerber files | Options below |
 | `lnxdev-cli pcb-order state <order>` | The order number | - |
 
+#### lnxdev-cli log
+
+It needs no lock, because it only reads stored files:
+
+| Command | Meaning |
+|---|---|
+| **`lnxdev-cli log`** | Choose one of the newest 20 jobs by its number, then a file |
+| `lnxdev-cli log <RUN_ID> <FILE>` | This file. A part of the `RUN_ID` is enough if only one job has it |
+| `--latest` | The newest job. Default: it asks |
+| `--search <regex>`, `-s` | Only the lines with this text. Default: all lines |
+| `--lines <N>`, `-n` | At most so many lines, up to 1000. Default: `200`. It prints the command for the next part |
+| `--start <N>` | Begin at this line. Default: `1` |
+
+#### lnxdev-cli kernel
+
+It only reads:
+
+| Command | Meaning |
+|---|---|
+| **`lnxdev-cli kernel`** | Warnings and errors in the kernel log of this server |
+| **`lnxdev-cli kernel <BOARD>`** | The same of a board with Linux. It reserves the board while it reads |
+| `--state` | Memory, load, temperature, network errors, disk, and USB. Default: the messages |
+| `--level err`, `warn`, `info`, `-l` | This level and all more important ones. Default: `warn` |
+| `--limit <N>`, `-n` | Only the newest, up to 1000. Default: `100`. It says how many older ones it does not show |
+
+#### lnxdev-cli measure
+
+It reserves the instrument, measures, and releases it. It drives no pin and switches no output on:
+
+| Command | Meaning |
+|---|---|
+| **`lnxdev-cli measure`** | Choose the instrument and the measurement by their numbers |
+| `lnxdev-cli measure <NAME> voltage`, `current` | Digilent (voltage only) or power supply |
+| `lnxdev-cli measure <NAME> wave` | Waveform of a Digilent, as SVG, CSV, and VCD |
+| `lnxdev-cli measure <NAME> logic` | Digital signals of a Digilent or Saleae: edges and frequency |
+| `lnxdev-cli measure <NAME> value` | The multimeter |
+| `--channel <N>`, `-c` | The channel; several times for `wave` and `logic`. Default: `1` for `wave`, `0` for `logic` |
+| `--rate <N>`, `-r`, `--samples <N>` | Samples per second and their number, for `wave`. Default: `1000000` and `8000`, so 8 ms |
+| `--range 5`, `50` | Input range in volts, for `wave`. Default: `50` |
+| `--trigger <V>`, `-t`, `--edge rising`, `falling` | Begin at an edge of this voltage, for `wave`. Default: no trigger; `rising` |
+| `--seconds <N>` | Length for `logic`. Default: that of the settings for a Saleae, `0.01` for a Digilent |
+
+#### lnxdev-cli bug
+
+A person records here what an AI agent records with `report_bug`:
+
+| Command | Meaning |
+|---|---|
+| **`lnxdev-cli bug`** | The open bugs; `--all`, `-a` also the closed ones |
+| `lnxdev-cli bug show <BUG_ID>` | Everything about one |
+| **`lnxdev-cli bug add [RUN_ID]`** | [Records a bug](../code-modification/bug-management.md#record-a-bug-yourself). Default: choose a failed job by its number |
+| `--title`, `-t`, `--cause`, `-r`, `--place`, `-p` | Answers its questions in advance. Default: it asks |
+
 #### lnxdev-cli ai-log
 
 What the Local LLM and Codex were asked, and what they answered. The [result page of a job](../tools/local-llm.md#ai-logs) shows what the Local LLM was asked about its logs; everything else stays on the server.
@@ -356,6 +422,7 @@ For scripts and `cron`:
 | `server` | Good | No `systemd`; or the exit code of `systemctl` | `restart`: a job uses something |
 | `project` | Good | A mistake; nothing was changed | `init`, `clone`: a job uses something |
 | `issues` | All answered, or another one is running already | At least one was not answered | - |
+| `log`, `kernel`, `measure`, `bug` | Shown or recorded | Not done, with the reason; also when the board or instrument is in use | - |
 | `patch`, `report`, `pr` | Done | Not done, with the reason | - |
 | `publish` | All are on GitHub | At least one was not sent | - |
 | `thermal`, `pcb-order` | Done | - | Not done, with the reason |

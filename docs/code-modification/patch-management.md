@@ -59,6 +59,29 @@ flowchart LR
 
 In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, rejects, and merges patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, `Target Patch: Approve`, and `Target Patch: Merge`.
 
+### Propose Your Own Change
+
+<br/>
+
+??? tip "VS Code Task: Target Patch: Propose"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: Propose`** |
+    | **What it does** | Records your change of the source as a `PATCH_ID`, without an AI agent |
+    | **It asks for** | The number of the bug, whether new files belong to it, one line about the change, then `y` |
+    | **Then you see** | The new `PATCH_ID`, and the command that approves it |
+    | In a terminal | `lnxdev-cli patch propose` |
+
+| Step | What to do |
+|---|---|
+| **1. Bug** | [Record it](bug-management.md#record-a-bug-yourself), or take one that is open |
+| **2. Change** | Change the source in `target_projects/<PROJECT>/`. **Do not commit it** |
+| **3. Propose** | Task `Target Patch: Propose` |
+| **4. Put aside** | Say `y` when it asks: the server applies a patch only to a source without other changes. Your change goes into `git stash`, nothing is lost |
+| **5. Approve** | Task `Target Patch: Approve`. The server applies the patch, and tests it |
+
+To get your change back instead: `git stash pop --index` in the folder of the project.
+
 ## Options
 
 <br/>
