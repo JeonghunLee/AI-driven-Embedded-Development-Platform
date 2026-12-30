@@ -343,7 +343,7 @@ flowchart LR
     The page of the patch shows the **Tested build**.
 
 ??? question "`PIPELINE_ID`: why patches are not part of it"
-    A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
+    A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again. **Planned:** the server connects them, see [From a Failed Pipeline to the Merge](../code-modification.md#from-a-failed-pipeline-to-the-merge).
 
 !!! note "Build failure: it has no `BUG_ID`"
     The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
@@ -464,7 +464,7 @@ An AI agent never merges a patch. The server merges it after you choose **Target
 |---|---|
 | Which jobs run during the merge? | The pipeline that has found the bug: it has CI, CD, and CT. If a single test has found it, the `CI_ID` and `CD_ID` of the board run first |
 | Where are their results? | In [CI/CD Results](../tests/ci-cd-results.md) and [CT Results](../tests/ct-results.md), with `PT-… merged` next to them |
-| How do I check for a full regression? | Run the whole pipeline of the board before the merge |
+| How do I check for a full regression? | Run the whole pipeline of the board before the merge. **Planned:** [the server does it](../code-modification.md#from-a-failed-pipeline-to-the-merge) |
 | Several patches at once? | Choose each patch in turn. Run the whole pipeline after the merges if you want a full regression |
 | **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
 

@@ -86,6 +86,7 @@ Then change the source, and [propose your change](patch-management.md#propose-yo
 
 | State of a bug | Meaning |
 |---|---|
+| **unconfirmed** | **Planned**: the server has recorded a failed test by itself, and nobody has looked for the cause yet. After the analysis it is open, or closed as no bug, for example because of a loose cable, see [From a Failed Pipeline to the Merge](../code-modification.md#from-a-failed-pipeline-to-the-merge) |
 | **open** | Analyzed, and has to be fixed |
 | **closed** | A patch has passed the test of the bug. **The branch with the bug gets the change only after your merge** |
 
