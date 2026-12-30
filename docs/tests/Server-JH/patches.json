@@ -339,21 +339,21 @@
     },
     {
       "patch_id": "PT-UART-010",
-      "state": "proposed",
+      "state": "verified",
       "bug_id": "BG-UART-008",
       "issue": 197,
       "mode": "mock",
-      "commit": "",
+      "commit": "5a8b855",
       "failed_run": "20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
-      "approved_in": "",
-      "date": "2026-12-30 16:20",
+      "verified_run": "20261230-222009-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "approved_in": "issue",
+      "date": "2026-12-30 22:20",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 243)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "The echo removes every carriage return",
@@ -364,14 +364,17 @@
       "summary": "Send the bytes as they were received, also carriage returns.",
       "failed_commit": "a42190316dfa2694af2ed19e7109417ad62757d6",
       "failed_branch": "practice/echo-line-ends",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "5a8b855dde9270ab8f873a1fd0a2cbf56f91ff4a",
+      "verified_branch": "fix/pt-uart-010",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-010",
         "practice/echo-line-ends"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-010.diff"
     },
     {
