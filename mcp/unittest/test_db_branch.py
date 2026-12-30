@@ -1280,6 +1280,33 @@ def test_the_link_to_the_viewer_draws_the_signals(tmp_path, monkeypatch):
         assert page.read_text() == link.format("wave", "&startup_commands=toggle_side_panel%3Btheme_select%20light%2B%3Bscope_add_recursive%20capture%3Bzoom_fit") + link.format("missing", "")
 
 
+def test_the_voltage_link_uses_the_viewer_from_the_tag(tmp_path, monkeypatch):
+    """The tagged site opens voltages in its own graph when it has the page."""
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import VOLTAGE_PAGE, show_signals
+
+    monkeypatch.chdir(tmp_path)
+    folder = VOLTAGE_PAGE.parent / "server"
+    run = folder / "20260101-100000-t"
+    run.mkdir(parents=True)
+    (run / "voltage.vcd").write_text(vcd([("Channel 1 (V)", [0.0, 1.5])], 1000))
+    (run / "digital.vcd").write_text(vcd([("DIO 0", [0, 1])], 1000, digital=True))
+    page = run.with_suffix(".md")
+    link = f"All samples: [open in the browser](https://app.surfer-project.org/?load_url=https%3A%2F%2Fo.github.io%2F{{0}}.vcd{{1}}), or [download for GTKWave]({run.name}/{{0}}.vcd)\n"
+    original = link.format("voltage", "") + link.format("digital", "")
+    page.write_text(original)
+    show_signals([page])
+    digital = link.format("digital", "&startup_commands=toggle_side_panel%3Btheme_select%20light%2B%3Bscope_add_recursive%20capture%3Bzoom_fit")
+    assert page.read_text() == link.format("voltage", "&startup_commands=toggle_side_panel%3Btheme_select%20light%2B%3Bscope_add_recursive%20capture%3Bitem_focus%20a%3Bitem_set_analog%20interpolated%3Bitem_set_height%2012%3Bitem_unfocus%3Bzoom_fit") + digital
+
+    VOLTAGE_PAGE.touch()
+    expected = f"All samples: [open in the browser](../voltage.html?file=server/{run.name}/voltage.vcd), or [download for GTKWave]({run.name}/voltage.vcd)\n" + digital
+    page.write_text(original)
+    for _ in range(2):  # a second time changes nothing
+        show_signals([page])
+        assert page.read_text() == expected
+
+
 def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):
     """Published results from before the RUN_ID call it job_id."""
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")

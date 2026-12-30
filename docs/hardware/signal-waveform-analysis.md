@@ -36,20 +36,12 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save the files of 
 
 **Without the server:** the result page has two links below each picture.
 
-!!! warning "Analog signals: Surfer shows them only roughly"
-    Surfer is made for **digital** signals, with 0 and 1. For a **voltage**, such as `CT-DIGILENT-027`, use the picture in the result page:
-
-    | | Picture in the result page | Surfer |
-    |---|---|---|
-    | **Two channels** | In one graph, so you can compare them | One below the other |
-    | **Scale of the voltage** | The same for all channels | **Each channel has its own**: two lines of the same height can be different voltages |
-    | **Time** | In a unit that fits, such as ms | In ns |
-
-    The data is the same. Surfer only helps to zoom into a voltage.
+!!! warning "Analog signals: Surfer and GTKWave show them only roughly"
+    Both are made for **digital** signals, with 0 and 1. They draw two voltages one below the other, **each with its own scale**: two lines of the same height can be different voltages. So the link of a voltage opens a graph of this site, with all channels on **one** axis.
 
 | Link | What it does |
 |---|---|
-| **open in the browser** | Shows all samples in [Surfer](https://surfer-project.org/), a free viewer, and draws them at once. Nothing has to be installed, and no file has to be opened. It is a page of another project, and reads the file from this public site |
+| **open in the browser** | Shows all samples. Nothing has to be installed, and no file has to be opened. **Digital:** in [Surfer](https://surfer-project.org/), a page of another project, which reads the file from this public site. **Voltage:** in the graph of this site. Wheel: zoom, drag: move, double-click: show all |
 | **download for GTKWave** | The `.vcd` file, for GTKWave on your own computer |
 
 Results from before v0.28.0 have only the picture.

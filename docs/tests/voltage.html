@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltage</title>
+<style>
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  font: 15px system-ui, sans-serif;
+  background: #fff;
+  color: #191919;
+}
+#top {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+#top > * { min-width: 0; }
+#top b { font-size: 17px; }
+.key {
+  display: inline-block;
+  width: 22px;
+  height: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#help { color: #666; }
+button {
+  font: inherit;
+  padding: 3px 12px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 0;
+  min-height: 200px;
+  flex: 1;
+  cursor: crosshair;
+  touch-action: none;
+}
+</style>
+</head>
+<body>
+<div id="top">
+  <b id="name" aria-live="polite"></b>
+  <span id="keys"></span>
+  <button id="all">Show all</button>
+  <span id="help">Wheel: zoom &nbsp; Drag: move &nbsp; Double-click: show all</span>
+</div>
+<canvas id="plot"></canvas>
+<script>
+const COLORS = ["#257de0", "#f47230", "#2f9e44", "#7048e8"];
+const LEFT = 70;
+const BOTTOM = 46;
+const TOP = 26;
+const RIGHT = 14;
+const SECONDS = {s: 1, ms: 1e-3, us: 1e-6, ns: 1e-9, ps: 1e-12, fs: 1e-15};
+const canvas = document.getElementById("plot");
+const pen = canvas.getContext("2d");
+const title = document.getElementById("name");
+let signals = [];
+let end = 0;
+let view = [0, 1];
+let mouse = null;
+let drag = null;
+let frame = null;
+let plot = null;
+
+function read(text) {
+  const split = text.match(/\$enddefinitions\s+\$end/);
+  if (!split) throw Error("The VCD header is incomplete.");
+  const head = text.slice(0, split.index);
+  const marks = new Map();
+  for (const [, mark, label] of head.matchAll(/\$var\s+real\s+\d+\s+(\S+)\s+(.+?)\s+\$end/g)) {
+    const signal = {name: label.replace(/\s*_?\(V\)$/, "").replaceAll("_", " "), times: [], values: [], period: Infinity};
+    if (!marks.has(mark)) marks.set(mark, []);
+    marks.get(mark).push(signal);
+  }
+  if (!marks.size) throw Error("This VCD has no real signals.");
+  const units = head.match(/\$timescale\s+(\d+)\s*(\w+)/);
+  const tick = units && Number(units[1]) * SECONDS[units[2]];
+  if (!(tick > 0)) throw Error("The VCD time scale is missing or invalid.");
+  end = Math.max(tick, readValues(text.slice(split.index + split[0].length), marks, tick));
+  return [...marks.values()].flat();
+}
+
+function readValues(body, marks, tick) {
+  const words = body.matchAll(/\S+/g);
+  let time = 0;
+  for (const [word] of words) {
+    if (word[0] === "#") {
+      const next = Number(word.slice(1)) * tick;
+      if (Number.isFinite(next) && next >= time) time = next;
+    } else if (/^[rRbBsS]/.test(word)) {
+      const mark = words.next().value?.[0];
+      const value = Number(word.slice(1));
+      if (/^[rR]/.test(word) && word.length > 1 && Number.isFinite(value)) {
+        for (const signal of marks.get(mark) ?? []) addValue(signal, time, value);
+      }
+    } else if (word === "$comment") {
+      for (const [part] of words) {
+        if (part === "$end") break;
+      }
+    }
+  }
+  return time;
+}
+
+function addValue(signal, time, value) {
+  const gap = time - signal.times.at(-1);
+  if (gap > 0) signal.period = Math.min(signal.period, gap);
+  signal.times.push(time);
+  signal.values.push(value);
+}
+
+function first(times, time, after = false) {
+  let low = 0;
+  let high = times.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (times[middle] < time || (after && times[middle] === time)) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
+}
+
+function valueAt(signal, time, next = first(signal.times, time, true)) {
+  if (next === 0) return null;
+  const value = signal.values[next - 1];
+  if (next === signal.times.length) return value;
+  const start = rampStart(signal, next);
+  if (time <= start) return value;
+  return value + (signal.values[next] - value) * (time - start) / (signal.times[next] - start);
+}
+
+function rampStart(signal, next) {
+  const prev = signal.times[next - 1];
+  const time = signal.times[next];
+  return time - prev > signal.period * 1.5 ? time - signal.period : prev;
+}
+
+function columns(signal, from, to, width) {
+  const indices = [];
+  const scale = width / (view[1] - view[0]);
+  let i = from;
+  while (i < to) {
+    const start = i;
+    const column = Math.floor((signal.times[i] - view[0]) * scale);
+    let low = i;
+    let high = i;
+    i++;
+    while (i < to && Math.floor((signal.times[i] - view[0]) * scale) === column) {
+      if (signal.values[i] < signal.values[low]) low = i;
+      if (signal.values[i] > signal.values[high]) high = i;
+      i++;
+    }
+    // Keep peaks in time order so a narrow pulse keeps its shape.
+    for (const index of [start, Math.min(low, high), Math.max(low, high), i - 1]) {
+      if (indices.at(-1) !== index) indices.push(index);
+    }
+  }
+  return indices;
+}
+
+function trace(signal, width) {
+  const from = first(signal.times, view[0]);
+  const to = first(signal.times, view[1], true);
+  const indices = to - from > width ? columns(signal, from, to, width) : [];
+  if (to - from <= width) {
+    for (let i = from; i < to; i++) indices.push(i);
+  }
+  return {signal, indices, start: valueAt(signal, view[0], from), end: valueAt(signal, view[1], to), next: to};
+}
+
+function voltage(traces) {
+  let low = Infinity;
+  let high = -Infinity;
+  for (const {signal, indices, start, end} of traces) {
+    for (const value of [start, end]) {
+      if (value === null) continue;
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
+    for (const i of indices) {
+      low = Math.min(low, signal.values[i]);
+      high = Math.max(high, signal.values[i]);
+    }
+  }
+  if (low === Infinity) return {low: -1, high: 1, unit: "V", factor: 1};
+  const peak = Math.max(Math.abs(low), Math.abs(high));
+  const factor = peak < 0.1 ? 1000 : 1;
+  const room = (high - low || peak || 1 / factor) * 0.08;
+  return {low: low - room, high: high + room, unit: factor === 1000 ? "mV" : "V", factor};
+}
+
+function layout(wide, high) {
+  const width = wide - LEFT - RIGHT;
+  const bottom = high - BOTTOM;
+  const span = view[1] - view[0];
+  const traces = signals.map(signal => trace(signal, width));
+  const volts = voltage(traces);
+  const [unit, size] = Object.entries(SECONDS).find(([, size]) => span >= size) ?? ["fs", 1e-15];
+  const x = time => LEFT + (time - view[0]) / span * width;
+  const y = value => TOP + (volts.high - value) / (volts.high - volts.low) * (bottom - TOP);
+  return {wide, high, width, bottom, span, traces, volts, unit, size, x, y, view};
+}
+
+function step(range, parts) {
+  const raw = range / parts;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].find(factor => factor * power >= raw) * power;
+}
+
+function line(a, b, c, d) {
+  pen.beginPath();
+  pen.moveTo(a, b);
+  pen.lineTo(c, d);
+  pen.stroke();
+}
+
+function short(value) {
+  return String(Number(value.toPrecision(5)));
+}
+
+function grid({wide, high, width, bottom, span, volts, unit, size, x, y}) {
+  pen.strokeStyle = "#e6e6e6";
+  pen.fillStyle = "#666";
+  pen.lineWidth = 1;
+  pen.textAlign = "center";
+  const timeGap = step(span / size, Math.max(2, Math.min(8, Math.floor(width / 65))));
+  for (let i = Math.ceil(view[0] / size / timeGap); i * timeGap * size <= view[1]; i++) {
+    const at = x(i * timeGap * size);
+    line(at, TOP, at, bottom);
+    pen.fillText(short(i * timeGap), at, bottom + 18);
+  }
+  pen.fillText(`Time (${unit})`, LEFT + width / 2, high - 6);
+  const voltGap = step((volts.high - volts.low) * volts.factor, 7);
+  pen.textAlign = "right";
+  for (let i = Math.ceil(volts.low * volts.factor / voltGap); i * voltGap <= volts.high * volts.factor; i++) {
+    const at = y(i * voltGap / volts.factor);
+    line(LEFT, at, wide - RIGHT, at);
+    pen.fillText(short(i * voltGap), LEFT - 8, at, LEFT - 10);
+  }
+  pen.textAlign = "left";
+  pen.fillText(`Voltage (${volts.unit})`, 4, 14);
+}
+
+function drawTrace({signal, indices, start, end, next}, index, {x, y, width}) {
+  pen.strokeStyle = pen.fillStyle = COLORS[index % COLORS.length];
+  pen.lineWidth = 1.6;
+  pen.beginPath();
+  if (start !== null) pen.moveTo(LEFT, y(start));
+  for (const i of indices) {
+    if (i > 0) hold(signal, i, x, y);
+    pen.lineTo(x(signal.times[i]), y(signal.values[i]));
+  }
+  if (end !== null) {
+    if (next > 0 && next < signal.times.length) hold(signal, next, x, y);
+    pen.lineTo(LEFT + width, y(end));
+  }
+  pen.stroke();
+  if (indices.length < width / 8) {
+    for (const i of indices) {
+      pen.beginPath();
+      pen.arc(x(signal.times[i]), y(signal.values[i]), 3, 0, 2 * Math.PI);
+      pen.fill();
+    }
+  }
+}
+
+function hold(signal, next, x, y) {
+  const start = rampStart(signal, next);
+  if (start > signal.times[next - 1] && start >= view[0]) {
+    pen.lineTo(x(start), y(signal.values[next - 1]));
+  }
+}
+
+function mouseWords(time, size, unit, volts) {
+  const words = [`${short(time / size)} ${unit}`];
+  for (const signal of signals) {
+    const value = valueAt(signal, time);
+    words.push(value === null ? `${signal.name}: —` : `${signal.name}: ${short(value * volts.factor)} ${volts.unit}`);
+  }
+  return words;
+}
+
+function drawMouse({wide, width, bottom, span, size, unit, volts}) {
+  if (mouse === null || mouse <= LEFT || mouse >= wide - RIGHT) return;
+  const time = view[0] + (mouse - LEFT) / width * span;
+  pen.strokeStyle = "#999";
+  pen.lineWidth = 1;
+  line(mouse, TOP, mouse, bottom);
+  const words = mouseWords(time, size, unit, volts);
+  const box = Math.min(wide - 8, 16 + Math.max(...words.map(word => pen.measureText(word).width)));
+  const left = Math.max(4, Math.min(wide - box - 4, mouse + 10 + box > wide ? mouse - box - 10 : mouse + 10));
+  const height = 18 * words.length + 8;
+  pen.fillStyle = "#fffffff0";
+  pen.fillRect(left, TOP + 6, box, height);
+  pen.strokeRect(left, TOP + 6, box, height);
+  words.forEach((word, i) => {
+    pen.fillStyle = i ? COLORS[(i - 1) % COLORS.length] : "#191919";
+    pen.fillText(word, left + 8, TOP + 23 + 18 * i, box - 16);
+  });
+}
+
+function draw() {
+  frame = null;
+  const wide = canvas.clientWidth;
+  const high = canvas.clientHeight;
+  if (!end || wide <= LEFT + RIGHT) return;
+  const scale = devicePixelRatio;
+  const pixels = Math.round(wide * scale);
+  const rows = Math.round(high * scale);
+  if (canvas.width !== pixels) canvas.width = pixels;
+  if (canvas.height !== rows) canvas.height = rows;
+  pen.setTransform(scale, 0, 0, scale, 0, 0);
+  pen.clearRect(0, 0, wide, high);
+  pen.font = "13px system-ui";
+  pen.lineJoin = "round";
+  if (!plot || plot.view !== view || plot.wide !== wide || plot.high !== high) plot = layout(wide, high);
+  grid(plot);
+  pen.save();
+  pen.beginPath();
+  pen.rect(LEFT, TOP, plot.width, plot.bottom - TOP);
+  pen.clip();
+  plot.traces.forEach((wave, index) => drawTrace(wave, index, plot));
+  pen.restore();
+  drawMouse(plot);
+}
+
+function redraw() {
+  if (frame === null) frame = requestAnimationFrame(draw);
+}
+
+function show(from, to) {
+  if (!end) return;
+  const span = Math.min(Math.max(to - from, end / 1e6), end);
+  from = Math.min(Math.max(from, 0), end - span);
+  if (from !== view[0] || from + span !== view[1]) view = [from, from + span];
+  redraw();
+}
+
+canvas.onwheel = event => {
+  if (!end) return;
+  event.preventDefault();
+  const width = canvas.clientWidth - LEFT - RIGHT;
+  const part = Math.min(1, Math.max(0, (event.offsetX - LEFT) / width));
+  const at = view[0] + part * (view[1] - view[0]);
+  const factor = event.deltaY < 0 ? 0.8 : 1.25;
+  show(at - (at - view[0]) * factor, at + (view[1] - at) * factor);
+};
+canvas.onpointerdown = event => {
+  drag = [event.offsetX, ...view];
+  canvas.setPointerCapture(event.pointerId);
+};
+canvas.onpointermove = event => {
+  mouse = event.offsetX;
+  if (drag) {
+    const move = (drag[0] - mouse) / (canvas.clientWidth - LEFT - RIGHT) * (drag[2] - drag[1]);
+    show(drag[1] + move, drag[2] + move);
+  } else {
+    redraw();
+  }
+};
+canvas.onlostpointercapture = () => {
+  drag = null;
+};
+canvas.onpointerleave = () => {
+  mouse = null;
+  redraw();
+};
+canvas.ondblclick = document.getElementById("all").onclick = () => show(0, end);
+window.addEventListener("resize", redraw);
+
+function legend() {
+  const keys = document.getElementById("keys");
+  signals.forEach((signal, index) => {
+    const key = document.createElement("span");
+    const color = document.createElement("span");
+    color.className = "key";
+    color.style.background = COLORS[index % COLORS.length];
+    key.style.marginRight = "16px";
+    key.append(color, signal.name);
+    keys.append(key);
+  });
+}
+
+async function load() {
+  const file = new URLSearchParams(location.search).get("file");
+  if (!file || !/^[\w./-]+\.vcd$/.test(file) || file.includes("..") || file.startsWith("/")) {
+    throw Error("Choose a relative .vcd path in ?file=.");
+  }
+  const answer = await fetch(file);
+  if (!answer.ok) throw Error(`HTTP ${answer.status}`);
+  signals = read(await answer.text());
+  if (!signals.some(signal => signal.times.length)) {
+    end = 0;
+    throw Error("This VCD has no voltage samples.");
+  }
+  title.textContent = file.split("/").pop();
+  legend();
+  show(0, end);
+}
+
+load().catch(problem => {
+  title.textContent = `The recording cannot be shown: ${problem.message}`;
+});
+</script>
+</body>
+</html>
