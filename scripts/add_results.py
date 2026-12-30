@@ -1453,7 +1453,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         tests, logs = patch["tests"], patch_logs(patch, runs)
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
         text, address = merge_link(patch)
-        merge = ", ".join([f"merged into {_text(patch['merge'])}"] * bool(patch.get("merge")) + [f"[{text}]({address})"] * bool(address))
+        merge = ", ".join(part for part in (f"merged into {_text(patch['merge'])}" if patch.get("merge") else "", f"[{text}]({address})" if address else "") if part)
         steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + (f" → Merge: {merge}" if merge else "") + f", [JSON]({page.removesuffix('.md')}.json)"
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"
