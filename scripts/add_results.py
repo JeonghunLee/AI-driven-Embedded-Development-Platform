@@ -1196,16 +1196,29 @@ def branch_of(branch: str, repository: str) -> str:
 
 
 def patch_steps(patch: dict) -> tuple[str, str]:
-    """Return the steps of a patch until now, and the next one with who does it."""
-    approved = "approve (automatic)" if patch.get("approved_in") == "auto" else "approve (checked)"
-    into = patch.get("merge")
+    """Return the steps of a patch until now with the place of the approval, and the next one with the address to look at."""
+    number = patch.get("issue") or patch.get("shown_in")
+    place = {"issue": f"issue #{number}" if number else "issue", "terminal": "local", "auto": "automatic"}.get(patch.get("approved_in", ""))
+    approved, into = f"approved ({place})" if place else "approved", patch.get("merge")
     done, following = {
-        "proposed": ([], "approve or reject (you)"),
+        "proposed": ([], f"approve or reject (you{f', issue #{number}' if number else ''})"),
         "approved": ([approved], "apply and test (server)" if "approved_in" in patch else "apply and test (AI agent)"),
-        "verified": ([approved, "verified", *(["merged"] if into else [])], "none" if into else "merge (you)" if patch.get("commit") else "commit and merge (you)"),
+        "verified": ([approved, "verified", *(["merged"] if into else [])], "none" if into else _to_merge(patch)),
         "rejected": (["rejected"], "none"),
     }[patch["state"]]
-    return " -> ".join(["propose", *done]), following
+    return " -> ".join(["proposed", *done]), following
+
+
+def _to_merge(patch: dict) -> str:
+    """Return how a verified patch comes into the branch with its bug. The page of GitHub shows the change, and opens a pull request."""
+    number, branch, base, address = patch.get("commit", "").rstrip("+"), patch.get("verified_branch", ""), patch.get("failed_branch", ""), patch.get("repository", "")
+    if not number:
+        return "commit, then merge or pull request (you)"
+    if pull := patch.get("pull_request"):
+        return f"merge the pull request (you): {address}/pull/{pull['number']}"
+    if not address or not branch or number in patch.get("not_pushed", [number]):
+        return "merge (you)"
+    return f"merge or pull request (you): {address}/compare/{f'{base}...' if base and base != branch else ''}{branch}"
 
 
 def approved_in(patch: dict) -> str:
@@ -1274,8 +1287,8 @@ def patch_logs(patch: dict, runs: dict[str, dict]) -> dict[str, str]:
     analysis = f"\n{'':<14}".join(textwrap.wrap(patch.get("root_cause", ""), 100, break_long_words=False, break_on_hyphens=False))  # of the BUG_ID
     with_bug = [*in_git(patch.get("failed_commit", ""), patch.get("failed_branch", "")), ("Result", test_result(patch, "failed_run", runs)), ("Analysis", analysis), ("RUN_ID", patch["failed_run"])]
     with_patch = [*in_git(patch["commit"] or patch.get("verified_commit", ""), patch.get("verified_branch", "")), *merged(), ("Result", test_result(patch, "verified_run", runs) or "not verified yet"), ("RUN_ID", patch["verified_run"])]
-    logs["Git"] = "\n".join([*lines_of(state), "", "With the bug:", *lines_of(with_bug), "", "With the patch:", *lines_of(with_patch)])
-    return {name: re.sub(r"\n{3,}", "\n\n", text) + "\n" for name, text in logs.items()}
+    logs["Git"] = "\n".join([*lines_of(state), "", "- With the bug:", *lines_of(with_bug), "", "- With the patch:", *lines_of(with_patch)])
+    return {name: re.sub(r"\n{3,}", "\n\n", text).replace("\n\n- With the", "\n\n\n- With the") + "\n" for name, text in logs.items()}
 
 
 def test_result(patch: dict, key: str, runs: dict[str, dict]) -> str:

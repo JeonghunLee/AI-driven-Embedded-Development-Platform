@@ -959,15 +959,20 @@ def test_the_log_of_git_says_whether_a_patch_is_pushed(monkeypatch):
     assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []}, {})["Git"]
 
 
+FIXED = {"state": "verified", "commit": "a" * 40, "merge": "", "not_pushed": [], "repository": "https://github.com/owner/a", "failed_branch": "work", "verified_branch": "fix/a"}
+
+
 @pytest.mark.parametrize(
     ("facts", "current", "following"),
     [
-        ({"state": "proposed"}, "propose", "approve or reject (you)"),
-        ({"state": "approved", "approved_in": "terminal"}, "propose -> approve (checked)", "apply and test (server)"),
-        ({"state": "verified", "commit": "a" * 40, "merge": ""}, "propose -> approve (checked) -> verified", "merge (you)"),
-        ({"state": "verified", "commit": "a" * 40, "merge": "main", "approved_in": "auto"}, "propose -> approve (automatic) -> verified -> merged", "none"),
-        ({"state": "verified"}, "propose -> approve (checked) -> verified", "commit and merge (you)"),
-        ({"state": "rejected"}, "propose -> rejected", "none"),
+        ({"state": "proposed", "shown_in": 7}, "proposed", "approve or reject (you, issue #7)"),
+        ({"state": "approved", "approved_in": "terminal"}, "proposed -> approved (local)", "apply and test (server)"),
+        (FIXED | {"approved_in": "issue", "issue": 7}, "proposed -> approved (issue #7) -> verified", "merge or pull request (you): https://github.com/owner/a/compare/work...fix/a"),
+        (FIXED | {"not_pushed": ["a" * 40]}, "proposed -> approved -> verified", "merge (you)"),
+        (FIXED | {"pull_request": {"number": 4, "state": "open"}}, "proposed -> approved -> verified", "merge the pull request (you): https://github.com/owner/a/pull/4"),
+        (FIXED | {"merge": "main", "approved_in": "auto"}, "proposed -> approved (automatic) -> verified -> merged", "none"),
+        ({"state": "verified"}, "proposed -> approved -> verified", "commit, then merge or pull request (you)"),
+        ({"state": "rejected"}, "proposed -> rejected", "none"),
     ],
 )  # fmt: skip
 def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, following):
