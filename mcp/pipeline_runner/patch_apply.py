@@ -83,6 +83,16 @@ def _add_to_recipe(project: Path, recipe: Path, patch: Patch) -> list[str]:
     return [str(path.relative_to(project)) for path in (file, recipe)]
 
 
+def _is_empty(project: Path, branch: str) -> bool:
+    """Whether this local branch exists, and all its commits are also in the current one."""
+    try:
+        git(project, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
+        git(project, "merge-base", "--is-ancestor", branch, "HEAD")
+    except ToolError:
+        return False
+    return True
+
+
 def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "") -> Applied:
     """Apply it completely or not at all. Changes that somebody has not committed are never touched."""
     if patch.state != "approved":
@@ -104,7 +114,9 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
     if not yocto:
         git(project, "apply", "--check", "-", text=diff)
     if config.branch:
-        git(project, "switch", "--create", branch)  # fails if there is one with this name
+        # A branch without a commit of its own is left from a start that was interrupted. Any other one with this name stays, and the switch fails
+        left = _is_empty(project, branch)
+        git(project, "switch", "--force-create" if left else "--create", branch)
     if place:
         files = _add_to_recipe(project, place, patch)
     else:
@@ -115,7 +127,7 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
         pages = [path for path in (f"patches/{patch.patch_id}.md", f"patches/{patch.patch_id}.diff", "patches/PATCHES.md") if (project / path).exists()]
         try:
             git(project, "add", "--all", "--", *files, *pages)
-            git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
+            git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}", "--", *files, *pages)  # not what somebody else has staged
             done.commit = git(project, "rev-parse", "--short", "HEAD")
             if config.push:
                 push(project, branch)

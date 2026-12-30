@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import Projects
+from main_mcp.config import PatchesConfig, Projects
 from main_mcp.locks import DeviceBusy
-from pipeline_runner import patch_cli, patch_run
+from pipeline_runner import patch_apply, patch_cli, patch_run
 from pipeline_runner.bugs import Records
 
 NAME = "PL-NoBoard-CI-CT-Text-001"
@@ -106,6 +106,54 @@ def test_it_goes_on_after_an_interruption(server, monkeypatch):
         server.follow(name)
     assert not server.records.patch(name).commit and not patch_run.main_client().status()
     assert server.follow(name).passed and server.records.patch(name).state == "verified"
+
+
+def test_a_branch_of_an_interrupted_start_is_used_again(server):
+    name = server.patch()
+    server.approve(name)
+    server.git("branch", "fix/pt-uart-001", "work")  # interrupted before the commit
+    assert server.follow(name).passed
+    assert server.git("log", "--format=%s", "fix/pt-uart-001").splitlines()[0] == "fix: Write new"
+
+
+def test_a_branch_with_other_commits_stays(server):
+    name = server.patch()
+    server.approve(name)
+    server.git("switch", "-qc", "fix/pt-uart-001")
+    server.git("commit", "-q", "--allow-empty", "-m", "own work")
+    server.git("switch", "-q", "main")
+    with pytest.raises(ToolError, match="already exists"):
+        server.follow(name)
+    assert server.git("log", "-1", "--format=%s", "fix/pt-uart-001") == "own work"
+
+
+def test_a_patch_that_was_rejected_while_it_waited_changes_nothing(server, monkeypatch):
+    name = server.patch()
+    server.approve(name)
+    monkeypatch.setattr(patch_run, "require_free", lambda _: server.records.update_patch(name, "rejected", "No", "", "", "user"))
+    with pytest.raises(ToolError, match="is rejected now"):
+        server.follow(name)
+    assert server.git("branch", "--list", "fix/*") == "" and not patch_run.main_client().status()
+
+
+def test_only_the_files_of_the_patch_are_committed(server):
+    name = server.patch()
+    server.approve(name)
+    server.git("switch", "-q", "work")
+    (server.project / "patches").mkdir()
+    (server.project / "patches" / "own.txt").write_text("not ready\n")
+    server.git("add", "patches/own.txt")
+    done = patch_apply.bring_in(server.project, server.records.patch(name), PatchesConfig(commit=True))
+    assert done.commit and server.git("show", "--name-only", "--format=", "HEAD") == "src/uart.c"
+    assert server.git("diff", "--cached", "--name-only") == "patches/own.txt"  # it is still there
+
+
+def test_a_failed_push_is_tried_again_and_told(server, tmp_path):
+    server.settings.with_name("server.toml").write_text("[patches]\ncommit = true\npush = true\n")
+    name = server.patch()
+    server.approve(name)
+    done = server.follow(name)  # there is no origin
+    assert done.passed and "only on this server" in done.text
 
 
 def test_nothing_changes_while_the_project_is_in_use(server, monkeypatch):

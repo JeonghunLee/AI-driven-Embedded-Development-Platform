@@ -21,7 +21,7 @@ from main_mcp.locks import DeviceBusy, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from pipeline_runner import db_branch
 from pipeline_runner.bugs import Bug, Patch, Records, _contains, source_of_run
-from pipeline_runner.patch_apply import Applied, bring_in, git
+from pipeline_runner.patch_apply import Applied, bring_in, git, push
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_result, find_job
 from pipeline_runner.results import ResultFolder
@@ -110,9 +110,13 @@ def follow(records: Records, patch_id: str, config: PipelineConfig | None = None
     when_free(reserve, wait_seconds, tell)
     before = ""
     try:
+        patch = records.patch(patch_id)
+        if patch.state != "approved":  # somebody has rejected it while this one waited for the project
+            raise ToolError(f"{patch_id} is {patch.state} now. Nothing was changed.")
         before = git(project, "branch", "--show-current")
         done = _apply(records, patch, project, tell)
         reports, job = _test(config, repeats_of(bug), f"test {patch_id}", wait_seconds, tell)
+        _push_again(project, done, tell)
         result = _record(records, patch_id, done, reports, job)
     finally:
         with suppress(ToolError):  # the next patch begins there again. Without a commit, the change stays where it is
@@ -122,6 +126,19 @@ def follow(records: Records, patch_id: str, config: PipelineConfig | None = None
     if publish:
         _publish(config, job, reports, patch, tell)
     return result
+
+
+def _push_again(project: Path, done: Applied, tell: Callable[[str], None]) -> None:
+    """Try the push once more if it has not worked: a verified patch is never looked at again."""
+    if not load_patches_config().push or not done.commit or done.pushed:
+        return
+    try:
+        push(project, done.branch)
+        done.pushed = True
+        tell(f"Pushed: {done.branch}")
+    except ToolError as exc:
+        done.warnings.append(str(exc))
+        tell(f"Warning: {done.branch} is only on this server: {exc}")
 
 
 def _apply(records: Records, patch: Patch, project: Path, tell: Callable[[str], None]) -> Applied:
@@ -134,6 +151,8 @@ def _apply(records: Records, patch: Patch, project: Path, tell: Callable[[str], 
         if changed := git(project, "status", "--porcelain", "--untracked-files=no"):
             raise ToolError(f"The project has changes that are not committed:\n{changed[:1000]}")
         git(project, "switch", "--quiet", start)  # the bug, and so the lines of the patch, are in this branch
+    elif start and start != branch:
+        tell(f"Warning: the branch {start} of the failed run does not exist any more. The patch begins at {git(project, 'branch', '--show-current')}")
     done = bring_in(project, patch, settings)
     records.applied(patch.patch_id, f"applied to the source on the branch {done.branch} by {AGENT}", done.commit)
     tell(f"Applied on the branch {done.branch}{f', commit {done.commit}' if done.commit else ', not committed: commit = false in [patches]'}{', pushed' if done.pushed else ''}")
@@ -187,7 +206,8 @@ def _record(records: Records, patch_id: str, done: Applied, reports: list[Pipeli
     except ToolError as exc:
         records.followed(patch_id, f"not verified in {run_id}: {' '.join(str(exc).split())[:300]}")
         return Followed(False, f"{patch_id} is applied on {done.branch}, but not verified in {run_id}: {exc}", run_id)
-    return Followed(True, f"{patch_id} is verified: all tests have passed in {run_id}. The change is on the branch {done.branch}.", run_id)
+    missing = ", which is only on this server, because the push has failed" if load_patches_config().push and not done.pushed else ""
+    return Followed(True, f"{patch_id} is verified: all tests have passed in {run_id}. The change is on the branch {done.branch}{missing}.", run_id)
 
 
 def _publish(config: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], patch: Patch, tell: Callable[[str], None]) -> None:
