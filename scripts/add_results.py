@@ -1203,22 +1203,30 @@ def patch_steps(patch: dict) -> tuple[str, str]:
     done, following = {
         "proposed": ([], f"approve or reject (you{f', issue #{number}' if number else ''})"),
         "approved": ([approved], "apply and test (server)" if "approved_in" in patch else "apply and test (AI agent)"),
-        "verified": ([approved, "verified", *(["merged"] if into else [])], "none" if into else _to_merge(patch)),
+        "verified": ([approved, "verified", "merged" if into else "(merge or pull request)"], "none" if into else _to_merge(patch)),
         "rejected": (["rejected"], "none"),
     }[patch["state"]]
     return " -> ".join(["proposed", *done]), following
 
 
-def _to_merge(patch: dict) -> str:
-    """Return how a verified patch comes into the branch with its bug. The page of GitHub shows the change, and opens a pull request."""
+def merge_link(patch: dict) -> tuple[str, str]:
+    """Return what to do with a verified patch, and its page on GitHub: it shows the change, and opens a pull request into the branch with the bug."""
     number, branch, base, address = patch.get("commit", "").rstrip("+"), patch.get("verified_branch", ""), patch.get("failed_branch", ""), patch.get("repository", "")
-    if not number:
-        return "commit, then merge or pull request (you)"
+    if patch["state"] != "verified" or patch.get("merge") or not re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", address):
+        return "", ""
     if pull := patch.get("pull_request"):
-        return f"merge the pull request (you): {address}/pull/{pull['number']}"
-    if not address or not branch or number in patch.get("not_pushed", [number]):
-        return "merge (you)"
-    return f"merge or pull request (you): {address}/compare/{f'{base}...' if base and base != branch else ''}{branch}"
+        return f"pull request #{pull['number']}", f"{address}/pull/{pull['number']}"
+    if not number or number in patch.get("not_pushed", [number]) or not re.fullmatch(r"[\w./-]+", branch):
+        return "", ""
+    return "merge or pull request", f"{address}/compare/{f'{base}...' if re.fullmatch(r'[a-zA-Z0-9_./-]+', base) and base != branch else ''}{branch}?expand=1"
+
+
+def _to_merge(patch: dict) -> str:
+    """Return how a verified patch comes into the branch with its bug."""
+    text, address = merge_link(patch)
+    if address:
+        return f"{text} (you): {address}"
+    return "merge or pull request (you)" if patch.get("commit") else "commit, then merge or pull request (you)"
 
 
 def approved_in(patch: dict) -> str:
@@ -1410,6 +1418,9 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         files = "<br/>".join(text for key in ("failed_run", "verified_run") if (text := tested(key)) != "-")
         place = [_text(patch["mode"]), branch_link(patch)]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
+        text, address = merge_link(patch)
+        merge = f"merged into {_text(patch['merge'])}" if patch.get("merge") else f"[{text}]({address})" if address else ""
+        named = "<br/>".join(filter(None, (name, state, merge)))
         date = "<br/>".join(filter(None, (f'<span class="one-line">{_text(patch["date"])}</span>', issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
@@ -1424,15 +1435,15 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources[type(patch["issue"]) is int and bool(patch["issue"])].setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
-        source = "<br/>".join(filter(None, (address.strip("-"), *(text.replace(" in ", " ", 1) for text in (with_bug, with_patch) if text != "-"))))
+        source = "<br/>".join(filter(None, (address.strip("-"), *(" ".join(reversed(text.split(" in ", 1))) for text in (with_bug, with_patch) if text != "-"))))
         two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
         if type(patch["issue"]) is int and patch["issue"]:
-            of_issues.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
+            of_issues.append(_line([date, named, bug, found, two_steps, source, *place]))
         else:
-            recent.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
+            recent.append(_line([date, named, bug, found, two_steps, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
-            ("State", state), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
+            ("State", state), ("Merge or Pull Request", merge), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
             ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
         ]  # fmt: skip
         lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
@@ -1444,7 +1455,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit / Branch | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | Mode | DB Branch |"
     return {
         "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",

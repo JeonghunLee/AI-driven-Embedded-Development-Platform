@@ -89,11 +89,11 @@
 ??? info "The tables: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state |
+    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. A **verified** patch has the link `merge or pull request`: GitHub shows its change, and you open the pull request there. Afterwards it says where the patch was merged |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **CT_ID or DV_ID** | The tests that have found the bug, and must pass with the patch |
     | **Patch Information** | The logs, in the order of the work: Bug → Analysis → Fix → Git |
-    | **Repository, Commit / Branch** | Where the source is on GitHub. Below it the commit with the bug and its branch, and as soon as there is one, the commit with the patch and its branch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
+    | **Target Repo / Branch / Commit** | Where the source of the target board is on GitHub. Below it the branch and the commit with the bug, and as soon as there is one, the branch and the commit with the patch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 
