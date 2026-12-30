@@ -790,6 +790,9 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
     assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {content} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
+    assert '??? example "PT-UART-001: how to apply it"' in each and "    lnxdev-cli patch approve PT-UART-001 " in each
+    raw = "    curl -LO https://raw.githubusercontent.com/owner/name/db_result_00/docs/tests/server-a/patches/PT-UART-001.diff\n"
+    assert (raw in each) == details == ("    git clone https://github.com/owner/firmware.git\n" in each)
 
     monkeypatch.setattr(db_branch, "public_repository", lambda project: "")  # it is private now
     db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
@@ -803,6 +806,8 @@ def test_patches_of_the_same_bug_are_counted(monkeypatch):
     patch = {"issue": None, "mode": "mock", "commit": "", "failed_run": "", "verified_run": "", "date": "2026-01-01", "tests": []}
     entries = [("a", "PT-A-001", "BG-A-001", "rejected"), ("a", "PT-A-002", "BG-A-001", "verified"), ("a", "PT-B-001", "BG-B-001", "proposed"), ("b", "PT-A-001", "BG-A-001", "approved")]
     table = patch_parts([(server, patch | {"patch_id": name, "bug_id": bug, "state": state}) for server, name, bug, state in entries], [], {}, {})["continuous-table"]
+    each = patch_parts([(server, patch | {"patch_id": name, "bug_id": bug, "state": state}) for server, name, bug, state in entries], [], {}, {})["patch-details"]
+    assert each.count("do not apply it") == 1 and each.count("how to apply it") == 3 and each.count("patch approve") == 1  # only the proposed one
     assert table.count("| 1 / 2, verified | BG-A-001 |") == 2 and "| 0 / 1, verified | BG-B-001 |" in table and "| **approved** | 0 / 1, verified | BG-A-001 |" in table
 
 
