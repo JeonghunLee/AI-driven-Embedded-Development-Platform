@@ -40,13 +40,24 @@ The settings of the **target** are beside them, in `~/workspace/`: [`target_tool
 
 **Example:** [server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml), the file with all defaults. In yours, `[issues]` and `[db_branch]` have no `#` when you use them.
 
-Each part of the file, in the same order. A wrong key in `[local_llm]`, `[patches]`, `[github]`, `[issues]`, or `[db_branch]` is refused with an error.
+!!! warning "Default: the value when a line is missing in server.toml"
+    | In `server.toml` | What happens |
+    |---|---|
+    | **The line is missing**, or begins with `#` | The **default** is used |
+    | The line has a **wrong name or value** | **An error**, which names the setting. The default is not used |
+    | The file is no correct TOML, such as `[folders` | An error for every setting |
+    | **`[issues]` or `[db_branch]` is missing** | This function is off |
+    | `[local_llm]` is missing | There is no local LLM: the agents do its work |
+
+    `Required` has no default, so you must write it. **Installed value** is what the installation writes into the file.
+
+Each part of the file, in the same order:
 
 ### `lock_dir`, `result_dir`, `pipelines_dir`
 
 At the top of the file, before the first table. After a change of `lock_dir`, restart the Main MCP. See [Workspace Structure](../workspace-structure.md#files-of-each-mcp), [Result Data Format](result-data-format.md), and [Pipeline Runner](../tools/pipeline-runner.md#configure).
 
-| Key | Default | Meaning |
+| Key | Installed value | Meaning |
 |---|---|---|
 | `lock_dir` | `{mcp}` | Files of the running MCPs |
 | `result_dir` | `{result}` | All results. Without this line, they are deleted with the connection |
@@ -60,7 +71,7 @@ At the top of the file, before the first table. After a change of `lock_dir`, re
 
 A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
 
-| Key | Default | Keeps |
+| Key | Installed value | Keeps |
 |---|---|---|
 | `workspace` | `~/workspace` | Everything below |
 | **`target_projects`** | `{workspace}/target_projects` | [All projects](../workspace-structure.md#target-projects) for the target boards, and their patches in `patch/` |
