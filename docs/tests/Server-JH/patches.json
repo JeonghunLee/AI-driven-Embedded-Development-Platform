@@ -250,6 +250,31 @@
         "main/main.c:289"
       ],
       "summary": "Send the bytes as they were received, also carriage returns."
+    },
+    {
+      "patch_id": "PT-UART-011",
+      "state": "proposed",
+      "bug_id": "BG-UART-009",
+      "issue": 198,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 1)",
+          "after": ""
+        }
+      ],
+      "bug": "The echo leaves out every byte 0xff",
+      "root_cause": "echo() sends each byte alone and leaves out 0xff, as if it were an idle line. In the first pattern, all values from 0 to 255, only the last one is missing: 255 of 256 bytes come back and wrong_bytes is 1, so no other byte is changed or moved. On a UART, an idle line gives no byte at all: 0xff is data.",
+      "references": [
+        "main/main.c:287-289"
+      ],
+      "summary": "Send every byte that was received, also 0xff."
     }
   ]
 }
