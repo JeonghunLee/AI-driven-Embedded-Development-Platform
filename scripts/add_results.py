@@ -1306,7 +1306,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             log = next(iter(re.findall(r"\[(?:\d+ )?Logs?\]\([^)]*\)", _job_files(run, names, ""))), f"[Result]({run['server']}/{run['run_id']}.md)")
             return f"**{'FAIL' if failed else 'PASS'}** {log}"
 
-        files = f"{tested('failed_run')} → {tested('verified_run')}<br/>[JSON]({page.removesuffix('.md')}.json)"
+        files = "<br/>".join([*(text for key in ("failed_run", "verified_run") if (text := tested(key)) != "-"), f"[JSON]({page.removesuffix('.md')}.json)"])
         place = [_text(patch["mode"]), branch_link(patch), files]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
@@ -1323,7 +1323,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
-        source = "<br/>".join(filter(None, (address.strip("-"), f"{with_bug.partition(' in ')[0]} → {with_patch.partition(' in ')[0]}")))  # the branches are in the table of the commits
+        source = "<br/>".join(filter(None, (address.strip("-"), *(text.partition(" in ")[0] for text in (with_bug, with_patch) if text != "-"))))  # the branches are in the table of the commits
         two_steps = steps.replace(" → Fix:", "<br/>→ Fix:")
         commits.append(_line([name, address, *(text.replace(" in ", "<br/>", 1) for text in (with_bug, with_patch)), patch_file or "-", bug, steps]))
         if type(patch["issue"]) is int and patch["issue"]:

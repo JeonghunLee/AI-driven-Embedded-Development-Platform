@@ -56,7 +56,7 @@ The tables have the column **Patch Information**: Bug → Analysis → Fix. Sele
 | **Analysis** | Why it is wrong, and the places in the source |
 | **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed and merged**, the result of the test after the patch, and the change itself |
 
-**Log, JSON**, the last column, tells whether the patch has helped: **`FAIL Log → PASS Log`** is the same test with the bug, and with the patch. A `-` means that the patch is not verified yet. **Repository, Commit** has the two commits in the same order.
+**Log, JSON**, the last column, tells whether the patch has helped: **`FAIL Log`** is the test with the bug, and **`PASS Log`** below it the same test with the patch. Without `PASS Log`, the patch is not verified yet. **Repository, Commit** has the two commits in the same order, one below the other.
 
 **JSON** has where the patch is in Git: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
