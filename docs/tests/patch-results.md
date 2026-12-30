@@ -45,13 +45,20 @@
 
 <br/>
 
-All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it; the **BUG_ID** leads to the log of the bug too.
+All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
 
 | Log | What it has |
 |---|---|
-| **Bug** | What is wrong, the job that has failed, and the result of the test before the patch |
+| **Bug** | What is wrong, the job that has failed, **repository, branch, commit, and whether it is pushed**, the result of the test before the patch, and the **whole log of the failed test**. It stays, also when the patch is verified |
 | **Analysis** | Why it is wrong, and the places in the source |
-| **Fix** | What the patch changes, its commit, the result of the test after the patch, and the change itself |
+| **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed**, the result of the test after the patch, and the change itself |
+
+**Log, JSON**, the last column, tells whether the patch has helped: the same test with each of the two commits.
+
+| Line | Commit | Result |
+|---|---|---|
+| **With the bug** | The one in which the test has found the bug | **FAIL** |
+| **With the patch** | The one with the correction | **PASS**, or `-` until the patch is verified |
 
 ??? info "Logs of a Patch: what is only on the server"
     The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.

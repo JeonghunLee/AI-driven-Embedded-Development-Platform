@@ -214,11 +214,12 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
             entry |= {"project": redact(patch.project), "repository": addresses.get(patch.project, "")}
             entry["public_branches"] = sorted({entry["failed_branch"], entry["verified_branch"]} & branches.get(patch.project, set()))  # only these get a link
             if address := entry["repository"]:
+                entry["not_pushed"] = []
                 for commit in {entry[key].rstrip("+") for key in ("failed_commit", "commit", "verified_commit")} - {""}:
                     if (address, commit) not in pushed:
                         pushed[address, commit] = is_pushed(load_projects().find(patch.project), address, commit)
                     if not pushed[address, commit]:
-                        entry.setdefault("not_pushed", []).append(commit)
+                        entry["not_pushed"].append(commit)
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
                 entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
     shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more
