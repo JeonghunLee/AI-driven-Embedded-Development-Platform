@@ -15,7 +15,7 @@ Board: `NoBoard`. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|
-| `python` | Pytest of the server | - |
+| `python` | The Pytest of the server starts, and shows its version | - |
 | `main-mcp` | The Main MCP answers | - |
 | `board` | Programs for real and virtual boards | - |
 | `profilers` | Programs that measure | - |

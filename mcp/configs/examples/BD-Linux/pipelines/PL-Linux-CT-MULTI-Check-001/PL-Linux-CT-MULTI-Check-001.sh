@@ -1,4 +1,4 @@
-# Steps of the pipeline "PL-Linux", from top to bottom. Its settings are in PL-Linux.toml.
+# Steps of the pipeline "PL-Linux-CT-MULTI-Check-001", from top to bottom. Its settings are in PL-Linux-CT-MULTI-Check-001.toml.
 # After a failure it measures the current, so that a missing supply is found at once.
 
 on_failure() {

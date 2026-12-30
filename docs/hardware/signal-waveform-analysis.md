@@ -27,7 +27,7 @@ The tests work with `mock`, so you can prepare them before the instrument is the
 
 <br/>
 
-Tests with an oscilloscope, a logic analyzer, or a simulation save two files for each waveform in the folder of the job. The tool `capture_waveform` saves `.csv`, `.mat`, and `.vcd` in `result/<BOARD_ID>/captures/`, and an `.svg` only if the signal changes. For a test:
+Tests with an oscilloscope, a logic analyzer, or a simulation save the files of this table for each waveform in the folder of the job. The tool `capture_waveform` saves `.csv`, `.mat`, and `.vcd` in `result/<BOARD_ID>/captures/`, and an `.svg` only if the signal changes. For a test:
 
 | File | Shows | Open it with |
 |---|---|---|

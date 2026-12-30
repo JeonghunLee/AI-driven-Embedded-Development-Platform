@@ -299,7 +299,7 @@ build = "CI-ESP32-001"
 | 4. Make the names | `IF-TA-UART-ESP32-0403:6010-B` and `IF-TA-JTAG-ESP32-0403:6010-A` | The same two: it is the same hardware |
 | 5. Ask for the phase | Main MCP, which has it from the Monitor MCP | The same |
 
-!!! tip "The names of the channels are in no file"
+!!! tip "Names of the channels: the full ones are in no file"
     The server makes them again from the connections, so they are right when a USB number changes. `get_pipelines` and `get_test_list` show them in `channels` for each ID.
 
 ??? question "When is a `.cfg` needed?"
@@ -346,8 +346,8 @@ The settings are complete, so a new server does not start with empty files. The 
 | **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | All `PL-ESP32-*`, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001` | Yes |
 | **`BD-ESP32_S3`** | ESP32-S3 with USB-UART and USB-JTAG of its own, two cables | CP2102N of the board | `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` | Yes |
 | `Server-JH` | All of the three above | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
-| `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux`: power on, login, memory, network, errors | No |
-| `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench`: voltage, start, signals | No |
+| `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux-CT-MULTI-Check-001`: power on, login, memory, network, errors | No |
+| `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench-CT-BENCH-Check-001`: voltage, start, signals | No |
 
 ```bash
 lnxdev-cli config --example                        # list

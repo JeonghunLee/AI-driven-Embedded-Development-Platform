@@ -46,7 +46,7 @@ flowchart LR
 
 | ID | Tests | Where |
 |---|---|---|
-| **CT_ID** | The **whole board**, with its firmware | Here |
+| **CT_ID** | The **whole board**, with its firmware; with `NoBoard` an instrument, or the server itself | Here |
 | **DV_ID** | One **design** in the board (`HW_ID`): PCB, module, or the logic of an FPGA, as files | [Hardware Verification](hardware/overview.md) |
 
 Both use pytest and the same commands.

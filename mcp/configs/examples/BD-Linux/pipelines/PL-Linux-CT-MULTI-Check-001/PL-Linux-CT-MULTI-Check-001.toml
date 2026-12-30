@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Linux-CT-MULTI-Check-001". Its steps are in PL-Linux-CT-MULTI-Check-001.sh.
+device = "BD-Linux"
+timeout_seconds = 600

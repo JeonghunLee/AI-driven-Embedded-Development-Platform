@@ -1,0 +1,4 @@
+# Settings of the pipeline "PL-Bench-CT-BENCH-Check-001". Its steps are in PL-Bench-CT-BENCH-Check-001.sh.
+device = "BD-Bench"
+directory = "{mcp}/pytest"
+uses = ["dmm-1"]

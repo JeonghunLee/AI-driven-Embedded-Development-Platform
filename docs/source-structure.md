@@ -59,6 +59,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   ├── equipment/               # Equipment MCP
 │   │   ├── local_llm/               # Local LLM MCP
 │   │   ├── monitor/                 # Monitor MCP
+│   │   ├── patch/                   # Patch MCP
 │   │   └── profiling/               # Profiling MCP
 │   ├── tools/                       # only a README.md; the programs are installed on the server
 │   └── unittest/                    # tests of the MCPs themselves; not installed on the server
