@@ -94,8 +94,11 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
 
 Ask the agent, for example:
 
-!!! example "Prompt"
+!!! example "Virtual board prompt: lock BD-Sim_1, flash firmware, and show the UART log"
     Lock BD-Sim_1, flash /home/me/workspace/target_projects/hello/hello.elf, and show the UART log until "tick" appears.
+
+!!! note "QEMU emulation: limits of emulation"
+    QEMU does not reproduce exact timing, power behavior, or board-specific peripherals.
 
 | Behavior | Detail |
 |---|---|
@@ -103,9 +106,6 @@ Ask the agent, for example:
 | UART log | Keeps the last 2 MiB, of which `read_uart_log` returns the last 32 KiB, and starts again at every flash or reset |
 | UART input | `hello.elf` echoes what `write_uart` sends |
 | End of the lock | Stops the board; its firmware and log are gone |
-
-!!! note "Limits of emulation"
-    QEMU does not reproduce exact timing, power behavior, or board-specific peripherals.
 
 ## Virtual Board With Linux
 
@@ -154,6 +154,9 @@ flowchart LR
 
     The AI agent does it with `run_pipeline("PL-Sim_Linux-CD-CT-UART-Boot-001")`.
 
+!!! warning "Virtual board speed: not a measurement of a real board"
+    QEMU calculates every ARM instruction on this computer. So the speed of the network and of programs says nothing about your board.
+
 | | `BD-Sim_Linux` |
 |---|---|
 | **Works** | `flash_firmware`, `reset_target`, `read_uart_log`, `get_kernel_log`, `step --uart` |
@@ -161,9 +164,6 @@ flowchart LR
 | **Does not work** | Registers, crash dump, profile, and SSH |
 | **Needs** | `qemu-system-aarch64`, which is in the package `qemu-system-arm` |
 | **Tried** | On 2026-12-27: all seven steps passed, one run. CI does not start this board, because the Linux is not downloaded there |
-
-!!! warning "Not a measurement of a real board"
-    QEMU calculates every ARM instruction on this computer. So the speed of the network and of programs says nothing about your board.
 
 !!! success "Next"
     Debug, or find out why firmware fails, with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).

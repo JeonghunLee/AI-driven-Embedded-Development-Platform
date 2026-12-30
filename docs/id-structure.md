@@ -51,7 +51,7 @@ flowchart LR
     style THING fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-!!! info "What the picture shows"
+!!! info "ID structure: what the picture shows"
     | Part | Meaning |
     |---|---|
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of five: a `PIPELINE_ID`; `CT_ID`s; a `CI_ID`, a `CD_ID`, or both; an `HW_ID`; or a `PATCH_ID` or `BUG_ID`. Each has its own [form](specification/github-issue-forms.md) |
@@ -69,10 +69,13 @@ flowchart LR
     No two kinds have the same letters, so each title, link, and folder shows at once what it is. A virtual board is `BD-Sim_...`.
     Only two have none: an `ISSUE_ID` is the number of GitHub, and a `RUN_ID` begins with its time, then the ID that ran: `20260115-100000-CT-UART-001`. A group of tests is `CT-UART-all`, and all checks of a design have its `HW_ID`. Until v0.24, the `RUN_ID` of tests ended with `board-test`.
 
-!!! info "Names until v0.16"
+!!! info "Old ID names: names until v0.16"
     Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`.
 
     **On a server**, the installation renames the boards in `target_boards.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `target_boards.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
+
+!!! note "IF- names: they are no IDs"
+    They belong to the devices of the server, see [Sub MCP](tools/sub-mcp.md#status-channel-and-phase).
 
 | Kind | ID | Short for | Definition | Used for | Example |
 |---|---|---|---|---|---|
@@ -87,9 +90,6 @@ flowchart LR
 | **Record** | **RUN_ID** | - (begins with its time) | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001` |
 | | **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
 | | **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
-
-!!! note "Names with IF- are no IDs"
-    They belong to the devices of the server, see [Sub MCP](tools/sub-mcp.md#status-channel-and-phase).
 
 ### What the Letters Stand For
 
@@ -189,23 +189,23 @@ RUN_ID
 **A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice. **The prefix of a `DV_ID` tells its kind:** `DV-ERC-`, `DV-DRC-`, and `DV-SIM-` for a circuit board, `DV-RTL-` for the logic of an FPGA.
 <!-- --8<-- [end:run-id-structure] -->
 
+!!! note "ID folders: they are sorted by board"
+    On the disk, the folder of a `RUN_ID` is in the folder of its board, `result/<BOARD_ID>/<RUN_ID>/`, or of its design, `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
+
 | Example of a `RUN_ID` | Its IDs |
 |---|---|
 | `20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001` | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `CI-ESP32-001`, `CD-ESP32-001`, `CT-UART-002`, `BD-ESP32` |
 | `20260115-103000-CT-UART-001` | `CT-UART-001`, and the board |
 | `20260115-110000-HW-PCB-FILTER-001` | `BD-Filter`, `HW-PCB-FILTER-001`, and all its checks: `DV-ERC-001`, `DV-DRC-001`, `DV-SIM-001`, ... |
 
-!!! note "The folders are sorted by board"
-    On the disk, the folder of a `RUN_ID` is in the folder of its board, `result/<BOARD_ID>/<RUN_ID>/`, or of its design, `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
+!!! tip "Hardware tests: the HW_ID is enough"
+    `run_test("HW-PCB-FILTER-001")`, `lnxdev-cli run HW-PCB-FILTER-001`, and the HW Request run **all checks of this design**. You need a `DV_ID` only for a single check.
 
 | You want to | You need |
 |---|---|
 | **Change** a design | A new **`HW_ID`**: the next number |
 | **Check** a design, also with a simulation | All **`DV_ID`** checks of it |
 | **Test the real board** | A **`CT_ID`** |
-
-!!! tip "For hardware, the HW_ID is enough"
-    `run_test("HW-PCB-FILTER-001")`, `lnxdev-cli run HW-PCB-FILTER-001`, and the HW Request run **all checks of this design**. You need a `DV_ID` only for a single check.
 
 **The letters in the middle** of a `CT_ID` say what is tested:
 
@@ -254,12 +254,17 @@ flowchart LR
     class J result
 ```
 
-!!! info "When the board is in use"
+!!! info "Board use: when the board is in use"
     | Started by | What happens |
     |---|---|
     | `delegate_work`, `collect_logs` | Wait in the [queue of the Main MCP](tools/queue-management.md#queue-of-the-main-mcp) |
     | `lnxdev-cli run` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
     | A GitHub issue | See [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
+
+!!! info "RUN_ID: run-001 is no ID"
+    A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, the files of each repetition start with its number: `run-001` to `run-100`.
+
+    Each repetition is **stored separately**, with its own results and logs, so one failure among 100 runs can still be examined.
 
 The folder of a job has only files, and the files of each repetition start with its number:
 
@@ -274,11 +279,6 @@ PIPELINE_ID  PL-ESP32-CI-CD-CT-MULTI-Debug-001
     ├── report.json
     └── run-001-report.json, run-001-*
 ```
-
-!!! info "run-001 is no ID"
-    A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, the files of each repetition start with its number: `run-001` to `run-100`.
-
-    Each repetition is **stored separately**, with its own results and logs, so one failure among 100 runs can still be examined.
 
 ### What a RUN_ID Records
 
@@ -314,6 +314,9 @@ All fields are in the [Result Format](specification/result-data-format.md).
 
 <br/>
 
+!!! warning "ID parts: `-` separates the parts, `_` the words of one part"
+    `BD-ESP32_S3` is one board, so `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` can be read in one way only. Never write a `-` inside the name of a board.
+
 Most names have three parts: `CI-ESP32-001`.
 
 | Part | In the example | Meaning |
@@ -322,8 +325,8 @@ Most names have three parts: `CI-ESP32-001`.
 | **Group** | `ESP32` | The board, the function, or the design, in capital letters and digits |
 | **Number** | `001` | Always three digits |
 
-!!! warning "`-` separates the parts, `_` the words of one part"
-    `BD-ESP32_S3` is one board, so `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` can be read in one way only. Never write a `-` inside the name of a board.
+!!! warning "ID numbers: never use a number twice"
+    Old results, issues, and commits name it. If something changes its meaning, give it a new number.
 
 | ID | Short for | Form | What the number means | Who gives it |
 |---|---|---|---|---|
@@ -339,9 +342,6 @@ Most names have three parts: `CI-ESP32-001`.
 | **BOARD_ID** | <b>B</b>oar<b>d</b> | `BD-<name>`, the name in `target_boards.toml`, with `_` between its words: `BD-ESP32_S3`; a virtual board is `BD-Sim_<name>` | None | You |
 | **ISSUE_ID** | - (the number of GitHub) | `#<number>` | The next one of the repository | GitHub |
 
-!!! warning "Never use a number twice"
-    Old results, issues, and commits name it. If something changes its meaning, give it a new number.
-
 ### Name of a Pipeline
 
 The name says on which board it runs, what it does, and what for:
@@ -354,6 +354,9 @@ PL-ESP32-CT-ESP32-Crash-001           only tests: a crash and a hang on purpose
 PL-Filter-DV-MULTI-Design-001         checks the design of a circuit board
 ```
 
+!!! note "Pipeline name: at most 38 characters"
+    GitHub allows 50 characters in a label, and an issue names the pipeline as `PIPELINE_ID:<name>`.
+
 | Part | Rule | Examples |
 |---|---|---|
 | **Board** | The `BOARD_ID` without `BD-`, or `NoBoard`. Exactly as the board is named: `PL-ESP32_S3-...` for `BD-ESP32_S3`. For a design, the board that it belongs to | `ESP32`, `ESP32_S3`, `Sim_1`, `NoBoard` |
@@ -362,12 +365,9 @@ PL-Filter-DV-MULTI-Design-001         checks the design of a circuit board
 | **Purpose** | One word, only its first letter is a capital one, so that the name never ends like a `CT_ID` | `Full`, `Check`, `Crash` |
 | **Number** | Three digits, the next free one | `001` |
 
-!!! note "At most 38 characters"
-    GitHub allows 50 characters in a label, and an issue names the pipeline as `PIPELINE_ID:<name>`.
-
 `PL-Server-Check-001` checks the server itself, so it has no board and no stages. To make a pipeline, see [Configure](tools/pipeline-runner.md#configure).
 
-??? note "The names until v0.26.0"
+??? note "Old names: the names until v0.26.0"
     Pipelines were shorter, such as `PL-ESP32-Full` and `PL-hello`, and boards had a `-` inside, such as `BD-ESP32-S3`. Commands and GitHub issues still find them. The update of a server renames the folders, the settings, and the results, and the site shows older results with the names of today.
 
 ### CT and DV
@@ -419,6 +419,9 @@ The name of a test starts with its kind:
 
 ### Folders
 
+??? question "Design folders: why designs have a folder below the board"
+    They belong to the board, also before it is built. But a design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
+
 The folders of the workspace have the same names:
 
 ```text
@@ -441,14 +444,11 @@ The folders of the workspace have the same names:
     └── NoBoard/                           # jobs without a board; inside as above
 ```
 
-??? question "Why designs have a folder of their own below the board"
-    They belong to the board, also before it is built. But a design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
-
 ## Questions
 
 <br/>
 
-??? question "ISSUE_ID or BUG_ID"
+??? question "Issue and bug records: ISSUE_ID or BUG_ID"
     | | **ISSUE_ID** | **BUG_ID** |
     |---|---|---|
     | **Is** | A **request** or a question | A **problem to fix**, whose cause is known |
@@ -457,14 +457,14 @@ The folders of the workspace have the same names:
 
     If both exist, each one names the other.
 
-??? question "Why an ID for each"
+??? question "IDs: why an ID for each"
     | Reason | Example |
     |---|---|
     | **Each one can run alone** | Only build, or only flash the board again |
     | **Each one can be used again** | One `CI_ID` for several boards, one `CT_ID` in several pipelines |
     | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
 
-??? question "Why CT_ID and DV_ID, and not one name"
+??? question "Test IDs: why CT_ID and DV_ID, and not one name"
     They check different things, so the first two letters already tell which one it is:
 
     | | **CT_ID** | **DV_ID** |
@@ -476,7 +476,7 @@ The folders of the workspace have the same names:
 
     Both are tests with pytest and run with the same commands. So the commands and stored results have one name for both: `--test-id`, `$TEST_ID`, and `test_id`.
 
-??? question "Why are there so many CT_IDs"
+??? question "CT_IDs: why are there so many"
     CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**:
 
     | Divided by | Example |
@@ -487,7 +487,7 @@ The folders of the workspace have the same names:
 
     So a failure names the exact check, only this one is repeated, and one `CT_ID` fits into several pipelines.
 
-??? question "Why HW_ID, and not PCB_ID"
+??? question "Hardware IDs: why HW_ID, and not PCB_ID"
     Not every hardware design is a circuit board: the logic of an FPGA also has versions, and its own checks. One ID for both keeps them together. The [picture of a board with its designs](hardware/overview.md#board_id-hw_id-and-dv_id) shows how they belong together.
 
 !!! success "Next"

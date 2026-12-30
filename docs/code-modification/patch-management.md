@@ -70,6 +70,17 @@ commit = false
 push = false
 ```
 
+!!! danger "`auto`: what it means"
+    The AI agent then changes your source without a question. A real board is still flashed only with [your approval](#what-needs-your-approval). Merging is never automatic.
+
+!!! info "`apply_patch`: when it refuses"
+    | Situation | Why |
+    |---|---|
+    | The patch is not `approved` | Only an approved patch may be applied |
+    | The project has changes that are not committed | They can be yours or those of another agent |
+    | Another agent has reserved the project, or a build or pipeline runs in it | Both would work with a source that changes in between |
+    | The patch does not fit the source | It was written for another commit. Nothing is changed |
+
 | Option | Value | What happens |
 |---|---|---|
 | **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-cli patch approve <PATCH_ID>` |
@@ -80,17 +91,6 @@ push = false
 | | `false` | The branch that is checked out is used |
 | **`commit`** | **`false`** (default), `true` | Commit the change |
 | **`push`** | **`false`** (default), `true` | Push the branch to `origin`. Needs `commit = true` |
-
-!!! danger "What `auto` means"
-    The AI agent then changes your source without a question. A real board is still flashed only with [your approval](#what-needs-your-approval). Merging is never automatic.
-
-!!! info "When `apply_patch` refuses"
-    | Situation | Why |
-    |---|---|
-    | The patch is not `approved` | Only an approved patch may be applied |
-    | The project has changes that are not committed | They can be yours or those of another agent |
-    | Another agent has reserved the project, or a build or pipeline runs in it | Both would work with a source that changes in between |
-    | The patch does not fit the source | It was written for another commit. Nothing is changed |
 
 ### Yocto
 
@@ -107,10 +107,10 @@ meta-app/recipes-app/hello/
 
 The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise.
 
-!!! note "Paths in the patch"
+!!! note "Patch paths: paths start in the recipe source folder"
     Yocto applies it in the source folder of the recipe (`S`). So the paths in the diff start there, such as `a/src/uart.c`.
 
-!!! success "Tried with a real Yocto build"
+!!! success "Yocto build: tried with a real Yocto build"
     On 2026-12-28 with Yocto 5.0 (scarthgap) and a small recipe `hello`, whose program had a wrong greeting.
 
     | Step | Result |
@@ -136,7 +136,7 @@ lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next 
 
 Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
 
-!!! warning "A protection against mistakes, not against an attack"
+!!! warning "Patch protection: it protects against mistakes, not attacks"
     An agent with a shell on the server works with your account. It could change the settings. `AGENTS.md` forbids it, and the history of each patch shows how it was approved.
 
 #### What Needs Your Approval
@@ -184,17 +184,7 @@ flowchart LR
 
 #### What the Server Checks
 
-An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, `apply_patch`, and `update_patch`. The server compares them with the results:
-
-| The agent says | The server accepts it only if |
-|---|---|
-| **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
-| **It is a new bug** | No open bug has the same test and the same place |
-| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
-| **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
-| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
-
-!!! info "How the server knows that the patch was tested"
+!!! info "Patch tests: how the server knows they were tested"
     Passed tests alone prove nothing if they ran with the old build. So the server looks at the builds of the job:
 
     | The job has tested | Answer |
@@ -209,14 +199,24 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 
     The page of the patch shows the **Tested build**.
 
-!!! example "Why as often as before"
-    A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
-
-??? question "Why are they not a part of the PIPELINE_ID"
+??? question "`PIPELINE_ID`: why patches are not part of it"
     A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
 
-!!! note "A build that fails has no BUG_ID"
+!!! note "Build failure: it has no `BUG_ID`"
     The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
+
+An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, `apply_patch`, and `update_patch`. The server compares them with the results:
+
+| The agent says | The server accepts it only if |
+|---|---|
+| **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
+| **It is a new bug** | No open bug has the same test and the same place |
+| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
+| **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
+| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
+
+!!! example "Test runs: why use as many as before"
+    A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
 
 ### Regression Testing
 
@@ -279,7 +279,7 @@ The name has the commit:
 
 The name says **that** something was changed. The record says **what**.
 
-!!! tip "The source is not in Git yet?"
+!!! tip "Git source: what if the source is not in Git yet?"
     Run the task `Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli-commands.md#lnxdev-cli-project). It stays on this server.
 
 #### Look at the Changes
@@ -337,18 +337,18 @@ result/<BOARD_ID>/
     └── source.diff
 ```
 
+!!! danger "Source files: they never go to GitHub"
+    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`.
+
+??? question "Source lock: why is there none?"
+    The source is only changed with [patches](#options), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
+
 | Limit | Why |
 |---|---|
 | At most 1 MB of a diff is kept; the list of files is always complete | A generated file can be very large |
 | Of a binary file only the name | Its change cannot be read |
 | Files that Git ignores are not in it | They are build results |
 | Only builds of a `CI_ID` | A build step without one is not kept |
-
-!!! danger "It never goes to GitHub"
-    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`.
-
-??? question "Why no lock for the source?"
-    The source is only changed with [patches](#options), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
 
 ## Where It Is Kept
 
@@ -363,6 +363,9 @@ Bug: BG-UART-001
 Patch: PT-UART-001
 ```
 
+!!! info "Patch files: they are not in the project repository"
+    So a patch never shows up there as a changed file. Its number counts for all projects, so `PT-UART-001` exists only once. [Patch Results](../tests/patch-results.md) shows all patches on this site.
+
 The patches of all projects are in one place, next to the projects:
 
 ```text
@@ -374,9 +377,6 @@ The patches of all projects are in one place, next to the projects:
         ├── PT-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
         └── PT-UART-001.diff    # the change
 ```
-
-!!! info "They are not in the repository of the project"
-    So a patch never shows up there as a changed file. Its number counts for all projects, so `PT-UART-001` exists only once. [Patch Results](../tests/patch-results.md) shows all patches on this site.
 
 !!! success "Next"
     All patches and their tests: [Patch Results](../tests/patch-results.md).

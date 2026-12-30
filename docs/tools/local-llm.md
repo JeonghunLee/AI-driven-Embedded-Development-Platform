@@ -59,6 +59,9 @@ flowchart LR
     style Link fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
+!!! info "Local LLM: what works today"
+    The two queues and the Local LLM MCP, a process of its own, work as in the picture: every text that the model reads or writes goes through them. The pipelines, commits, and logs of a job are still started by the server that the agent is connected to.
+
 | | Direction | Content | Today |
 |---|---|---|---|
 | **Request** | AI agent to local LLM | What to run, how often, and which logs to read | `delegate_work`, `collect_logs`, `ask_local_llm` |
@@ -66,12 +69,12 @@ flowchart LR
 | **Question about a delay** | [Monitor MCP](monitor.md#monitor-mcp) to local LLM | A run makes no progress: the end of its log. The answer tells what it probably waits for | By itself; the answer is in `events` of `get_mcp_status` |
 | **Status** | Local LLM to AI agent, at any time | `idle`, `busy`, or `error` when Ollama does not answer or the model is missing; the waiting jobs | `get_mcp_status`, `get_local_llm_jobs` |
 
-!!! info "What works today"
-    The two queues and the Local LLM MCP, a process of its own, work as in the picture: every text that the model reads or writes goes through them. The pipelines, commits, and logs of a job are still started by the server that the agent is connected to.
-
 #### Why Use It
 
 <br/>
+
+!!! warning "Local LLM answers: can be wrong"
+    A small model makes more mistakes. The AI agent checks important facts and finds the root cause itself.
 
 | Reason | What it means |
 |---|---|
@@ -79,9 +82,6 @@ flowchart LR
 | **Work in parallel** | It repeats tests and collects logs while the AI agent writes code |
 | Data stays local | The model reads the logs where Ollama runs: on this server, or on the machine in [`url`](#settings). Only what the AI agent opens goes to the cloud |
 | No cost for each request | Repeated work can go on during the night |
-
-!!! warning "Its answers can be wrong"
-    A small model makes more mistakes. The AI agent checks important facts and finds the root cause itself.
 
 #### Division of Work
 
@@ -203,7 +203,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `output_dir` | none | An absolute path: the only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `NoBoard` |
 <!-- --8<-- [end:llm-settings] -->
 
-!!! tip "Change the model at any time"
+!!! tip "Model settings: change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
 
 #### Check Local LLM
@@ -251,19 +251,12 @@ The exit code is `0` with `YES`, else `1`.
 lnxdev-cli model --fix
 ```
 
-To look yourself:
-
-```bash
-ollama ps       # PROCESSOR must say 100% GPU; only while a model is loaded
-nvidia-smi      # the graphics card, its driver, and its memory
-```
-
 ??? info "CUDA: the two versions are not the same thing"
     **CUDA** is how a program calculates with a graphics card of NVIDIA. The version of the **driver** is only the limit: a driver with 13.5 also runs programs for CUDA 12. The version **in use** comes with Ollama. So you install only the driver, and no CUDA Toolkit.
 
     On Server-JH with an RTX 2060, the part for CUDA 13 of Ollama 0.40.26 has stopped at its first calculation, and the part for CUDA 12 works, with 50 to 55 tokens per second. The processor alone reaches 8 (2026-12-29).
 
-??? question "Why does it not use the GPU?"
+??? question "GPU check: why it does not use the GPU"
     | Cause | How the check sees it | What helps; **bold** is done by `--fix` |
     |---|---|---|
     | The model is too large | A part is in the graphics card | A smaller model, or a smaller `context_tokens` |
@@ -271,6 +264,13 @@ nvidia-smi      # the graphics card, its driver, and its memory
     | **WSL has the driver, but Linux does not find it** | It is only in `/usr/lib/wsl/lib` | **Register it with `ldconfig`, and start Ollama again** |
     | The newest CUDA part of Ollama hangs with this card | The model is loaded, but gives no answer until the time limit | **Use its older part**, `cuda_v12`, in `/etc/systemd/system/ollama.service.d/gpu.conf` |
     | No driver | `libcuda.so.1` is nowhere | Install it; for WSL [on Windows](../test-framework/profilers.md#nvidia-gpu-profilers), never inside WSL |
+
+To look yourself:
+
+```bash
+ollama ps       # PROCESSOR must say 100% GPU; only while a model is loaded
+nvidia-smi      # the graphics card, its driver, and its memory
+```
 
 ### Which Model
 
@@ -296,6 +296,9 @@ flowchart LR
     | **`lnxdev-cli model --try`** | Every installed model does the same tasks, and a program checks the answers. The task `Local LLM: Compare Models` |
     | Best model | You write it into `server.toml`. The command changes nothing |
 
+!!! note "Model estimate: only 6 GB models were tried"
+    Only the models for 6 GB were tried here. The others are calculated: 1.1 times the size of the file and 0.3 GB for the context, and 1 GB stays free for the screen. If a model does not fit completely, the processor calculates the rest, and it becomes much slower.
+
 | Memory of the graphics card | For logs and summaries | For drafts of code |
 |---|---|---|
 | 4 GB | `qwen3.5:0.8b` | `qwen2.5-coder:3b` |
@@ -303,9 +306,6 @@ flowchart LR
 | 12 GB, 16 GB | `qwen3.5:9b` | `qwen2.5-coder:14b` |
 | 24 GB | `qwen3.5:27b` | `qwen2.5-coder:32b` |
 | 32 GB | `qwen3.5:35b-a3b` | `qwen2.5-coder:32b` |
-
-!!! note "An estimate, except for 6 GB"
-    Only the models for 6 GB were tried here. The others are calculated: 1.1 times the size of the file and 0.3 GB for the context, and 1 GB stays free for the screen. If a model does not fit completely, the processor calculates the rest, and it becomes much slower.
 
 `--try` gives each model six tasks, like those that an AI agent hands over:
 
@@ -320,10 +320,10 @@ flowchart LR
 
 The model with the most right answers is recommended, and of equal ones the fastest. With fewer than 80 % none is.
 
-!!! warning "Ollama on Windows, server in WSL"
+!!! warning "Ollama and WSL: how to set the model memory"
     WSL may not see the graphics card. Then run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
 
-!!! example "Compared on 2026-12-29 with 6 GB of memory"
+!!! example "Model comparison: tested on 2026-12-29 with 6 GB"
     | Model | Right | One answer | Tokens per second | In the graphics card | Wrong |
     |---|---|---|---|---|---|
     | **`qwen3.5:4b`** | **6 of 6** | **1.0 s** | 52 | 100 % | - |
@@ -344,7 +344,7 @@ Three models had the same four tasks of this server: one summary of errors, and 
 
 `deepseek-r1` reasons even with `think = false`, which takes time and context, and easy work gains little from it.
 
-!!! warning "None of them counts well"
+!!! warning "Model counts: none count well"
     All three gave wrong counts in the summary. Use the numbers in `report.md`, which a program has counted. Four tasks are a small sample: with other hardware or texts, compare again.
 
 #### Ollama on Windows, Server in WSL
@@ -404,7 +404,7 @@ flowchart LR
     | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. It also gets each [status and phase from the Main MCP](sub-mcp.md#local-llm-mcp), to tell a missing cable from an error of the firmware. Without errors, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
 
-??? question "delegate_work or run_pipeline"
+??? question "Work delegation: `delegate_work` or `run_pipeline`"
     Both run the same pipeline, and keep the results in the same way:
 
     | | `run_pipeline` | **`delegate_work`** |
@@ -421,15 +421,28 @@ flowchart LR
 | `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files **of the server**, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 
-!!! example "Prompt"
+!!! example "Pipeline prompt: ask the local LLM to run and commit"
     Let the local LLM run the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline, and commit it if everything passes.
 
-!!! example "Prompt"
+!!! example "Log prompt: ask the local LLM to list warnings and errors"
     Let the local LLM list every warning and error in /home/me/logs/build.log, then check the important ones yourself.
 
 #### Behavior and Limits
 
 <br/>
+
+!!! tip "Repeated runs: find failures that happen only sometimes"
+    Ask for repeated runs, for example 50. The result has the failure rate, its likely range (95 % confidence), and the failures of each step.
+    No failure in 50 runs still means a rate of up to about 7 %.
+
+!!! warning "Commits: `delegate_work` commits only if every run passed"
+    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
+
+!!! warning "Model answers: are drafts"
+    A small model can miss lines or invent details. The agent checks important facts at the source.
+
+!!! danger "Files: sent to the configured address"
+    Use an Ollama server that you trust. Hidden files and directories, such as `.env` and `.ssh`, are refused.
 
 | Behavior | Detail |
 |---|---|
@@ -441,19 +454,6 @@ flowchart LR
 | Long input | Split at line ends; every part gets its own answer with its line numbers. Input for `output_file` must fit at once |
 | Time limit | Finished answers are kept, and `unprocessed` lists the parts that are left |
 | Limits | Text files up to 1 MiB, 50 parts for each job, and 20 unfinished jobs for each agent. The history keeps the last 200 jobs |
-
-!!! tip "Find failures that happen only sometimes"
-    Ask for repeated runs, for example 50. The result has the failure rate, its likely range (95 % confidence), and the failures of each step.
-    No failure in 50 runs still means a rate of up to about 7 %.
-
-!!! warning "Commits"
-    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
-
-!!! warning "Answers are drafts"
-    A small model can miss lines or invent details. The agent checks important facts at the source.
-
-!!! danger "Files are sent to the configured address"
-    Use an Ollama server that you trust. Hidden files and directories, such as `.env` and `.ssh`, are refused.
 
 ### Write Pull Requests
 
@@ -484,7 +484,7 @@ flowchart LR
 | `--from-file` | None | With `--create`: use this reviewed draft |
 <!-- --8<-- [end:pr-options] -->
 
-!!! note "Large changes"
+!!! note "Large diffs: summary relies on commit messages"
     Only the start of a long diff fits into the context, so the summary relies on the commit messages.
 
 ## Queue and Reports
@@ -527,10 +527,10 @@ D. Result (finished)
 
 With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A result keeps its last 4000 characters.
 
-!!! example "Prompt"
+!!! example "Report prompt: ask the local LLM to check system files"
     Let the local LLM check its serial log, /proc/meminfo, and /proc/interrupts for problems.
 
-!!! warning "Check the answers"
+!!! warning "Model answers: check them against the source"
     Results named "Answer about ..." are written by the model and can be wrong. In a test it took a process ID in `/proc/loadavg` for the available memory. Compare important values with the unchanged log above the answer.
 
 !!! success "Next"
@@ -542,7 +542,7 @@ Every request to the Local LLM is kept, with its **prompt** and its **answer**. 
 
 An analysis by Codex, a review, and all work on the source, such as a commit message, are **not published**. They stay on the server, where [`lnxdev-cli ai-log`](../specification/cli-commands.md#lnxdev-cli-ai-log) shows them.
 
-??? info "What is hidden"
+??? info "AI logs: passwords, tokens, and private keys are not stored"
     **Passwords, tokens, and private keys are not even stored.** The server keeps the rest in `~/workspace/mcp/sub_mcp/local-llm/ai-logs/`, one file for each day, which only its account can read. The DB Branch can be public, so this is hidden there:
 
     | Hidden | Shown instead |
@@ -554,7 +554,7 @@ An analysis by Codex, a review, and all work on the source, such as a commit mes
 
     The logs of tests, runs, and commands are published **as they are**, without this filter. `sudo` never shows a password, so none is in them. Never write one into a command or a test.
 
-??? info "What a log has"
+??? info "AI log: one per request, with parts for long inputs"
     One for each request. A long input is sent in several parts, so one job can have several.
 
     | Line | Meaning |
@@ -564,5 +564,5 @@ An analysis by Codex, a review, and all work on the source, such as a commit mes
     | `result` | `answered`, `split` when the input was too long and each half was asked for alone, `cut off` when the model had no more room for its answer, or the error |
     | `input_tokens`, `output_tokens` | How much the model has read and written |
 
-!!! warning "A program cannot find every secret"
+!!! warning "Secret detection: a program cannot find every secret"
     It knows the usual forms, such as `password = ...` or `ghp_...`. So never send a secret to an AI.

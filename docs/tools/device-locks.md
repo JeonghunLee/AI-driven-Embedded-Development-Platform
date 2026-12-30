@@ -6,7 +6,7 @@
     A lock gives **one job at a time** exclusive use of a board or instrument. The Sub Agent locks the device for the work that it gets.
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
-??? question "Is a lock something else than the status?"
+??? question "Device lock: is it something else than the status?"
     **No. A locked device is `busy` in the Main MCP: the phase of its channels, and the status of its Sub MCP.** There is no second lock that could disagree with it:
 
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
@@ -64,15 +64,15 @@ flowchart LR
 
 #### What Is Reserved
 
+??? question "Project lock: why the project as well?"
+    Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
+
 A job reserves only what it needs, and only as long as it needs it:
 
 | Resource | From | Until |
 |---|---|---|
 | **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
 | **Project**: the source that is built, a folder in `target_projects/` such as `hello` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
-
-??? question "Why the project as well?"
-    Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
 
 Everywhere that two jobs could meet:
 
@@ -106,6 +106,17 @@ What a second job does while the first one runs:
 | Another board, but it builds in the same project | **Both run** when each `CI_ID` has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id). Otherwise refused, or waits with `--wait` |
 | Another board and another project | **Both run at the same time** |
 
+!!! info "Main MCP: how it knows it is the same thing"
+    From three sources, before a job starts:
+
+    | Source | Example |
+    |---|---|
+    | **The USB itself** | Two names lead to the port `1-3`, so they are one device, also when the settings do not say it |
+    | `equipments` in the settings | `BD-ESP32` is connected through `ft2232`, so both are taken together |
+    | **Programs that have it open** | `openocd` or `minicom` in a terminal, without the Main MCP: the device is `busy` |
+
+    `lnxdev-cli status` shows the place on the USB for each board and instrument, such as `USB 1-3:1.0, 10c4:ea60, ttyUSB2`.
+
 **Only the same thing waits.** Tests and tools that share nothing always run at the same time:
 
 | Jobs | At the same time? |
@@ -116,17 +127,6 @@ What a second job does while the first one runs:
 | The same test twice | No, one after another |
 | UART and JTAG of **the same** board | No: JTAG stops the processor, so the UART would be silent and a good board would fail |
 | Two builds in Docker | **Yes**, [one for every 4 processors](../toolchains.md#build-in-docker); the next one waits |
-
-!!! info "How does the Main MCP know that it is the same thing?"
-    From three sources, before a job starts:
-
-    | Source | Example |
-    |---|---|
-    | **The USB itself** | Two names lead to the port `1-3`, so they are one device, also when the settings do not say it |
-    | `equipments` in the settings | `BD-ESP32` is connected through `ft2232`, so both are taken together |
-    | **Programs that have it open** | `openocd` or `minicom` in a terminal, without the Main MCP: the device is `busy` |
-
-    `lnxdev-cli status` shows the place on the USB for each board and instrument, such as `USB 1-3:1.0, 10c4:ea60, ttyUSB2`.
 
 #### Channels
 
@@ -156,6 +156,25 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **Target Board MCP** | Its board and the job that uses it | While the board is used |
 | **Equipment MCP** | Its instrument and the job that uses it | While the instrument is used |
 
+??? info "ID ending: what is at the end of an ID?"
+    | Kind | End of the ID | See it with |
+    |---|---|---|
+    | UART, JTAG, SPI, I2C, FIFO, USB | USB ID, `0403:6010` | `lsusb` |
+    | A channel of an FTDI chip | USB ID and its letter, `0403:6010-B` | |
+    | MAC, a network | Name of the network interface, `eth0` | `ifconfig` |
+    | Mock | Nothing | |
+
+    Two adapters with the same USB ID do not get mixed up: the board or the instrument is in the ID too.
+
+!!! warning "Same channel: the Main MCP never gives it to two jobs"
+    The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
+
+    | Conflict | Correct |
+    |---|---|
+    | Two boards have the same UART | `serial` of one of them in `target_boards.toml`. The ports that are still free are shown |
+    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `target_boards.toml`. It is then shown at the board, and no longer at the instrument |
+    | A channel of an FTDI chip got another use | `channels` in `test_equipments.ft2232.toml` |
+
 | | |
 |---|---|
 | **`phase`** | The state of a channel: `idle`, `busy`, `new` while its Sub MCP takes it, or `missing` when its cable or its board is gone |
@@ -172,24 +191,8 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
 | **An instrument on the USB** | A channel for each function, such as `IF-EQ-SCOPE-DIGILENT-1-0403:6014`. One job gets all of them |
 
-??? info "What is at the end of an ID?"
-    | Kind | End of the ID | See it with |
-    |---|---|---|
-    | UART, JTAG, SPI, I2C, FIFO, USB | USB ID, `0403:6010` | `lsusb` |
-    | A channel of an FTDI chip | USB ID and its letter, `0403:6010-B` | |
-    | MAC, a network | Name of the network interface, `eth0` | `ifconfig` |
-    | Mock | Nothing | |
-
-    Two adapters with the same USB ID do not get mixed up: the board or the instrument is in the ID too.
-
-!!! warning "If two settings lead to the same channel"
-    The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
-
-    | Conflict | Correct |
-    |---|---|
-    | Two boards have the same UART | `serial` of one of them in `target_boards.toml`. The ports that are still free are shown |
-    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `target_boards.toml`. It is then shown at the board, and no longer at the instrument |
-    | A channel of an FTDI chip got another use | `channels` in `test_equipments.ft2232.toml` |
+??? question "USB device: a reset for one channel disconnects the other"
+    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while a job uses the JTAG of a board, channel B is busy too.
 
 **An FTDI chip can be both.** What a channel is used for decides, not the chip:
 
@@ -199,12 +202,9 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **SPI, I2C, GPIO**, to test something | **Equipment MCP** | `channels`, such as `B = ["spi"]` |
 | **FIFO** to an FPGA | **Equipment MCP** | `channels`, such as `A = ["fifo"]` |
 
-??? question "Why is the whole chip reserved, and not one channel?"
-    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while a job uses the JTAG of a board, channel B is busy too.
-
 #### Commands Come Last
 
-!!! warning "Commands are not recommended"
+!!! warning "Terminal command: use only for a quick try or cron"
     Use an **AI agent** or a **GitHub issue**. `lnxdev-cli run` is only for a quick try in a terminal and for `cron`.
 
 The **CLI MCP** is the Sub MCP of these commands. An agent or an issue never has to wait until a long command is finished:
@@ -245,15 +245,15 @@ If a cable or a compiler is missing, it gives an [error before the start](main-m
 
 #### Commands That Do Not Ask
 
+!!! warning "Port checks: only run when a job or status needs them"
+    The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
+
 A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-cli use`](#use-from-a-terminal), then it does:
 
 | Typed directly | What the Main MCP can do |
 |---|---|
 | A program that opens the board: `openocd`, `minicom`, `idf.py flash` | It sees in Linux that the port is open, shows `busy` with the name of the program, and gives the board to nobody |
 | A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-cli use hello make` |
-
-!!! warning "Limits"
-    The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
 
 ## What Needs a Lock
 
@@ -299,6 +299,9 @@ flowchart LR
     style Queue fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
+!!! warning "One exception: the tool run_pipeline"
+    `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
+
 | Sub MCP | Lock it yourself? | Why |
 |---|---|---|
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)**, Debug MCP | **Yes**, for single tools such as `flash_firmware`, `read_uart_log`, or `run_gdb` | Several calls belong together, and nobody may flash the board between them |
@@ -308,15 +311,12 @@ flowchart LR
 | Git, GitHub MCP | No | They use no hardware |
 | **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
 
-!!! warning "One exception: the tool run_pipeline"
-    `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
-
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
-??? question "Why is a waiting line not enough for a board?"
+??? question "Board access: why a waiting line is not enough"
     A queue only puts **single calls** in order. To debug, an agent flashes the board, sets a breakpoint, and reads a register: three calls, with time to think in between. With only a queue, the flash of another agent could come between them, and the register would belong to other firmware. The lock keeps the board for the whole time.
 
-??? question "What does the status show while a pipeline runs?"
+??? question "Pipeline status: shows the board, instruments, and current step"
     While a pipeline runs, its board and instruments are `busy`, and the lines below name the pipeline, its `RUN_ID`, and the step. So everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
     Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
@@ -368,12 +368,15 @@ flowchart LR
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
-!!! tip "Keep the board after a failure"
+!!! tip "Board lock: keep it after a failure for debugging"
     A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock. If its time ends earlier, or with `unlock_device`, the lock goes back to the work that still runs.
 
 #### Lock Rules
 
 <br/>
+
+!!! danger "Unregistered programs: detected only when they open a board port"
+    A program that nobody has registered is seen only if it has the port of a board open, see [Commands That Do Not Ask](#commands-that-do-not-ask). Start such programs as below.
 
 | Rule | Behavior |
 |---|---|
@@ -388,12 +391,12 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Main MCP restarts | Processes that are still running keep their devices; nobody else can take them meanwhile. The [Target Board MCPs](../target-boards.md) start again, so a virtual board has to be flashed again |
 | Same pipeline | It runs only once at a time in the same directory, also without a board |
 
-!!! danger "Locks are cooperative"
-    A program that nobody has registered is seen only if it has the port of a board open, see [Commands That Do Not Ask](#commands-that-do-not-ask). Start such programs as below.
-
 ## Register Devices
 
 <br/>
+
+!!! info "Board names: use `BD-<name>` with letters, digits, and `_`"
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, and `_` between words, such as `BD-ESP32_S3`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
 
 **Every server is different**: it has other boards, other instruments, and other serial ports. So each server has its own settings, and nothing on this page can be copied without a look at your own devices.
 
@@ -404,10 +407,10 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
 | **Files with entries** | `target_boards.toml`, `...ft2232.toml`, `...digilent.toml` | `target_boards.toml`, `...power_supply.toml` | `target_boards.toml` |
 
-!!! info "The names are examples"
-    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, and `_` between words, such as `BD-ESP32_S3`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
-
 #### Where the Settings Are
+
+!!! warning "Private settings: do not commit the real files"
+    They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.
 
 All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../linux-server-setup.md#install-from-the-repository) has created the files:
 
@@ -418,10 +421,10 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 | **`test_equipments.<name>.toml`** | Instruments, one file for each kind: `ft2232`, `ft4232`, `ft232h`, `cp210x`, `digilent`, `saleae`, `power_supply`, `multimeter`, `wifi_sniffer`, and `mock` |
 | `server.toml` | Everything else: the [names of the folders](../specification/configuration.md#folders), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
 
-!!! warning "Keep the real files private"
-    They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.
-
 #### Step 1: See What Is Connected
+
+!!! tip "Serial device name: use the name in `/dev/serial/by-id/`"
+    `/dev/ttyUSB0` can become `/dev/ttyUSB1` after a restart or when another cable is connected. Then the server talks to the **wrong board**. The long name belongs to the adapter and stays.
 
 Connect the devices, and ask the server. This only looks and writes nothing:
 
@@ -430,9 +433,6 @@ lnxdev-cli config                    # USB adapters and instruments, and the ent
 ls -l /dev/serial/by-id/         # serial ports, with names that stay the same
 lsusb                            # vendor:product of each USB device, for usb_id
 ```
-
-!!! tip "Use the name in `/dev/serial/by-id/`"
-    `/dev/ttyUSB0` can become `/dev/ttyUSB1` after a restart or when another cable is connected. Then the server talks to the **wrong board**. The long name belongs to the adapter and stays.
 
 #### Step 2: Write the Entries
 
@@ -570,6 +570,9 @@ lnxdev-cli config --check            # read the list: is each board and instrume
 lnxdev-cli status           # is it free, and is something missing?
 ```
 
+!!! warning "Setting name: a wrong name is ignored without error"
+    `serail = "/dev/ttyUSB0"` gives **no error**: the board then simply has no UART. If something is missing in `get_devices`, compare the names with the tables below.
+
 Changes apply to the next call; nothing has to be restarted. An agent sees the same with `get_devices` and `get_mcp_status`.
 
 | Message | What to do |
@@ -579,9 +582,6 @@ Changes apply to the next call; nothing has to be restarted. An agent sees the s
 | `equipments ... has ft2232, which is in no test_equipments.*.toml` | Add the entry of the adapter, or correct its name |
 | `has openocd, which already gives it flash, reset, and GDB` | Remove `gdb` and `target` |
 | `has esptool, which needs serial, and no target or openocd` | Add `serial`, and keep only one of them. With a debug probe, use `openocd` |
-
-!!! warning "A setting with a wrong name is ignored"
-    `serail = "/dev/ttyUSB0"` gives **no error**: the board then simply has no UART. If something is missing in `get_devices`, compare the names with the tables below.
 
 #### Settings of a Board
 
@@ -628,6 +628,9 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `allow_outputs` | `false` | FTDI, Digilent | `true` lets tests drive its pins |
 | `mock` | `true` | Simulated | An instrument of a [virtual board](virtual-board.md). It has only `description` and `board_changes` |
 
+!!! danger "Instrument outputs: check connections before `allow_outputs = true`"
+    Look at what is connected on **this** server. Two outputs on one pin can damage the board and the instrument.
+
 **What the instrument changes at the board** is in `[equipment.<name>.board_changes]`:
 
 | Setting | Example | What it does |
@@ -636,9 +639,6 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `remove_channels` | `["IF-TA-JTAG-ESP32_S3"]` | The board no longer has these channels: the port is now used by the instrument |
 | `only_ct` | `["CT-SNIFFER-*"]` | Only these tests fit the firmware that the board has with this instrument |
 | `esptool` | `"esp32s3"` | The board is flashed through `serial`, and no more through JTAG |
-
-!!! danger "Before `allow_outputs = true`"
-    Look at what is connected on **this** server. Two outputs on one pin can damage the board and the instrument.
 
 An adapter that is only the UART of a board needs no entry of its own: `serial` of the board is enough. Instruments in `target_boards.toml`, as in older versions, still work.
 
@@ -653,6 +653,15 @@ lnxdev-cli use --wait 600 BD-ESP32 python -m pytest tests/hil
 lnxdev-cli use --wait 600 hello make
 ```
 
+!!! warning "Device lock: `lnxdev-cli use` waits or is refused"
+    While an agent holds the lock through MCP, `lnxdev-cli use` for the same device waits or is refused.
+
+!!! warning "Main MCP: must run to lock devices or start pipelines"
+    Without it no device can be locked and no pipeline starts. The error message names the command that starts it.
+
+!!! note "Linux accounts: all users of one `lock_dir` need access"
+    One Main MCP serves all accounts that use the same `lock_dir`. All of them must be able to open this directory.
+
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-cli status` |
@@ -661,15 +670,6 @@ lnxdev-cli use --wait 600 hello make
 | Check the service, restart it, or read its log | `lnxdev-cli server state`, `restart`, `log` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |
-
-!!! warning "Not for a device that you already hold"
-    While an agent holds the lock through MCP, `lnxdev-cli use` for the same device waits or is refused.
-
-!!! warning "The Main MCP must run"
-    Without it no device can be locked and no pipeline starts. The error message names the command that starts it.
-
-!!! note "Several Linux accounts"
-    One Main MCP serves all accounts that use the same `lock_dir`. All of them must be able to open this directory.
 
 !!! success "Next"
     Try the lock without hardware on the [Virtual Board](virtual-board.md).

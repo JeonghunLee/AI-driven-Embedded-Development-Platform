@@ -31,7 +31,7 @@ flowchart TB
     | Kernel analysis | The kernel or a driver is the cause: every program on the board can suffer |
     | App analysis | The kernel is fine, so the mistake is in one program |
 
-!!! info "Two goals"
+!!! info "Linux analysis: two goals"
     | Goal | Question | Begin with |
     |---|---|---|
     | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-framework/test-tools.md#memcheck) and [helgrind](test-framework/test-tools.md#helgrind) |
@@ -49,7 +49,7 @@ flowchart TB
     | **`/proc`, `/sys`** | Files that the kernel makes up when they are read: memory, load, temperature, devices |
     | **Trace** | A list of events with exact times, such as each interrupt |
 
-??? question "Why is the kernel analyzed apart"
+??? question "Kernel analysis: why the kernel is analyzed apart"
     | Reason | Example |
     |---|---|
     | **The tools are different** | `gdb` and `valgrind` look into one program, and see nothing of a driver |
@@ -89,13 +89,16 @@ flowchart LR
     class R result
 ```
 
-??? question "Why the console comes before SSH"
+??? question "UART console: why the console comes before SSH"
     | | UART console | SSH |
     |---|---|---|
     | **Works without a network** | **Yes** | No |
     | **Works while the board starts** | **Yes** | Only after the login service has started |
     | **Shows the last words of a kernel that stops** | **Yes** | No, the connection is lost |
     | Speed | About 11 KB in a second, so the newest 300 messages are read | Fast, all messages |
+
+!!! warning "Linux board: only for a board with Linux"
+    The server types commands on this port. Leave `console` out for a board without Linux, such as an ESP32: its firmware would receive the text.
 
 Tell the server that a shell of Linux is open on the serial port:
 
@@ -108,27 +111,37 @@ console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.
 ssh = "root@board.example"   # optional: used if the console does not answer
 ```
 
-!!! warning "Only for a board with Linux"
-    The server types commands on this port. Leave `console` out for a board without Linux, such as an ESP32: its firmware would receive the text.
-
 If the board shows `login:`, write its password into a file on the server that only your account can read:
 
 ```bash
 (umask 077; read -rsp "Password: " word; printf '%s\n' "$word" > ~/.config/lnxdev-mcp/BD-Linux.password)
 ```
 
+!!! danger "Console password: the password stays in this file"
+    It is never written into `target_boards.toml`, a log, a result, or the saved settings, and an AI agent does not see it. A file that other accounts can read is refused. A login that fails is not tried again by itself, so that the account does not get locked.
+
+!!! tip "Virtual Linux board: try it without a board"
+    [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
+
 | `console_login` | Default | Meaning |
 |---|---|---|
 | `user` | Needed | The account on the board |
 | `password_file` | None | The file with the password in one line. Leave it out if the account has none |
 
-!!! danger "The password stays in this file"
-    It is never written into `target_boards.toml`, a log, a result, or the saved settings, and an AI agent does not see it. A file that other accounts can read is refused. A login that fails is not tried again by itself, so that the account does not get locked.
-
-!!! tip "Try it without a board"
-    [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
-
 ### dmesg
+
+!!! note "`qemu-system-arm: potentially unexpected fatal signal 6`"
+    The firmware of a **virtual board** has locked up, and QEMU ends with an abort. The server is not broken. The unit tests of this project do it once on purpose; otherwise read `get_crash_dump` of the virtual board.
+
+!!! warning "Kernel messages: this user may not read them"
+    Ubuntu shows them only to administrators, because they can help an attacker. WSL shows them to everybody. To allow it on the server, also after a restart, an administrator runs:
+
+    ```bash
+    echo "kernel.dmesg_restrict = 0" | sudo tee /etc/sysctl.d/60-lnxdev.conf
+    sudo sysctl --system
+    ```
+
+    Then **every** user of the server can read them. Without it, everything else still works, only `get_kernel_log` and `diagnose.dmesg` of the server do not. A board is not affected.
 
 Shows what the kernel and its drivers have reported.
 
@@ -142,20 +155,7 @@ Shows what the kernel and its drivers have reported.
 | Left out with `warn` | What `usbipd` writes for each ended read, such as `vhci_hcd: unlink->seqnum`. In WSL there are thousands, and they hid the real warnings |
 | Always left out | Two messages that WSL repeats all the time: `CheckConnection`, and `dxgkio_...: Ioctl failed` of its graphics driver |
 
-!!! note "`qemu-system-arm: potentially unexpected fatal signal 6`"
-    The firmware of a **virtual board** has locked up, and QEMU ends with an abort. The server is not broken. The unit tests of this project do it once on purpose; otherwise read `get_crash_dump` of the virtual board.
-
-!!! warning "This user may not read the messages of the kernel"
-    Ubuntu shows them only to administrators, because they can help an attacker. WSL shows them to everybody. To allow it on the server, also after a restart, an administrator runs:
-
-    ```bash
-    echo "kernel.dmesg_restrict = 0" | sudo tee /etc/sysctl.d/60-lnxdev.conf
-    sudo sysctl --system
-    ```
-
-    Then **every** user of the server can read them. Without it, everything else still works, only `get_kernel_log` and `diagnose.dmesg` of the server do not. A board is not affected.
-
-!!! example "Prompt"
+!!! example "Kernel log: a prompt for the agent"
     The test on BD-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
 
 ### /proc and /sys
@@ -180,6 +180,9 @@ Shows how the kernel is doing at this moment.
 
 ### Trace the Kernel
 
+!!! warning "Kernel tracing: only by hand on the server"
+    `ftrace`, `bpftrace`, and LTTng need permissions that the server does not give to its own programs. They were tried there by hand: `ftrace` and `bpftrace` as `root`, LTTng with the events of a program, but not with those of the kernel. On a board, run them through SSH.
+
 Use a trace only if `dmesg`, `/proc`, and `/sys` have not shown the cause, for example when a program is sometimes a few milliseconds late:
 
 ```bash
@@ -188,12 +191,12 @@ step wait --with bpftrace ./app     # how long each program waited, added up in 
 step long --with lttng    ./app     # a trace over a longer time
 ```
 
-!!! warning "Only by hand on the server"
-    `ftrace`, `bpftrace`, and LTTng need permissions that the server does not give to its own programs. They were tried there by hand: `ftrace` and `bpftrace` as `root`, LTTng with the events of a program, but not with those of the kernel. On a board, run them through SSH.
-
 ## App Analysis
 
 <br/>
+
+!!! tip "strace: the border"
+    `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
 
 The kernel is fine, but one program is wrong or slow. These tools need no administrator, except for `tcpdump`:
 
@@ -208,9 +211,6 @@ The kernel is fine, but one program is wrong or slow. These tools need no admini
 | **Which function needs the time?** | [perf](test-framework/profilers.md#perf), [gprof](test-framework/profilers.md#gprof), [uftrace](test-framework/profilers.md#uftrace) | Slow |
 | **How much of the processor and disk does it use, second by second?** | [pidstat](test-framework/profilers.md#pidstat) | Slow |
 | Who asks for the memory? | [massif](test-framework/profilers.md#massif) | Slow |
-
-!!! tip "strace is the border"
-    `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
 
 !!! success "Next"
     Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profilers.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline-runner.md#run-with-mcp).

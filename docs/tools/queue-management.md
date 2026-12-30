@@ -171,13 +171,16 @@ The Main MCP goes through the line from the first to the last job:
 | **3** | Its channels are then used for its usual time |
 | **4** | The same for the next job. One without a common channel does not wait for the others |
 
-!!! example "Two jobs wait for the same board"
+!!! example "Board queue: two jobs wait for the same board"
     `PL-ESP32-CI-CD-CT-MULTI-Full-001` still takes 60 s. `PL-ESP32-CT-MULTI-Check-001` came 5 s ago, and usually takes 100 s. Then comes `PL-ESP32-CI-CD-CT-MULTI-Debug-001`.
 
     | Job | Starts in | Latency |
     |---|---|---|
     | 1. `PL-ESP32-CT-MULTI-Check-001` | 60 s | 5 + 60 = **65 s** |
     | 2. `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, asked just now | 60 + 100 = 160 s | **160 s** |
+
+!!! note "Time estimate: no guess with fewer than 5 passed runs"
+    A job with fewer than 5 passed runs has no [time estimate](#time-estimates): its `usual_seconds` is `null`. Its own start can still be known, but not that of the jobs behind it: theirs is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
 
 The channels over the time, with a waiting job, are in [Four Runs at the Same Time](mcp-id-channel-management.md#four-concurrent-runs). In a terminal, `lnxdev-cli status` shows the same:
 
@@ -191,9 +194,6 @@ Queue, the next job first:
      starts     in about 1 min, latency 1 min 5 s; waiting for 5 s
 ```
 
-!!! note "No guess"
-    A job with fewer than 5 passed runs has no [time estimate](#time-estimates): its `usual_seconds` is `null`. Its own start can still be known, but not that of the jobs behind it: theirs is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
-
 ### No Deadlock
 
 --8<-- "README.md:no-deadlock"
@@ -206,6 +206,9 @@ Queue, the next job first:
 
 <br/>
 
+!!! note "Local LLM queue: a pipeline does not wait for the model"
+    `delegate_work` runs a pipeline. The Local LLM MCP [asks the Main MCP for its channels](sub-mcp.md#local-llm-mcp), like every agent: it waits in the queue of the **Main MCP** for its channels. Only the text that the model writes about it waits in the queue of the **local LLM**.
+
 **The [local LLM](local-llm.md) has a second queue, only for the model.** All agents share one model, and one answer can take a minute:
 
 | | Queue of the local LLM |
@@ -216,12 +219,16 @@ Queue, the next job first:
 | **When it is long** | With `queue_limit` jobs waiting, the call fails at once, and the agent does the task itself |
 | **Where to see it** | `get_local_llm_jobs`, see [Queue and Reports](local-llm.md#queue-and-reports) |
 
-!!! note "A pipeline does not wait for the model"
-    `delegate_work` runs a pipeline. The Local LLM MCP [asks the Main MCP for its channels](sub-mcp.md#local-llm-mcp), like every agent: it waits in the queue of the **Main MCP** for its channels. Only the text that the model writes about it waits in the queue of the **local LLM**.
-
 ## Which MCP Has a Queue
 
 <br/>
+
+??? question "Board queue: when would a board need its own queue?"
+    - Jobs often end because their waiting time is over.
+    - Several jobs wait for the same board most of the time; `lnxdev-cli status` shows them under `Queue`.
+    - Agents have to stay connected only to wait.
+
+    Then the queue of the local LLM is the example: an order, a limit, and a `RUN_ID`, so that the agent can go on with other work.
 
 **Only two of them.** A single board, instrument, or Sub MCP has no queue of its own; the queue of the Main MCP is for all of them:
 
@@ -232,13 +239,6 @@ Queue, the next job first:
 | [Target Board MCP](sub-mcp.md#target-board-mcp), [Equipment MCP](sub-mcp.md#equipment-mcp) | None | - | Waits in the line of the Main MCP |
 | [Build MCP](sub-mcp.md#build-mcp), [Docker MCP](sub-mcp.md#docker-mcp) | None | - | Waits in the line of the Main MCP for its `CI_ID` and its project |
 | [Other Sub MCPs](sub-mcp.md#the-sub-mcps) | None | - | A single job takes only a moment |
-
-??? question "When would a board need a queue of its own?"
-    - Jobs often end because their waiting time is over.
-    - Several jobs wait for the same board most of the time; `lnxdev-cli status` shows them under `Queue`.
-    - Agents have to stay connected only to wait.
-
-    Then the queue of the local LLM is the example: an order, a limit, and a `RUN_ID`, so that the agent can go on with other work.
 
 !!! abstract "Where to read more"
     | Question | Page |

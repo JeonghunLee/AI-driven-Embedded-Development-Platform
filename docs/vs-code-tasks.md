@@ -6,6 +6,9 @@
     Use the installed server from the menu of VS Code instead of typing commands: its tasks, **Run and Debug**, and the tests in the **Testing** view.
     Before: [Linux Server Setup](linux-server-setup.md) · Next: [VS Code Debugging](vs-code-debugging.md)
 
+!!! danger "VS Code Remote: run Host Setup first"
+    Run the **Host** Setup first: only then VS Code Remote has its window and its tasks. In the menu entry **Connect to Host**, VS Code itself says "Host" for the server.
+
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
 | | **VS Code Host** | **VS Code Remote** |
@@ -17,9 +20,6 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
 | Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option: GitHub SSH Key` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
-
-!!! danger "First Host, then Remote"
-    Run the **Host** Setup first: only then VS Code Remote has its window and its tasks. In the menu entry **Connect to Host**, VS Code itself says "Host" for the server.
 
 **You need VS Code Remote (Linux server) only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
@@ -35,15 +35,6 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
 | Look at files of the server, or change them yourself | Useful |
 
-Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specification/cli-commands.md) do the same.
-
-| Group | Tasks | What for | When |
-|---|---|---|---|
-| **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Host Setup-1: Copy SSH Key`, `Host Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
-| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
-| [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
-| [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
-
 !!! info "Blog, in Korean: VS Code"
     | Post | Topic |
     |---|---|
@@ -53,6 +44,15 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
     | [VS Code Git 사용법 및 Merge](https://ahyuo79.blogspot.com/2022/03/vs-code-git-merge.html) | Git and merge in VS Code |
 
     All posts: [IDE-VS Code](https://ahyuo79.blogspot.com/search/label/IDE-VS%20Code)
+
+Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specification/cli-commands.md) do the same.
+
+| Group | Tasks | What for | When |
+|---|---|---|---|
+| **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Host Setup-1: Copy SSH Key`, `Host Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
+| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
+| [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
+| [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
 ## Remote Tasks
 
@@ -99,6 +99,9 @@ The installation also writes a menu for **Run and Debug**: press ++f5++ to stop 
 
 <br/>
 
+!!! tip "Testing view: refresh tests when the view is empty"
+    Select **Refresh Tests** at the top of the view, or reload the window. If you have a `settings.json` of your own, the installation keeps it: copy the lines from `scripts/server_settings.json` of this repository.
+
 The installation also writes `~/workspace/.vscode/settings.json`. In **VS Code Remote (Linux server)**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
 
 | Question | Answer |
@@ -108,9 +111,6 @@ The installation also writes `~/workspace/.vscode/settings.json`. In **VS Code R
 | With real hardware? | No, all tests run as `mock`. For `hil`, ask the AI agent, or use a [GitHub issue](tools/github-issue-driven-workflow.md) |
 | Where is the result? | In `~/workspace/result` with a `RUN_ID`, as after every other run |
 | **How does it get to GitHub?** | VS Code gives pytest no terminal, so nobody can answer a question there. **Python Test Log** in **Output** shows the `RUN_ID`; send it with the task `Results: Publish` |
-
-!!! tip "The view is empty"
-    Select **Refresh Tests** at the top of the view, or reload the window. If you have a `settings.json` of your own, the installation keeps it: copy the lines from `scripts/server_settings.json` of this repository.
 
 ## Documentation Tasks
 

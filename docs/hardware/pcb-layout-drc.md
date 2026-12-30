@@ -32,7 +32,7 @@ flowchart LR
     class ORD result
 ```
 
-!!! info "What the picture shows"
+!!! info "PCB layout verification: what the picture shows"
     First the layout must have the same parts and connections as the circuit diagram. Then its rules are checked, and at last the files that are made from it.
 
 ## Tests
@@ -107,13 +107,13 @@ Shows and exports the Gerber files, layer by layer. This is the last look at wha
 
     If all holes are moved in the same direction, the drill file has another origin than the layers.
 
+!!! danger "Gerbv: it reports success even for a broken file"
+    It ends with 0 if a file is missing or cannot be read. The tests therefore read its messages. Do the same in your own script.
+
 | Test | Finds |
 |---|---|
 | `DV-DRC-003` | A layer that is missing or broken, a wrong size, and copper too close to the edge |
 | `DV-DRC-004` | Holes that do not fit on the copper. It measures the copper around each hole, exact to 0.05 mm |
-
-!!! danger "Gerbv says that all is well, even for a broken file"
-    It ends with 0 if a file is missing or cannot be read. The tests therefore read its messages. Do the same in your own script.
 
 ## Reference Board of TI
 
@@ -141,7 +141,7 @@ flowchart LR
     style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
-!!! info "What the picture shows"
+!!! info "TI reference board: what the picture shows"
     | In the picture | Meaning |
     |---|---|
     | **Blue** | The board as TI publishes it |
@@ -194,7 +194,7 @@ Take the board of TI, remove what you do not need, and keep the values of the di
     - **Skew:** how much later one signal arrives than another one that belongs to it. 1 mm of track is about 5.9 ps.
     - **Via:** a hole that leads a track to another layer.
 
-??? question "Why not simply delete the parts?"
+??? question "PCB blocks: why not simply delete the parts?"
     A block is connected with the rest: pins of the processor become free, a reset line loses its receiver, a regulator feeds nothing any more. If this is not seen, the own board has inputs without a level, or parts that nobody needs.
 
 ```bash
@@ -227,12 +227,15 @@ The values of step 3, measured in the layout of TI from pin to pin:
 
 An own layout may differ as much as the one of TI, or 1 % of the time of one bit if this is more. The 1 % is our own choice, not a rule of TI.
 
-!!! warning "What it does not do"
+!!! warning "Circuit diagram: what it does not do"
     - The **circuit diagram** cannot be changed: TI has it only for OrCAD and as PDF, and KiCad opens neither. Draw the blocks that you keep again in KiCad. Only the layout can be changed directly.
     - 28 of 1482 parts, mostly capacitors of supplies, could not be given to a page. The report lists them: look at them yourself.
     - The DRC does not look at the **copper areas**: the import gives them other distances than TI did. Fill them again in KiCad and check them there. The lines that ended at HDMI are not checked either.
     - The length of the vias and of the wires inside the chips is not included.
     - The names of the tracks in `GROUPS` belong to this board. Another board needs its own.
+
+!!! warning "TI files: do not publish them"
+    `lnxdev-cli install boards` downloads the design of the AM62A7 from TI into `~/workspace/target_reference/AM62A7` of your server, with its source in `SOURCE.txt`. The [checklist](../tool-installation.md#the-checklist) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
 
 These designs were opened with `kicad-cli pcb import` or with KiCad on this server:
 
@@ -242,9 +245,6 @@ These designs were opened with `kicad-cli pcb import` or with KiCad on this serv
 | **TDA4VM** | BeagleBone AI-64 | [beagleboard/beaglebone-ai-64](https://github.com/beagleboard/beaglebone-ai-64) | Allegro | CC-BY-4.0 |
 | **AM625** | BeaglePlay | [beagleboard/beagleplay](https://github.com/beagleboard/beagleplay) | Altium | CC-BY-4.0 |
 | **AM6232** | PocketBeagle 2, moved to KiCad | [mwelling/pocketbeagle2-kicad](https://github.com/mwelling/pocketbeagle2-kicad); [original](https://openbeagle.org/pocketbeagle/pocketbeagle-2) | KiCad, also the circuit diagram | Not stated in this repository |
-
-!!! warning "Do not publish the files of TI"
-    `lnxdev-cli install boards` downloads the design of the AM62A7 from TI into `~/workspace/target_reference/AM62A7` of your server, with its source in `SOURCE.txt`. The [checklist](../tool-installation.md#the-checklist) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
 
 ## Board with an ESP32-S3
 
@@ -273,12 +273,18 @@ flowchart LR
     style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
-!!! info "What the picture shows"
+!!! info "ESP32-S3 board: what the picture shows"
     | In the picture | Meaning |
     |---|---|
     | **Blue** | The board as Espressif publishes it, version 1.1 |
     | **Violet** | The five steps of the pipeline `PL-ESP32_S3_Custom-DV-MULTI-Design-001`, in this order |
     | **Green** | The own board: one USB port, and 25 mounted parts instead of 44 |
+
+??? question "C15: why it must be mounted on your board"
+    Both USB ports share the capacitor `C3` at their 5 V, and it belongs to the port that goes away. Espressif has left a second place, `C15`, empty beside the other port. The own board needs the capacitor there. Without it, `DV-ERC-003` fails.
+
+!!! note "PADS import: what it does not bring along"
+    KiCad 10 leaves out the edge of the board when it reads a file of PADS. `boards.py` takes it from the same file. The test compares the result with the drill file that Espressif has given to its factory.
 
 | Test | What it shows |
 |---|---|
@@ -298,24 +304,12 @@ flowchart LR
     | **With R5 and C6** | The pin rises slowly. The chip starts when it reaches about 2.5 V, long after the supply is ready |
     | **Without C6** | The pin rises with the supply, so the chip starts too early. Such a board starts only sometimes |
 
-??? question "Why must C15 be mounted on the own board?"
-    Both USB ports share the capacitor `C3` at their 5 V, and it belongs to the port that goes away. Espressif has left a second place, `C15`, empty beside the other port. The own board needs the capacitor there. Without it, `DV-ERC-003` fails.
-
-!!! note "What the import does not bring along"
-    KiCad 10 leaves out the edge of the board when it reads a file of PADS. `boards.py` takes it from the same file. The test compares the result with the drill file that Espressif has given to its factory.
-
-```bash
-cd ~/workspace/mcp/pytest/test_tools
-pcb-python board_design.py --board ESP32-S3 blocks
-pcb-python board_design.py --board ESP32-S3 remove "USB TO UART" "AUTO PROGRAM" --layout ~/own-s3.kicad_pcb
-```
-
-!!! warning "Not checked"
+!!! warning "Copper areas: they are not checked"
     - **Copper areas:** the import gives them other distances. Fill them again in the window of KiCad, and look at the result.
     - **The antenna:** keep the free space around it as on the board of Espressif.
     - **The way through the factory:** nothing was ordered or built.
 
-!!! quote "Source"
+!!! quote "Source files: what they are and where they are"
     | What | Where |
     |---|---|
     | Board and its circuit diagram | [User guide of the ESP32-S3-DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) |
@@ -323,6 +317,12 @@ pcb-python board_design.py --board ESP32-S3 remove "USB TO UART" "AUTO PROGRAM" 
     | Rules for the circuit | [Hardware Design Guidelines of the ESP32-S3](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/index.html) |
 
     The files belong to Espressif. They are only on the server and not in this repository.
+
+```bash
+cd ~/workspace/mcp/pytest/test_tools
+pcb-python board_design.py --board ESP32-S3 blocks
+pcb-python board_design.py --board ESP32-S3 remove "USB TO UART" "AUTO PROGRAM" --layout ~/own-s3.kicad_pcb
+```
 
 ## Order the Board
 
@@ -364,7 +364,7 @@ flowchart LR
     | **Key** | The password of a program. Who has it can order in your name |
     | **HASL**, **Immersion gold** | Surface of the pads: tin, or gold for very small parts |
 
-??? question "Why is this important"
+??? question "Board order: why it matters"
     | Reason | Example |
     |---|---|
     | **Nobody types the size again** | It is read from the same files that are ordered |
@@ -415,7 +415,7 @@ Only `price` needs the address, for the shipping:
 
 `cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart. If `cart` ends with an error, look there before you try again: the board can be there already.
 
-!!! tip "Get a key"
+!!! tip "PCBWay API: get a key"
     1. Register at [PCBWay](https://www.pcbway.com/), then ask for access to the API at the address on [its page](https://www.pcbway.com/api_cooperation.html). PCBWay decides who gets it.
     2. Write the key into a file that only you can read:
 
@@ -436,30 +436,30 @@ Only `price` needs the address, for the shipping:
 
 <br/>
 
-| Manufacturer | Connection | What a program can do | Access |
-|---|---|---|---|
-| **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Its API has price, shopping cart, cancel, payment, and state of the production. `lnxdev-cli pcb-order` uses only price, shopping cart, and state | Ask PCBWay for it |
-| **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
-
-??? question "Why only PCBWay"
+??? question "PCBWay: why only this manufacturer"
     | Manufacturer | Reason |
     |---|---|
     | JLCPCB | It has an [API](https://api.jlcpcb.com/), but only for accounts that have applied for it. It can be added when you have one |
     | Aisler | No public API. Its [plugin for KiCad](https://github.com/AislerHQ/PushForKiCad) uploads to an address that is not documented, so it can change at any time, and it cannot be tested without sending a design |
 
+| Manufacturer | Connection | What a program can do | Access |
+|---|---|---|---|
+| **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Its API has price, shopping cart, cancel, payment, and state of the production. `lnxdev-cli pcb-order` uses only price, shopping cart, and state | Ask PCBWay for it |
+| **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
+
 ### Order from Another Manufacturer
+
+!!! danger "Board order: a program never pays"
+    An order costs money and cannot be taken back once the production has started. The pipeline stops at the shopping cart, and a person checks the price, the files, and the address. The keys of the API stay on the server.
+
+!!! warning "Design upload: it gives your design to another company"
+    Check first whether you may do this, for example with a design of your employer.
 
 The files are the same for every manufacturer, so only the upload is by hand:
 
 1. Check the design and make the files: `run_pipeline("PL-AM62A7_Custom-DV-MULTI-Design-001")` for the board of TI, `PL-ESP32_S3_Custom-DV-MULTI-Design-001` for the one of Espressif, or for your own board the steps of this page.
 2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-cli pcb-order look board.zip`
 3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
-
-!!! danger "A program never pays"
-    An order costs money and cannot be taken back once the production has started. The pipeline stops at the shopping cart, and a person checks the price, the files, and the address. The keys of the API stay on the server.
-
-!!! warning "An upload gives your design to another company"
-    Check first whether you may do this, for example with a design of your employer.
 
 !!! success "Next"
     Calculate how the circuit behaves: [Circuit Simulation](circuit-simulation.md).

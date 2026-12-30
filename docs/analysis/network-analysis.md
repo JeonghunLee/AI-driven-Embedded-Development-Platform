@@ -47,10 +47,10 @@ flowchart LR
 
 The AI agent finds the lowest and the highest speed with `delegate_work("PL-NoBoard-CT-MULTI-Network-001", repeat=20)`.
 
-!!! tip "Measure inside the server first"
+!!! tip "Server speed: measure it first"
     It is the highest speed that this server can reach. If this is already low, each measurement of a board is wrong.
 
-!!! danger "`iperf3` fills the network"
+!!! danger "`iperf3`: it fills the network"
     Everybody else has almost no speed meanwhile. Measure a board in a network of its own, or ask before.
 
 ## Capture
@@ -66,7 +66,7 @@ The AI agent finds the lowest and the highest speed with `delegate_work("PL-NoBo
 
 The recording is a `.pcap` file in the [result folder](../workspace-structure.md), such as `run-001-profiling-net.pcap`.
 
-!!! danger "Recordings contain other people and secrets"
+!!! danger "Recordings: they contain other people and secrets"
     `tcpdump` records everything on the server while it runs, and a sniffer also hears your neighbors. The Wi-Fi tests keep only the frames of your own board, see [Privacy](../test-framework/test-equipment.md#privacy). **Never publish a raw recording.**
 
 ## Analysis

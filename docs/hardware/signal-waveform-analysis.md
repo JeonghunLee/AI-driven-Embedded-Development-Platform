@@ -12,6 +12,9 @@ The tests work with `mock`, so you can prepare them before the instrument is the
 
 <br/>
 
+!!! danger "Board wiring: wrong wires can destroy the board"
+    Check the voltage of each pin first, and connect ground before anything else. Outputs of an instrument stay off until you allow them, see [Protect the Hardware](../test-framework/test-equipment.md#protect-the-hardware).
+
 | Question | Equipment | Test | AI agent | Tried |
 |---|---|---|---|---|
 | **Does a pin change, and how fast?** | [Saleae](../test-framework/test-equipment.md#saleae), [Digilent](../test-framework/test-equipment.md#digilent) | `CT-BENCH-002` | `capture_logic` | Only the Digilent, without a board |
@@ -19,9 +22,6 @@ The tests work with `mock`, so you can prepare them before the instrument is the
 | **Is the level right, such as 3.3 V?** | Digilent oscilloscope | `CT-BENCH-004` | `capture_waveform` | Only the Digilent, without a board |
 | **Are the bits of the UART right?** | Digilent logic analyzer | `CT-UART-005` | `capture_logic` | No |
 | What was sent on the bus? | Saleae, with its program Logic 2 | `CT-SALEAE-*` | `decode_protocol` | No |
-
-!!! danger "Wrong wires can destroy the board"
-    Check the voltage of each pin first, and connect ground before anything else. Outputs of an instrument stay off until you allow them, see [Protect the Hardware](../test-framework/test-equipment.md#protect-the-hardware).
 
 ## Look at a Waveform
 
@@ -56,10 +56,10 @@ In GTKWave, double-click a signal to show it. For voltages, select `Data Format`
 
     If the periods are different, look at the clock of the sender. If the line stays high or low, look at the wire first.
 
-??? question "Why it has no DV number"
+??? question "Waveform result: why it has no DV number"
     It gives no result: a person looks at it. The tests that decide are `DV-RTL-*` and `CT-*`.
 
-!!! note "Python decides, GTKWave only shows"
+!!! note "Waveform checks: Python decides, GTKWave only shows"
     GTKWave needs a screen and cannot tell whether a signal is right. So a test never waits for it. For MATLAB, `capture_waveform` also saves a `.mat` file.
 
 !!! success "Next"

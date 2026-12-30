@@ -76,7 +76,7 @@ flowchart LR
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-!!! info "How the AI agent reaches a Sub MCP"
+!!! info "Sub MCP connection: how the AI agent reaches a Sub MCP"
     | Step | Connection |
     |---|---|
     | **1. AI agent to the Main MCP** | **STDIO through SSH**: the agent starts `lnxdev-agent_mcp` on the server with SSH, and talks to it through its standard input and output |
@@ -85,18 +85,18 @@ flowchart LR
 
     The agent never talks to a Sub MCP directly. The only exception is the **GitHub MCP**, `lnxdev-github-mcp`: it needs no device of this server.
 
-!!! info "The GitHub MCP does not commit"
+!!! info "GitHub MCP: it does not commit"
     It reads and writes **issues** on the website, and needs no board. **Commit and push** is done by the command `git`, with the login of `gh`, see [GitHub MCP](#github-mcp).
 
     An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
-!!! info "The Monitor MCP is a Sub MCP too"
+!!! info "Monitor MCP: it is also a Sub MCP"
     It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
 
-!!! info "The CLI MCP is the Sub MCP of the commands"
+!!! info "CLI MCP: it is the Sub MCP for commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
-??? question "Why use Sub MCPs?"
+??? question "Sub MCPs: why use them?"
     | Reason | What it means |
     |---|---|
     | **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
@@ -226,7 +226,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
     | **CT**, `hil` | **Yes**, those of its board and instruments: `IF-TA-*`, `IF-EQ-*` | The board and the instruments |
     | **CT**, `mock` | No device: it gets a simulated `IF-MO-*` | Nothing real |
 
-!!! example "Three builds of one source at the same time"
+!!! example "Builds: three builds of one source run at once"
     `CI-ESP32-001`, `CI-ESP32-002`, and `CI-ESP32S3-001` are all in the source `esp32`, but each one is for another target board and has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id): `build-board`, `build-sim`, and `build-s3`. So they run **at the same time**. While they run, no agent and no patch can reserve or change this source.
 <!-- --8<-- [end:ci-cd-no-channel] -->
 
@@ -310,6 +310,10 @@ The rules for the names, how a phase changes, and an example with four runs are 
 | **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
 | **[GitHub MCP](#github-mcp)** | Reads and writes issues. The test of an issue is requested from the Main MCP | None | Yes |
 
+??? info "Sub MCP processes: which ones run as their own processes?"
+    The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
+    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
+
 **Not a Sub MCP, but also in `lnxdev-cli status`,** because only one job, or a limited number, can use them:
 
 | Entry | What it is |
@@ -317,10 +321,6 @@ The rules for the names, how a phase changes, and an example with four runs are 
 | **Pipeline Runner** | It runs the steps of a pipeline. Its run is shown at each Sub MCP that it uses, see [Pipeline Runner](pipeline-runner.md) |
 | **Project** | A folder in `target_projects`: only one agent changes it at a time |
 | **Mock tests** | How many tests with `mock` fit at the same time: one for each processor |
-
-??? info "Which ones are processes of their own?"
-    The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
-    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
 
 ### Build MCP
 
@@ -597,6 +597,14 @@ flowchart LR
 |---|---|
 | **Today** | `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`. Pipelines also switch an SCPI power supply, and measure with `step <name> --measure`, see [Test Equipment](pipeline-runner.md#test-equipment). Tests use the same instruments, see [Bench](../test-framework/test-equipment.md#bench). |
 
+!!! info "Real hardware: what was tried with real devices"
+    | Tool | Real device | Only imitated |
+    |---|---|---|
+    | `measure_voltage`, `capture_waveform`, `capture_logic` | **Analog Discovery 2**, its inputs without wires | Saleae, power supply |
+    | `measure_current` | - | Power supply |
+    | `measure_value` | - | Multimeter |
+    | `decode_protocol` | - | Saleae |
+
 | Instrument | Setting in `test_equipments.<name>.toml` | Voltage | Current | Waveform | Logic signals | Protocol |
 |---|---|---|---|---|---|---|
 | **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes | Yes, `DIO0` to `DIO15` | No |
@@ -604,16 +612,8 @@ flowchart LR
 | **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | `measure_value`, if `query` asks for it | `measure_value`, if `query` asks for it | No | No | No |
 | **Saleae** | `logic2 = "127.0.0.1:10430"` | As analog channels | No | As analog channels | Yes | UART, SPI, I2C |
 
-!!! example "Prompt"
+!!! example "Equipment MCP prompt: lock Saleae and measure and decode signals"
     Lock the Saleae, record channels 0 and 1, and tell me the frequency of the clock. Then decode the UART on channel 2 with 115200 baud.
-
-!!! info "What was tried with real hardware"
-    | Tool | Real device | Only imitated |
-    |---|---|---|
-    | `measure_voltage`, `capture_waveform`, `capture_logic` | **Analog Discovery 2**, its inputs without wires | Saleae, power supply |
-    | `measure_current` | - | Power supply |
-    | `measure_value` | - | Multimeter |
-    | `decode_protocol` | - | Saleae |
 
 A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/start) for Linux. In WSL, Windows also has to pass the USB device on with [usbipd-win](https://learn.microsoft.com/windows/wsl/connect-usb); meanwhile, Windows programs cannot use it.
 
@@ -641,6 +641,12 @@ A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/r
     | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
     | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
 
+!!! warning "WaveForms: the Adept Runtime is also required"
+    WaveForms 3.25.1 requires `digilent.adept.runtime` 2.27.9 or later, and Ubuntu 22.04 or later. Without the Adept Runtime, `apt` refuses to install it.
+
+!!! warning "Digilent files: do not publish them"
+    They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
+
 The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. Open them in a browser.
 
 - In the list of WaveForms, take **WaveForms 3.25.1 - Linux (64-bit .deb)**. Not `.rpm`, and not **ARM 64-bit**, which is for boards such as a Raspberry Pi.
@@ -649,25 +655,12 @@ The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. 
 - From Adept, take the **Runtime** for Linux 64-bit. The **Utilities** are not needed.
 - From WaveForms, take the normal release, not **Beta** or **Qt5**.
 
-!!! warning "WaveForms alone is not enough"
-    WaveForms 3.25.1 requires `digilent.adept.runtime` 2.27.9 or later, and Ubuntu 22.04 or later. Without the Adept Runtime, `apt` refuses to install it.
-
-!!! warning "Do not publish these files"
-    They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
-
 Leave both files in **Downloads**, and run the task [`Remote Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). By hand, install them together:
 
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
 sudo apt install --no-install-recommends ./digilent.adept.runtime_*.deb ./digilent.waveforms_*.deb
 ```
-
-Then ask the AI agent to test it:
-
-| Test | MCP tool |
-|---|---|
-| 30 tests without the device | `run_test("CT-DIGILENT-*")` |
-| The real device: 7 tests while `allow_outputs` is `false`, 16 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")`: without `board` it is `NoBoard`, where the instrument is |
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
     **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.
@@ -690,10 +683,17 @@ Then ask the AI agent to test it:
 
     The task `Remote Setup-2: Install Missing Tools` creates the folders by itself.
 
-!!! success "Checked with an Analog Discovery 2"
+!!! success "Analog Discovery 2: checked with real hardware"
     Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device, and the 9 that drive its digital pins. Those with [wires](../test-framework/test-equipment.md#wires) were not tried.
 
-!!! example "Prompt"
+Then ask the AI agent to test it:
+
+| Test | MCP tool |
+|---|---|
+| 30 tests without the device | `run_test("CT-DIGILENT-*")` |
+| The real device: 7 tests while `allow_outputs` is `false`, 16 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")`: without `board` it is `NoBoard`, where the instrument is |
+
+!!! example "Equipment MCP prompt: lock scope-2 and measure voltage and frequency"
     Lock scope-2 and measure the voltage on channel 1. Then record channel 2 from a rising edge at 1.5 V and tell me the frequency.
 
 Each `capture_waveform` saves files with the same name in `result/<BOARD_ID>/captures/`:
@@ -773,10 +773,10 @@ D0_first_edge = { max = 0.3, channel = "IF-EQ-LOGIC-SALEAE" }
 
 The AI agent runs `run_test("CT-BENCH-*", fixture_mode="hil", board="BD-A")`. The run locks the board and all its instruments.
 
-!!! warning "The board is off afterwards"
+!!! warning "Board power: the board is off afterwards"
     Each test switches the board off and on, and leaves it **off**. Above `max_current`, it is switched off at once.
 
-!!! note "Tested with simulated instruments"
+!!! note "Simulated instruments: tests used simulated instruments"
     The power supply and Logic 2 were simulated. No real bench has been connected yet.
 
 #### Thermal Images of the Target Board
@@ -814,7 +814,7 @@ lnxdev-cli thermal load.csv -b board.kicad_pcb -p U1 --limit 60
 | `-s bottom` (`--side`) | `top` | The side that the camera sees |
 <!-- --8<-- [end:thermal-parts] -->
 
-!!! warning "The camera must look straight at the board"
+!!! warning "Part naming: the camera must look straight at the board"
     A turned or slanted board gives the wrong names. The place of a part is the rectangle around its pads, so check it in the picture of `--svg` first.
 
 ##### In a Pipeline
@@ -827,16 +827,16 @@ step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=
 
 The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board-inspection.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first images. Taking the images from a real camera (`hil`) is not implemented yet.
 
-!!! warning "Shiny metal looks colder than it is"
+!!! warning "Thermal camera: shiny metal looks colder than it is"
     A camera measures radiation, and bare metal radiates little. Put matte tape or paint on such a part, and compare images of the same setup.
 
-!!! warning "These tools only measure, but opening a Digilent device can end other work"
+!!! warning "Digilent measurements: opening a device can end other work"
     They never switch on a supply or drive a pin. The device is opened with the first measurement and stays open until `unlock_device`. If another program has left signals running on it, they can end at that moment. The lock does not protect against programs that do not use the Main MCP, so make sure that nobody else uses the device.
 
-!!! danger "Limits of the inputs"
+!!! danger "Analog Discovery 2 inputs: limits of the inputs"
     The Analog Discovery 2 measures from -25 V to +25 V. Connect the grounds first, and never connect it to mains voltage.
 
-!!! note "What was tested with real devices"
+!!! note "Real device tests: what was tested with real devices"
     The tests of the server use a simulated Digilent device and a simulated power supply. The board tests that only measure, and the 9 that drive its digital pins, also passed on a real Analog Discovery 2; those with wires were not tried. A real power supply was not tested yet.
 
 ### Patch MCP
@@ -978,7 +978,7 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 
 `<FILE>` is for example `target.arm.1.0`, with or without `Dockerfile.` before it.
 
-??? example "A new version, and back"
+??? example "Docker commands: a new version, and back"
     ```bash
     lnxdev-cli docker new target.arm 1.1          # copies the newest version, without its projects
     nano ~/workspace/target_dockers/Dockerfile.target.arm.1.1
@@ -987,7 +987,7 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
     lnxdev-cli docker use hello target.arm.1.0    # back: nothing is made again
     ```
 
-!!! warning "Not while somebody builds it"
+!!! warning "Project use: `use` is refused while somebody builds it"
     `use` is refused while a run uses the project, and names its `RUN_ID`.
 
 #### Docker Hub
@@ -1002,7 +1002,7 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 
 The steps are in [Docker Images](../github-docker-setup.md#docker-images).
 
-!!! warning "Registering is never automatic"
+!!! warning "Docker image: registering is never automatic"
     A pushed image is **public**. So the Docker MCP and the AI agents push nothing by themselves.
 
 #### When Docker Stops
@@ -1016,14 +1016,14 @@ The steps are in [Docker Images](../github-docker-setup.md#docker-images).
             Option 2: lnxdev-cli install esp-idf-full, to build CI-ESP32-001 without Docker.
 ```
 
+!!! tip "Docker installs: is installing both worth it?"
+    Usually not: the image starts again in seconds. Install `esp-idf-full` (6 GB) only when builds must go on without Docker.
+
 | Case | What happens |
 |---|---|
 | The tools of the project are installed | It is built with them, and `build.json` has a note |
 | They are missing | The build stops before its first step, and names Docker and the missing program |
 | Docker stops **during** a build | The step fails with **the cause is Docker, not the source** |
-
-!!! tip "Is it worth installing both?"
-    Usually not: the image starts again in seconds. Install `esp-idf-full` (6 GB) only when builds must go on without Docker.
 
 ### Local LLM MCP
 
@@ -1299,15 +1299,15 @@ An issue that starts a test goes through the program `lnxdev-mcp-issues` to the 
 
 Without a [token](../github-docker-setup.md#github-token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 
+??? question "GitHub MCP: why it does not push"
+    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. On the server, `git` pushes only the test results to the [DB Branch](../tests/index.md#server-and-db-branch), and what the local LLM gets with `delegate_work`.
+
 **Pull requests are off.** Turn them on in `server.toml` only if you want them; the token then also needs **Pull requests: Read and write**:
 
 ```toml
 [github]
 toolsets = ["issues", "pull_requests"]
 ```
-
-??? question "Why does the GitHub MCP not push?"
-    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. On the server, `git` pushes only the test results to the [DB Branch](../tests/index.md#server-and-db-branch), and what the local LLM gets with `delegate_work`.
 
 ## All MCP Servers
 

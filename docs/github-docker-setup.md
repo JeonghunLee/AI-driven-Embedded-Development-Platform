@@ -29,17 +29,10 @@ flowchart LR
     style SRV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
-| You want | You need |
-|---|---|
-| **Start tests from a GitHub issue**, and publish results | [GitHub Token](#github-token), then [GitHub Issues](#github-issues) |
-| **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
-| Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
-| **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
-
-!!! danger "Important for both tokens"
+!!! danger "Tokens: copy each token at once"
     **Copy a token at once**: it is shown only one time. Whoever has it works **in your name**. Never write it into a chat, a repository, or a `Dockerfile`, and never give it to an AI agent.
 
-??? question "Why a token is needed"
+??? question "GitHub token: why it is needed"
     The server changes issues while nobody is logged in, and GitHub allows this only to somebody it knows.
 
     | Other login | Why it is not enough |
@@ -48,6 +41,13 @@ flowchart LR
     | Login with the browser, or `gh` | Somebody must click, and it reaches **all** your repositories. The token reaches only one |
     | SSH key | Only for Git: it cannot read issues or write comments |
     | Token of a self-hosted runner | GitHub gives one only to a runner. This server is none: in a public repository, a stranger could run code on it |
+
+| You want | You need |
+|---|---|
+| **Start tests from a GitHub issue**, and publish results | [GitHub Token](#github-token), then [GitHub Issues](#github-issues) |
+| **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
+| Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
+| **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
 
 ## GitHub
 
@@ -106,16 +106,19 @@ git push -u origin fix/uart-timeout                             # goes to GitHub
 gh run list --workflow CI --branch fix/uart-timeout             # has the CI passed?
 ```
 
+!!! tip "Already logged in, but `git push` asks for a password?"
+    Run `gh auth setup-git` once: `git` then uses the login of `gh`. GitHub accepts no password of your account there.
+
 | Who pushes | What | Login |
 |---|---|---|
 | **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
 | **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
 | The server, only as an [option](workspace-structure.md#server-to-github) | The source of your board | An SSH key |
 
-!!! tip "Already logged in, but `git push` asks for a password?"
-    Run `gh auth setup-git` once: `git` then uses the login of `gh`. GitHub accepts no password of your account there.
-
 ### gh
+
+!!! warning "`gh` login: do not log in on the server"
+    Do not type `gh auth login` there: such a login reaches **all** your repositories, and every program of your account can use it. The server needs only the [token](#github-token).
 
 Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/), then log in once, as above.
 
@@ -124,9 +127,6 @@ Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/),
 | **Has the CI passed?** | `gh run list --workflow CI --branch <branch>` |
 | Why has it failed? | `gh run view <number> --log-failed` |
 | Which issues are open? | `gh issue list` |
-
-!!! warning "Not on the server"
-    Do not type `gh auth login` there: such a login reaches **all** your repositories, and every program of your account can use it. The server needs only the [token](#github-token).
 
 ### GitHub Token
 
@@ -153,6 +153,9 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### GitHub Issues
 
+!!! danger "Important"
+    **The label `test:start` starts a program on your server.** An issue of the owner gets it by itself; for all others a maintainer adds it. With `hil = true`, issues also use your **real boards**.
+
 1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Labels](tools/github-issue-driven-workflow.md#labels).
 2. Install the GitHub MCP, which reads and answers the issues:
 
@@ -175,10 +178,10 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
     */10 * * * * $HOME/.local/bin/lnxdev-mcp-issues >> $HOME/workspace/mcp/main_mcp/issues.log 2>&1
     ```
 
-!!! danger "Important"
-    **The label `test:start` starts a program on your server.** An issue of the owner gets it by itself; for all others a maintainer adds it. With `hil = true`, issues also use your **real boards**.
-
 ### Result Site
+
+!!! danger "Result pages: they can be public"
+    See [what is published](tests/index.md#setup) before you turn it on.
 
 Only if the results should be on a site like this one:
 
@@ -192,9 +195,6 @@ Only if the results should be on a site like this one:
     server = "Server-JH"     # your own name for this server, so that you recognize its results
     site = "https://owner.github.io/name"
     ```
-
-!!! danger "The results can be public"
-    See [what is published](tests/index.md#setup) before you turn it on.
 
 ## Docker
 
@@ -213,6 +213,9 @@ docker run --rm hello-world        # check: Hello from Docker!
 
 For KiCad, ngspice, and Gerbv in Docker as well: `lnxdev-cli install host-tools`, see [Host Tools in Docker](toolchains.md#host-tools-in-docker).
 
+!!! danger "Docker images: everybody can download them"
+    **Everybody can download it.** No source, password, or key in an image. For a change, [make a file with a higher version](toolchains.md#build-in-docker), and never replace an old one.
+
 A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
 
 1. Write into the first two lines of `target_dockers/Dockerfile.target.<name>.1.0` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.
@@ -222,9 +225,6 @@ A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is no
     ```bash
     docker push <account>/<name>-build:1.0
     ```
-
-!!! danger "Important"
-    **Everybody can download it.** No source, password, or key in an image. For a change, [make a file with a higher version](toolchains.md#build-in-docker), and never replace an old one.
 
 The images that are there already: [Ready Images](toolchains.md#ready-images).
 
@@ -263,20 +263,6 @@ If someone else has seen a token, delete it on the website **first**.
 
 <br/>
 
-To try the issues, open a [new one](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, `CT-UART-001`, and `mock`. Within 10 minutes it has the label `test:passed`, and a comment with the result.
-
-| Problem | Look at |
-|---|---|
-| Nothing happens | `~/workspace/mcp/main_mcp/issues.log`, and whether `crontab -l` shows the line |
-| GitHub refuses the token | Its expiration date, the repository, and the two permissions |
-| The title and the labels stay unchanged | The workflow **Title and labels of a request** in **Actions** |
-| The comment has no link | `[db_branch]` with `site`, and the last run of the Pages workflow |
-| `docker: command not found` | [Install](#docker-images) |
-| `Cannot connect to the Docker daemon` | `systemctl --user restart docker` |
-| `unauthorized: incorrect username or password` | [Log in](#docker-token) with a new token |
-| `requested access to the resource is denied` | The token can only read, or the image has the name of another account |
-| `no space left on device` | `docker image ls`, then `docker image rm <image>` |
-
 ??? info "Blog, in Korean: GitHub"
     | Post | Topic |
     |---|---|
@@ -294,6 +280,20 @@ To try the issues, open a [new one](https://github.com/JeonghunLee/AI-driven-Emb
     | [Github Pages/Mkdocs/ReadMe 정리2](https://ahyuo79.blogspot.com/2026/01/github-pagesmkdocsreadme-2.html) | Why MkDocs for GitHub Pages, and its limits |
 
     All posts: [DevOps-Mkdocs](https://ahyuo79.blogspot.com/search/label/DevOps-Mkdocs)
+
+To try the issues, open a [new one](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, `CT-UART-001`, and `mock`. Within 10 minutes it has the label `test:passed`, and a comment with the result.
+
+| Problem | Look at |
+|---|---|
+| Nothing happens | `~/workspace/mcp/main_mcp/issues.log`, and whether `crontab -l` shows the line |
+| GitHub refuses the token | Its expiration date, the repository, and the two permissions |
+| The title and the labels stay unchanged | The workflow **Title and labels of a request** in **Actions** |
+| The comment has no link | `[db_branch]` with `site`, and the last run of the Pages workflow |
+| `docker: command not found` | [Install](#docker-images) |
+| `Cannot connect to the Docker daemon` | `systemctl --user restart docker` |
+| `unauthorized: incorrect username or password` | [Log in](#docker-token) with a new token |
+| `requested access to the resource is denied` | The token can only read, or the image has the name of another account |
+| `no space left on device` | `docker image ls`, then `docker image rm <image>` |
 
 !!! success "Next"
     [Environment Verification](environment-verification.md), then start tests with the [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md).

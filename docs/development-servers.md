@@ -50,6 +50,9 @@ flowchart LR
 
 <br/>
 
+!!! warning "Board ownership: one board belongs to one server"
+    The Main MCP of a server knows only its own devices. A board that is connected to two servers could be flashed by both at the same time.
+
 | Question | Answer |
 |---|---|
 | **How is a server named?** | You choose it: `server = "Server-JH"` in `[db_branch]` of [`server.toml`](specification/configuration.md#mcp-server-config-configs). Never use the real host name if the site is public |
@@ -57,9 +60,6 @@ flowchart LR
 | How do I add one? | All steps are in [Add a Server](tools/github-issue-driven-workflow.md#add-a-server) |
 | How do I move to a new one? | It takes the [saved settings](tests/all-servers.md#saved-settings) of the old one |
 | Where do I see their programs and boards? | [All Servers](tests/all-servers.md) |
-
-!!! warning "One board belongs to one server"
-    The Main MCP of a server knows only its own devices. A board that is connected to two servers could be flashed by both at the same time.
 
 !!! success "Next"
     See what is where on the server: [Workspace Structure](workspace-structure.md).

@@ -36,7 +36,7 @@ flowchart LR
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
 
-??? question "Why is this important"
+??? question "Tool installation: why it is important"
     A test needs its programs. If one is missing, the test fails or is skipped, and this looks like a problem of the board. The checklist shows it **before** you search in the wrong place.
 
 ## The Checklist
@@ -55,7 +55,7 @@ flowchart LR
     | **Tasks** | `Host Setup-1`, `Host Setup-2` | **`Remote Setup-1`, `Remote Setup-2`** |
     | **When** | First: [Linux Server Setup](linux-server-setup.md#vs-code-host-tasks) | **This page** |
 
-!!! tip "Start a Remote Task"
+!!! tip "Remote task: start it"
     1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. Here VS Code itself says "Host" for the server.
     2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in VS Code Host (your PC).
     3. Answer in the terminal below: `Remote Setup-2` asks what to install, and for your password on the server.
@@ -84,7 +84,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
     | Last column | What you need it for. If you do not need this, you can leave it out |
     | **Below the list** | What is missing, divided into the same four kinds as this page |
 
-??? example "The end of the list, if something is missing"
+??? example "Missing tools: the end of the checklist"
     An example of a new server. Each part tells you what to do:
 
     ```text
@@ -111,7 +111,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 
 The second part of the list compares the settings in `mcp/configs` with what is really connected, and looks whether the [cross compilers](toolchains.md) of each project are there. It opens no device.
 
-!!! info "`BD-ESP32` is only an example"
+!!! info "`BD-ESP32`: it is only an example"
     Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/target_boards.toml`, see [where the name is set](workspace-structure.md#automate-a-board):
 
     | Name | Meaning |
@@ -164,6 +164,12 @@ Boards in the settings
 
 <br/>
 
+!!! warning "Program permissions: never set automatically"
+    Some of them let every user of the server see all network packets or USB transfers. So `Remote Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
+
+!!! danger "`usbmon`: it does not work in WSL"
+    The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
+
 | State | Meaning | What to do |
 |---|---|---|
 | `OK` | It is there, and this account may use it, also if no device in the settings needs it yet | Nothing |
@@ -171,12 +177,6 @@ Boards in the settings
 | **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Remote Setup-2: Install Missing Tools`, or type the command at the end of the list |
 | `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
 | `not possible` | This server does not have what it needs, such as `usbmon` in the kernel of WSL, or an NVIDIA GPU for `nsys` | For `usbmon`, use a server with Linux and without WSL. For `nsys`, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers) |
-
-!!! warning "Permissions are never set automatically"
-    Some of them let every user of the server see all network packets or USB transfers. So `Remote Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
-
-!!! danger "`usbmon` does not work in WSL"
-    The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
 
 ## Install
 
@@ -241,7 +241,7 @@ There are four ways, the same as in the picture above. The checklist says which 
 
 <br/>
 
-!!! warning "No program may download these"
+!!! warning "Tool downloads: no program may download these"
     Digilent lets only people download them, and nobody else may publish them. `apt` does not have them either. So you get them in a browser: if they are not installed, the checklist shows both links, also without such a device in the settings. The task then finds them in your folder **Downloads** and installs them.
 
 <!-- tools:download -->
@@ -314,7 +314,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 
 <!-- /tools:own -->
 
-!!! danger "Not in WSL"
+!!! danger "`usbmon`: not in WSL"
     `usbmon` needs a computer with only Linux. In WSL, `sudo modprobe usbmon` fails.
 
 See [ESP32](tools/esp32.md) and [Local LLM MCP](tools/local-llm.md). The ESP32 tools have an OpenOCD of their own, and the virtual ESP32.
@@ -323,10 +323,10 @@ See [ESP32](tools/esp32.md) and [Local LLM MCP](tools/local-llm.md). The ESP32 t
 
 <br/>
 
-!!! warning "Permissions are never set automatically"
+!!! warning "Tool permissions: never set automatically"
     Some of them let every user of the server see all network packets or USB transfers. So `Remote Setup-2: Install Missing Tools` shows each one with its command, and gives it only if you choose its number. Enter alone never does.
 
-!!! info "When it begins to work"
+!!! info "Tool permissions: when they begin to work"
     `serial ports` and `cyclictest` need a restart of the server, because the Main MCP keeps the old rights until then. In WSL, that is `wsl --shutdown` on Windows. `trace-cmd` and `bpftrace` are only for root, so they are not offered.
 
 <!-- tools:permission -->
@@ -347,6 +347,15 @@ See [ESP32](tools/esp32.md) and [Local LLM MCP](tools/local-llm.md). The ESP32 t
 
 <br/>
 
+!!! info "Package lists: why several files"
+    Each one belongs to an environment of its own. An update of the PCB tools can then not break the server, and nothing is installed into the Python of the system.
+
+!!! tip "Package: add it"
+    | Package | Where to add it |
+    |---|---|
+    | **Ubuntu** | `mcp/main_mcp/checklist.py`, then `python scripts/list_tests.py`. It writes `requirements-apt.txt` and the table [Automatic](#automatic) |
+    | **Python** | The file of its environment, with a range of versions such as `>=5,<7` |
+
 Every package is in one of these files, so a new server gets the same ones:
 
 | File | What is in it | Installed by | Where |
@@ -355,15 +364,6 @@ Every package is in one of these files, so a new server gets the same ones:
 | **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Host Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
 | **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `Host Setup: Install venv on this` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `lnxdev-cli install copper` | `~/workspace/mcp/tools/pcb-calculation` |
-
-!!! info "Why several files"
-    Each one belongs to an environment of its own. An update of the PCB tools can then not break the server, and nothing is installed into the Python of the system.
-
-!!! tip "Add a package"
-    | Package | Where to add it |
-    |---|---|
-    | **Ubuntu** | `mcp/main_mcp/checklist.py`, then `python scripts/list_tests.py`. It writes `requirements-apt.txt` and the table [Automatic](#automatic) |
-    | **Python** | The file of its environment, with a range of versions such as `>=5,<7` |
 
 ## On Your PC (Host)
 
@@ -381,6 +381,16 @@ The checklist looks only at the **server (Remote)**. These programs belong on th
 
 <br/>
 
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **VaporView** | Extension of VS Code, `lramseyer.vaporview`. It shows waveforms next to your source, without copying the file to your PC |
+    | **speedscope** | Shows which function needs the time as a flame graph: the wider, the longer |
+    | **Perfetto** | Shows each call of a function on a time line |
+
+!!! note "Graph files: what was checked"
+    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
+
 The report says in words what was found. To look at everything yourself, open the file of the job in one of these programs. The checklist names them at the end of a line.
 
 | Recorded with | Open it with | How |
@@ -397,19 +407,9 @@ The report says in words what was found. To look at everything yourself, open th
 | `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
 | `git` | **Source Control** in VS Code | Press ++ctrl+shift+g++ |
 
-!!! info "Terms"
-    | Term | Meaning |
-    |---|---|
-    | **VaporView** | Extension of VS Code, `lramseyer.vaporview`. It shows waveforms next to your source, without copying the file to your PC |
-    | **speedscope** | Shows which function needs the time as a flame graph: the wider, the longer |
-    | **Perfetto** | Shows each call of a function on a time line |
-
-!!! note "What was checked"
-    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
-
 More extensions, sorted by tool, are in [More Extensions for the Tools](vs-code-debugging.md#more-extensions-for-the-tools).
 
-!!! warning "Do not open the serial port in VS Code"
+!!! warning "Serial port: do not open it in VS Code"
     An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
 
 !!! success "Next"

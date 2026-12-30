@@ -121,18 +121,18 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 | UART commands | Logs in on the serial console and runs commands, for example for `/proc` and `/sys` | Every command ends in time, and its values are within the limits |
 | SSH analysis | Logs in after the boot, checks Ethernet, performance, and services, and runs the tests | The login works in time and all checks pass |
 
+!!! note "Linux analysis: boards without Linux have no SSH analysis"
+    A board without Linux, such as an MCU, has no SSH analysis.
+    A board without a controllable power supply uses its reset line. The report says which one was used, because a reset does not clear everything that a power cycle clears.
+
+!!! danger "Board state: flash and power on reset change the board"
+    The user approves a run before it starts. One approval covers all runs of a repeated test.
+
 | Behavior | Detail |
 |---|---|
 | UART recording | Starts **before** the power on reset, so that the first lines of the boot are not lost, and goes on during the SSH analysis, so that a crash there is also in the log |
 | Boot fails | The SSH analysis is skipped; the instruments are checked, see [When the UART Fails](#when-the-uart-fails) |
 | Pass or fail | Decided by programs from the rules in the definition; the local LLM then sorts and explains the failures |
-
-!!! note "Boards that differ"
-    A board without Linux, such as an MCU, has no SSH analysis.
-    A board without a controllable power supply uses its reset line. The report says which one was used, because a reset does not clear everything that a power cycle clears.
-
-!!! danger "Flash and power on reset change the board"
-    The user approves a run before it starts. One approval covers all runs of a repeated test.
 
 ### Mock and HIL
 
@@ -149,15 +149,15 @@ The same steps run on a virtual board in QEMU (**Mock**) and on a real board (**
 | Ethernet and `perf` | Only the function: the link is virtual, and QEMU has no real CPU counters | Speed, errors, and performance of the real hardware |
 | Equipment test | Skipped: there is nothing to measure | Runs if defined |
 
+!!! warning "Mock tests: Mock does not replace HIL"
+    QEMU does not reproduce exact timing, power behavior, or the peripherals of a board. A Mock that passed says nothing about them.
+
 | Behavior | Detail |
 |---|---|
 | Order | Mock first; HIL starts only when Mock has passed, unless the agent asks for HIL alone |
 | Approval | Mock needs none; HIL needs the approval of the user |
 | Report | Two parts, each with its own number of runs and failures, for example `MOCK 100 of 100 passed` and `HIL 97 of 100 passed`, never one total |
 | Skipped steps | Listed as `not run`, never as passed |
-
-!!! warning "Mock does not replace HIL"
-    QEMU does not reproduce exact timing, power behavior, or the peripherals of a board. A Mock that passed says nothing about them.
 
 ## Information Sources
 
@@ -357,6 +357,9 @@ These pipelines are **planned**. Their names are for a board `BD-A`, and follow 
 | `PL-A-CT-MULTI-Bus-001` | UART command that uses SPI or I2C, record the bus, compare both | Driver or wiring |
 | **`PL-A-CT-MULTI-Health-001`** | Power supply, UART, then Ethernet: every connection once | Which connection is broken |
 
+!!! danger "Board power: two connections can switch power"
+    A Digilent device and a power supply can both feed the board. Only one of them may do it. Connect their grounds first.
+
 | Rule | Detail |
 |---|---|
 | Combine | A pipeline can use several connections, for example the power supply for power on and the UART for the result; the steps still run one after another |
@@ -366,9 +369,6 @@ These pipelines are **planned**. Their names are for a board `BD-A`, and follow 
 | UART first | Also here: the UART decides whether the board works, and the instruments explain why not |
 | Limits | The current limit is in the settings of the board, and no pipeline can raise it |
 | Serial port names | Use `/dev/serial/by-id/`, because `/dev/ttyUSB0` can change after a restart; an FTDI chip with several channels has one port for each |
-
-!!! danger "Two connections that switch power"
-    A Digilent device and a power supply can both feed the board. Only one of them may do it. Connect their grounds first.
 
 ## Pipelines
 
@@ -456,6 +456,9 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 
 <br/>
 
+!!! warning "Pipeline approval: approval belongs to one run"
+    An AI agent asks before each pipeline on a real board, and names the pipeline and the number of runs. If the pipeline has changed since then, it asks again. The Main MCP does not compare the content.
+
 | Part | Rule |
 |---|---|
 | Definition | One folder for each pipeline, in `mcp/pipeline_runner/`, separate from the device settings, with a version, the steps, their time limits, and the devices |
@@ -463,9 +466,6 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Order | A step starts only when the steps that it needs have passed; after a failure the later steps are skipped, but logs are still collected |
 | Control | With the command, or through MCP: `get_pipelines` lists the definitions, `run_pipeline` starts a run, `get_pipeline_result` returns its result, and `stop_pipeline` ends it |
 | Statistics | Time and success rate are kept for each pipeline and step |
-
-!!! warning "The approval belongs to one run"
-    An AI agent asks before each pipeline on a real board, and names the pipeline and the number of runs. If the pipeline has changed since then, it asks again. The Main MCP does not compare the content.
 
 ## Repeated Tests
 
@@ -479,15 +479,7 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
 | Local LLM | Sorts the failures and reports; it is free for other jobs while the test runs |
 | Main MCP | Knows who uses the board, and shows the run and the time that is left. The Pipeline Runner counts and calculates the failure rate, because a language model can lose count |
 
-| Behavior | Detail |
-|---|---|
-| End | After a number of runs, after a time, or at the first failure |
-| Progress | The agents see it at any time, for example run 37 of 100 with 2 failures |
-| Results | Every run has its own number, result, and log |
-| Other work | A pipeline keeps its board until its last run. A test gives its instruments to the next job in the waiting line between two runs |
-| Follow-up | The AI agent reads the report, and starts more runs if it needs them |
-
-!!! info "Available now"
+!!! info "Repeated tests: available now"
     The command **`lnxdev-cli run`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline-runner.md).
     With `--continuous`, only the tests are repeated while the source, the programs, and the firmware on the board stay the same.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
@@ -496,6 +488,14 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
     A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs are `used` or `busy`.
+
+| Behavior | Detail |
+|---|---|
+| End | After a number of runs, after a time, or at the first failure |
+| Progress | The agents see it at any time, for example run 37 of 100 with 2 failures |
+| Results | Every run has its own number, result, and log |
+| Other work | A pipeline keeps its board until its last run. A test gives its instruments to the next job in the waiting line between two runs |
+| Follow-up | The AI agent reads the report, and starts more runs if it needs them |
 
 ### Continuous Test
 
@@ -530,6 +530,10 @@ The Pipeline Runner compares the build before every run and starts only what is 
 | Same firmware | The checksum of the firmware that the Main MCP flashed last on this board |
 | Unknown firmware | After a flash that failed or was interrupted, or after someone used the board outside the Main MCP |
 
+!!! danger "Continuous testing: continuous test on a real board"
+    Mock runs without approval. For HIL, the user approves the board, the pipeline, and a time, for example every night from 20:00 to 07:00.
+    This approval covers the runs and these flashes in this time, and nothing else.
+
 This also holds for a pipeline that an agent starts, such as `PL-A-CI-CD-CT-MULTI-Full-001`. The report then shows CI and CD as `reused`, with the `RUN_ID` of the job that did the work, and never as passed again. An agent can ask for a new build.
 
 | Behavior | Detail |
@@ -544,10 +548,6 @@ This also holds for a pipeline that an agent starts, such as `PL-A-CI-CD-CT-MULT
 | Logs | Kept for every failed run; those of passed runs are deleted after some days, so that the disk does not fill up |
 | Pause | After several failures in a row, for example because the board is broken; the agents are told |
 | End | With `stop_pipeline`, or at the end of the time that was approved |
-
-!!! danger "Continuous test on a real board"
-    Mock runs without approval. For HIL, the user approves the board, the pipeline, and a time, for example every night from 20:00 to 07:00.
-    This approval covers the runs and these flashes in this time, and nothing else.
 
 !!! success "Next"
     See how the parts work together in [System Architecture](index.md), or run a [pipeline](tools/pipeline-runner.md) today.

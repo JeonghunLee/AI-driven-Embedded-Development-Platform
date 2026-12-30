@@ -10,7 +10,7 @@
 
 <br/>
 
-!!! danger "Some of them do not work everywhere"
+!!! danger "Linux tools: some do not work everywhere"
     Why this server uses Linux, and what is not possible in WSL: [Why Linux](../why-linux.md).
 
 They show **why** a test fails: debuggers, tracers, memory checkers, packet recorders, and viewers of waveforms.
@@ -44,7 +44,7 @@ flowchart LR
     | **Register** | A small memory inside the processor or a chip, which controls it or shows its state |
     | **Packet** | One piece of data that is sent over a network or USB |
 
-??? question "Why is this important"
+??? question "Linux tools: why they are important"
     | Reason | Example |
     |---|---|
     | **A test only tells that something is wrong** | "No answer from the board" can be the cable, the firmware, or the program on the server |
@@ -83,17 +83,7 @@ Stop a program or a processor, and look inside.
 
 <br/>
 
-A debugger. It stops a program and shows where it is and what its variables contain.
-
-| About | Details |
-|---|---|
-| **Program of the server** | `step crash --with gdb ./app` shows the functions that were running when it crashed |
-| **Firmware** | `run_gdb`, or `step check --gdb "..."`, see [GDB](../development/serial-gdb-crash.md#gdb) |
-| After a failed pipeline | `get_crash_dump` shows the fault, its cause, and the instruction, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) |
-| Without hardware | [QEMU](../tools/virtual-board.md), a virtual board |
-| Checked with | `CT-TOOL-GDB-001`: a crash made on purpose is found |
-
-!!! danger "Debugging changes the board"
+!!! danger "GDB: debugging changes the board"
     GDB can stop the firmware and write to its memory. On real hardware, an agent must ask for approval first, and lock the board.
 
 !!! info "Blog, in Korean: GDB"
@@ -105,9 +95,27 @@ A debugger. It stops a program and shows where it is and what its variables cont
 
     All posts: [Debug-GDB](https://ahyuo79.blogspot.com/search/label/Debug-GDB)
 
+A debugger. It stops a program and shows where it is and what its variables contain.
+
+| About | Details |
+|---|---|
+| **Program of the server** | `step crash --with gdb ./app` shows the functions that were running when it crashed |
+| **Firmware** | `run_gdb`, or `step check --gdb "..."`, see [GDB](../development/serial-gdb-crash.md#gdb) |
+| After a failed pipeline | `get_crash_dump` shows the fault, its cause, and the instruction, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) |
+| Without hardware | [QEMU](../tools/virtual-board.md), a virtual board |
+| Checked with | `CT-TOOL-GDB-001`: a crash made on purpose is found |
+
 #### OpenOCD
 
 <br/>
+
+!!! info "Blog, in Korean: OpenOCD"
+    | Post | Topic |
+    |---|---|
+    | [FTDI기반의 OpenOCD 설정 (FT2232)](https://ahyuo79.blogspot.com/2020/02/openocd-ftdi-jtag.html) | OpenOCD with an FT2232 |
+    | [ESP32 OpenOCD 와 GDB 사용](https://ahyuo79.blogspot.com/2021/04/esp32-openocd.html) | OpenOCD with an ESP32 |
+
+    All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD)
 
 Connects a debug probe with JTAG or SWD to the board.
 
@@ -118,14 +126,6 @@ Connects a debug probe with JTAG or SWD to the board.
 | How | `read_register`, `flash_firmware`, `reset_target`, see [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | Checked with | `CT-JTAG-*` |
 
-!!! info "Blog, in Korean: OpenOCD"
-    | Post | Topic |
-    |---|---|
-    | [FTDI기반의 OpenOCD 설정 (FT2232)](https://ahyuo79.blogspot.com/2020/02/openocd-ftdi-jtag.html) | OpenOCD with an FT2232 |
-    | [ESP32 OpenOCD 와 GDB 사용](https://ahyuo79.blogspot.com/2021/04/esp32-openocd.html) | OpenOCD with an ESP32 |
-
-    All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD)
-
 ### Trace
 
 Write down what a program calls, while it runs.
@@ -133,6 +133,13 @@ Write down what a program calls, while it runs.
 #### strace
 
 <br/>
+
+!!! info "Blog, in Korean: strace"
+    | Post | Topic |
+    |---|---|
+    | [strace](https://ahyuo79.blogspot.com/2019/04/strace.html) | Options of `strace`, with examples |
+
+    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
 
 Writes down each request of a program to the kernel, such as opening a file or waiting.
 
@@ -143,16 +150,16 @@ Writes down each request of a program to the kernel, such as opening a file or w
 | Use it when | A program hangs, or is slow without using the processor |
 | Checked with | `CT-TOOL-STRACE-001` |
 
-!!! info "Blog, in Korean: strace"
-    | Post | Topic |
-    |---|---|
-    | [strace](https://ahyuo79.blogspot.com/2019/04/strace.html) | Options of `strace`, with examples |
-
-    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
-
 #### ltrace
 
 <br/>
+
+!!! info "Blog, in Korean: ltrace"
+    | Post | Topic |
+    |---|---|
+    | [ltrace](https://ahyuo79.blogspot.com/2018/12/ltrace.html) | Calls of shared libraries with `ltrace` |
+
+    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
 
 Writes down the calls of library functions, such as `malloc` or `write`.
 
@@ -163,18 +170,11 @@ Writes down the calls of library functions, such as `malloc` or `write`.
 | Use it when | You want to know how often a program uses a library |
 | Checked with | `CT-TOOL-LTRACE-001` |
 
-!!! info "Blog, in Korean: ltrace"
-    | Post | Topic |
-    |---|---|
-    | [ltrace](https://ahyuo79.blogspot.com/2018/12/ltrace.html) | Calls of shared libraries with `ltrace` |
-
-    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
-
 ### Kernel Trace
 
 Look **inside the kernel**, when [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) do not show the cause. The same tools also measure times, so their details are in [Profilers](profilers.md#ftrace).
 
-!!! warning "They need permissions"
+!!! warning "Kernel trace tools: they need permissions"
     `ftrace` and `bpftrace` work only for `root`, and LTTng needs `root` or the group `tracing` for events of the kernel. Without the permission, the step tells what is missing. All three were tried with the real programs, LTTng only with the events of a program, not with those of the kernel.
 
 #### ftrace
@@ -207,6 +207,14 @@ Runs a small, checked program inside the kernel, which adds up the times there. 
 
 <br/>
 
+!!! info "Blog, in Korean: Kernel Trace"
+    | Post | Topic |
+    |---|---|
+    | [ftrace 와 systrace](https://ahyuo79.blogspot.com/2020/05/ftrace-systrace.html) | Links about `ftrace` and `systrace` |
+    | [Ecplise 혹은 Trace Compass 의 LTTng 이용](https://ahyuo79.blogspot.com/2020/07/ecplise-lttng-trace-compass.html) | LTTng with Trace Compass |
+
+    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
+
 Records events of the kernel and of your own app on one time line.
 
 | About | Details |
@@ -216,14 +224,6 @@ Records events of the kernel and of your own app on one time line.
 | Use it when | The problem needs a long time to appear |
 | More | [Profilers: LTTng](profilers.md#lttng) |
 
-!!! info "Blog, in Korean: Kernel Trace"
-    | Post | Topic |
-    |---|---|
-    | [ftrace 와 systrace](https://ahyuo79.blogspot.com/2020/05/ftrace-systrace.html) | Links about `ftrace` and `systrace` |
-    | [Ecplise 혹은 Trace Compass 의 LTTng 이용](https://ahyuo79.blogspot.com/2020/07/ecplise-lttng-trace-compass.html) | LTTng with Trace Compass |
-
-    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
-
 ### Memory and Threads
 
 Find mistakes that often stay unnoticed for a long time.
@@ -231,6 +231,16 @@ Find mistakes that often stay unnoticed for a long time.
 #### memcheck
 
 <br/>
+
+!!! note "`memcheck` and `helgrind`: slow"
+    `memcheck` and `helgrind` make a program many times slower, so set `--timeout`, and do not use them for tests of time. They work only for programs of the server. For a tool on a Linux board, use `step packets --ssh "..."`.
+
+!!! info "Blog, in Korean: Memory leaks"
+    | Post | Topic |
+    |---|---|
+    | [메모리 누수 탐지](https://ahyuo79.blogspot.com/2014/03/debug.html) | Ways to find a memory leak |
+
+    All posts: [Debug-Memory](https://ahyuo79.blogspot.com/search/label/Debug-Memory)
 
 Checks each access to memory while the program runs. It is a part of `valgrind`.
 
@@ -255,16 +265,6 @@ Checks each access to memory while the program runs. It is a part of `valgrind`.
     | `app.c:5` | The line that asked for the memory |
 
     Lines with `malloc` belong to the C library, not to your mistake. The numbers of the lines need a program that was built with `-g`.
-
-!!! note "Slow"
-    `memcheck` and `helgrind` make a program many times slower, so set `--timeout`, and do not use them for tests of time. They work only for programs of the server. For a tool on a Linux board, use `step packets --ssh "..."`.
-
-!!! info "Blog, in Korean: Memory leaks"
-    | Post | Topic |
-    |---|---|
-    | [메모리 누수 탐지](https://ahyuo79.blogspot.com/2014/03/debug.html) | Ways to find a memory leak |
-
-    All posts: [Debug-Memory](https://ahyuo79.blogspot.com/search/label/Debug-Memory)
 
 #### helgrind
 
@@ -298,20 +298,10 @@ Reads and writes the UART, where most boards print their messages.
 
 <br/>
 
-Records the packets of the network while a step or a test runs.
-
-| About | Details |
-|---|---|
-| **How** | `step network --with tcpdump ./app` |
-| **Report shows** | Packets of each connection |
-| File | `run-001-profiling-network.pcap` |
-| On a Linux board | `tcpdump -i eth0 -c 1000 -w /tmp/board.pcap`, then copy the file. It shows what the board really received |
-| Checked with | `CT-NETWORK-002`, not tried with a real board yet |
-
-!!! danger "Packets can contain secrets"
+!!! danger "Packet captures: they can contain secrets"
     `tcpdump` and `usbmon` record everything on the server while the step runs, also the data of others. The `.pcap` file stays in the result folder and is never published.
 
-!!! warning "Limits"
+!!! warning "`tcpdump`: limits"
     The packets are recorded on the computer, not on the wire, so electrical problems are not visible. Use an [oscilloscope or logic analyzer](test-equipment.md) for these.
 
 !!! info "Blog, in Korean: Network"
@@ -323,20 +313,22 @@ Records the packets of the network while a step or a test runs.
 
     All posts: [Debug-Network](https://ahyuo79.blogspot.com/search/label/Debug-Network) · [NET-Packet Sniffer](https://ahyuo79.blogspot.com/search/label/NET-Packet%20Sniffer)
 
+Records the packets of the network while a step or a test runs.
+
+| About | Details |
+|---|---|
+| **How** | `step network --with tcpdump ./app` |
+| **Report shows** | Packets of each connection |
+| File | `run-001-profiling-network.pcap` |
+| On a Linux board | `tcpdump -i eth0 -c 1000 -w /tmp/board.pcap`, then copy the file. It shows what the board really received |
+| Checked with | `CT-NETWORK-002`, not tried with a real board yet |
+
 #### usbmon
 
 <br/>
 
-!!! danger "Not possible in WSL"
+!!! danger "`usbmon`: not possible in WSL"
     The kernel of WSL is built without `usbmon`. Use a computer with only Linux.
-
-Records the USB transfers. It belongs to the Linux kernel.
-
-| About | Details |
-|---|---|
-| **How** | `step usb --with usbmon ./app` |
-| **Report shows** | Transfers of each USB device |
-| State | Not tried with a real device yet. **Not possible in WSL** |
 
 !!! info "Blog, in Korean: USB in Linux"
     | Post | Topic |
@@ -350,6 +342,14 @@ Records the USB transfers. It belongs to the Linux kernel.
 
     All posts: [IF-USB](https://ahyuo79.blogspot.com/search/label/IF-USB) · [Debug-USB](https://ahyuo79.blogspot.com/search/label/Debug-USB) · [IF-USB-DEVICE](https://ahyuo79.blogspot.com/search/label/IF-USB-DEVICE)
 
+Records the USB transfers. It belongs to the Linux kernel.
+
+| About | Details |
+|---|---|
+| **How** | `step usb --with usbmon ./app` |
+| **Report shows** | Transfers of each USB device |
+| State | Not tried with a real device yet. **Not possible in WSL** |
+
 #### Wireshark
 
 <br/>
@@ -361,6 +361,14 @@ Shows what is in each recorded packet. `tshark` is the same for the terminal.
 | **How** | Copy the `.pcap` file to your PC, and open it |
 | In a test | `CT-SNIFFER-005` with `FIXTURE-006`: an ESP32 sends, the [Wi-Fi sniffer](test-equipment.md#wi-fi-sniffer) records, and `tshark` counts the frames. Its numbers must be those of the server |
 | Without `tshark` | The test is skipped |
+
+!!! info "Blog, in Korean: Wireshark"
+    | Post | Topic |
+    |---|---|
+    | [Wireshark를 이용하여 Window에서 USB 분석](https://ahyuo79.blogspot.com/2016/04/wireshark-usb.html) | USB with Wireshark on Windows |
+    | [Wireshark로 RTSP 와 H.264 분석](https://ahyuo79.blogspot.com/2016/12/wireshark-rtsp-h264.html) | RTSP and H.264 with Wireshark |
+
+    All posts: [Tool-Wireshark](https://ahyuo79.blogspot.com/search/label/Tool-Wireshark)
 
 With `tshark`, after `sudo apt install tshark`:
 
@@ -374,14 +382,6 @@ With `tshark`, after `sudo apt install tshark`:
 | Which protocols are used? | `tshark -r network.pcap -q -z io,phs` |
 | **Which USB transfers failed?** | `tshark -r usb.pcap -Y "usb.urb_status != 0"` |
 | How much data for each USB endpoint? | `tshark -r usb.pcap -T fields -e usb.endpoint_address -e usb.data_len` |
-
-!!! info "Blog, in Korean: Wireshark"
-    | Post | Topic |
-    |---|---|
-    | [Wireshark를 이용하여 Window에서 USB 분석](https://ahyuo79.blogspot.com/2016/04/wireshark-usb.html) | USB with Wireshark on Windows |
-    | [Wireshark로 RTSP 와 H.264 분석](https://ahyuo79.blogspot.com/2016/12/wireshark-rtsp-h264.html) | RTSP and H.264 with Wireshark |
-
-    All posts: [Tool-Wireshark](https://ahyuo79.blogspot.com/search/label/Tool-Wireshark)
 
 The tests of these tools, what each one analyzes, and its log are in [Tests and Their Logs](profilers.md#tests-and-their-logs).
 
@@ -413,15 +413,15 @@ sudo apt install gtkwave
 sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"
 ```
 
+!!! danger "`usbmon` setup: not possible in WSL"
+    The kernel of WSL has no `usbmon`, so this command fails there. See [Limits of WSL](../why-linux.md#limits-of-wsl).
+
 `usbmon` also needs the kernel module, and access to its devices. **WSL does not have it**, because its kernel is built without this module:
 
 ```bash
 sudo modprobe usbmon
 sudo setfacl -m "u:$USER:r" /dev/usbmon*       # until the next restart
 ```
-
-!!! danger "Not possible in WSL"
-    The kernel of WSL has no `usbmon`, so this command fails there. See [Limits of WSL](../why-linux.md#limits-of-wsl).
 
 A tool that is missing or has no permission makes the step fail, and the report shows the reason.
 

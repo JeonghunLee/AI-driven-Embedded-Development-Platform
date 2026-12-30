@@ -94,30 +94,10 @@ classDiagram
 
 #### Which Tool Takes Which ID
 
-Find the ID in the first column, and the tool that takes it beside it:
-
-| ID | Short for | MCP | Give it to | In the field | You find it with |
-|---|---|---|---|---|---|
-| **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `read_register`, `get_crash_dump`, `profile_firmware`, `get_kernel_log`, `get_kernel_state` | `device` | `get_devices` |
-| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
-| **CI_ID** (`CI-`) | <b>C</b>ontinuous <b>I</b>ntegration | Build | `build_project` | `pipeline` | `get_pipelines` |
-| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **CT_ID** (`CT-`), **DV_ID** (`DV-`) | <b>C</b>ontinuous <b>T</b>esting; <b>D</b>esign <b>V</b>erification | Target Board | `run_test` | `test_id` | `get_test_list` |
-| |  | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
-| **RUN_ID** | - (begins with its time) | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`, which lists the latest jobs. `get_job_log` reads the files of one job |
-| **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | Patch | `propose_patch` | `bug_id` | `get_bugs` |
-| **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
-| **ISSUE_ID** | - (the number of GitHub) | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
-| |  | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
-| |  | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
-| **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | Target Board | `run_test`: all `DV_ID`s of this design. Else the server finds it from the `DV_ID`, or from the board | `test_id` | `get_devices`: `hw_ids` |
-
-!!! info "An instrument is no BOARD_ID"
+!!! info "Device field: instruments use it, but only boards have a `BOARD_ID`"
     Instruments such as an oscilloscope have a name in the settings too, and tools take it in the same field `device`. Only boards have a `BOARD_ID`, with their own folder in `result/`.
 
-??? info "Which MCP works with which ID?"
+??? info "Tool IDs: which MCP uses which ID"
     ```mermaid
     ---
     config:
@@ -165,6 +145,26 @@ Find the ID in the first column, and the tool that takes it beside it:
         | **The others** | Each one works only with the IDs of its own job |
         | **GitHub MCP** | Works **without the Main MCP**: a second connection of the agent, through the same SSH. It uses no board |
         | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and brings it to the Main MCP as a **request**. The Main MCP registers it, gives the board, and keeps the answer until GitHub has it |
+
+Find the ID in the first column, and the tool that takes it beside it:
+
+| ID | Short for | MCP | Give it to | In the field | You find it with |
+|---|---|---|---|---|---|
+| **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `read_register`, `get_crash_dump`, `profile_firmware`, `get_kernel_log`, `get_kernel_state` | `device` | `get_devices` |
+| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
+| **CI_ID** (`CI-`) | <b>C</b>ontinuous <b>I</b>ntegration | Build | `build_project` | `pipeline` | `get_pipelines` |
+| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CT_ID** (`CT-`), **DV_ID** (`DV-`) | <b>C</b>ontinuous <b>T</b>esting; <b>D</b>esign <b>V</b>erification | Target Board | `run_test` | `test_id` | `get_test_list` |
+| |  | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
+| **RUN_ID** | - (begins with its time) | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`, which lists the latest jobs. `get_job_log` reads the files of one job |
+| **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | Patch | `propose_patch` | `bug_id` | `get_bugs` |
+| **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
+| **ISSUE_ID** | - (the number of GitHub) | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
+| |  | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
+| |  | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
+| **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | Target Board | `run_test`: all `DV_ID`s of this design. Else the server finds it from the `DV_ID`, or from the board | `test_id` | `get_devices`: `hw_ids` |
 
 ### ID Relationships
 
@@ -410,7 +410,7 @@ flowchart LR
 
     **Two IDs can lead to the same channel.** `CD-ESP32-001` belongs to `BD-ESP32`, and you start `CT-UART-*` on `BD-ESP32`: both need its UART and its JTAG. So the test waits until the board is flashed.
 
-!!! warning "`CD_ID` and `CT_ID` need settings for their channels"
+!!! warning "`CD_ID` and `CT_ID`: need channel settings"
     A `CD_ID` and a `CT_ID` work on a real device. So the server has to get two things for them:
 
     | What | Why | Example |
@@ -620,15 +620,15 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 
 ![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
 
+!!! note "Planned: two runs share one Digilent"
+    Each function of the Analog Discovery 2 has its own channel, but a second run still waits for the whole instrument, because only one program can open it. **Planned:** the Equipment MCP opens it for all. Then one run can use the wave generator while another one uses the logic analyzer.
+
 | What you see | Why |
 |---|---|
 | **Three runs at the same time** | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `PL-Sim_Linux-CD-CT-UART-Boot-001`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
 | **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. They are two channels of **one instrument**, `IF-EQ-WAVE-DIGILENT-1` and `IF-EQ-SCOPE-DIGILENT-1`, and one job has the whole instrument: see above |
 | **`PL-ESP32-CT-MULTI-Check-001` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
 | CI and CD are not in the lower part | They have no channel: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
-
-!!! note "Planned: two runs share one Digilent"
-    Each function of the Analog Discovery 2 has its own channel, but a second run still waits for the whole instrument, because only one program can open it. **Planned:** the Equipment MCP opens it for all. Then one run can use the wave generator while another one uses the logic analyzer.
 
 #### Request and RUN_ID
 
@@ -659,6 +659,12 @@ The Main MCP knows all channels of the job **before** it starts, and looks at th
 
 #### Store and Query the Result
 
+!!! info "`RUN_ID`: names the tools and result folder"
+    `RUN_ID` is also the name of the folder in `result/`, for example `20260115-100000-CT-UART-001`. So `report_bug` and `update_patch` take it too. Only `ask_local_llm` and `collect_logs` have no folder, because they run no test: their report is `result/<BOARD_ID>/reports/<RUN_ID>.txt`.
+
+!!! warning "Test results: only the starting agent can ask with a tool"
+    `get_test_result` and the others know the jobs of their own connection. After a new connection, or for the job of another agent, look with `get_job_results`, or into the folder.
+
 A tool that starts work returns its **`RUN_ID`** at once. Use the same one everywhere:
 
 | Start it with | Ask with this `run_id` | Stop it with |
@@ -669,13 +675,7 @@ A tool that starts work returns its **`RUN_ID`** at once. Use the same one every
 | `delegate_work` | `get_delegated_work`, `get_local_llm_report` | - |
 | `ask_local_llm`, `collect_logs` | `get_local_llm_result`, `get_local_llm_report` | - |
 
-!!! info "One ID for the tools and the folder"
-    `RUN_ID` is also the name of the folder in `result/`, for example `20260115-100000-CT-UART-001`. So `report_bug` and `update_patch` take it too. Only `ask_local_llm` and `collect_logs` have no folder, because they run no test: their report is `result/<BOARD_ID>/reports/<RUN_ID>.txt`.
-
-!!! warning "Only the agent that has started it can ask with a tool"
-    `get_test_result` and the others know the jobs of their own connection. After a new connection, or for the job of another agent, look with `get_job_results`, or into the folder.
-
-??? example "From a failed test to its patch, with all IDs"
+??? example "Failed test: follow its patch with all IDs"
     | Step | Call | IDs |
     |---|---|---|
     | 1. Test the board | `run_test(test_id="CT-UART-001")` | `CT_ID`, then a new `RUN_ID` |

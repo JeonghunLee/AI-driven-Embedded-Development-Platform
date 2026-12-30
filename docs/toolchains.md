@@ -30,7 +30,7 @@ flowchart LR
     | **Prefix** | The beginning of all program names of a toolchain, such as `arm-none-eabi-` in `arm-none-eabi-gcc` |
     | **SDK** | A toolchain together with the libraries of a chip or a Linux system, such as ESP-IDF |
 
-??? question "Why is this important"
+??? question "Toolchains: why they are important"
     | Reason | Example |
     |---|---|
     | **Another version builds another firmware** | A test fails, although nobody has changed the source |
@@ -40,15 +40,15 @@ flowchart LR
 
 <br/>
 
+!!! note "Linux boards: they need their own toolchain"
+    A board with Linux needs its own toolchain, usually the SDK of its manufacturer or of Yocto. The server has none, because it depends on your board. Add it as below.
+
 | Target | Toolchain | Where | Used by |
 |---|---|---|---|
 | **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | The image `esp32-build`; without Docker `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-ESP32_S3`, `BD-Sim_ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
 | **Cortex-M3**, virtual | `arm-none-eabi-` of `binutils-arm-none-eabi`, and `gdb-multiarch` | Ubuntu | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `PL-NoBoard-CI-Size-001`, see [Virtual Board (QEMU)](tools/virtual-board.md) |
 | **The server itself** | `gcc` and `make` | Ubuntu | `PL-NoBoard-CI-CT-MULTI-Check-001`, `PL-NoBoard-CI-CT-MULTI-Profile-001` |
 | **FPGA**, simulation only | Icarus Verilog | Ubuntu | `PL-FPGA-DV-RTL-Logic-001`, `run_rtl_simulation` |
-
-!!! note "Boards with Linux"
-    A board with Linux needs its own toolchain, usually the SDK of its manufacturer or of Yocto. The server has none, because it depends on your board. Add it as below.
 
 ## Install
 
@@ -71,19 +71,22 @@ gcc-arm = "/opt/gcc-arm-14.2/bin"      # outside the workspace: the whole path
 gcc-riscv = "gcc-riscv-13/bin"         # in target_tools: without a / in front
 ```
 
-| Where is the compiler? | Line in the file | Example |
-|---|---|---|
-| **Outside**, such as an SDK of a manufacturer or of Yocto in `/opt` | The whole path. Leave the compiler where it is | `my-board.toml` above |
-| **In `target_tools/`** | The path without a `/` in front | `esp32.toml`: `esp-idf = "esp-idf-tools/bin"` |
-| Package of Ubuntu | `/usr/bin` | `hello.toml`: `arm-none-eabi = "/usr/bin"` |
-
-!!! info "What the file does"
+!!! info "Toolchain file: what it does"
     | Question | Answer |
     |---|---|
     | When is it used? | For every build in the folder of this project, by a pipeline or a `CI_ID`. Other projects do not see it |
     | Must a compiler in `target_tools/` be named as well? | **Yes.** Nothing there is found without the file |
     | Two compilers with the same program? | The first line is used |
     | Who makes the file? | `lnxdev-cli project clone` makes it for a new project, with examples. The installation has those of `hello` and `esp32` |
+
+| Where is the compiler? | Line in the file | Example |
+|---|---|---|
+| **Outside**, such as an SDK of a manufacturer or of Yocto in `/opt` | The whole path. Leave the compiler where it is | `my-board.toml` above |
+| **In `target_tools/`** | The path without a `/` in front | `esp32.toml`: `esp-idf = "esp-idf-tools/bin"` |
+| Package of Ubuntu | `/usr/bin` | `hello.toml`: `arm-none-eabi = "/usr/bin"` |
+
+!!! warning "`~/.bashrc`: do not add it there"
+    `export PATH=...` there works only in your own terminal. The Main MCP, `cron`, and an AI agent do not read it.
 
 Then check it, and use it in the script of a pipeline or in a `CI_ID`:
 
@@ -92,8 +95,11 @@ lnxdev-cli config --check                       # shows each one: Found, or Wron
 step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 ```
 
-!!! warning "Not in ~/.bashrc"
-    `export PATH=...` there works only in your own terminal. The Main MCP, `cron`, and an AI agent do not read it.
+!!! tip "New toolchain: it builds again"
+    With `--continuous`, the build is skipped while nothing has changed. The programs in `tools` count as well: after an update of the toolchain, the next run builds and flashes again.
+
+!!! warning "Toolchains: do not put them into the repository"
+    Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
 | Setting | Meaning |
 |---|---|
@@ -103,12 +109,6 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 | `tools` in the [environment of a `CI_ID`](pipeline/ci-cd-ct.md#environment-of-a-ci_id) | Only for this `CI_ID`, searched before all others. `programs` there also checks the version |
 | `{target_tools}` | The folder `~/workspace/target_tools`, only for cross compilers |
 | `{mcp}` | The folder `~/workspace/mcp`; `{mcp}/tools` has all other programs |
-
-!!! tip "A new toolchain builds again"
-    With `--continuous`, the build is skipped while nothing has changed. The programs in `tools` count as well: after an update of the toolchain, the next run builds and flashes again.
-
-!!! warning "Not into the repository"
-    Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
 ## Build in Docker
 
@@ -144,14 +144,6 @@ flowchart LR
 └── versions.txt                   # checksum of each version
 ```
 
-The first two lines name the image, and **the projects that are built in it**:
-
-```dockerfile
-# image: jeonghunlee/esp32-build:6.1.1
-# projects: esp32, wifisniffer
-FROM espressif/idf:v6.1.1
-```
-
 !!! info "The name: `Dockerfile.host.<name>.<version>` or `Dockerfile.target.<name>.<version>`"
     | Part | Meaning |
     |---|---|
@@ -160,11 +152,19 @@ FROM espressif/idf:v6.1.1
     | **`<name>`** | What it is for, such as a family of chips: `esp32`, `arm`. Never one project |
     | **`<version>`** | The same as that of the image in the first line |
 
-!!! tip "Another environment, or an older version"
+!!! tip "Docker build environment: another environment or older version"
     Add your project to the line `projects` of the file that fits. To exchange the environment, **move the name into another file**, also into an older version. Nothing else changes, and the image is not made again.
 
-!!! warning "A version never changes"
+!!! warning "Docker image version: it never changes"
     For a change, copy the file with a **higher version**, move the projects into it, and keep the old one without projects: an old build can then be repeated. `versions.txt` has the checksum of each version, and the CI stops when a version was changed.
+
+The first two lines name the image, and **the projects that are built in it**:
+
+```dockerfile
+# image: jeonghunlee/esp32-build:6.1.1
+# projects: esp32, wifisniffer
+FROM espressif/idf:v6.1.1
+```
 
 | Question | Answer |
 |---|---|
@@ -178,10 +178,13 @@ FROM espressif/idf:v6.1.1
 
 Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
 
-!!! warning "What must not be in an image"
+!!! warning "Docker image: what must not be in it"
     Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image.
 
 ### Ready Images
+
+??? question "Ready images: why not one for each project?"
+    Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
 
 **Few images, each for several projects.** They are on [Docker Hub](https://hub.docker.com/u/jeonghunlee):
 
@@ -191,9 +194,6 @@ Install Docker and register an image: [Docker Images](github-docker-setup.md#doc
 | **Target board** | `arm-build:1.0` | Firmware for a Cortex-M or Cortex-R, and programs, kernel, and U-Boot for ARM64 Linux, such as the AM62A7 |
 | **Server** | `host-build:1.0` | Work without a board: C and C++ with Valgrind and coverage, FPGA logic with cocotb and Yosys, PCB with KiCad and ngspice |
 
-??? question "Why not one image for each project?"
-    Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
-
 ### Host Tools in Docker
 
 **KiCad, ngspice, and Gerbv run in Docker too**, in the image `host-build`:
@@ -202,6 +202,12 @@ Install Docker and register an image: [Docker Images](github-docker-setup.md#doc
 lnxdev-cli install host-tools
 ```
 
+??? question "Icarus Verilog: why it stays on the server"
+    Its simulations load Python of the server, and get a limit for the size of their waveform. A container would be outside this limit.
+
+!!! note "Host tools: still on the server"
+    Only four small programs for flash, GDB, and QEMU: `lnxdev-cli install esp-idf`, [0.3 GB in 20 seconds](tools/esp32.md#tools). ESP-IDF itself stays in the image.
+
 | Question | Answer |
 |---|---|
 | What changes for you? | Nothing: `kicad-cli`, `ngspice`, and `gerbv` have the same names, for you, the tests, and the pipelines |
@@ -209,12 +215,6 @@ lnxdev-cli install host-tools
 | And when Docker does not run? | The programs of Ubuntu are used, if they are installed. That is an option |
 | Does it need a lock? | No, it uses no device. Any number of them can run at once |
 | What does the container see? | Only `~/workspace` and `/tmp`, and it has no network |
-
-??? question "Why does Icarus Verilog stay on the server?"
-    Its simulations load Python of the server, and get a limit for the size of their waveform. A container would be outside this limit.
-
-!!! note "Still on the server"
-    Only four small programs for flash, GDB, and QEMU: `lnxdev-cli install esp-idf`, [0.3 GB in 20 seconds](tools/esp32.md#tools). ESP-IDF itself stays in the image.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

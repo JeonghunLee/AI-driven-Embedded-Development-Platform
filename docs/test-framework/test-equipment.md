@@ -35,7 +35,7 @@ flowchart LR
     | **DIO 0**, **W1**, **1+**, **V+** | Pins of the Analog Discovery 2: digital pin, generator, input of the oscilloscope, supply |
     | **ADBUS0**, **BDBUS0** | First pin of channel A and of channel B of the FT2232H |
 
-??? question "Why is this important"
+??? question "Test equipment: why it is important"
     | Reason | Example |
     |---|---|
     | **An instrument can be wrong as well** | Test it first. Then a failed test of the board is a problem of the board |
@@ -75,7 +75,7 @@ Some tests drive pins or supplies. That can damage a board that is connected.
 
 A test that is left out is listed in the report as `NOT RUN`, with the reason. Pins in `input_only_pins` are never driven, whatever the test asks for.
 
-!!! warning "Before `allow_outputs = true`"
+!!! warning "`allow_outputs = true`: before setting it"
     Disconnect the board, or check that nothing else drives the pins. Set it to `false` again after the test.
 
 ## The Instruments
@@ -127,10 +127,19 @@ equipments = ["test_equipments.ft4232.toml"]
 
 Then `run_test("CT-FTDI-*", fixture_mode="hil", board="BD-A")` uses the FT4232H.
 
-!!! note "An FT232H has only one channel"
+!!! note "FT232H: it has only one channel"
     `CT-FTDI-010` needs two, so it is skipped. The Analog Discovery 2 has the same USB ID as an FT232H, but the tests see the difference and never open it by mistake.
 
 #### What the Tests Show
+
+!!! success "Test results: measured on Server-JH, 2026-12-26"
+    | Test | Result |
+    |---|---|
+    | `CT-FTDI-008` | Channel A 293 KiB/s, channel B 326 KiB/s |
+    | `CT-FTDI-009` | One byte there and back: usually 1.0 ms, at most 1.5 ms |
+
+!!! danger "USB speed: slower in WSL"
+    USB goes from Windows to WSL over a network connection there. The same tests on Windows, in [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/test-equipment.html#ftdi), reached 1724 and 2122 KiB/s with another driver. So do not compare the speed of different servers.
 
 Most tests use the loopback **inside the chip**, so they also run while a board is connected.
 
@@ -142,15 +151,6 @@ Most tests use the loopback **inside the chip**, so they also run while a board 
 | Throughput and round trip | `CT-FTDI-008`, `009` | How long a test needs at least |
 | Both channels at once | `CT-FTDI-010` | JTAG and UART do not disturb each other |
 | GPIO, SPI, I2C, JTAG, UART | `CT-FTDI-012` to `016` | The buses. These tests drive pins |
-
-!!! success "Measured on Server-JH, 2026-12-26"
-    | Test | Result |
-    |---|---|
-    | `CT-FTDI-008` | Channel A 293 KiB/s, channel B 326 KiB/s |
-    | `CT-FTDI-009` | One byte there and back: usually 1.0 ms, at most 1.5 ms |
-
-!!! danger "USB is slower in WSL"
-    USB goes from Windows to WSL over a network connection there. The same tests on Windows, in [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/test-equipment.html#ftdi), reached 1724 and 2122 KiB/s with another driver. So do not compare the speed of different servers.
 
 #### Pins
 
@@ -178,10 +178,10 @@ An adapter of Espressif for the ESP32, with an FT2232H. A buffer between the chi
 
 [Circuit of the ESP-Prog](https://dl.espressif.com/dl/schematics/SCH_ESP32-PROG_V2.1_20190709.pdf)
 
-!!! danger "Never connect TCK to TDI"
+!!! danger "ESP-Prog: never connect TCK to TDI"
     Both are outputs of the buffer, so a wire between them is a short circuit. For `CT-FTDI-016`, use only pins 3 and 5 of the Program connector, and **remove the wire afterwards**: `CT-FTDI-012` drives both of these pins.
 
-!!! warning "3.3 V only"
+!!! warning "ESP-Prog voltage: 3.3 V only"
     Never connect an RS-232 port, which has up to 15 V. I2C also needs pull-up resistors.
 
 #### Use It in Your Own Test
@@ -285,7 +285,7 @@ The two packages are the same for each model. The links lead to the pages of Dig
 
 All models: [Test and Measurement](https://digilent.com/reference/test-and-measurement/start) and the [catalog of 2025](https://files.digilent.com/resources/documents/Digilent-AnalogDiscoveryCatalog-2025.pdf).
 
-!!! note "Before you buy another model"
+!!! note "Digilent models: before you buy another model"
     Look on its page whether WaveForms supports it on **Linux**. The tests are written for an Analog Discovery 2, and ask the device for its channels (`CT-DIGILENT-019`) and supplies (`CT-DIGILENT-030`): run these two first.
 
 #### Start Without Wires
@@ -300,6 +300,21 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 
 #### Power Supply of the Digilent
 
+!!! info "Digilent power supply: what is checked"
+    | Part | State |
+    |---|---|
+    | Voltages of the Analog Discovery 2 | **Read from the real device** on 2026-12-29 |
+    | Everything else in the table | From documents of Digilent, its sellers, and reviews. These models are not here |
+    | Which supplies the tests switch on | Only `V+` and `V-`, within the limits that the device tells. A model without them gets a clear error |
+
+!!! danger "Digilent power: 250 mW is only 75 mA at 3.3 V"
+    This is enough for a sensor or a memory. An ESP32 needs up to about 500 mA for its radio: it would restart again and again. Use the power adapter of the Digilent, or a real [power supply](#power-supply).
+
+    Never connect `V+` to a board that already has its own supply, such as USB: the two would work against each other.
+
+!!! note "Digilent power supply: it does not switch a board on and off yet"
+    `power` of a board in `target_boards.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
+
 **A Digilent can also supply a small board, and how much depends on the model.** So the server does not guess: `CT-DIGILENT-030` asks the connected device, and switches nothing on.
 
 | Model | Supplies that you can set | Highest current |
@@ -311,24 +326,9 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 | [Analog Discovery Pro ADP3450, ADP3250](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-3x50/specifications) | Only the level of the digital pins, 1.2 to 3.3 V | 300 mA, measured by a reviewer |
 | [Digital Discovery](https://digilent.com/reference/test-and-measurement/digital-discovery/reference-manual) | Only the level of the digital pins (`VIO`), 1.2 to 3.3 V | 100 mA |
 
-!!! info "What of it is checked"
-    | Part | State |
-    |---|---|
-    | Voltages of the Analog Discovery 2 | **Read from the real device** on 2026-12-29 |
-    | Everything else in the table | From documents of Digilent, its sellers, and reviews. These models are not here |
-    | Which supplies the tests switch on | Only `V+` and `V-`, within the limits that the device tells. A model without them gets a clear error |
-
-!!! danger "250 mW are only 75 mA at 3.3 V"
-    This is enough for a sensor or a memory. An ESP32 needs up to about 500 mA for its radio: it would restart again and again. Use the power adapter of the Digilent, or a real [power supply](#power-supply).
-
-    Never connect `V+` to a board that already has its own supply, such as USB: the two would work against each other.
-
-!!! note "It does not switch a board on and off yet"
-    `power` of a board in `target_boards.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
-
 #### Wires
 
-!!! tip "Change only one wire"
+!!! tip "Wire changes: change only one wire"
     Keep `W1` on `1+`, and `GND` on `1-` and `2-`: this is enough for `CT-DIGILENT-005`, `007` to `009`, and `013`. For others, move only the wire on `2+`. The table of the tests names all wires:
 
     | Wire on `2+` | Tests |
@@ -343,7 +343,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 !!! danger "`DIO 1` on `DIO 2`: only for `CT-DIGILENT-010` and `016`"
     **Remove this wire before every other test.** `CT-DIGILENT-020`, `021`, and `029` drive both pins: two outputs would work against each other.
 
-!!! note "It also has an FTDI chip"
+!!! note "Digilent device: it also has an FTDI chip"
     Its USB ID is `0403:6014`, and that of the FT2232H is `0403:6010`. The tests open only the right one. Close the program WaveForms first, because only one program can use the device.
 
 !!! info "Blog, in Korean: Analog Discovery"
@@ -413,18 +413,10 @@ A logic analyzer. It records many signals for a long time, and its program Logic
 | `CT-SALEAE-002` | Nothing: leave the inputs open | Noise of the analog channels |
 | `CT-SALEAE-003` | A UART that sends text to channel 0, and `GND` | Bytes are decoded without an error |
 
-Start Logic 2 with its automation server, and set its address in `test_equipments.saleae.toml`:
-
-```toml
-[equipment.saleae]
-usb_id = "21a9:1006"
-logic2 = "127.0.0.1:10430"
-```
-
-!!! note "Not tried with a real Saleae yet"
+!!! note "Saleae: not tried with a real one yet"
     Logic 2 was imitated in the unit tests. The package `logic2-automation` is needed on the server.
 
-!!! info "Read more"
+!!! info "Saleae Logic 2: read more"
     [Logic 2 Automation](https://saleae.github.io/logic2-automation/)
 
 !!! info "Blog, in Korean: Logic analyzer"
@@ -433,6 +425,14 @@ logic2 = "127.0.0.1:10430"
     | [Logic Analyzer](https://ahyuo79.blogspot.com/2020/02/logic-analyzer.html) | Saleae compared with others |
 
     All posts: [Tools For HW](https://ahyuo79.blogspot.com/search/label/Tools%20For%20HW)
+
+Start Logic 2 with its automation server, and set its address in `test_equipments.saleae.toml`:
+
+```toml
+[equipment.saleae]
+usb_id = "21a9:1006"
+logic2 = "127.0.0.1:10430"
+```
 
 #### Saleae Tests
 
@@ -541,7 +541,7 @@ flowchart LR
     lnxdev-cli install wifi-sniffer
     ```
 
-!!! note "Copyright"
+!!! note "Wi-Fi sniffer copyright: the author wrote `wifisniffer`"
     **wifisniffer: Copyright © JeonghunLee.** The author of this project wrote it. Its source is not part of this repository, and this server only reads what it sends. The firmware is licensed under the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE): you may use, change, and pass it on when you keep the license and this notice, and mark the files that you changed.
 
 ```mermaid
@@ -571,7 +571,7 @@ flowchart LR
     | **ACK** | The short answer "received" |
     | **pcap** | File of a recording, for `tcpdump` and Wireshark |
 
-??? question "Why is this important"
+??? question "Wi-Fi sniffer: why this is important"
     | Reason | Example |
     |---|---|
     | **The log of the board shows only its own view** | It says "sent", but nothing was in the air |
@@ -595,13 +595,13 @@ Two boards take part. The test needs no router, no network name, and no password
 | 2 | **ESP32-S3**, the sniffer | Hears them on channel 1, and sends them to the server |
 | 3 | The server | Picks out the frames of the board, and checks signal and repeats |
 
+!!! tip "Repeated frames: what they tell about a real connection"
+    Many repeated frames mean that the other side does not hear the board, or that the board does not hear the answer. The program on the board sees only a slow connection.
+
 | Sent on 2026-12-26 | Heard | Meaning |
 |---|---|---|
 | **100 frames to everyone** | 98 to 100, none repeated | Nobody answers such a frame, so a lost one stays lost |
 | **100 frames to an address that nobody has** | About 3190, of which 97 % were repeated | Without an answer, the ESP32 sends each frame about 32 times |
-
-!!! tip "What this tells about a real connection"
-    Many repeated frames mean that the other side does not hear the board, or that the board does not hear the answer. The program on the board sees only a slow connection.
 
 The board sends with the made-up address `02:00:00:00:00:01`, so its real one is in no recording. A run locks the board, and the USB port of the sniffer.
 
@@ -612,6 +612,15 @@ usb_id = "303a:4001"
 
 #### USB Ports of the ESP32-S3
 
+!!! danger "ESP32-S3 sniffer: the first two seconds are incomplete"
+    While nobody reads, the sniffer keeps old frames and loses some. The tests throw away the first 2 seconds, and then read all the time, also between two measurements. A program of your own must do that as well.
+
+!!! success "Corrected: some frames were cut"
+    `CT-SNIFFER-001` failed in 6 of 15 runs on 2026-12-26: 1 to 140 bytes belonged to no complete frame. When the USB buffer of the sniffer was full, its firmware sent only a part of a frame. It now waits until there is space ([the correction](https://github.com/JeonghunLee/wifisniffer/commit/616fdc62d946e63ecd7ae9354ebfc5d1e39c73bf)), and the same test passed in 15 of 15 runs. If it fails on your sniffer, build and write the firmware again.
+
+!!! tip "ESP32-S3: use only one cable"
+    Write the firmware through **UART**, then move the cable to **USB**. The sniffer starts by itself on channel 1; another channel needs the UART port again.
+
 The board (DevKitC-1) has two ports, and they do different things.
 
 | Port | USB ID | Use |
@@ -619,18 +628,9 @@ The board (DevKitC-1) has two ports, and they do different things.
 | **UART** (left) | `10c4:ea60` | Write the firmware, read the log, and choose the channel: `wifi ch 6` |
 | **USB** (right) | `303a:4001` | The frames. Nothing comes out of the other port |
 
-!!! danger "The first two seconds are incomplete"
-    While nobody reads, the sniffer keeps old frames and loses some. The tests throw away the first 2 seconds, and then read all the time, also between two measurements. A program of your own must do that as well.
-
-!!! success "Corrected: some frames were cut"
-    `CT-SNIFFER-001` failed in 6 of 15 runs on 2026-12-26: 1 to 140 bytes belonged to no complete frame. When the USB buffer of the sniffer was full, its firmware sent only a part of a frame. It now waits until there is space ([the correction](https://github.com/JeonghunLee/wifisniffer/commit/616fdc62d946e63ecd7ae9354ebfc5d1e39c73bf)), and the same test passed in 15 of 15 runs. If it fails on your sniffer, build and write the firmware again.
-
-!!! tip "Only one cable"
-    Write the firmware through **UART**, then move the cable to **USB**. The sniffer starts by itself on channel 1; another channel needs the UART port again.
-
 #### Privacy
 
-!!! danger "A sniffer hears the neighbours as well"
+!!! danger "Sniffer recordings: a sniffer hears the neighbours as well"
     A recording of everything has the names of networks and the addresses of phones nearby. **Never publish one.** The tests keep only what the target board has sent: its header, without content, and with zeros instead of the address of any other device. Of all other frames, only the number is kept.
 
 !!! info "Blog, in Korean: Wi-Fi"
@@ -683,7 +683,7 @@ A chip whose logic you program yourself. Its small relative is the CPLD: [CPLD o
 
 **This FIFO is the connection of an FTDI Extension**: a CPLD or an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO, CPLD, and FPGA](test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga).
 
-!!! danger "Not possible on Server-JH today"
+!!! danger "FT2232H FIFO: not possible on Server-JH today"
     | Why | Now | What it needs |
     |---|---|---|
     | **No connection** | The ESP-Prog has wires only for JTAG and UART, and its EEPROM is empty, so both channels are UART (read on 2026-12-29) | An FT2232H or FT232H of its own, and an FPGA board |
@@ -715,7 +715,7 @@ flowchart LR
     style CHIP fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-!!! info "Why a queue"
+!!! info "FIFO queue: why a queue"
     | Question | Answer |
     |---|---|
     | Why is it fast? | Eight bits go at the same time, not one after another as with SPI or UART |
@@ -766,6 +766,12 @@ Connect these pins of channel A:
 | `DV-RTL-004` | A multiplier: uses each byte as input, and returns the result | Whether the logic is right |
 | `DV-RTL-005` | Records signals inside the FPGA | What really happens in the chip |
 
+!!! danger "FIFO mode: it stays in the adapter"
+    It is written into the memory (EEPROM) of the adapter. Until it is changed back, this channel is no UART any more, so the console of a board does not work. Save the old content first, and use an adapter of its own.
+
+!!! note "FIFO simulation speed: what it shows"
+    It shows only that the logic wastes no clocks: up to one byte for each clock. A real adapter reaches about 40 MB/s because of USB.
+
 The simulated logic is for the faster synchronous FIFO, which `CT-FIFO-001` does not use yet:
 
 | Pins of the synchronous FIFO | Use |
@@ -774,9 +780,6 @@ The simulated logic is for the faster synchronous FIFO, which `CT-FIFO-001` does
 | `ACBUS0`, `ACBUS1` | Data is there; there is space for more |
 | `ACBUS2`, `ACBUS3`, `ACBUS6` | Read, write, and direction, from the FPGA |
 | `ACBUS5` | Clock of 60 MHz to the FPGA |
-
-!!! danger "The FIFO mode stays in the adapter"
-    It is written into the memory (EEPROM) of the adapter. Until it is changed back, this channel is no UART any more, so the console of a board does not work. Save the old content first, and use an adapter of its own.
 
 !!! example "Screen: the FIFO in the simulation"
     The beginning of `DV-RTL-002`. A low level means "active" for all names with `_n`.
@@ -790,9 +793,6 @@ The simulated logic is for the faster synchronous FIFO, which `CT-FIFO-001` does
     | **`wr_n` low only after `oe_n` is high** | The FPGA sends. The two never drive the pins at the same time |
 
     If `oe_n` and `wr_n` were low together, two outputs would work against each other. The test checks each clock for that.
-
-!!! note "Speed in the simulation"
-    It shows only that the logic wastes no clocks: up to one byte for each clock. A real adapter reaches about 40 MB/s because of USB.
 
 !!! success "Next"
     Look at the program and the network: [Test Tools](test-tools.md).

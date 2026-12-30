@@ -39,6 +39,9 @@ flowchart LR
 !!! info "How to read the picture"
     From the simple to the difficult: each step uses what the step before has proven. The last one is not a test firmware, but a real application that goes the whole way from CI to a patch.
 
+!!! tip "ESP32 development: start without hardware"
+    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim_ESP32-CI-CD-CT-UART-Full-001` where QEMU has it, and only then on the real board.
+
 | Step | New in the firmware | Proves on the server | State | Waits for |
 |---|---|---|---|---|
 | **1. GPIO** | `!test gpio` switches a pin 1000 times a second: **works**, `CT-ESP32-007` | Measure firmware from outside with the Analog Discovery 2: [`--measure`](../tools/pipeline-runner.md#measure-in-a-step) and `capture_logic` with a real board | Firmware **works**, measuring from outside is **Planned** | [Two wires](../tools/esp32.md#wires-for-the-next-tests): the pin and ground |
@@ -47,9 +50,6 @@ flowchart LR
 | **4. Wi-Fi speed** | Join a network, and send with TCP and UDP | [Performance and capture](../analysis/network-analysis.md) of a real board, with `iperf3` | **Planned** | A Wi-Fi network for tests. Its password stays on the server |
 | **5. ESP32-S3** | The test firmware for a second chip **works**, [`PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`](../tools/esp32.md#an-esp32-s3-without-a-debug-probe). Data through its USB is next | Two target boards at the same time, and `CT-USB-001` with `hil` | Second chip **works**, USB is **Planned** | The `hil` part of the test. It cannot be the Wi-Fi sniffer meanwhile |
 | **6. Own application** | Your application in `target_projects/` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
-
-!!! tip "Without hardware first"
-    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim_ESP32-CI-CD-CT-UART-Full-001` where QEMU has it, and only then on the real board.
 
 ## To Be Tried
 

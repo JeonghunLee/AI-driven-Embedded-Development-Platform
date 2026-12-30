@@ -52,7 +52,7 @@ flowchart LR
     | **1. Pipeline Runner**, 2. Sub MCP | The two ways to work with a free board |
     | Latest results | From earlier runs, it estimates how long the present one still takes |
 
-??? question "Why use a Main MCP?"
+??? question "Main MCP: why use one"
     | Reason | Without it |
     |---|---|
     | **One user for each board** | Two agents flash the same board, and both results are wrong |
@@ -62,6 +62,11 @@ flowchart LR
     | Always on | What is in use is forgotten when an agent disconnects |
 
 #### Available Now
+
+??? question "Main MCP queue: why one is enough for all Sub MCPs"
+    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So one line in the Main MCP is enough for all devices. The local LLM is different: one answer can take a minute, and all agents share one model.
+
+    A board gets a queue of its own only if it is needed, see [Which MCP Has a Queue](queue-management.md#which-mcp-has-a-queue).
 
 What works today:
 
@@ -88,11 +93,6 @@ What works today:
     | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `busy`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
-
-??? question "Why is one queue enough for all Sub MCPs?"
-    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So one line in the Main MCP is enough for all devices. The local LLM is different: one answer can take a minute, and all agents share one model.
-
-    A board gets a queue of its own only if it is needed, see [Which MCP Has a Queue](queue-management.md#which-mcp-has-a-queue).
 
 #### Errors Before the Start
 
@@ -138,13 +138,13 @@ flowchart LR
 | `error` in `get_pipelines`, and in `lnxdev-cli list` | The agent and the command get the reason at once |
 | The channel is `missing` in `get_mcp_status` | A GitHub issue gets the label `test:error`, with the reason |
 
+??? note "Missing board: checked again for 5 seconds before refusal"
+    A reset can take a board away from the USB. So the server looks again for 5 seconds before it refuses a job. A cable that is lost **during** a run is a failure of this run, and the next repetition tries again.
+
 ```console
 $ lnxdev-cli run PL-ESP32-CI-CD-CT-MULTI-Full-001
 error: PL-ESP32-CI-CD-CT-MULTI-Full-001 cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
 ```
-
-??? note "A board that is away only for a moment"
-    A reset can take a board away from the USB. So the server looks again for 5 seconds before it refuses a job. A cable that is lost **during** a run is a failure of this run, and the next repetition tries again.
 
 ## Tools
 
@@ -240,14 +240,14 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 | One answer | At most about 32 KiB, so a large log comes in parts |
 | Nothing changes | It only reads, and needs no lock |
 
-!!! example "Prompt"
+!!! example "UART log prompt: compare failed and passed runs"
     Job 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
 
 ## Status and Waiting Line
 
 <br/>
 
-!!! warning "The status is the most important part"
+!!! warning "Main MCP status: other features depend on it"
     Everything else depends on it. If the status is wrong, two jobs use the same board, and nobody can trust the results:
 
     | The status is used for | Without a correct status |
@@ -350,6 +350,9 @@ The job always asks for its channels, never for a whole Sub MCP. The channels be
 
 With `new` and `missing`, nobody can use the channel. Both come mostly from the USB: see [New and Missing](#new-and-missing).
 
+!!! tip "Channel status: `used` does not mean wait"
+    The Main MCP knows **every channel and its phase**. So while `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses `BD-ESP32`, a test with the oscilloscope starts at the same time: they have no channel in common. One missing channel is no error of the Main MCP either: only the jobs that need it are refused.
+
 **Status of the Main MCP: from all channels of the server.** That of [one Sub MCP](sub-mcp.md#status-channel-and-phase) comes only from its own:
 
 | Status of the Main MCP | All channels | Another job |
@@ -358,9 +361,6 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 | **`used`** | **Some** are `busy`, others are `idle` | **Runs in parallel**, if its own channels are `idle` |
 | **`busy`** | No channel is `idle` any more | Waits in the queue |
 | **`error`** | Every channel is `missing`, with the reason | Is refused |
-
-!!! tip "`used` does not mean wait"
-    The Main MCP knows **every channel and its phase**. So while `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses `BD-ESP32`, a test with the oscilloscope starts at the same time: they have no channel in common. One missing channel is no error of the Main MCP either: only the jobs that need it are refused.
 
 **Error: always with its reason**
 
@@ -419,7 +419,7 @@ flowchart LR
 
 **A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `target_boards.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
 
-!!! info "How the server knows it"
+!!! info "USB status: Linux detects devices and Monitor MCP checks each second"
     Linux notices at once when a USB device is connected or gone, and the [Monitor MCP](monitor.md#monitor-mcp) looks at this list each second.
 
 **Missing on the USB is the most frequent case.** The other channels go on:
@@ -478,6 +478,12 @@ flowchart LR
     style Sub fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
+!!! info "Sub MCP status: `not started` is normal"
+    A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.
+
+!!! warning "Board status: `idle` does not mean it answers"
+    It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
+
 | What the Main MCP should know | Today |
 |---|---|
 | **Who uses it** | **Yes**: the pipeline with its `RUN_ID`, repetition, and step, or the agent that has reserved the board or the instrument |
@@ -487,34 +493,28 @@ flowchart LR
 | **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `used` too |
 | **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](monitor.md#monitor-mcp) |
 
-!!! info "`not started` is normal"
-    A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.
-
-!!! warning "`idle` does not mean that the board answers"
-    It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
-
 **A GitHub issue asks the Main MCP as well.** `lnxdev-mcp-issues` reads the issue through the [GitHub MCP](sub-mcp.md#github-mcp), and requests its test from the Main MCP. So an issue waits, starts, or gets an `error` like the job of an agent.
 
-??? question "Why is the GitHub MCP on the left?"
+??? question "GitHub MCP: why it is on the left"
     It is also a Sub MCP, but it brings requests and does no job for the Main MCP, which has no status of it. An agent uses it directly only to read and write the **text** of issues: this needs no channel.
 
-??? question "Where is the status kept?"
+??? question "Status location: where it is kept"
     --8<-- "README.md:status-place"
 
-??? question "What does an agent see?"
+??? question "Agent status: what an agent sees"
     --8<-- "README.md:agents-sub-status"
 
-??? question "What is a lock?"
+??? question "Device lock: what it is"
     --8<-- "README.md:no-device-lock"
 
 ## Pipelines and Single Jobs
 
 <br/>
 
---8<-- "README.md:two-ways"
-
-??? question "What is a pipeline?"
+??? question "Pipeline: what it is"
     --8<-- "README.md:pipeline-macro"
+
+--8<-- "README.md:two-ways"
 
 ## Remote Access
 
@@ -522,10 +522,10 @@ flowchart LR
 
 --8<-- "docs/index.md:diagram-remote-access"
 
---8<-- "README.md:transport"
-
-??? question "How do the agents connect?"
+??? question "Agent connection: how agents connect"
     --8<-- "README.md:agents-connect"
+
+--8<-- "README.md:transport"
 
 #### One Agent for Each Project
 

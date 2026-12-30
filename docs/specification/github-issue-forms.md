@@ -21,7 +21,7 @@ flowchart LR
     class G,S,P result
 ```
 
-!!! danger "Why the text is not read"
+!!! danger "Issue text: why it is not read"
     Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. Without labels, the server reads only the choices of the form, and only in a request of the owner, see [Labels](../tools/github-issue-driven-workflow.md#why-labels). A label can have only a value that the server already knows.
 
 ## Fields
@@ -52,6 +52,12 @@ The two other forms have fewer fields:
 | Pause between runs (seconds) | Yes | Yes | `0` |
 | Purpose (optional), Report Outputs | Yes | Yes | Empty |
 
+!!! warning "Source selection: Branch / Tag / Commit does not choose the source"
+    It is information for the maintainer. The server builds the source that it has, see [Five Forms](../tools/github-issue-driven-workflow.md#five-forms).
+
+!!! info "Issue choices: the choices are written by a program"
+    `scripts/list_tests.py` writes every `CT_ID`, `PIPELINE_ID`, `CI_ID`, `CD_ID`, and `HW_ID` into the forms. The CI fails if one is missing. Only bugs and patches are written by you, because each server has its own.
+
 What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
@@ -61,12 +67,6 @@ What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 | CI/CD Request | `ci_cd_request.yml` | `[CI-CD-REQUEST]` | `ci-cd-request` |
 | HW Request | `hw_request.yml` | `[HW-REQUEST]` | `hw-request` |
 | PT Request | `pt_request.yml` | `[PT-REQUEST]` | `pt-request` |
-
-!!! warning "Branch / Tag / Commit does not choose the source"
-    It is information for the maintainer. The server builds the source that it has, see [Five Forms](../tools/github-issue-driven-workflow.md#five-forms).
-
-!!! info "The choices are written by a program"
-    `scripts/list_tests.py` writes every `CT_ID`, `PIPELINE_ID`, `CI_ID`, `CD_ID`, and `HW_ID` into the forms. The CI fails if one is missing. Only bugs and patches are written by you, because each server has its own.
 
 ## Labels
 

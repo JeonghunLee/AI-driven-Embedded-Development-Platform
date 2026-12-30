@@ -48,6 +48,9 @@ flowchart LR
 
 <br/>
 
+!!! note "Virtual boards: they need no settings"
+    Their UART and GDB connections are built in.
+
 1. Install GDB and allow your account to open serial ports. Log in again afterwards.
 
     ```bash
@@ -69,9 +72,6 @@ flowchart LR
 
     An ESP32 without a debug probe needs `esptool` with the name of its chip instead, such as `esptool = "esp32s3"`: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](../tools/esp32.md#an-esp32-s3-without-a-debug-probe).
 
-!!! note "Virtual boards need no settings"
-    Their UART and GDB connections are built in.
-
 ### Which Adapter Is It
 
 `get_usb_adapters` lists the FTDI chips and other USB adapters of the server. It only reads what Linux already knows, so it **opens nothing** and does not disturb a running test.
@@ -85,7 +85,7 @@ flowchart LR
 
 Copy the entry of `ports` to `serial` in `target_boards.toml`. If an adapter is not `unique`, a name in `/dev/serial/by-path/` stays the same as long as it is in the same USB socket.
 
-!!! warning "Digilent devices also have an FTDI chip"
+!!! warning "Digilent devices: they also have an FTDI chip"
     Never use a device of the kind `digilent` as an FTDI adapter. It belongs to the [Equipment MCP](../tools/sub-mcp.md#equipment-mcp).
 
 ## Serial Port
@@ -99,18 +99,12 @@ Copy the entry of `ports` to `serial` in `target_boards.toml`. If an adapter is 
 | `read_uart_log` | Returns the last 32 KiB; `wait_for` waits for a text such as a prompt |
 | `unlock_device` | Closes the port and drops the log |
 
-!!! example "Prompt"
+!!! example "UART prompt: send a version request"
     Lock BD-A, send "version" over UART, and show the reply.
 
 ### Watch It Yourself
 
-To see the output live in your own terminal, without an agent and without saving it, reserve the board and start the terminal of pyserial. Leave it with `Ctrl+]`.
-
-```bash
-lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB0 115200
-```
-
-!!! note "Where UART output is saved"
+!!! note "UART output: where it is saved"
     `read_uart_log` keeps it only in memory, until `unlock_device`. A pipeline saves it in `result/<BOARD_ID>/<RUN_ID>/`, so do not run one on a board whose output must not be kept. Opening the port can reset boards such as the ESP32.
 
 !!! info "Blog, in Korean: Serial port over USB"
@@ -120,6 +114,12 @@ lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniter
     | [USB Driver의 기본구조 및 Linux 관련 Driver](https://ahyuo79.blogspot.com/2014/11/usb-driver.html) | USB drivers of Linux, such as CDC-ACM |
 
     All posts: [IF-USB-CDC](https://ahyuo79.blogspot.com/search/label/IF-USB-CDC) · [IF-USB-ACM](https://ahyuo79.blogspot.com/search/label/IF-USB-ACM)
+
+To see the output live in your own terminal, without an agent and without saving it, reserve the board and start the terminal of pyserial. Leave it with `Ctrl+]`.
+
+```bash
+lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB0 115200
+```
 
 ## OpenOCD
 
@@ -150,22 +150,22 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 
 `BD-ESP32.cfg` for an ESP32 at an ESP-Prog is already there.
 
-!!! warning "Name the USB ID of the probe"
+!!! warning "OpenOCD USB ID: name the probe's USB ID"
     Some files of OpenOCD open several USB IDs. `interface/ftdi/esp_ftdi.cfg` also takes `0403:6014`, so without the ESP-Prog it would send JTAG signals to an **Analog Discovery 2**. So write the adapter into your own file with only `ftdi vid_pid 0x0403 0x6010`, as in `BD-ESP32.cfg`.
 
-!!! tip "The JTAG scan chain fails"
+!!! tip "JTAG scan chain: why it fails"
     Check the power of the board first. The ESP-Prog opens without it, but every bit that it reads is 0.
 
-!!! warning "Flash of an ESP32"
+!!! warning "ESP32 flash: Ubuntu OpenOCD has no flash driver"
     OpenOCD 0.12 of Ubuntu can debug an ESP32, but it has no driver for its flash. The server uses the OpenOCD of Espressif for it, which `lnxdev-cli install esp-idf` installs, see [ESP32 with ESP-IDF](../tools/esp32.md#tools).
 
-!!! info "No open port"
+!!! info "OpenOCD ports: no port is open"
     OpenOCD normally opens network ports that every account of the server can use. Here it opens none: commands go through a pipe.
 
-!!! note "What was tested"
+!!! note "OpenOCD: what was tested"
     With a **real ESP32** at an FT2232H: flash, reset, stop, read registers, a breakpoint with GDB, and `profile_firmware`; UART at 115200 also works. A board without power is reported as an error of the JTAG scan chain. Crash dumps and the flash of a **Cortex-M** were only tried with a program that plays OpenOCD, or a virtual board in its place.
 
-!!! tip "A GDB server of your own"
+!!! tip "GDB server: use a server of your own"
     With `gdb = "localhost:3333"` instead of `openocd`, `run_gdb` uses a server that you have started. Flash and reset then need a command in a pipeline.
 
 ## GDB
@@ -174,10 +174,10 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 
 `run_gdb` attaches, runs a list of commands, removes its breakpoints, and lets the firmware continue.
 
-!!! tip "Debug it yourself"
+!!! tip "VS Code Remote: debug it yourself"
     In VS Code Remote (Linux server), ++f5++ stops a board at a line of its source: [VS Code Debugging](../vs-code-debugging.md).
 
-!!! example "Prompt"
+!!! example "GDB prompt: stop `hello.elf` and show registers"
     On BD-Sim_1, stop hello.elf in the function print and show the backtrace and registers.
 
 | Group | Allowed commands |
@@ -196,15 +196,7 @@ The short forms work as well, such as `bt`, `f`, `l`, `p`, `b`, `c`, `s`, and `n
 
 Other commands are refused, because GDB can also run programs and write files on the server.
 
-**Every use of GDB is logged:**
-
-| Started by | Log |
-|---|---|
-| A pipeline, `step --gdb` | `run-001-debug-<step>.log` in the folder of the run, also on its [result page](../tests/index.md) |
-| An AI agent, `run_gdb` | `~/workspace/mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt`: when, who, the commands, and the output. Only on the server |
-| You, [in VS Code](../vs-code-debugging.md) | The debug console of VS Code |
-
-!!! danger "GDB can change a device"
+!!! danger "GDB: it can change a device"
     The board stops while GDB is attached, and `print` can write to memory.
     On real hardware, agents must ask for approval first.
 
@@ -217,6 +209,14 @@ Other commands are refused, because GDB can also run programs and write files on
     | [VS Code 설정 및 Debug](https://ahyuo79.blogspot.com/2020/06/vs-code-debug.html) | Debug in VS Code |
 
     All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD) · [Debug-GDB](https://ahyuo79.blogspot.com/search/label/Debug-GDB) · [JTAG/SWD](https://ahyuo79.blogspot.com/search/label/JTAG%2FSWD)
+
+**Every use of GDB is logged:**
+
+| Started by | Log |
+|---|---|
+| A pipeline, `step --gdb` | `run-001-debug-<step>.log` in the folder of the run, also on its [result page](../tests/index.md) |
+| An AI agent, `run_gdb` | `~/workspace/mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt`: when, who, the commands, and the output. Only on the server |
+| You, [in VS Code](../vs-code-debugging.md) | The debug console of VS Code |
 
 ## Crash Analysis
 
@@ -248,7 +248,7 @@ flowchart LR
 
 `crash.elf` reads an unmapped address after its first `tick`.
 
-!!! example "Prompt"
+!!! example "Flash prompt: explain why the program crashes"
     Flash /home/me/workspace/target_projects/hello/crash.elf on BD-Sim_1 and explain why it crashes.
 
 Then find the instruction in the source or symbol table, using the reported `pc`:
@@ -259,18 +259,7 @@ arm-none-eabi-addr2line -f -e ~/workspace/target_projects/hello/crash.elf 0x0000
 
 ### Read the Result
 
-The answer has these fields:
-
-| Field | Meaning |
-|---|---|
-| **`summary`** | The fault and the address of the failing instruction. Or: no fault is active, or the address is not known, because the fault frame was not found or is on the process stack |
-| `fault_flags` | Causes reported by the processor, such as `PRECISERR` or `DIVBYZERO` |
-| `fault_address` | The address whose access failed, if known |
-| `fault_frame` | Registers at the moment of the fault |
-| `registers` | Registers now, usually inside the fault handler |
-| `stack` | 16 words from `sp` upwards |
-
-!!! warning "When the result is incomplete"
+!!! warning "Incomplete result: what happens on a lockup"
     - **Lockup:** if the fault handler faults too, the virtual board stops and only the registers are available.
     - **Process stack:** for code such as RTOS tasks, the cause is reported but not the `pc`.
 
@@ -282,6 +271,17 @@ The answer has these fields:
     | [Linker script](https://ahyuo79.blogspot.com/2018/04/link-script.html) | Linker script: which address belongs to what |
 
     All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace) · [Debug-Binutils](https://ahyuo79.blogspot.com/search/label/Debug-Binutils) · [Lang-LinkerScript](https://ahyuo79.blogspot.com/search/label/Lang-LinkerScript)
+
+The answer has these fields:
+
+| Field | Meaning |
+|---|---|
+| **`summary`** | The fault and the address of the failing instruction. Or: no fault is active, or the address is not known, because the fault frame was not found or is on the process stack |
+| `fault_flags` | Causes reported by the processor, such as `PRECISERR` or `DIVBYZERO` |
+| `fault_address` | The address whose access failed, if known |
+| `fault_frame` | Registers at the moment of the fault |
+| `registers` | Registers now, usually inside the fault handler |
+| `stack` | 16 words from `sp` upwards |
 
 !!! success "Next"
     See where the time goes with [Profilers](../test-framework/profilers.md), or read [Firmware Analysis](../analysis/firmware-analysis.md).

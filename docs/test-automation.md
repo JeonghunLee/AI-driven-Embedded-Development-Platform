@@ -31,7 +31,7 @@ flowchart LR
     style START fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 
-!!! info "What the picture shows"
+!!! info "Test picture: what it shows"
     | In the picture | Meaning |
     |---|---|
     | **Who starts it** | Four ways, and all of them run the same tests |
@@ -75,6 +75,9 @@ An AI agent runs a test with `run_test`, and a [GitHub issue](tools/github-issue
 
 <br/>
 
+??? question "Test analysis: why tests and analysis are two parts"
+    A test only says **what** is wrong, and it does this without a person, day and night. **Why** it is wrong needs somebody who thinks: an AI agent, or you. So the machine repeats the tests, and the agent looks only at the failures.
+
 Start with the row that fits what you see:
 
 | You see | Start with |
@@ -84,9 +87,6 @@ Start with the row that fits what you see:
 | It works, but is **too slow** | [Performance Analysis](analysis/performance-analysis.md) |
 | Data gets **lost or late** on the network | [Network Analysis](analysis/network-analysis.md) |
 | Software looks right, but the **signal or voltage** is wrong | [Hardware Analysis](analysis/hardware-analysis.md) |
-
-??? question "Why are the tests and the analysis two parts"
-    A test only says **what** is wrong, and it does this without a person, day and night. **Why** it is wrong needs somebody who thinks: an AI agent, or you. So the machine repeats the tests, and the agent looks only at the failures.
 
 !!! success "Next"
     Run your first test in the [Pytest Framework](pytest-framework.md), or build, flash, and test in one go with a [pipeline](pipeline/overview.md).

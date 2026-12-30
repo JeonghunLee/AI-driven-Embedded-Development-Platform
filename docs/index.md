@@ -10,7 +10,7 @@
 
 <br/>
 
-!!! tip "The purpose"
+!!! tip "Project: its purpose"
     **AI agents develop embedded systems on a remote Linux server, through SSH.**
 
     | Where | What is there |
@@ -23,7 +23,7 @@
 
 The **AI-driven Embedded Development Platform** is a Linux server that gives AI agents boards, instruments, and pipelines over [MCP](tools/overview.md). It is the **upgrade of AI-driven-CI-CT**: the same tests, now on a server that several AI agents share.
 
-??? note "The earlier name"
+??? note "Project name: the earlier name"
     Until v0.18.0 this project was called *MCP-based Linux Development Server*. Links to its repository, its files, and its releases still work. Links to a single issue and to the old site do not: put the new name into the address.
 
 #### First: AI-driven-CI-CT
@@ -85,7 +85,7 @@ flowchart LR
     class ASK focus
 ```
 
-!!! info "What the picture shows"
+!!! info "Agent changes: what the picture shows"
     The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline-runner.md) builds it (CI), flashes it (CD), and tests it (CT).
     After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Code Modification](code-modification.md).
 
@@ -103,10 +103,10 @@ flowchart LR
     class ISSUE focus
 ```
 
-!!! info "What the picture shows"
+!!! info "GitHub issues: what the picture shows"
     Nobody has to log in to the server. Fill in one of the [five forms](tools/github-issue-driven-workflow.md#five-forms) of a GitHub issue. A request of the owner starts by itself; for all others, a maintainer adds the label `test:start`. Then the server runs it and answers in the same issue. The source is not changed.
 
-!!! warning "The user decides"
+!!! warning "User approval: the user decides"
     **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch-management.md#options) can allow it without a question.
 
     **Real hardware:** an agent asks the user before it changes a real board. An issue can use real hardware only if `hil` is allowed in the settings of the server.
@@ -131,6 +131,9 @@ flowchart LR
     class MCP,REPORT focus
 ```
 
+!!! note "Real boards: current state"
+    Real boards support locks, UART, and SSH, and with [OpenOCD](development/serial-gdb-crash.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
+
 | Area | Role |
 |---|---|
 | MCP server | Runs on Linux and serves the agents with STDIO, through SSH |
@@ -141,9 +144,6 @@ flowchart LR
 | Profiling | Shows where firmware and Linux processes spend their time |
 | Pipeline | Builds, deploys, flashes, and tests one step after another, with or without MCP, and reports errors and warnings |
 | Local LLM | Runs pipelines, collects logs, commits, and writes pull requests on command of an agent |
-
-!!! note "Current state"
-    Real boards support locks, UART, and SSH, and with [OpenOCD](development/serial-gdb-crash.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
 
 #### More Than a Self-Hosted Runner
 
@@ -196,7 +196,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 
 The local LLM and all MCP servers run on the **Linux development server**; the AI agents are remote and reach it **only through SSH**. The **Main MCP** (Master) decides what runs. Most of the work is a **pipeline**, which runs without MCP. Single jobs go to the **Sub MCPs** (Slaves).
 
-!!! info "The whole system"
+!!! info "System limits: the whole system"
     What works today, with its limits, is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#the-sub-mcps).
 
 --8<-- "README.md:architecture"

@@ -78,7 +78,7 @@ With `hil`, `run_test` and `lnxdev-cli run <CT_ID>` first run the tests once in 
 
 Without a pause, the next run starts at once. If a failure depends on this speed, compare both with the same number of runs, `-i 0` and `-i 5`.
 
-??? question "What does the difference tell?"
+??? question "Repetition speed: what does the difference tell?"
     | Result | Likely cause |
     |---|---|
     | Fails only **without a pause** | The board or the adapter needs time to recover between two runs |
@@ -87,7 +87,7 @@ Without a pause, the next run starts at once. If a failure depends on this speed
 
     A failure in 1 of 60 runs needs about 180 runs at each speed before a difference means something.
 
-??? question "Where can the pause be set?"
+??? question "Repetition pause: where can the pause be set?"
     | Where | How | Longest pause |
     |---|---|---|
     | Terminal, also for a pipeline | `-i 5` | 3600 s |
@@ -101,7 +101,7 @@ Without a pause, the next run starts at once. If a failure depends on this speed
 
     The run interval is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
 
-??? question "What happens to the instrument in the pause?"
+??? question "Instrument pause: what happens to the instrument in the pause?"
     A test locks its instruments for each run. A job that waits for one gets it in the pause. The test then waits up to 10 minutes for its next turn and goes on. If an instrument is in use at the start, the command ends at once; `--wait 600` waits up to 600 seconds for it.
 
 ## All Tests

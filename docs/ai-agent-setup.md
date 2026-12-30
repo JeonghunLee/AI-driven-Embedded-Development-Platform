@@ -65,6 +65,9 @@ Install it on the **Host**, your PC with Windows or Linux, **not on the server**
         claude
         ```
 
+!!! info "Installation guides: official guides"
+    [Claude Code](https://code.claude.com/docs/en/setup) · [Codex](https://github.com/openai/codex) for other systems, accounts, and problems during installation.
+
 === "Codex"
 
     1. Install it.
@@ -94,10 +97,13 @@ Install it on the **Host**, your PC with Windows or Linux, **not on the server**
         codex
         ```
 
-!!! info "Official guides"
-    [Claude Code](https://code.claude.com/docs/en/setup) · [Codex](https://github.com/openai/codex) for other systems, accounts, and problems during installation.
-
 ### Install in VS Code
+
+!!! tip "Command line: install it too"
+    The commands that connect the MCP server, `claude mcp add` and `codex mcp add`, need it. The extension on the same machine uses the same settings.
+
+??? note "VS Code Remote: install the agent there too"
+    It is not needed. In VS Code Remote (Linux server) or in a window of WSL, an extension of the Host does not work: install it there too. The agent then runs on that machine. It needs its own entry for the MCP server there, which also goes through SSH.
 
 Install these extensions in **VS Code Host** (your PC). They add a chat panel next to your files, and the agent reaches the server through SSH:
 
@@ -105,12 +111,6 @@ Install these extensions in **VS Code Host** (your PC). They add a chat panel ne
 |---|---|---|
 | Claude Code | `anthropic.claude-code` | `code --install-extension anthropic.claude-code` |
 | Codex | `openai.chatgpt` | `code --install-extension openai.chatgpt` |
-
-!!! tip "Install the command line too"
-    The commands that connect the MCP server, `claude mcp add` and `codex mcp add`, need it. The extension on the same machine uses the same settings.
-
-??? note "Only if the agent shall run in VS Code Remote"
-    It is not needed. In VS Code Remote (Linux server) or in a window of WSL, an extension of the Host does not work: install it there too. The agent then runs on that machine. It needs its own entry for the MCP server there, which also goes through SSH.
 
 ### Connect an Agent
 
@@ -122,13 +122,7 @@ Install these extensions in **VS Code Host** (your PC). They add a chat panel ne
     claude mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
     ```
 
-=== "Codex"
-
-    ```bash
-    codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
-    ```
-
-!!! warning "Is it registered without SSH?"
+!!! warning "SSH registration: is it registered without SSH?"
     Look with `claude mcp get lnxdev` or `codex mcp get lnxdev`. The command must be `ssh`. If it is `wsl.exe` or something else, remove it, then add it again as above:
 
     === "Claude Code"
@@ -143,19 +137,15 @@ Install these extensions in **VS Code Host** (your PC). They add a chat panel ne
         codex mcp remove lnxdev
         ```
 
+=== "Codex"
+
+    ```bash
+    codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
+    ```
+
 The [GitHub MCP](tools/sub-mcp.md#github-mcp-setup) is a second entry, also through SSH. Agents need it only to read and write issues.
 
-Then check the connection, and start a **new conversation**. Agents load the tools only when a conversation starts:
-
-```bash
-claude mcp list
-codex mcp list
-```
-
-!!! success "Result"
-    `claude mcp list` shows `lnxdev` as connected. `codex mcp list` shows only that it is registered, so ask Codex to list the devices.
-
-!!! info "Who does what"
+!!! info "Agent roles: who does what"
     | Part | Job |
     |---|---|
     | `ssh` on your PC (Host) | The agent starts it. It connects to the server, and passes input and output on |
@@ -171,7 +161,7 @@ codex mcp list
 
     A server on a **second real computer** was not tried yet.
 
-!!! tip "The agent says that it has no lnxdev tools"
+!!! tip "lnxdev tools: the agent says it has none"
     The connection through SSH takes one or two seconds. `claude -p`, which answers once and ends, does not wait for it: the server is still `pending`. Let it wait:
 
     ```bash
@@ -179,6 +169,16 @@ codex mcp list
     ```
 
     In a normal session, look with `/mcp` whether `lnxdev` is connected. On a very slow server the connection can take longer than `claude -p` waits, even with this setting: the emulated one needed 20 to 35 seconds. Use a normal session there.
+
+Then check the connection, and start a **new conversation**. Agents load the tools only when a conversation starts:
+
+```bash
+claude mcp list
+codex mcp list
+```
+
+!!! success "Agent connection: the agent is registered"
+    `claude mcp list` shows `lnxdev` as connected. `codex mcp list` shows only that it is registered, so ask Codex to list the devices.
 
 ### What the Entry Means
 
@@ -220,6 +220,12 @@ Claude Code does not read the files of Codex, so register the servers with each 
 
 <br/>
 
+!!! info "Project rules: both agents read them at the start"
+    Both agents read `AGENTS.md` at the start; Claude Code finds it through `CLAUDE.md`. Put rules there that every conversation needs, instead of repeating them in prompts.
+
+!!! warning "Approval: read what the agent wants to run"
+    Read what the agent wants to run, above all for flash, reset, and power control of a real board. Never put passwords or tokens in a prompt.
+
 Write what you want in plain words, in any language. The agent chooses the tools, and asks before it runs something that needs your approval.
 
 | Goal | Prompt |
@@ -229,12 +235,6 @@ Write what you want in plain words, in any language. The agent chooses the tools
 | Find a rare failure | Repeat the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline 50 times and tell me how likely it fails. |
 | Hand over easy work | Let the local LLM summarize this log, and continue with the fix meanwhile. |
 | Review | You are the Review Agent. Review this branch against main, check that the documents agree with it, and change nothing. |
-
-!!! info "Project rules"
-    Both agents read `AGENTS.md` at the start; Claude Code finds it through `CLAUDE.md`. Put rules there that every conversation needs, instead of repeating them in prompts.
-
-!!! warning "Before you approve"
-    Read what the agent wants to run, above all for flash, reset, and power control of a real board. Never put passwords or tokens in a prompt.
 
 ### Roles of the AI Agents
 
@@ -296,6 +296,12 @@ It needs no server of its own. **Start a second agent and give it the role**: ea
 
 3. Give the findings to the Development Agent. It checks each one, and corrects what is right.
 
+!!! tip "Review Agents: why use two"
+    Claude Code and Codex are different models, so they notice different problems. What both report is probably real, and where they disagree, look yourself.
+
+!!! warning "Review independence: keep the first reviews independent"
+    An agent that has read the other review tends to agree with it. Compare the two only after both are finished.
+
 | Way of working | When | How |
 |---|---|---|
 | Split | The tasks are independent | Each agent gets its own project, or its own branch in the same project, one agent after the other |
@@ -303,14 +309,8 @@ It needs no server of its own. **Start a second agent and give it the role**: ea
 | **Two Review Agents** | An important or unclear change | Both review the same branch independently |
 | Same task twice | The best solution is unknown | Both develop it one after the other, each on its own branch, and you choose |
 
-!!! tip "Why two Review Agents"
-    Claude Code and Codex are different models, so they notice different problems. What both report is probably real, and where they disagree, look yourself.
-
-!!! example "Prompt for both agents"
+!!! example "Review prompt: prompt for both agents"
     You are the Review Agent. Review the branch feat/uart-timeout against main, check that the documents agree with it, and write your findings to ~/workspace/result/BD-ESP32/reviews/uart-timeout-claude.md. Do not read the review of the other agent before yours is finished.
-
-!!! warning "Keep the first reviews independent"
-    An agent that has read the other review tends to agree with it. Compare the two only after both are finished.
 
 ## Troubleshooting
 

@@ -10,9 +10,7 @@
 
 <br/>
 
---8<-- "README.md:workspace"
-
-!!! info "The names and paths of the folders are a setting of the MCP"
+!!! info "MCP folders: their names and paths are settings"
     They are in `[folders]` of `mcp/configs/server.toml`, see [`[folders]`](specification/configuration.md#folders).
 
 !!! info "Two sides: Target and MCP"
@@ -25,6 +23,8 @@
     | **What is in it** | Source, compilers, designs | Settings of the server and the boards, pipelines, tests, programs |
     | **Example** | `target_projects/esp32/` is the firmware | `mcp/pytest/` has the tests of this firmware |
     | **When you change it** | The board or its firmware changes | The way of building or testing changes |
+
+--8<-- "README.md:workspace"
 
 ## Target
 
@@ -103,16 +103,7 @@ flowchart LR
 
 4. **Work on it.** An agent reserves only this project, with `lock_device("my-esp32")`. The others go on.
 
-| Question | Answer |
-|---|---|
-| Can two projects be built at the same time? | **Yes.** Also several `CI_ID`s of the same project, when each one has its own [`build_folder`](pipeline/ci-cd-ct.md#define-a-ci_id). Otherwise they wait for each other |
-| To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
-| Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
-| Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch-management.md#where-it-is-kept) names the `PATCH_ID` |
-| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` of its own, with a `build_folder` of its own, so they can be built at the same time |
-| Which name is not possible? | `patch` |
-
-!!! info "A server from before this version"
+!!! info "Old server projects: the update does not move them"
     It has one project, such as `~/workspace/project-main`, with its patches in `patches/`, and keeps working. An update does not move it. To change it, wait until no job runs:
 
     | Order | What | How |
@@ -126,9 +117,18 @@ flowchart LR
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/github-issue-driven-workflow.md#labels) |
 
+| Question | Answer |
+|---|---|
+| Can two projects be built at the same time? | **Yes.** Also several `CI_ID`s of the same project, when each one has its own [`build_folder`](pipeline/ci-cd-ct.md#define-a-ci_id). Otherwise they wait for each other |
+| To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
+| Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
+| Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch-management.md#where-it-is-kept) names the `PATCH_ID` |
+| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` of its own, with a `build_folder` of its own, so they can be built at the same time |
+| Which name is not possible? | `patch` |
+
 #### Server to GitHub
 
-!!! info "An option, not needed"
+!!! info "Target project Git: it is an optional setting"
     For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. Results and issues use the [token](github-docker-setup.md#github-token), and you can push from your PC.
 
 ??? note "Option 1: an own key of the server"
@@ -185,6 +185,12 @@ flowchart LR
 
 <br/>
 
+!!! note "MCP source: same names, other files"
+    The Python source in `mcp/main_mcp/`, `mcp/sub_mcp/`, and `mcp/pipeline_runner/` is not copied into the workspace. The installation puts it into `~/.local`.
+
+!!! note "Tests: `mcp/pytest/` tests boards; `mcp/unittest/` tests MCPs"
+    `mcp/pytest/` tests your **boards** and runs in pipelines on the server. `mcp/unittest/` tests the **MCPs** and runs only here, before an installation.
+
 **`mcp/`: what works with the boards.** You change here only settings, pipelines, and tests:
 
 | Folder | What is in it | In the repository | On the server | Who changes it |
@@ -194,12 +200,6 @@ flowchart LR
 | **`mcp/pytest/`** | Tests of the boards, with a `CT_ID` or `DV_ID` | What all servers can use | A copy, and your own files | You and AI agents |
 | `mcp/tools/` | Programs of the server, such as FastHenry and KiCad libraries | A list | The programs | `lnxdev-cli install` |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The MCPs | The source | Files of the running MCPs, such as logs | Nobody by hand |
-
-!!! note "Same names, other files"
-    The Python source in `mcp/main_mcp/`, `mcp/sub_mcp/`, and `mcp/pipeline_runner/` is not copied into the workspace. The installation puts it into `~/.local`.
-
-!!! note "Two kinds of tests"
-    `mcp/pytest/` tests your **boards** and runs in pipelines on the server. `mcp/unittest/` tests the **MCPs** and runs only here, before an installation.
 
 ### Channels of CD_ID and CT_ID
 
@@ -240,7 +240,7 @@ flowchart LR
 
     A `CI_ID` is not in the picture: it needs no channel.
 
-!!! question "Who knows that a USB cable is connected?"
+!!! question "USB connection: who knows a cable is connected?"
     | Who | Role | When its process runs |
     |---|---|---|
     | **[Monitor MCP](tools/monitor.md#monitor-mcp)** | **Only checks what is alive or dead**: every process and every channel. It opens none of them | Always, so it also notices a cable when nobody uses the board |
@@ -289,6 +289,12 @@ build = "CI-ESP32-001"
 ```
 <!-- --8<-- [end:channel-settings] -->
 
+!!! tip "Names of the channels: the full ones are in no file"
+    The server makes them again from the connections, so they are right when a USB number changes. `get_pipelines` and `get_test_list` show them in `channels` for each ID.
+
+??? question "JTAG configuration: when is a `.cfg` needed?"
+    Only when the board is flashed or debugged through **JTAG**. OpenOCD does this, and reads its own kind of file: the debug probe with its USB ID, its pins, the chip, and the speed. A board with `esptool`, QEMU, or SSH needs none.
+
 **How does the server know the channels?** It follows the names from file to file:
 
 | Step | `CD-ESP32-001` | `CT-UART-*` with `hil` |
@@ -298,12 +304,6 @@ build = "CI-ESP32-001"
 | 3. Read the USB ID of the adapter | From Linux, `/sys/bus/usb/devices`: `0403:6010` | The same |
 | 4. Make the names | `IF-TA-UART-ESP32-0403:6010-B` and `IF-TA-JTAG-ESP32-0403:6010-A` | The same two: it is the same hardware |
 | 5. Ask for the phase | Main MCP, which has it from the Monitor MCP | The same |
-
-!!! tip "Names of the channels: the full ones are in no file"
-    The server makes them again from the connections, so they are right when a USB number changes. `get_pipelines` and `get_test_list` show them in `channels` for each ID.
-
-??? question "When is a `.cfg` needed?"
-    Only when the board is flashed or debugged through **JTAG**. OpenOCD does this, and reads its own kind of file: the debug probe with its USB ID, its pins, the chip, and the speed. A board with `esptool`, QEMU, or SSH needs none.
 
 ### Files of Each MCP
 
@@ -323,10 +323,10 @@ build = "CI-ESP32-001"
 
 `log.txt` shows when the MCP was started and its errors. Above 1 MB, it becomes `log.old.txt`, also while the MCP runs, and the MCP goes on in a new `log.txt`. No line is lost between the two. So each MCP keeps about 2 MB.
 
-!!! info "Tasks of each Sub MCP"
+!!! info "Sub MCP files: tasks of each Sub MCP"
     See [Sub MCP](tools/sub-mcp.md). `mcp/pipeline_runner/` keeps the definitions of the pipelines. They run without MCP, so their logs are only in `result/`.
 
-!!! warning "Do not delete them while the Main MCP runs"
+!!! warning "Main MCP files: do not delete them while it runs"
     The agents would lose the connection and the list of what is in use.
 
 ### Example Settings
@@ -349,6 +349,12 @@ The settings are complete, so a new server does not start with empty files. The 
 | `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux-CT-MULTI-Check-001`: power on, login, memory, network, errors | No |
 | `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench-CT-BENCH-Check-001`: voltage, start, signals | No |
 
+!!! note "Example settings: they only add entries"
+    An entry that exists is never changed, also if you take several examples. When the adapter is connected, its serial port is filled in. The command names the values that you still have to set, such as `psu.example:5025`. It does not take `server.toml`: copy from there what you need.
+
+!!! warning "Example settings: not tried with a real board"
+    The examples with **No** are correct settings, but nobody has run them with a real board yet. Check the voltage limits and the texts of your firmware first.
+
 ```bash
 lnxdev-cli config --example                        # list
 lnxdev-cli config --example BD-ESP32               # only show
@@ -357,12 +363,6 @@ lnxdev-cli config --example BD-ESP32_S3 --write    # also the second board, if y
 lnxdev-cli config --check --install                # install the tools that these boards need
 lnxdev-cli config --check                          # is it connected?
 ```
-
-!!! note "It only adds"
-    An entry that exists is never changed, also if you take several examples. When the adapter is connected, its serial port is filled in. The command names the values that you still have to set, such as `psu.example:5025`. It does not take `server.toml`: copy from there what you need.
-
-!!! warning "Not tried"
-    The examples with **No** are correct settings, but nobody has run them with a real board yet. Check the voltage limits and the texts of your firmware first.
 
 !!! abstract "Example or saved settings?"
     An example is for a **new** kind of server. To bring back a server that you had before, take its [saved settings](tests/all-servers.md#saved-settings).
@@ -398,15 +398,15 @@ A process name has up to three parts, for example `lnxdev-sub_mcp_boards BD-<nam
 | **Program** | `sub_mcp_boards` | What it does. `main_mcp` is the Main MCP, `agent_mcp` the connection of an agent, and `sub_mcp_...` a Sub MCP |
 | Device | `BD-<name>` | Only if the program works for one board or instrument: its [name in the settings](#automate-a-board) |
 
+!!! tip "Process names: one name for one program"
+    The command and the process have the same name. **Select a process name in the tables to open its page.**
+
 There are two groups:
 
 | Group | Who starts it | Do you type it? |
 |---|---|---|
 | **[Commands](specification/cli-commands.md#one-command)** | You, an AI agent, `cron`, or `systemd` | Yes |
 | [Sub MCPs](#sub-mcps) | The Main MCP | No, you only see it in `ps` and `htop` |
-
-!!! tip "One name for one program"
-    The command and the process have the same name. **Select a process name in the tables to open its page.**
 
 #### Sub MCPs
 
@@ -422,7 +422,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 | [`lnxdev-sub_mcp_monitor`](tools/monitor.md#monitor-mcp) | Monitor MCP | `monitor/` | Always, beside the Main MCP |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 
-!!! example "Several boards and instruments at the same time"
+!!! example "Sub MCPs: several boards and instruments run at once"
     Each reserved board has a process of its own. The name does not switch the board, it only tells which one it is:
 
     ```text
@@ -466,7 +466,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipelines `PL-ESP32-*`. So you see at once what belongs together, and a new board is a copy with another name.
 
-??? info "Where the name is set"
+??? info "Board name: where it is set"
     You choose the name in **one place**: the entry in `mcp/configs/target_boards.toml`. The others only refer to it:
 
     ```toml
@@ -487,7 +487,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 
     `lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
-!!! info "Where the name of an instrument is set"
+!!! info "Instrument name: where it is set"
     It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/test_equipments.<name>.toml`:
 
     ```toml
@@ -518,7 +518,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
-!!! note "Not automatic yet"
+!!! note "Cross compiler: it is not found automatically yet"
     Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `target_boards.toml`.
 
 ### Skills for AI Agents
@@ -551,16 +551,25 @@ Claude Code and Codex know **how to make the files of the workspace** from skill
 
 The installation copies all others to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
 
-!!! info "README.md or SKILL.md?"
+!!! info "Agent skills: README.md or SKILL.md?"
     | File | Says | Mainly for |
     |---|---|---|
     | `README.md` | **What** a folder is, and what is in it | People |
     | `SKILL.md` | **How** to make or use something there, in short steps | AI agents |
 
-!!! note "One text"
+!!! note "Agent skill files: one text"
     The two files for the agents have only the name, the description, and the way to the text. Change only the text in the table; a test checks that name and description are the same in all three.
 
 ### Take Turns
+
+!!! tip "Installation: update it by running `scripts/install_server.py`"
+    Run `scripts/install_server.py` again with the new version of the repository.
+
+!!! warning "Project access: only one agent at a time in each project"
+    Reserve it first with `lock_device("hello")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
+
+!!! tip "Server folder: why it is separate"
+    An agent can change the source without breaking the server that it is using.
 
 **Only one agent works in a project at a time:**
 
@@ -569,15 +578,6 @@ The installation copies all others to the server. `.claude/skills/<name>/SKILL.m
 | Check that nobody is working | `git status` shows no changes |
 | **Start a task** | `git switch -c feat/uart-timeout origin/main` |
 | Hand over to the other agent | Commit the work, then the other agent goes on with the same branch |
-
-!!! tip "Update the installation"
-    Run `scripts/install_server.py` again with the new version of the repository.
-
-!!! warning "Only one agent at a time in each project"
-    Reserve it first with `lock_device("hello")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
-
-!!! tip "Why a separate server folder"
-    An agent can change the source without breaking the server that it is using.
 
 ### Development Environment
 
@@ -614,6 +614,12 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 |---|---|---|
 | `result/` | No | Old results are lost |
 
+!!! warning "Git contents: keep internal details out"
+    `mcp/configs/` describes internal equipment, and logs can contain internal details. Never push the repository in `mcp/` to a public place.
+
+!!! tip "Repository backup: copy it and `mcp/configs/` elsewhere"
+    A local repository is on the same disk. Copy it, and `mcp/configs/`, to another place from time to time.
+
 Pipelines and tests are your work, so keep their history. Create the repository once. It leaves out the other folders:
 
 ```bash
@@ -622,12 +628,6 @@ git init
 printf '%s\n' /configs/ /tools/ /main_mcp/ /sub_mcp/ > .gitignore
 git add . && git commit -m "chore: start the history of the pipelines and tests"
 ```
-
-!!! warning "Keep internal details out of Git"
-    `mcp/configs/` describes internal equipment, and logs can contain internal details. Never push the repository in `mcp/` to a public place.
-
-!!! tip "Backup"
-    A local repository is on the same disk. Copy it, and `mcp/configs/`, to another place from time to time.
 
 !!! success "Next"
     Choose how the source is built: [Toolchains](toolchains.md).

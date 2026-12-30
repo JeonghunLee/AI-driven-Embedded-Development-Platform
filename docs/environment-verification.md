@@ -32,12 +32,18 @@ flowchart LR
     class R result
 ```
 
-!!! tip "Easy to remember"
+!!! tip "Workspace folders: what `target_`, `mcp/`, and `result/` mean"
     **`target_` is for your boards**, `mcp/` for what automates them, and `result/` is what came out.
 
 ## Check the Structure
 
 <br/>
+
+!!! info "Workspace structure: every folder in detail"
+    The whole tree, who fills what, and what to back up: [Workspace Structure](workspace-structure.md).
+
+!!! tip "Missing files: run the installation again"
+    Run the [installation](linux-server-setup.md#install-from-the-repository) again. It creates what is missing and keeps your files.
 
 Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 
@@ -50,12 +56,6 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `result/` | One folder for each board, and in it one for each run | `NoBoard`, empty until the first run |
 | `.vscode/` | [Tasks](vs-code-tasks.md#remote-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](vs-code-debugging.md) | Four files |
-
-!!! info "Every folder in detail"
-    The whole tree, who fills what, and what to back up: [Workspace Structure](workspace-structure.md).
-
-!!! tip "Something is missing"
-    Run the [installation](linux-server-setup.md#install-from-the-repository) again. It creates what is missing and keeps your files.
 
 ## Check the Status
 
@@ -112,7 +112,7 @@ ps -aux | grep lnxdev-          # all programs of this server
 | Only the Sub MCPs | `pgrep -af ^lnxdev-sub_mcp` |
 | Count the connected agents | `pgrep -fc ^lnxdev-agent_mcp` |
 
-??? example "A server where nothing is tested, with one connected agent"
+??? example "Test server: one agent is connected"
     ```text
         PID STAT     ELAPSED %CPU   RSS COMMAND
         397 Ss         12:36  0.2 69364 lnxdev-main_mcp
@@ -167,15 +167,15 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 <br/>
 
+!!! danger "Pipeline jobs: do not end them with `kill`"
+    A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
+
 | Problem | Look here |
 |---|---|
 | **`lnxdev-main_mcp` is not there** | `lnxdev-cli server state` and `lnxdev-cli server log`. It normally starts again by itself |
 | A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](workspace-structure.md#files-of-each-mcp) |
 | A run failed | `report.md` in `~/workspace/result/<BOARD_ID>/<RUN_ID>/` |
 | Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |
-
-!!! danger "Do not end them with `kill`"
-    A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
 
 ## Check GitHub
 
@@ -195,14 +195,14 @@ Only if you use [issues or the result site](github-docker-setup.md). The server 
 GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY --limit 1
 ```
 
+!!! info "`gh` login: it is right that the server is not logged in"
+    The server itself works with the [token](github-docker-setup.md#github-token) and without `gh`. Here `gh` is only a quick way to try the token.
+
 | You see | Cause | What to do |
 |---|---|---|
 | `gh: command not found` | It is not installed | Server: `Remote Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
 | `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
 | `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-docker-setup.md#github-token) again |
-
-!!! info "On the server, `gh` is not logged in, and that is right"
-    The server itself works with the [token](github-docker-setup.md#github-token) and without `gh`. Here `gh` is only a quick way to try the token.
 
 ## Check VS Code
 
@@ -267,6 +267,9 @@ Now check in this window, in which `~/workspace` is open:
 
 <br/>
 
+!!! tip "Agent tools: the agent has no lnxdev tools"
+    See [Connect an Agent](ai-agent-setup.md#connect-an-agent).
+
 Ask it in a new conversation:
 
 | Check | Ask | You should see |
@@ -275,9 +278,6 @@ Ask it in a new conversation:
 | The pipelines can be used | "Show the pipelines": [`get_pipelines`](tools/overview.md) | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` and your own ones. One with an `error` names what is missing |
 | The tests are there | "Show the tests": [`get_test_list`](tools/overview.md) | `CT-UART-001` and the others |
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
-
-!!! tip "The agent has no tools of lnxdev"
-    See [Connect an Agent](ai-agent-setup.md#connect-an-agent).
 
 !!! success "Next"
     Get [your project](workspace-structure.md#target-projects), [describe your board](workspace-structure.md#automate-a-board), and run a [pipeline](tools/pipeline-runner.md).

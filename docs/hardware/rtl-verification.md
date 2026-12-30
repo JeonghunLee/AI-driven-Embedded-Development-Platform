@@ -15,7 +15,7 @@
     | **FIFO** | A queue: what goes in first comes out first. With it, a CPLD or an FPGA uses the FTDI chip: the [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) |
     | **PWM** | A signal that is high for a part of each period, for example to dim a light |
 
-??? question "Why is this important"
+??? question "RTL verification: why it matters"
     A simulation shows **every** signal inside the logic. On a real FPGA you see only its pins. So a mistake is found before the image for the FPGA is built, which can take long.
 
 ```mermaid
@@ -111,6 +111,9 @@ flowchart LR
 
     HIL needs a board with an FPGA. None is connected yet.
 
+!!! note "FPGA flash: some FPGAs need no second chip"
+    An FPGA or a CPLD with flash inside keeps its image without a second chip.
+
 **Load and Flash are a `CD_ID`**, not a test:
 
 | | **Load** | **Flash** |
@@ -120,9 +123,6 @@ flowchart LR
 | **Use it for** | Tests: fast, and the flash does not wear out | The finished version |
 | **ID** | `CD-FPGA-LOAD-<NNN>` | `CD-FPGA-FLASH-<NNN>` |
 | **State** | **Planned**, the default | **Planned**, an option |
-
-!!! note "Some FPGAs have no difference"
-    An FPGA or a CPLD with flash inside keeps its image without a second chip.
 
 ## Tests
 
@@ -142,7 +142,7 @@ flowchart LR
 
 Without Icarus Verilog, these tests are skipped. To bring the logic into a real FPGA: [Load, Flash, and Test an FPGA](#load-flash-and-test-an-fpga).
 
-!!! note "Verilator"
+!!! note "Verilator: another simulator is much faster for large designs"
     Verilator is another simulator, and much faster for large designs. It is **Planned**, see [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): the logic of these tests is small, so Icarus Verilog is enough for them. cocotb can control both.
 
 !!! success "Next"

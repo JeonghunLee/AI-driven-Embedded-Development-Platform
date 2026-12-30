@@ -38,7 +38,7 @@ For the **heat inspection of a PCB**: it shows the temperature of the whole boar
     - **Hot spot**: a small place that is much warmer than its surroundings.
     - **Thermal image**: a picture in which each pixel is a temperature.
 
-??? question "Why is this important"
+??? question "Thermal camera: why temperature matters"
     A part can get too hot while all functions still work. Then every other test passes, and the board fails later. A sensor inside the processor sees only the processor, but the camera also sees the regulators, the connectors, and the PCB itself.
 
 | Question of the inspection | Possible cause | Test |
@@ -81,6 +81,12 @@ A pipeline fails when a part is too warm:
 step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
+!!! warning "Real camera: it has not been tried"
+    The analysis works with images that exist, and the tests with an imitated camera. Taking an image from a real camera is not implemented.
+
+!!! note "Shiny metal: it looks colder than it is"
+    A shiny surface reflects the heat of its surroundings. Put a piece of matt tape on it, and measure there.
+
 | Heat | Power | Look at |
 |---|---|---|
 | One hot place | Too much current | A short circuit at this part |
@@ -88,13 +94,10 @@ step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=
 | The regulator is hot | More current than designed | What is behind it: a part that takes too much |
 | Everything is warm | Normal current | The case, or the air around the board |
 
-!!! warning "Not tried with a real camera"
-    The analysis works with images that exist, and the tests with an imitated camera. Taking an image from a real camera is not implemented.
-
-!!! note "Metal looks colder than it is"
-    A shiny surface reflects the heat of its surroundings. Put a piece of matt tape on it, and measure there.
-
 ### Python for PCB Data
+
+!!! note "PCB data filter: tried with two boards"
+    The filter board of our tests, and the reference board of TI with 649 parts on its upper side, which takes 9 seconds to read. No image of a real thermal camera was used yet.
 
 Python connects the image with the design:
 
@@ -103,9 +106,6 @@ Python connects the image with the design:
 | **Name the part at a hot spot** | `lnxdev-cli thermal load.csv -b board.kicad_pcb` reads the places of the parts from the layout, see [Name the Hot Part](../tools/sub-mcp.md#name-the-hot-part) |
 | Compare a simulation with a formula or a second program | The tests [`DV-*`](overview.md#kinds-of-verification), for example ngspice with Xyce |
 | Report | Every test writes its values and pictures into the [report](../tools/pipeline-runner.md#reports) |
-
-!!! note "Tried with"
-    The filter board of our tests, and the reference board of TI with 649 parts on its upper side, which takes 9 seconds to read. No image of a real thermal camera was used yet.
 
 ## Board or Design
 

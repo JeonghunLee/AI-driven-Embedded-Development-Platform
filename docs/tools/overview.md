@@ -70,6 +70,16 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline-runner.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
+!!! info "MCP tools: the server can do more than these tools"
+    A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
+
+    | You want | How |
+    |---|---|
+    | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interfaces.md) or [Test Equipment](../test-framework/test-equipment.md) |
+    | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
+    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
+    | Read and write GitHub issues | [GitHub MCP](sub-mcp.md#github-mcp) |
+
 There are **55 tools**. Three Sub MCPs have none of them, because they work in another way:
 
 | MCP | Tools | What they do |
@@ -88,15 +98,29 @@ There are **55 tools**. Three Sub MCPs have none of them, because they work in a
 | [CLI MCP](sub-mcp.md#cli-mcp) | None | Takes the commands of people and cron: `lnxdev-cli` |
 | [GitHub MCP](sub-mcp.md#github-mcp) | Its own | Issues. A server of its own, `lnxdev-github-mcp`, with the tools of GitHub |
 
-!!! info "The server can do more than these tools"
-    A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
-
-    | You want | How |
+!!! info "Sub MCP status: meanings in `get_mcp_status`"
+    | Status | Meaning in `get_mcp_status` |
     |---|---|
-    | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interfaces.md) or [Test Equipment](../test-framework/test-equipment.md) |
-    | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
-    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
-    | Read and write GitHub issues | [GitHub MCP](sub-mcp.md#github-mcp) |
+    | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
+    | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
+    | `used` | **A part of it** is in use, and another job still fits: the Build MCP, the Profiling MCP, the Debug MCP with a free board, or the CLI MCP |
+    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that a pipeline, an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
+
+    Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
+
+    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board as `busy`, and the Debug MCP as `used` while another board is free. Git is not in the list, because the command `git` does this work. A device without any connection in `target_boards.toml` counts as an instrument.
+
+!!! info "Board tools: real and virtual boards support different tools"
+    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](../development/serial-gdb-crash.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
+
+!!! danger "Device state: some tools change it"
+    `flash_firmware` and `reset_target` replace or restart the running firmware.
+    `write_uart` can run commands on the board, and `run_gdb` can stop it and write to its memory.
+    `run_pipeline` and `delegate_work` can do all of this.
+    On real hardware, agents must ask for approval first.
+
+!!! note "Register reads: can have side effects"
+    Some peripheral registers change when `read_register` reads them, for example flags that clear on read.
 
 All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, because they have none of these:
 
@@ -158,35 +182,11 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 | Local LLM MCP | `get_local_llm_jobs` | The open and finished jobs of your account | No |
 | Local LLM MCP | `get_local_llm_report` | Report of one job: who, when, request, and results | No |
 
-!!! info "Status of the Sub MCPs"
-    | Status | Meaning in `get_mcp_status` |
-    |---|---|
-    | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
-    | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
-    | `used` | **A part of it** is in use, and another job still fits: the Build MCP, the Profiling MCP, the Debug MCP with a free board, or the CLI MCP |
-    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that a pipeline, an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
-
-    Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
-
-    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board as `busy`, and the Debug MCP as `used` while another board is free. Git is not in the list, because the command `git` does this work. A device without any connection in `target_boards.toml` counts as an instrument.
-
-!!! info "Real and virtual boards"
-    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](../development/serial-gdb-crash.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
-
-!!! danger "Tools that change device state"
-    `flash_firmware` and `reset_target` replace or restart the running firmware.
-    `write_uart` can run commands on the board, and `run_gdb` can stop it and write to its memory.
-    `run_pipeline` and `delegate_work` can do all of this.
-    On real hardware, agents must ask for approval first.
-
-!!! note "Reading can have side effects"
-    Some peripheral registers change when `read_register` reads them, for example flags that clear on read.
-
 ### Options of the Tools
 
 An AI agent sees all options with their limits by itself. These are the ones that are not on another page:
 
-??? info "Options and their defaults"
+??? info "Tool options: defaults and meanings"
     | Tool | Option | Default | Meaning |
     |---|---|---|---|
     | **All that start work or return its result** | `wait_seconds` | `0` | Waits up to 50 seconds for the result. With `0`, the answer comes at once, and you ask later with the `RUN_ID` |
@@ -216,6 +216,9 @@ These are the usual programs of Linux. MCP is not needed for them: an agent star
 
 ### Native Tools Behind MCP
 
+!!! warning "Device lock: reserve before using native tools"
+    `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`
+
 The MCP tools use Linux native tools as well. They only add the status, the waiting line, and the report:
 
 | Sub MCP | Starts these Linux native tools |
@@ -231,9 +234,6 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Monitor MCP | Files in `/sys` and `/proc`, and `ip` for the network. It opens no device |
 | CLI MCP | None itself: `lnxdev-cli` starts what you ask for |
 | GitHub MCP | `github-mcp-server`, the official program of GitHub |
-
-!!! warning "Do not go around the lock"
-    `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`
 
 !!! success "Next"
     Register your boards in [Device Locks](device-locks.md), or start without hardware on the [Virtual Board](virtual-board.md).

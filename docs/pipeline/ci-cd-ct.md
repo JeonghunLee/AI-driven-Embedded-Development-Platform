@@ -6,17 +6,17 @@
     The three stages, always in this order: **CI** builds and verifies, **CD** brings this build onto the board, and **CT** tests the board.
     [Overview](overview.md) · [Pipeline Runner](../tools/pipeline-runner.md) · [Toolchains](../toolchains.md) · [Target Boards](../target-boards.md)
 
+!!! info "CI/CD/CT pictures: the same in all three pictures"
+    | In the picture | Meaning |
+    |---|---|
+    | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show `used` or `busy`, with the run |
+
 | Stage | Name | Board |
 |---|---|---|
 | **[CI](#continuous-integration-ci)** | [`CI_ID`](../id-structure.md#all-ids) | Not needed |
 | **[CD](#continuous-deployment-cd)** | [`CD_ID`](../id-structure.md#all-ids) | Virtual or real |
 | **[CT](#continuous-testing-ct)** | [`CT_ID`](../id-structure.md#all-ids) | Virtual, real, or none (`NoBoard`) |
-
-!!! info "The same in all three pictures"
-    | In the picture | Meaning |
-    |---|---|
-    | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
-    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show `used` or `busy`, with the run |
 
 ## Continuous Integration (CI)
 
@@ -136,17 +136,17 @@ variables = { IDF_TARGET = "esp32" }
 | `variables` | Environment variables for the steps | None |
 | `tools` | Without [Docker](../toolchains.md#build-in-docker): folders that are searched for programs first, to use [another version](../toolchains.md#add-your-own) than the other pipelines | Those of the pipelines |
 
+!!! tip "Docker environment: built in Docker"
+    When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. It gets only the `variables` of this table, `--with` is refused, and a CI_ID with its own `tools` is built without Docker. See [Build in Docker](../toolchains.md#build-in-docker).
+
+!!! warning "Build variables: never a secret"
+    The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.
+
 | When | What happens |
 |---|---|
 | **Before the build** | The step `environment` starts each program with `--version`. If one is missing or has the wrong version, nothing is built |
 | **After the build** | The versions that were really found are kept with the build in `build.json` |
 | **In CD** | `build.json` of the kept build shows with what the firmware was built |
-
-!!! tip "Built in Docker"
-    When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. It gets only the `variables` of this table, `--with` is refused, and a CI_ID with its own `tools` is built without Docker. See [Build in Docker](../toolchains.md#build-in-docker).
-
-!!! warning "Never a secret"
-    The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.
 
 #### Two Kinds of CI
 
@@ -252,7 +252,7 @@ steps = ["boot --expect tick"]
 | `run_pipeline("CD-HELLO-001")` | The newest build that has passed |
 | `run_pipeline("CD-HELLO-001@6a48ae7")` | The build of this commit |
 
-!!! example "A board with Linux"
+!!! example "CD_ID: a board with Linux"
     Without `firmware` in the `CI_ID`, nothing is flashed. The commands in `steps` run in the folder of the kept build, so they only copy:
 
     ```toml
@@ -299,15 +299,15 @@ speed_khz = 1000
 
 #### Is the Right Build on the Board
 
+!!! danger "Real board flashing: flashing changes a real board"
+    An AI agent asks the user first. In a terminal, `--approved` is only for a run that the user has approved. Virtual boards need no approval.
+
 The server checks it:
 
 | Question | Without a `CD_ID` | With a `CD_ID` |
 |---|---|---|
 | **Does the source still fit?** | With `--continuous`, a change of the source or of the toolchain builds and flashes again | The same, and the report shows the commit |
 | **Does the board have this firmware?** | The checksum of an ESP32 is compared; another firmware is flashed again | The report names the `CI_ID` and the commit on the board |
-
-!!! danger "Flashing changes a real board"
-    An AI agent asks the user first. In a terminal, `--approved` is only for a run that the user has approved. Virtual boards need no approval.
 
 ## Continuous Testing (CT)
 
@@ -366,6 +366,9 @@ A pipeline can use both:
 
 ### Mock and HIL
 
+!!! warning "Mock results: passed with `mock` does not mean the board works"
+    With an imitated device, it only shows that the test is right. Every report tells `MOCK` and `HIL` apart.
+
 Without hardware, or with it:
 
 | | `mock` | `hil` |
@@ -373,9 +376,6 @@ Without hardware, or with it:
 | **Tests** | The test itself, with imitated devices. After a CD onto the virtual ESP32: **your firmware** in QEMU | **The real board and instruments** |
 | **Needs** | Nothing | The devices, and the approval of the user |
 | **Order** | First | After `mock` has passed. `run_test` with `hil` does this by itself; a pipeline of a real board, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001`, runs its tests with `hil` at once |
-
-!!! warning "Passed with `mock` does not mean that the board works"
-    With an imitated device, it only shows that the test is right. Every report tells `MOCK` and `HIL` apart.
 
 #### Find a Mistake of the Firmware Without a Board
 
@@ -402,16 +402,16 @@ flowchart LR
     class BUG result
 ```
 
-!!! note "What the picture shows"
+!!! note "Firmware testing: what the picture shows"
     The whole way from the build to the patch needs no board. The result says `board: virtual ESP32` when a test has talked to the firmware, and nothing when the board was only imitated.
+
+!!! warning "QEMU limits: what QEMU cannot show"
+    Wi-Fi, JTAG, voltages, and exact times need the real board. The tick may differ by 50 ms on the virtual ESP32, and by 10 ms on a real one.
 
 | In mock mode, the UART is | When |
 |---|---|
 | **Your firmware on the virtual ESP32** | The pipeline has `device = "BD-Sim_ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
 | An imitation in Python | In all other cases, also with `run_test` |
-
-!!! warning "What QEMU cannot show"
-    Wi-Fi, JTAG, voltages, and exact times need the real board. The tick may differ by 50 ms on the virtual ESP32, and by 10 ms on a real one.
 
 !!! success "Next"
     Write the steps with the [Pipeline Runner](../tools/pipeline-runner.md), or start a test from outside with the [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
