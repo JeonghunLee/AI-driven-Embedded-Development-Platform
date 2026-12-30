@@ -213,9 +213,8 @@ def pictures_and_examples() -> list[str]:
             continue
         found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the picture has no explanation below it" for entry in re.finditer(r"```mermaid\n(?:(?!```).)*```\n\s*(?=#|\Z)", page, re.DOTALL)]
         for entry in re.finditer(r"^( *)```toml[^\n]*\n(.*?)^\1```", page, re.DOTALL | re.MULTILINE):  # people copy the examples
-            text = "\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n"))
             try:
-                tomllib.loads(re.sub(r'^--8<-- "([\w./-]+\.toml)"$', lambda file: read(ROOT / file[1]), text, flags=re.MULTILINE))  # or a file that the page shows
+                tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
         for entry in re.finditer(r"^ *```mermaid\n(.*?)```", page, re.DOTALL | re.MULTILINE):
@@ -250,6 +249,9 @@ def pictures_and_examples() -> list[str]:
         found += [f"{name}: On this page has {entries} entries, more than one screen shows: at most {MENU_ENTRIES}, see docs/SKILL.md"] if entries > MENU_ENTRIES else []
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
+    lines = read(ROOT / "mcp/configs/server.toml").split("\n")
+    for table, number in re.findall(r"\[`(\[\w+\])` in server\.toml\]\([^)]*#L(\d+)\)", read(ROOT / "docs/specification/configuration.md")):
+        found += [f"docs/specification/configuration.md: {table} is not in line {number} of server.toml"] if table not in "".join(lines[int(number) - 1 : int(number)]) else []
     linked = {(path.parent / link).resolve() for path in pages_of_the_site() for link in re.findall(r"\]\(([^)#\s:]+\.md)", read(path)) if (path.parent / link).resolve() != path.resolve()}
     found += [f"docs/{name}: no other page links to it" for path in sorted(pages_of_the_site()) if path.resolve() not in linked and not re.match(r"tests/[^/]+/", name := path.relative_to(ROOT / "docs").as_posix())]
     return found

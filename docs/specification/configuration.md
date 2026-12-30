@@ -48,80 +48,38 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 
     The installation copies the defaults to the server, if there is no file yet. Change only the one on the server.
 
-All settings of the MCP server are in this one file. Below are the defaults. Your file has your own values, and `[issues]` and `[db_branch]` without `#` when you use them:
+**Example:** [server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml), the file with all defaults. In yours, `[issues]` and `[db_branch]` have no `#` when you use them.
 
-???+ example "server.toml"
-    ```toml
-    --8<-- "mcp/configs/server.toml"
-    ```
+Each part of the file, in the same order. A wrong key in `[local_llm]`, `[patches]`, `[github]`, `[issues]`, or `[db_branch]` is refused with an error.
 
-Its tables, in the same order:
+### `lock_dir`, `result_dir`, `pipelines_dir`
 
-| Table or setting | Meaning | Explained in |
+At the top of the file, before the first table. After a change of `lock_dir`, restart the Main MCP. See [Workspace Structure](../workspace-structure.md#files-of-each-mcp), [Result Data Format](result-data-format.md), and [Pipeline Runner](../tools/pipeline-runner.md#configure).
+
+| Key | Default | Meaning |
 |---|---|---|
-| `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
-| `result_dir` | Where all results are kept | [Result Data Format](result-data-format.md) |
-| `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [MCP Server Config: `[folders]`](#mcp-server-config-folders) |
-| `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
-| `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
-| `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
-| `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
-| `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
+| `lock_dir` | `{mcp}` | Files of the running MCPs |
+| `result_dir` | `{result}` | All results. Without this line, they are deleted with the connection |
+| `pipelines_dir` | `{mcp}/pipeline_runner` | The folder `pipeline_runner` |
 
-### MCP Server Config: Every Key
+### `[folders]`
 
-**All keys that the server reads from `server.toml`.** In `[patches]`, `[github]`, `[issues]`, `[db_branch]`, and `[local_llm]`, a wrong key is refused with an error. In `[folders]`, you can add names of your own:
+**Example:** [`[folders]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L15)
 
-| Table | Key | Default | Meaning |
-|---|---|---|---|
-| None | `lock_dir` | `~/workspace/mcp` | Files of the running MCPs |
-| None | `result_dir` | None: results are deleted with the connection | All results |
-| None | `pipelines_dir` | None | The folder `pipeline_runner` |
-| **`[folders]`** | `workspace` | None; the installation writes `~/workspace` | The workspace |
-| | `target_projects`, `target_tools` | In `workspace` | The projects, and their cross compilers |
-| | `target_dockers` | Beside `target_projects` | The Dockerfiles |
-| | `project` | None | The project that is built if nothing else is said |
-| | `result`, `mcp`, `programs` | None; the installation writes them | Results, everything for the boards, and the installed commands |
-| **`[patches]`** | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
-| | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
-| | `branch` | `true` | A new branch for each patch |
-| | `commit` | `false` | Commit the change |
-| | `push` | `false` | Push the branch. Needs `commit = true` |
-| **`[github]`** | `toolsets` | `["issues"]` | Add `"pull_requests"` to allow them |
-| **`[issues]`** | `repository` | Required | `owner/name` |
-| | `pipelines` | `[]` | The only `PIPELINE_ID`, `CI_ID`, and `CD_ID` that an issue may start |
-| | `repeat` | `10` | Runs without a label such as `repeat:50`, 1 to 1000 |
-| | `most_repeats` | `100` | The highest number in this label, 1 to 1000 |
-| | `worktree` | `""` | Folder name, only if a pipeline has `{worktree}` in `directory` |
-| | `publish_details` | `false` | Also post error lines and the summary |
-| | `hil` | `false` | Issues may use real hardware |
-| **`[db_branch]`** | `repository` | Required | `owner/name` |
-| | `server` | Required | Your own name for this server. Everybody can see it |
-| | `former_names` | `[]` | [Names that it had before](../tests/all-servers.md) |
-| | `site` | `""` | Address of the site with the results |
-| | `publish_details` | `false` | Also publish logs, error lines, and the summary |
-| | `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
-
-**`[local_llm]`:**
-
---8<-- "docs/tools/local-llm.md:llm-settings"
-
-### MCP Server Config: `[folders]`
-
-**The table `[folders]` of `server.toml`: where the MCP server finds its folders.** Their names are only here. Other paths use them as `{name}`, such as `result_dir = "{result}"`. The [file above](#mcp-server-config) has all of them.
+**The table `[folders]` of `server.toml`: where the MCP server finds its folders.** Their names are only here. Other paths use them as `{name}`, such as `result_dir = "{result}"`.
 
 A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
 
-| Name | Keeps |
-|---|---|
-| **`target_projects`** | [All projects](../workspace-structure.md#target-projects) for the target boards, and their patches in `patch/` |
-| **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
-| **`target_tools`** | The [cross compilers](../toolchains.md) for the target boards, such as ESP-IDF, and `<PROJECT>.toml` with the paths of those that a project uses. All other programs are in `mcp/tools` |
-| **`target_dockers`** | The [Dockerfiles](../toolchains.md#build-in-docker): a project that is named in one is built in its container. Without this line: the folder beside `target_projects` |
-| `result` | Reports, logs, captures, and drafts of all jobs |
-| `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](../workspace-structure.md#files-of-each-mcp) |
-| `programs` | The installed commands, such as `lnxdev-pytest` |
+| Key | Default | Keeps |
+|---|---|---|
+| `workspace` | `~/workspace` | Everything below |
+| **`target_projects`** | `{workspace}/target_projects` | [All projects](../workspace-structure.md#target-projects) for the target boards, and their patches in `patch/` |
+| **`project`** | `{target_projects}/hello` | The project that is built if nothing else is said |
+| **`target_tools`** | `{workspace}/target_tools` | The [cross compilers](../toolchains.md), and `<PROJECT>.toml` with the paths of those that a project uses |
+| **`target_dockers`** | `{workspace}/target_dockers` | The [Dockerfiles](../toolchains.md#build-in-docker): a project that is named in one is built in its container |
+| `result` | `{workspace}/result` | Reports, logs, captures, and drafts of all jobs |
+| `mcp` | `{workspace}/mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](../workspace-structure.md#files-of-each-mcp) |
+| `programs` | `~/.local/bin` | The installed commands, such as `lnxdev-cli` |
 
 `target_reference/` has no name here: it has the reference information for the target boards, and is always directly in the workspace. The installation always makes `target_dockers/` with this name, so move your files yourself after a change. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
 
@@ -129,6 +87,69 @@ You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `outp
 
 !!! tip "Rename a folder"
     Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
+
+### `[local_llm]`
+
+**Example:** [`[local_llm]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L34)
+
+Model, time limit, and queue of the local LLM, see [Local LLM](../tools/local-llm.md#settings):
+
+--8<-- "docs/tools/local-llm.md:llm-settings"
+
+### `[patches]`
+
+**Example:** [`[patches]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L47)
+
+How a patch gets into the source of the target board, see [Patch Management](../code-modification/patch-management.md#options).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
+| `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
+| `branch` | `true` | A new branch for each patch |
+| `commit` | `false` | Commit the change |
+| `push` | `false` | Push the branch. Needs `commit = true` |
+
+### `[github]`
+
+**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L55)
+
+What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#github-mcp).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `toolsets` | `["issues"]` | Add `"pull_requests"` to allow them |
+
+### `[issues]`
+
+**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L61)
+
+What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup). Without this table, no issue starts anything.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repository` | Required | `owner/name` |
+| `pipelines` | `[]` | The only `PIPELINE_ID`, `CI_ID`, and `CD_ID` that an issue may start |
+| `repeat` | `10` | Runs without a label such as `repeat:50`, 1 to 1000 |
+| `most_repeats` | `100` | The highest number in this label, 1 to 1000 |
+| `worktree` | `""` | Folder name, only if a pipeline has `{worktree}` in `directory` |
+| `publish_details` | `false` | Also post error lines and the summary |
+| `hil` | `false` | Issues may use real hardware |
+
+### `[db_branch]`
+
+**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L72)
+
+Where results are published, and the name of this server, see [Results](../tests/index.md#setup). Without this table, nothing is published.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repository` | Required | `owner/name` |
+| `server` | Required | Your own name for this server. Everybody can see it |
+| `former_names` | `[]` | [Names that it had before](../tests/all-servers.md) |
+| `site` | `""` | Address of the site with the results |
+| `publish_details` | `false` | Also publish logs, error lines, and the summary |
+| `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
 
 ## Settings of the Commands
 
