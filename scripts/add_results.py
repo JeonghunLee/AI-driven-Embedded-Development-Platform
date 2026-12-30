@@ -1503,6 +1503,7 @@ def use_new_names(files: list[Path]) -> None:
 
 
 VIEWER_LINK = re.compile(r"(\(https://app\.surfer-project\.org/\?load_url=[^)&]+)(\), or \[download for GTKWave\]\(([\w./-]+\.vcd)\))")
+VIEWER_LOOK = ("toggle_side_panel", "theme_select light+")  # more room for the signals, and a white page as the site
 MOST_VOLTAGES = 20  # Surfer gives the first 26 signals one letter each
 
 
@@ -1520,9 +1521,9 @@ def viewer_commands(vcd: str) -> str:
     commands = [f"scope_add_recursive {scope}" for scope in scopes]
     if set(kinds) == {"real"} and len(kinds) <= MOST_VOLTAGES:  # as a line; otherwise Surfer writes the numbers
         for index in range(len(kinds)):
-            commands += [f"item_focus {chr(ord('a') + index)}", "item_set_analog interpolated", "item_set_height 8"]
+            commands += [f"item_focus {chr(ord('a') + index)}", "item_set_analog interpolated", "item_set_height 12"]
         commands.append("item_unfocus")
-    return ";".join([*commands, "zoom_fit"]) if commands else ""
+    return ";".join([*VIEWER_LOOK, *commands, "zoom_fit"]) if commands else ""
 
 
 def show_signals(pages: list[Path]) -> None:

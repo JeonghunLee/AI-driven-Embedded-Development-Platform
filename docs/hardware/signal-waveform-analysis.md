@@ -50,20 +50,19 @@ Results from before v0.28.0 have only the picture.
 
     | On the screen | Meaning |
     |---|---|
-    | **Scopes**, left at the top | The module of the simulation, here `fifo_link`. A recording of the Digilent has `capture` |
-    | **Variables**, left below | The signals of the scope that you have clicked |
-    | **Middle** | Name of each signal |
+    | **Left** | Name of each signal. `[7:0]` is a bus of 8 bits |
     | **Right** | The signals over the time. A voltage is drawn as a line |
-    | **Yellow line**, `zz` | Nothing drives this signal at this time (high impedance) |
+    | **Numbers** in a bus | Its value, in hexadecimal |
+    | **Purple**, `zz` | Nothing drives this signal at this time (high impedance) |
 
     | You want to | Do this |
     |---|---|
     | See a short time | `Ctrl` + mouse wheel, at the place that you want to see |
     | See everything again | The button **Zoom to fit** in the bar at the top |
     | Remove a signal | Click its name, then `Delete` |
-    | Choose signals yourself | Click the **scope**, then the signal below **Variables**. The button `+` adds all of them |
+    | Choose signals yourself | Key `B` opens the list at the left. Click the **scope**, then the signal below **Variables**. The button `+` adds all of them |
 
-    **No signals, only the start page of Surfer?** The file is loaded, but no signal is chosen: click the scope, then `+`.
+    **No signals, only the start page of Surfer?** The file is loaded, but no signal is chosen: click the scope at the left, then `+` next to **Variables**.
 
 ```bash
 sudo apt install gtkwave
