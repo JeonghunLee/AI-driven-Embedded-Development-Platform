@@ -35,6 +35,9 @@
 
 ### GitHub Continuous Tests
 
+!!! note "Statistics, so without the PIPELINE_ID"
+    One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
+
 <!-- issue-continuous-table -->
 
 ### GitHub Recent Tests
@@ -51,6 +54,9 @@
     **Continuous** counts how often each test has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
 ### Continuous Tests
+
+!!! note "Statistics, so without the PIPELINE_ID"
+    One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
 
 <!-- continuous-table -->
 

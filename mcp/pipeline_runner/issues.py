@@ -595,6 +595,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
 LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "ct-results", "DV Results": "hardware-results", "Hardware Results": "hardware-results", "Patch Results": "patch-results"}  # pages of the site
 LIST_OF = {"## CI / CD": "CI/CD Results"} | {f"## {kind} Summary": f"{kind} Results" for kind in ("CI/CD", "CT", "DV", "CT and DV", "Hardware", "Patch")}
 LIST_OF |= {"## PIPELINE Summary": "Pipeline Results"} | {f"## {kind}": f"{kind} Results" for kind in ("CT", "DV", "CT and DV")}
+ALL = {"## CI / CD": "## CI/CD Results (All)"} | {f"## {kind}": f"## {kind} Results (All)" for kind in ("CT", "DV", "CT and DV")}  # as on the pages of the site
 
 
 def _list(links: Links, name: str) -> str:
@@ -604,10 +605,10 @@ def _list(links: Links, name: str) -> str:
 
 
 def _with_ways(lines: list[str], links: Links) -> list[str]:
-    """Lead from the summary and from each part of an answer to the list of its kind."""
+    """Lead from the summary and from each part of an answer to the list of its kind, and give each part its full title."""
     found = []
     for line in lines:
-        found.append(line)
+        found.append(ALL.get(line, line))
         if links.index and line in LIST_OF:
             found += ["", f"Go Back to all {_list(links, LIST_OF[line])}"]
     return found

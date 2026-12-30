@@ -470,11 +470,11 @@ def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monke
     now = datetime.now().astimezone()
     text = issues.write_comment(pipeline, results, reports, issues.Times(None, now, now, now), issues.Links())
     page = db_branch.public_page(db_branch.public_data(pipeline, results, reports, "server-a"), [])
-    for shown in (text, page):
+    for shown, title in ((text, "## CI/CD Results (All)"), (page, "## CI / CD")):  # the site gives the page its full titles
         assert "| **PASS** | 2 of 2 | 6a48ae7 | 10 |" in shown and "| **FAIL** | 1 of 2 | CI-ESP32-001@6a48ae7 | 5 |" in shown
-        parts = ["## Environment", "| **BOARD_ID** |", "## PIPELINE Summary", "| **Result** | **", "| **Total time** |", "### Steps", "## CI / CD", "| CI-ESP32-001 |", "| CD-ESP32-001 |"]
+        parts = ["## Environment", "| **BOARD_ID** |", "## PIPELINE Summary", "| **Result** | **", "| **Total time** |", "### Steps", title, "| CI-ESP32-001 |", "| CD-ESP32-001 |"]
         assert (places := [shown.index(part, shown.index("## Environment")) for part in parts]) == sorted(places), shown
-        assert "| **Total** |" in shown[shown.index("### Steps") : shown.index("## CI / CD")]
+        assert "| **Total** |" in shown[shown.index("### Steps") : shown.index(title)]
     assert page.startswith("# PL-Sim_1-CI-CD-CT-MULTI-Hello-001 Pipeline Result\n\n## Environment\n")
 
 
@@ -632,7 +632,7 @@ def test_each_part_leads_to_its_list(monkeypatch):
     links = issues.Links(index="https://a/tests/index.html")
     assert issues._with_ways(["## CT Summary", "x"], links) == ["## CT Summary", "", "Go Back to all [CT Results](https://a/tests/ct-results.html)", "x"]
     assert "[Patch Results](https://a/tests/patch-results.html)" in issues._with_ways(["## Patch Summary"], links)[2]
-    assert issues._with_ways(["## CT"], issues.Links()) == ["## CT"]  # without a site
+    assert issues._with_ways(["## CT"], issues.Links()) == ["## CT Results (All)"]  # without a site
 
 
 def test_older_pages_get_the_order_of_today(monkeypatch):
@@ -646,6 +646,14 @@ def test_older_pages_get_the_order_of_today(monkeypatch):
     assert [line for line in new if line.startswith("#")] == ["# x", "## PIPELINE Summary", "## CT", "## Steps of the Last Run", "## Other Logs", "## CT Details", "### CT-A-001"]
     assert "| Report | [JSON](r.json) |" in new and "| uart | run-001 | [Log](r/run-001-log-uart.log) |" in new
     assert sum("run-001-test-a.log" in line for line in new) == 1 and in_order_of_today(list(new), data) == new
+
+
+def test_parts_say_that_all_results_are_in_them(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import titles_of_parts
+
+    new = ['<a id="ci-cd"></a>', "", "## CI/CD Results (All)", "| t |", '<a id="ct"></a>', "", "## CT Results (All)", "## CT Details"]
+    assert titles_of_parts(["## CI / CD", "| t |", "## CT", "## CT Details"]) == new and titles_of_parts(new) == new
 
 
 def test_files_of_ci_and_cd_are_only_in_the_steps(monkeypatch):

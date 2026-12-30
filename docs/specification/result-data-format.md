@@ -185,7 +185,7 @@ slowest_stop_ms = 114.7
 ??? note "What is not in it"
     What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-MEMCHECK-001`, the bytes are not seen.
 
-A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
+A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT Results (All)**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
 ### Names of the Files
 
