@@ -2,6 +2,7 @@
 
   lnxdev-cli publish                 only show which results are not on GitHub yet
   lnxdev-cli publish RUN_ID ...      send these results
+  lnxdev-cli publish --again RUN_ID  send it once more, such as after a new version that shows more
   lnxdev-cli publish --latest 5      send the newest 5 that are not there yet
   lnxdev-cli publish --choose        show them with numbers, and ask which ones to send
 
@@ -178,7 +179,10 @@ def main() -> int:
     parser.add_argument("run_ids", nargs="*", metavar="RUN_ID", help="name of a result folder (default: only show what is missing on GitHub)")
     parser.add_argument("-l", "--latest", type=_count, metavar="N", help="send the newest N results that are not there yet, from 1 to 100 (default: none)")
     parser.add_argument("--choose", action="store_true", help="ask which results to send (default: only show them)")
+    parser.add_argument("--again", action="store_true", help="also send results that are there already, such as those from before a new version (default: leave them)")
     arguments = parser.parse_args()
+    if arguments.again and not arguments.run_ids:
+        parser.error("--again needs the RUN_IDs")
     if sum(map(bool, (arguments.run_ids, arguments.latest, arguments.choose))) > 1:
         parser.error("give RUN_IDs, --latest, or --choose, only one of them")
     show_command()
@@ -196,8 +200,8 @@ def main() -> int:
             return _send(jobs[: arguments.latest], results, settings.repository)
         jobs = []
         for name in dict.fromkeys(arguments.run_ids):
-            if name in published:
-                print(f"  there     {name}: it is on GitHub already")
+            if name in published and not arguments.again:
+                print(f"  there     {name}: it is on GitHub already. Send it once more with --again")
             elif job := find_job(results, name):
                 jobs.append(job)
             else:

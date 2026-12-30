@@ -141,6 +141,9 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
+    rows = page.split("\n")
+    wrong = [(above, line) for above, line in zip(rows, rows[1:]) if line.startswith("|--") and line.count("|") != above.count("|")]
+    assert not wrong  # a line with another number of columns shows the whole table as text
     places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Run Steps", "### Run Logs", "### Compare Results of the Same Test", "## Errors and Warnings")]
     assert places == sorted(places)
     assert f"| Report | [JSON]({results.path.name}.json) |" in page and "```" not in page.partition("## Errors and Warnings")[0]  # links instead of long boxes
