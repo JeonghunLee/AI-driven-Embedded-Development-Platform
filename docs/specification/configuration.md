@@ -40,7 +40,15 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 
 <br/>
 
-All settings of the MCP server are in one file, `~/workspace/mcp/configs/server.toml`. This is the file as it is installed. On your server, it has your own values, and `[issues]` and `[db_branch]` without `#` when you use them:
+!!! info "File: ~/workspace/mcp/configs/server.toml"
+    | Where | Path |
+    |---|---|
+    | **On the server**, the one that is used | **`~/workspace/mcp/configs/server.toml`** |
+    | In this repository, only the defaults | `mcp/configs/server.toml` |
+
+    The installation copies the defaults to the server, if there is no file yet. Change only the one on the server.
+
+All settings of the MCP server are in this one file. Below are the defaults. Your file has your own values, and `[issues]` and `[db_branch]` without `#` when you use them:
 
 ???+ example "server.toml"
     ```toml
