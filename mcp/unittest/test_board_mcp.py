@@ -4,6 +4,7 @@ import asyncio
 import os
 import signal
 import subprocess
+import time
 import tty
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 
 from main_mcp.config import ToolError
 from main_mcp.locks import main_client
-from main_mcp.request_queue import LOG_BYTES
+from main_mcp.request_queue import LOG_BYTES, SubMcpProcess
 
 
 @pytest.fixture
@@ -157,7 +158,9 @@ def test_a_command_uses_the_board_directly(connect, board, main_mcp):
     process.stdout.close()
 
 
-def test_each_board_has_its_own_log(connect, board, main_mcp, tmp_path):
+def test_each_board_has_its_own_log(connect, board, main_mcp, tmp_path, monkeypatch):
+    close = SubMcpProcess.close
+    monkeypatch.setattr(SubMcpProcess, "close", lambda self: (time.sleep(1.5), close(self)))  # it asks for work once more
     log = tmp_path / "sub_mcp" / "boards" / "board-s" / "log.txt"
     log.parent.mkdir(parents=True)
     log.write_text("x" * (LOG_BYTES + 1))
