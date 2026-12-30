@@ -1,13 +1,15 @@
-"""A patch of a GitHub issue is approved there, by the owner; every other one in a terminal."""
+"""A patch is approved in its GitHub issue by the owner, or in a terminal of the server: the first answer counts."""
 
 import io
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_patches_config
+from main_mcp.locks import DeviceBusy
 from pipeline_runner import patch_approval as approval
 from pipeline_runner.bugs import Records
 from pipeline_runner.patch_cli import approve
@@ -28,11 +30,18 @@ def github(tmp_path, monkeypatch):
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     records = Records(tmp_path / "result")
     monkeypatch.setattr(approval, "open_records", lambda: records)
-    state = SimpleNamespace(labels={"test:failed"}, comments=[], events=[], records=records, settings=settings)
+    state = SimpleNamespace(labels={"test:failed"}, comments=[], events=[], opened=[], bodies=[], records=records, settings=settings)
 
     def call(tool, repository, **values):
         if tool == "issue_read":
             return {"labels": [{"name": name} for name in state.labels]}
+        if values.get("method") == "create":
+            state.opened.append(values["title"])
+            state.bodies.append(values["body"])
+            return {}
+        if tool == "list_issues":
+            foreign = {"number": 9, "title": "[PATCH] PT-UART-001", "user": {"login": "somebody"}}
+            return {"issues": [foreign, *({"number": 201 + index, "title": title, "user": {"login": "Owner"}} for index, title in enumerate(state.opened))]}
         if tool == "issue_write":
             state.labels = set(values["labels"])
         if tool == "add_issue_comment":
@@ -57,19 +66,18 @@ def github(tmp_path, monkeypatch):
 
 
 def test_the_owner_approves_in_the_issue(github):
-    mine, local = github.patch(1, 7), github.patch(2, None)
+    mine = github.patch(1, 7)
     github.labels.add("patch:approved")  # of an earlier patch: it must not approve this one
     approval.decide(CONFIG, no_test)
-    assert github.labels == {"test:failed", "patch:proposed"} and len(github.comments) == 1
-    assert mine in github.comments[0] and local not in github.comments[0] and "Internal" not in github.comments[0]
+    assert github.labels == {"test:failed", "patch:proposed", f"patch:{mine}"} and len(github.comments) == 1
+    assert mine in github.comments[0] and "Internal" not in github.comments[0]
     approval.decide(CONFIG, no_test)
     assert len(github.comments) == 1 and github.records.patch(mine).state == "proposed"  # asked only once
     github.label("patch:approved")
     approval.decide(CONFIG, no_test)
     done = github.records.patch(mine)
     assert (done.state, done.approved_in) == ("approved", "issue") and "in GitHub issue #7" in done.history[-2]
-    assert github.labels == {"test:failed", "patch:approved"} and "# Approved: " + mine in github.comments[1]
-    assert github.records.patch(local).state == "proposed"  # only in a terminal
+    assert github.labels == {"test:failed", "patch:approved", f"patch:{mine}"} and "# Approved: " + mine in github.comments[1]
     assert "Not tested" in github.comments[2] and "Internal" not in github.comments[2] and "Internal reason" in done.history[-1]
     approval.decide(CONFIG, no_test)
     assert len(github.comments) == 3  # it does not try again by itself
@@ -84,7 +92,7 @@ def test_a_label_that_does_not_count(github, who, when, reason):
     approval.decide(CONFIG, no_test)
     github.label("patch:approved", who, when)
     approval.decide(CONFIG, no_test)
-    assert github.records.patch(name).state == "proposed" and reason in github.comments[-1] and github.labels == {"test:failed", "patch:proposed"}
+    assert github.records.patch(name).state == "proposed" and reason in github.comments[-1] and github.labels == {"test:failed", "patch:proposed", f"patch:{name}"}
 
 
 def test_both_labels_and_a_refusal(github):
@@ -96,7 +104,30 @@ def test_both_labels_and_a_refusal(github):
     assert github.records.patch(name).state == "proposed" and "both labels" in github.comments[-1]
     github.label("patch:rejected")
     approval.decide(CONFIG, no_test)
-    assert github.records.patch(name).state == "rejected" and github.labels == {"test:failed", "patch:rejected"}
+    assert github.records.patch(name).state == "rejected" and github.labels == {"test:failed", "patch:rejected", f"patch:{name}"}
+
+
+def test_an_issue_has_passed_when_all_its_patches_are_verified(github, monkeypatch):
+    names = [github.patch(1, 7), github.patch(2, 7)]
+    ready = {names[0]}
+
+    def follow(records, name, *_):
+        if name not in ready:
+            raise DeviceBusy("in use")
+        patch = records.patch(name)
+        monkeypatch.setattr(records, "patches", lambda: [replace(each, state="verified") if each.patch_id in ready else each for each in all_patches()])
+        return SimpleNamespace(passed=True, text=f"{patch.patch_id} is verified")
+
+    all_patches = github.records.patches
+    monkeypatch.setattr(approval, "follow", follow)
+    approval.decide(CONFIG, lambda name: None)
+    github.label("patch:approved")
+    approval.decide(CONFIG, lambda name: None)
+    shown = {f"patch:{name}" for name in names}
+    assert github.labels == {"test:failed", "patch:approved", *shown}  # the second one still waits
+    ready.add(names[1])
+    approval.decide(CONFIG, lambda name: None)
+    assert github.labels == {"test:passed", "patch:verified", *shown}
 
 
 def test_without_an_event_nothing_is_approved(github):
@@ -107,22 +138,67 @@ def test_without_an_event_nothing_is_approved(github):
     assert github.records.patch(name).state == "proposed" and "patch:approved" in github.labels and len(github.comments) == 1
 
 
-def test_a_terminal_sends_a_patch_of_an_issue_to_the_issue(github):
-    with pytest.raises(ToolError, match="GitHub issue #7, so you approve it there"):
-        approve(github.records, github.patch(1, 7))
+def test_a_patch_without_an_issue_gets_one(github, monkeypatch):
+    name = github.patch(1, None)
+    keep = github.records.shown_in
+    monkeypatch.setattr(github.records, "shown_in", lambda *_: 1 / 0)  # the server stops after it has opened the issue
+    with pytest.raises(ZeroDivisionError):
+        approval.decide(CONFIG, no_test)
+    monkeypatch.setattr(github.records, "shown_in", keep)
+    approval.decide(CONFIG, no_test)
+    patch = github.records.patch(name)
+    assert github.opened == [f"[PATCH] {name}"] and (patch.issue, patch.shown_in) == (None, 201)
+    assert f"patch:{name}" in github.labels and f"lnxdev-cli patch approve {name}" in github.comments[0] and "Internal" not in "".join([*github.bodies, *github.comments])
+    github.label("patch:approved")
+    approval.decide(CONFIG, no_test)
+    assert github.records.patch(name).approved_in == "issue" and len(github.opened) == 1
+
+
+@pytest.mark.parametrize("issue", [7, None])
+def test_the_first_answer_counts(github, monkeypatch, issue):
+    name = github.patch(1, issue)
+    approval.decide(CONFIG, no_test)
     with pytest.raises(ToolError, match="Only a person"):
-        approve(github.records, github.patch(2, None))
+        approve(github.records, name)
+    monkeypatch.setattr("sys.stdin", SimpleNamespace(isatty=lambda: True, readline=lambda: "y\n"))
+    approve(github.records, name)
+    github.label("patch:rejected")  # too late
+    approval.decide(CONFIG, no_test)
+    assert (github.records.patch(name).state, github.records.patch(name).approved_in) == ("approved", "terminal")
+    assert github.comments[-1].startswith(f"# Approved: {name}") and "came first" in github.comments[-1] and "patch:approved" in github.labels and "patch:rejected" not in github.labels
+    approval.decide(CONFIG, no_test)
+    assert len(github.comments) == 2  # told once
+    with pytest.raises(ToolError, match="is approved"):
+        approve(github.records, name)
+
+
+def test_an_answer_in_the_issue_comes_before_the_one_in_the_terminal(github, monkeypatch):
+    name = github.patch(1, 7)
+
+    def slow():  # the user reads the change while the label is taken over
+        github.records.update_patch(name, "approved", "", "", "", "owner", "issue")
+        return "y\n"
+
+    monkeypatch.setattr("sys.stdin", SimpleNamespace(isatty=lambda: True, readline=slow))
+    with pytest.raises(ToolError, match="answered first"):
+        approve(github.records, name)
+
+
+def test_a_refusal_in_a_terminal_is_told_in_the_issue(github):
+    name = github.patch(1, 7)
+    approval.decide(CONFIG, no_test)
+    github.records.update_patch(name, "rejected", "Internal reason", "", "", "user")
+    approval.decide(CONFIG, no_test)
+    assert "patch:rejected" in github.labels and github.comments[-1].startswith("# Rejected") and "Internal" not in github.comments[-1]
 
 
 def test_each_kind_has_its_own_setting(github):
     text = github.settings.read_text()
-    assert (approval.place_of(7), approval.place_of(None)) == ("issue", "terminal")
+    assert not approval.automatic(7) and not approval.automatic(None)
     github.settings.write_text(text + '[patches]\napproval_issue = "auto"\n')
-    assert (approval.place_of(7), approval.place_of(None)) == ("auto", "terminal")
+    assert approval.automatic(7) and not approval.automatic(None)
     github.settings.write_text(text + '[patches]\napproval = "auto"\napproval_issue = "ask"\n')  # the setting until v0.28 is for both
-    assert (approval.place_of(7), approval.place_of(None)) == ("issue", "auto") and load_patches_config().commit
-    github.settings.write_text(text.partition("[issues]")[0])
-    assert approval.place_of(7) == "terminal"  # nobody would read the label
+    assert not approval.automatic(7) and approval.automatic(None) and load_patches_config().commit
 
 
 def test_all_events_of_a_long_issue_are_read(monkeypatch):

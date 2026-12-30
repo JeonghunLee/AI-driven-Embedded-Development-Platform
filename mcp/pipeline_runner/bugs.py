@@ -75,6 +75,8 @@ class Patch:
     approved: str = ""  # time, as at the start of a run_id
     approved_in: str = ""  # "issue", "terminal", or "auto"; empty in older records
     asked: str = ""  # when the owner was asked in the GitHub issue
+    shown_in: int | None = None  # the issue that the server has opened for it, because its bug has none
+    told: str = ""  # the state that this issue shows
     followed: str = ""  # when the server has applied and tested it by itself, without success; empty: not yet, or verified
     verified_run: str = ""
     commit: str = ""  # of the change
@@ -197,7 +199,22 @@ class Records:
             for name in patch_ids:
                 patch = self.patch(name)
                 patch.asked = when
-                patch.history.append(f"{_now()} asked in GitHub issue #{patch.issue}")
+                patch.history.append(f"{_now()} asked in GitHub issue #{patch.issue or patch.shown_in}")
+                self._save(patch)
+
+    def shown_in(self, patch_id: str, number: int) -> None:
+        """Keep the issue that the server has opened for a patch."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.shown_in = number
+            self._save(patch)
+
+    def told(self, states: dict[str, str]) -> None:
+        """Keep what GitHub shows about these patches."""
+        with self._locked():
+            for name, state in states.items():
+                patch = self.patch(name)
+                patch.told = state
                 self._save(patch)
 
     def applied(self, patch_id: str, text: str, commit: str) -> None:
@@ -428,7 +445,7 @@ def patch_list(patches: list[Patch], project: Callable[[Patch], str] | None = No
 
 def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     """Return what the site shows: never the diff, and the texts about the source only with details."""
-    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in"]
+    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in", "shown_in"]
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}

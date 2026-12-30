@@ -105,8 +105,8 @@ How a patch gets into the source of the target board, see [Patch Management](../
 
 | Key | Default | Meaning |
 |---|---|---|
-| `approval_issue` | `"ask"` | Patches of a GitHub issue: you approve each one there, with the label `patch:approved`. `"auto"`: agents apply them without asking |
-| `approval_local` | `"ask"` | All other patches: you approve each one in a terminal. `"auto"`: agents apply them without asking |
+| `approval_issue` | `"ask"` | Patches for a bug that a GitHub issue has found: you approve each one, in its issue or in a terminal. `"auto"`: agents apply them without asking |
+| `approval_local` | `"ask"` | All other patches: the server opens an issue for each one, and you approve it there or in a terminal. `"auto"`: agents apply them without asking |
 | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
 | `branch` | `true` | A new branch for each patch |
 | `commit` | `true` | Commit the change when it is applied. `false`: you commit it yourself |

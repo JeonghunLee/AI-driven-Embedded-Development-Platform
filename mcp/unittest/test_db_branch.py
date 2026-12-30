@@ -857,7 +857,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit}{branch} | mock |" in of_issue and "| Repository, Commit / Branch | Mode |" in of_issue
     assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
-    assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "patch approve" not in each
+    assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "or with this command: the first answer counts" in each and "lnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details
     raw = "\ncurl -LO https://raw.githubusercontent.com/owner/name/db_result_00/docs/tests/server-a/patches/PT-UART-001.diff\n"
     assert (raw in each) == details == ("\ngit clone https://github.com/owner/firmware.git\n" in each)

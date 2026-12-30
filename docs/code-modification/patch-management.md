@@ -84,8 +84,8 @@ push = false
 
 | Option | Value | What happens |
 |---|---|---|
-| **`approval_issue`** | **`"ask"`** (default) | A patch of a GitHub issue: you approve it there, with the label `patch:approved` |
-| **`approval_local`** | **`"ask"`** (default) | Every other patch: you approve it with `lnxdev-cli patch approve <PATCH_ID>` |
+| **`approval_issue`** | **`"ask"`** (default) | A patch for a bug that a GitHub issue has found: you are asked |
+| **`approval_local`** | **`"ask"`** (default) | A patch for a bug that a test on the server has found: you are asked |
 | Both | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
 | | `"yocto"` | The patch file is added next to a recipe, and its name into the recipe. The source stays as it is |
@@ -128,28 +128,28 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 
 <br/>
 
-Without your approval, no patch gets into the source, unless you have chosen `auto`. **Where you approve it depends on where the bug was found:**
+Without your approval, no patch gets into the source, unless you have chosen `auto`. **Every patch is in a GitHub issue, and you answer there or in a terminal. The first answer counts:**
 
-| | Patch of a GitHub issue | Local patch |
+| | In the GitHub issue | In a terminal of the server |
 |---|---|---|
-| **The bug was found by** | A test that a GitHub issue has asked for | A test on the server itself |
-| **You approve it** | **In this issue**, with the label `patch:approved` | **In a terminal**, with `lnxdev-cli patch approve` |
+| **You approve it** | The label `patch:approved` | `lnxdev-cli patch approve` |
 | **You refuse it** | The label `patch:rejected` | `lnxdev-cli patch reject` |
 | **Who may do it** | Only the owner of the repository. GitHub says who has added the label | Who can log in on the server |
-| **Setting** | `approval_issue` | `approval_local` |
 | **Patch Results** shows | approved (Issue) | approved (Local) |
 
-### Patch of a GitHub Issue
+The other place then shows that the patch is already approved or refused. **Which issue?** The one whose test has found the bug. For a bug that a test on the server has found, the server opens an issue such as `[PATCH] PT-UART-001 on Server-JH`; this one starts no test. Without [`[issues]`](../specification/configuration.md), there is only the terminal.
+
+### In the GitHub Issue
 
 <br/>
 
 | Step | Who | What happens |
 |---|---|---|
 | 1 | AI agent | Records the patch with `propose_patch` |
-| 2 | Server | Writes a comment into the issue, with a link to the bug, the analysis, and the change, and adds `patch:proposed` |
+| 2 | Server | Opens an issue if the bug has none. Writes a comment into the issue, with a link to the bug, the analysis, and the change, and adds `patch:proposed` and the name of the patch, such as `patch:PT-UART-001`: so you see it in the list of the issues |
 | 3 | **You** | Read it, and add `patch:approved` or `patch:rejected` |
 | 4 | Server | Checks who has added the label and when, and records your answer |
-| 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue |
+| 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue. When all patches of the issue have passed, `patch:verified` and `test:passed` replace `patch:approved` and `test:failed` |
 
 The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`. If the board is in use, it tries again later.
 
@@ -160,7 +160,7 @@ The server looks at the issues every 10 minutes, or at once with `lnxdev-cli iss
     | Both labels | The same |
     | **Of an AI agent with your account** | **It cannot see the difference.** `AGENTS.md` forbids it. If this is not enough for you, give the agents a GitHub account of their own |
 
-### Local Patch
+### In a Terminal
 
 <br/>
 
