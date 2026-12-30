@@ -776,7 +776,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Mode | DB Branch |" in table and "| Date | PATCH_ID |" in table and f"[JSON](server-a/{results.path.name}" in of_issue  # of the job that has failed
-    assert " | **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
+    assert " | **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | 0 / 1, verified | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"]({'server-a'}/{results.path.name}.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
@@ -784,6 +784,16 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "With the bug: `aaaaaaa`"
     content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
     assert f"| {named} | {commit}<br/>With the patch: - | BG-UART-001 | {content} |" in commits
+
+
+def test_patches_of_the_same_bug_are_counted(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import patch_parts
+
+    patch = {"issue": None, "mode": "mock", "commit": "", "failed_run": "", "verified_run": "", "date": "2026-01-01", "tests": []}
+    entries = [("a", "PT-A-001", "BG-A-001", "rejected"), ("a", "PT-A-002", "BG-A-001", "verified"), ("a", "PT-B-001", "BG-B-001", "proposed"), ("b", "PT-A-001", "BG-A-001", "approved")]
+    table = patch_parts([(server, patch | {"patch_id": name, "bug_id": bug, "state": state}) for server, name, bug, state in entries], [], {}, {})["continuous-table"]
+    assert table.count("| 1 / 2, verified | BG-A-001 |") == 2 and "| 0 / 1, verified | BG-B-001 |" in table and "| **approved** | 0 / 1, verified | BG-A-001 |" in table
 
 
 def test_only_a_public_repository_is_named(tmp_path, monkeypatch):

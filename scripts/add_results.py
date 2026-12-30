@@ -1167,7 +1167,9 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         place = [_text(patch["mode"]), branch_link(patch), files]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
-        rows.append(_line([_text(patch["date"]), name, state, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
+        of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
+        tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
+        rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
         repository = patch.get("repository", "")
         repository = repository if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", repository) else ""
         with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), repository)
@@ -1202,7 +1204,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
         "commit-table": _table("| PATCH_ID | Repository, Commit | BUG_ID | Content |", commits),
         "patch-details": "\n".join(details),

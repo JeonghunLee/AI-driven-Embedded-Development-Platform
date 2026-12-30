@@ -53,10 +53,12 @@
 
 ### Continuous Patches
 
-<!-- continuous-table -->
-
-??? info "About this table"
+??? info "Continuous Patches: state and Patch Count"
     One row for each patch, also those of GitHub issues, with its state today. The ID leads to the patch below, and the other tables have the logs.
+
+    **Patch Count** tells how often this bug was patched: `1 / 3, verified` means that its `BUG_ID` has had 3 patches, and 1 of them was verified by its test.
+
+<!-- continuous-table -->
 
 ### Recent Patches
 
@@ -113,7 +115,7 @@
     | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits: with the bug, and with the correction |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |
     | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
     | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
