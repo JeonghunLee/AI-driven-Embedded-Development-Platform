@@ -25,6 +25,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 from main_mcp.config import DEVICE_NAME, new_names
 from main_mcp.process_name import program, show_command, show_mcp, tell_new_name
@@ -89,13 +90,19 @@ class Waiter:
     run_id: str = ""
 
 
+EXITING = 0x4  # PF_EXITING of the kernel, in the flags of /proc/<pid>/stat
+
+
 def process_start(pid: int) -> str | None:
     """Return the start time of a process, which tells apart reused PIDs."""
     try:
         stat = Path(f"/proc/{pid}/stat").read_text()
     except OSError:
         return None
-    return stat.rpartition(")")[2].split()[19]
+    fields = stat.rpartition(")")[2].split()
+    if fields[0] in ("Z", "X") or int(fields[6]) & EXITING:  # it has ended or ends just now, and its connections are closed
+        return None
+    return fields[19]
 
 
 class Registry:
@@ -106,6 +113,7 @@ class Registry:
         self._mutex = threading.Lock()
         self._claims: dict[str, Claim] = {}
         self._connections: dict[str, object] = {}  # the current connection of each client
+        self._connection_locks: WeakValueDictionary[str, threading.Lock] = WeakValueDictionary()
         self._pids: dict[str, int] = {}  # the process of each connected client
         self._wanted: dict[str, tuple[set[str], str]] = {}  # each command that has to stop: for what, and for whom
         self._line: dict[str, Waiter] = {}  # not saved: after a restart the jobs ask again, with the time when they came
@@ -121,7 +129,7 @@ class Registry:
     def _forget_dead(self) -> None:
         """Release what belongs to processes that ended while nobody was connected to them."""
         for name, claim in list(self._claims.items()):
-            if claim.client not in self._connections and process_start(claim.pid) != claim.process_start:
+            if claim.client not in self._connections and (claim.process_start is None or process_start(claim.pid) != claim.process_start):
                 del self._claims[name]
 
     def _save(self) -> None:
@@ -129,9 +137,13 @@ class Registry:
         temporary.write_text(json.dumps([asdict(claim) for claim in self._claims.values()], indent=2), encoding="utf-8")
         os.replace(temporary, self._path)
 
+    def connection_lock(self, client: str) -> threading.Lock:
+        with self._mutex:
+            return self._connection_locks.setdefault(client, threading.Lock())
+
     def hello(self, connection: object, client: str, pid: int, claims: list[dict]) -> dict:
         """Connect a client. Its list replaces what is known, because it may have released something meanwhile."""
-        with self._mutex:
+        with self.connection_lock(client), self._mutex:
             # The status shows the names of the clients to every account, so a name alone proves nothing.
             known = {claim.pid for claim in self._claims.values() if claim.client == client and process_start(claim.pid) == claim.process_start}
             if known - {pid} or self._pids.get(client, pid) != pid:
@@ -158,7 +170,7 @@ class Registry:
             self._pids.pop(client, None)
             self._wanted.pop(client, None)
             self._line = {place: waiter for place, waiter in self._line.items() if waiter.client != client}
-            self._claims = {name: claim for name, claim in self._claims.items() if claim.client != client}
+            self._forget_dead()  # a live process keeps its claims
             self._save()
 
     def claim(self, client: str, pid: int, entry: dict, place: dict | None = None) -> dict:
@@ -472,8 +484,11 @@ class SubMcps:
         states = [{"kind": kind, "name": name, **sub_mcp.process.state(), "jobs": sub_mcp.queue.jobs()} for kind, name, sub_mcp in known]
         return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor, "docker": docker}
 
-    def of_process(self, pid: int) -> RequestQueue | None:
-        return next((sub_mcp.queue for sub_mcp in self.all() if sub_mcp.process.is_process(pid)), None)
+    def of_process(self, pid: int) -> tuple[RequestQueue, subprocess.Popen] | None:
+        for sub_mcp in self.all():
+            if process := sub_mcp.process.running_process(pid):
+                return sub_mcp.queue, process
+        return None
 
     def submit(self, client: str, uid: int, message: dict) -> dict:
         board, area, environment = message.get("board"), message.get("area"), None
@@ -624,11 +639,13 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = sub_mcps.docker_reports(pid, message)
                     elif action == "waiting":
                         answer = sub_mcps.local_llm.queue.waiting()
-                    elif action in ("take", "respond") and not (queue := sub_mcps.of_process(pid)):
+                    elif action in ("take", "respond") and not (worker := sub_mcps.of_process(pid)):
                         answer = {"ok": False, "error": "only a Sub MCP may do this"}
                     elif action == "take":
-                        answer = queue.take(float(message["seconds"]))
+                        queue, process = worker
+                        answer = queue.take(float(message["seconds"]), process)
                     elif action == "respond":
+                        queue, _ = worker
                         answer = queue.respond(message["id"], message["response"])
                     else:
                         answer = {"ok": False, "error": f"unknown action {action!r}"}
@@ -641,10 +658,11 @@ class _Handler(socketserver.StreamRequestHandler):
             pass  # the client is gone
         finally:
             if client:
-                if registry.is_current(self, client):
-                    sub_mcps.client_is_gone(client)
-                with contextlib.suppress(OSError):
-                    registry.goodbye(self, client)
+                with registry.connection_lock(client):
+                    if registry.is_current(self, client):
+                        sub_mcps.client_is_gone(client)
+                    with contextlib.suppress(OSError):
+                        registry.goodbye(self, client)
 
 
 class MainMcp(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):

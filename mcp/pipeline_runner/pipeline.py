@@ -284,7 +284,11 @@ class Run:
             position = len(config.build) + len(config.deploy)
             steps.insert(position, StepReport("deploy", "flash"))
         self._report = PipelineReport(results.reserve(), config.name, str(config.directory), str(self._repetition.parent), False, False, steps, repetition=self._repetition.name)
-        threading.Thread(target=self._run, daemon=True).start()
+        try:
+            threading.Thread(target=self._run, daemon=True).start()
+        except Exception:
+            self._release()
+            raise
 
     @property
     def done(self) -> bool:
@@ -779,19 +783,20 @@ class Run:
 
     def _add_serial_of_tests(self) -> None:
         """Put what the tests have read into the UART log of the run: they had the serial port meanwhile."""
-        parts = []
+        parts, added = [], {}
         for path in sorted(run_files(self._repetition, "test-*.log"), key=lambda path: path.stat().st_mtime):
             with suppress(OSError):
                 _, found, serial = path.read_text(encoding="utf-8", errors="replace").partition(f"\n{SERIAL_LOG}")
                 written = path.stat().st_mtime_ns
                 if found and self._serial_added.get(path) != written:  # a test can run again in a later step
-                    self._serial_added[path] = written
+                    added[path] = written
                     name = path.stem.removeprefix(f"{self._repetition.name}-test-")
                     lines = itertools.takewhile(str.strip, serial.split("\n")[1:])
                     parts.append("\n".join([f"--- {name} had the serial port, seconds since its start ---", *lines]))
         if parts:
             with suppress(ToolError):
                 self._actions.add_uart_log(self.config.device, "\n" + "\n".join(parts) + "\n--- end of the tests ---\n")
+                self._serial_added.update(added)
 
     def _flash(self) -> tuple[str, str]:
         failure, text = self._actions.flash(self.config.device, self._firmware, self._flash_speed)

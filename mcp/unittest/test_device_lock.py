@@ -197,7 +197,7 @@ def test_a_job_gets_its_lock_back(tmp_path, monkeypatch):
     from main_mcp.locks import LockManager
 
     class Client:
-        def claim(self, *_):
+        def claim(self, *_, **__):
             return None
 
         def release(self, name):

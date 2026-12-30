@@ -158,6 +158,7 @@ class MainClient:
         self._mutex = threading.Lock()
         self._socket: socket.socket | None = None
         self._claims: dict[str, dict] = {}
+        self._managers: dict[str, tuple["LockManager", Holder]] = {}  # local locks, even if the Main MCP loses a claim
         self._watching = False
 
     def _connect(self) -> None:
@@ -221,11 +222,27 @@ class MainClient:
             raise ToolError(f"The Main MCP reports: {answer['error']}")
         return answer
 
-    def claim(self, resource: str, holder: Holder, mcps: Iterable[str] = (), job: str = "", beside: str = "") -> Claim | None:
+    def claim(
+        self,
+        resource: str,
+        holder: Holder,
+        mcps: Iterable[str] = (),
+        job: str = "",
+        beside: str = "",
+        *,
+        manager: "LockManager | None" = None,
+    ) -> Claim | None:
         """Register the use of a resource. Return who uses it if it is not free, or who is next in the waiting line."""
         entry = self._entry(resource, holder, mcps) | {"job": job, "beside": beside}
         with self._mutex:
-            answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
+            place = _place.get()
+            if manager is not None and (held := self._managers.get(resource)) and held[0] is not manager:
+                current = held[1]
+                if place:
+                    self._ask({"action": "wait", "claim": entry, "place": place})
+                raise DeviceBusy(f"{_first(resource)} is locked by {current.agent} for {current.purpose!r}.",
+                                 _readable(resource), current.agent, current.purpose, _clock(current.since))
+            answer = self._ask({"action": "claim", "claim": entry, "place": place})
             if answer.get("in_line"):
                 first = answer["holder"]
                 raise DeviceBusy(f"{_first(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.",
@@ -233,6 +250,8 @@ class MainClient:
             if not answer["ok"]:
                 return Claim(**answer["holder"])
             self._claims[resource] = entry
+            if manager is not None:
+                self._managers[resource] = manager, holder
             if not self._watching:
                 self._watching = True
                 threading.Thread(target=self._watch, daemon=True).start()
@@ -261,6 +280,7 @@ class MainClient:
     def release(self, resource: str) -> None:
         with self._mutex:
             self._claims.pop(resource, None)
+            self._managers.pop(resource, None)
             try:
                 self._ask({"action": "release", "resource": resource}, 0)
             except ToolError:
@@ -417,7 +437,7 @@ class LockManager:
                                  _readable(name), current.holder.agent, current.holder.purpose, _clock(current.holder.since))
             client = self._clients.setdefault(name, main_client()) if current else main_client()
             user = job or (current and (current.job or current.below and current.below.job))  # a job below an agent still uses it
-            claim = functools.partial(client.claim, name, holder, mcps, _job_id(user), beside or "")
+            claim = functools.partial(client.claim, name, holder, mcps, _job_id(user), beside or "", manager=self)
             other = claim()
             if other and other.command == STOPS and not _command:
                 other = self._after_command(client, claim)
@@ -426,10 +446,14 @@ class LockManager:
                 raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r}{f', RUN_ID {other.run_id},' if other.run_id else ''} {_how_long(other)}.",
                                  _readable(name) if other.resource == name else f"{_readable(name)}, the same {'source' if name.startswith('project/') else 'hardware'} as {_readable(other.resource)}",
                                  other.agent, ", ".join(filter(None, (other.purpose, other.run_id and f"RUN_ID {other.run_id}", other.progress))), _clock(other.since))
-            if not current and (program := unregistered_user(name)):
-                client.release(name)
-                raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-cli use {name} <command>",
-                                 name, program, "a program that was started without the Main MCP")
+            if not current:
+                try:
+                    if program := unregistered_user(name):
+                        raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-cli use {name} <command>",
+                                         name, program, "a program that was started without the Main MCP")
+                except BaseException:
+                    client.release(name)
+                    raise
             self._clients[name] = client
 
             timer = threading.Timer(timeout_seconds, self._expire, args=(name,))
@@ -478,12 +502,12 @@ class LockManager:
                 held.below = None  # the agent keeps the device until its own lock ends
 
     def progress(self, name: str, text: str) -> None:
-        if name in self._held:
-            self._clients[name].progress(name, text)
+        if name in self._held and (client := self._clients.get(name)):
+            client.progress(name, text)
 
     def output(self, name: str, text: str) -> None:
-        if name in self._held:
-            self._clients[name].output(name, text)
+        if name in self._held and (client := self._clients.get(name)):
+            client.output(name, text)
 
     def held(self, name: str) -> bool:
         """Return whether this process holds the lock, for an agent or for a background job."""
@@ -520,7 +544,7 @@ class LockManager:
         if seconds <= 0:
             return False
         with contextlib.suppress(ToolError):  # no answer: the Main MCP starts again, and the next action asks it
-            if self._clients[name].claim(name, below.holder, (), _job_id(below.job)):
+            if self._clients[name].claim(name, below.holder, (), _job_id(below.job), manager=self):
                 return False  # somebody else has it since the connection was lost
         timer = threading.Timer(seconds, self._expire, args=(name,))
         timer.daemon = True
