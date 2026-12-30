@@ -55,8 +55,13 @@ def test_the_old_name_of_a_project(install):
                        (projects / "patch/PATCHES.md", "| esp32 | [PT-UART-001](esp32/PT-UART-001.md) |\n"), (home / "workspace/target_tools/esp32.toml", "own"), (patch, '{\n  "patch_id": "PT-UART-001",\n  "project": "esp32"\n}\n')):  # fmt: skip
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+    token = home / ".config/lnxdev-mcp/github-token"
+    token.parent.mkdir(parents=True, exist_ok=True)
+    token.write_text("secret")
+    token.chmod(0o600)
     done = run("me@server", "--no-service")
-    assert done.returncode == 0 and "is now target_projects/esp32-test-firmware" in done.stdout, done.stdout + done.stderr
+    assert not token.exists() and token.with_name("github-token-host").read_text() == "secret" and token.with_name("github-token-host").stat().st_mode & 0o777 == 0o600
+    assert "secret" not in done.stdout and done.returncode == 0 and "is now target_projects/esp32-test-firmware" in done.stdout, done.stdout + done.stderr
     new = projects / "esp32-test-firmware"
     assert (new / "main/own.c").read_text() == "own" and not (new / "build-sim").exists() and not (projects / "esp32").exists()
     assert (projects / "patch/esp32-test-firmware/PT-UART-001.md").is_file() and (home / "workspace/target_tools/esp32-test-firmware.toml").read_text() == "own"
@@ -127,7 +132,7 @@ def test_install_and_update(install):
     newest = conftest.read_text()
     for path in (conftest, home / ".local/share/lnxdev-mcp/files/pytest/conftest.py"):
         path.write_text("# an older version that nobody has changed\n")
-    token = home / ".config/lnxdev-mcp/github-token"
+    token = home / ".config/lnxdev-mcp/github-token-host"
     token.write_text("secret\n")
     token.chmod(0o600)
     # Until v0.21.0 the reference boards were in mcp/tools. They move also when target_reference is already there.

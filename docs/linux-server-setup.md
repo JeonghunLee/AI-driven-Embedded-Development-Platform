@@ -319,7 +319,7 @@ Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
-| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
+| **GitHub token**, `~/.config/lnxdev-mcp/github-token-host` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
 | **Docker Hub token**, `~/.docker/config.json`, and the images | **Still there** | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
 | ESP32 tools and cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |

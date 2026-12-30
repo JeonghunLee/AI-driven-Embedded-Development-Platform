@@ -95,9 +95,9 @@ def test_a_failed_push_is_told(project):
 
 
 def test_a_project_can_have_its_own_token(tmp_path, monkeypatch):
-    monkeypatch.setattr(github, "TOKEN_FILE", tmp_path / "github-token")
+    monkeypatch.setattr(github, "TOKEN_FILE", tmp_path / "github-token-host")
     monkeypatch.delenv(github.TOKEN, raising=False)
-    for name, text in (("github-token", "of-the-server"), ("github-token-target-hello", "of-hello")):
+    for name, text in (("github-token-host", "of-the-server"), ("github-token-target-hello", "of-hello")):
         (tmp_path / name).write_text(f"{text}\n")
         (tmp_path / name).chmod(0o600)
     assert github.read_token() == github.read_token("https://github.com/owner/other") == "of-the-server"

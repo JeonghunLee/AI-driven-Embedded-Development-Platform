@@ -146,7 +146,7 @@ Only for the server. Nobody types it for a commit or a push.
 **2. Save it** on the server. Paste the token and press Enter; it is not shown:
 
 ```bash
-file=~/.config/lnxdev-mcp/github-token
+file=~/.config/lnxdev-mcp/github-token-host
 read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
 ```
 
@@ -156,7 +156,7 @@ Only if the server also pushes the source of a board, such as the branches with 
 
 | File in `~/.config/lnxdev-mcp/` | For | Permissions |
 |---|---|---|
-| `github-token` | This server: issues and results | Contents and Issues, as above |
+| `github-token-host` | This server: issues and results | Contents and Issues, as above |
 | **`github-token-target-<repository>`**, such as `github-token-target-esp32-test-firmware` | The push of this project | Only this repository, **Contents: Read and write** |
 
 Create it in the same way, and save it in its own file:
@@ -166,7 +166,7 @@ file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
 read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
 ```
 
-Without this file, the server tries `github-token`.
+Without this file, the server tries `github-token-host`.
 
 ### GitHub Issues
 
@@ -271,7 +271,7 @@ If someone else has seen a token, delete it on the website **first**.
 
 | | GitHub | Docker Hub |
 |---|---|---|
-| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/github-token` | `~/.docker/config.json` |
+| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/github-token-host` | `~/.docker/config.json` |
 | **Renew** | **Regenerate token**, then save it again | Create a new one, then `docker login` again |
 | **Delete** | **Delete**, then delete the file and the line in `crontab -e` | **Delete**, then `docker logout` |
 | Without it | Issues and new results stop | Registering images stops |

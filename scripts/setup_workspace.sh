@@ -149,6 +149,11 @@ if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
     cp "$root"/target_projects/hello/{Makefile,hello.s} "$hello/"
     echo "   target_projects/hello has the example firmware. Put your projects next to it: lnxdev-cli project clone <address>"
 fi
+tokens="$HOME/.config/lnxdev-mcp"  # until v0.28.0 "github-token": now -host is for this server, and -target-<repository> for a project
+if [[ -f "$tokens/github-token" && ! -e "$tokens/github-token-host" ]]; then
+    mv "$tokens/github-token" "$tokens/github-token-host"
+    echo "   ~/.config/lnxdev-mcp/github-token is now github-token-host."
+fi
 name=esp32-test-firmware  # until v0.28.0 "esp32": a project has the name of its repository
 if [[ -d "$workspace/target_projects/esp32" && ! -e "$workspace/target_projects/$name" ]]; then
     mv "$workspace/target_projects/esp32" "$workspace/target_projects/$name"

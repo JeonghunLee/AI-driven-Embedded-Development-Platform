@@ -186,13 +186,13 @@ Only if you use [issues or the result site](github-docker-setup.md). The server 
 | Where | Check | Command | You should see |
 |---|---|---|---|
 | **Your PC (Host)** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-docker-setup.md#gh) | `gh auth status` | `Logged in to github.com` |
-| **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
+| **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token-host` | `600` |
 | **Server** | The token works for your repository | The command below | The number of an issue |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
 
 ```bash
 # on the server; the token is used only for this one command
-GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY --limit 1
+GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token-host)" gh issue list --repo OWNER/REPOSITORY --limit 1
 ```
 
 !!! info "`gh` login: it is right that the server is not logged in"

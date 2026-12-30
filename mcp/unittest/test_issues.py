@@ -483,7 +483,7 @@ def test_start_for_an_agent(tools, tmp_path):
 
     text = config.read_text()
     config.write_text(text + '[github]\ntoolsets = ["issues", "pull_requests"]\n')
-    token = tmp_path / "home/.config/lnxdev-mcp/github-token"
+    token = tmp_path / "home/.config/lnxdev-mcp/github-token-host"
     token.write_text("abc\n")
     token.chmod(0o644)
     code, output = start()

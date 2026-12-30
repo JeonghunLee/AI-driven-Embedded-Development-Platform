@@ -31,7 +31,7 @@ CHECKSUMS = {
     "arm64": "612118fc5c876ff6fdfee377584f482bdb95f352a502fa5821a72a3ade4b7908",
 }
 TOKEN = "GITHUB_PERSONAL_ACCESS_TOKEN"
-TOKEN_FILE = DEFAULT_PATH.with_name("github-token")
+TOKEN_FILE = DEFAULT_PATH.with_name("github-token-host")
 CALL_SECONDS = 60
 
 
@@ -69,7 +69,7 @@ def read_token(address: str = "") -> str:
     """
     path = TOKEN_FILE.expanduser()
     name = address.rstrip("/").rpartition("/")[2].removesuffix(".git")
-    if re.fullmatch(r"[\w.-]+", name) and (own := path.with_name(f"{path.name}-target-{name}")).exists():
+    if re.fullmatch(r"[\w.-]+", name) and (own := path.with_name(f"github-token-target-{name}")).exists():
         path = own
     elif token := os.environ.get(TOKEN, "").strip():
         return token
