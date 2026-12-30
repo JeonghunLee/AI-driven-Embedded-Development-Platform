@@ -37,8 +37,12 @@ echo "2. Installation"
 installed="$HOME/.local/share/lnxdev-mcp"
 bin="$HOME/.local/bin"
 [[ -x "$installed/bin/python" ]] || python3 -m venv "$installed"
-"$installed/bin/python" -m pip install --quiet --disable-pip-version-check "$root[pytest]"
-"$installed/bin/python" -m pip install --quiet --disable-pip-version-check --no-deps --force-reinstall "$root"
+wheels="$(mktemp -d)"  # built once: the first command installs what it needs, the second one replaces the same version
+"$installed/bin/python" -m pip wheel --quiet --disable-pip-version-check --no-deps --wheel-dir "$wheels" "$root"
+wheel="$(echo "$wheels"/lnxdev_mcp-*.whl)"
+"$installed/bin/python" -m pip install --quiet --disable-pip-version-check "$wheel[pytest]"
+"$installed/bin/python" -m pip install --quiet --disable-pip-version-check --no-deps --force-reinstall "$wheel"
+rm -r "$wheels"
 mkdir -p "$bin"
 for command in lnxdev-agent_mcp lnxdev-main_mcp lnxdev-cli lnxdev-config lnxdev-pipeline lnxdev-board-test lnxdev-mcp-pr lnxdev-mcp-issues lnxdev-github-mcp \
     lnxdev-thermal lnxdev-pcb-order lnxdev-patch lnxdev-report lnxdev-pytest; do
