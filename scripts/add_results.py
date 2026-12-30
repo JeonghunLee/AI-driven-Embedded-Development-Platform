@@ -1361,7 +1361,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         **place_parts(local, known, servers, "Patches"),
         "continuous-table": f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources)),
         "recent-table": recent_table(f"| {columns}", recent),
-        "commit-table": _table("| PATCH_ID | Repository | With the bug | With the patch | Patch file | BUG_ID | Patch Information |", commits),
+        "commit-table": _table("| PATCH_ID | Repository | With the bug<br/>(commit / branch) | With the patch<br/>(commit / branch) | Patch file | BUG_ID | Patch Information |", commits),
     }, pages
 
 
