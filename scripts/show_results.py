@@ -4,6 +4,7 @@ It reads them from GitHub into a temporary folder, so docs/ stays as it is, and 
 ones. "mkdocs build" does nothing here: GitHub Actions adds the results with add_results.py.
 """
 
+import mimetypes
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,8 @@ def read() -> bool:
 def on_startup(command: str, dirty: bool) -> None:
     if command != "serve":
         return
+    for ending in (".log", ".diff"):
+        mimetypes.add_type("text/plain", ending)  # otherwise the browser downloads a log instead of showing it
     try:
         read()
     except (OSError, subprocess.CalledProcessError) as exc:

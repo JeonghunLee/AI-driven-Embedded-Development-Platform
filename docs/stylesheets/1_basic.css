@@ -58,9 +58,21 @@
   max-width: none !important;
 }
 
-/* An ID such as HW-PCB-AM62A7-001 stays in one line in the tables of the results. These links lead to <server>/<RUN_ID>.html, and a RUN_ID starts with the year. */
-.md-typeset td a[href*="/20"] {
+/* An ID such as HW-PCB-AM62A7-001 stays in one line in the tables of the results. These links lead to <server>/<RUN_ID>.html, and a RUN_ID starts with the year. The IDs and the steps of a patch stay in one line too. */
+.md-typeset td a[href*="/20"],
+.md-typeset td a[href*="/patches/"],
+.md-typeset td .one-line {
     white-space: nowrap;
+}
+
+/* All tables have the same width, that of the page or of their box, also those with few columns. One with many columns scrolls. */
+.md-typeset .md-typeset__table {
+  display: block;
+}
+
+.md-typeset .md-typeset__table table:not([class]) {
+  display: table;
+  width: 100%;
 }
 
 /* A name in a table that must stay in one line */

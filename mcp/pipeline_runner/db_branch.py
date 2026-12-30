@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from collections import deque
 from collections.abc import Iterable
@@ -49,8 +50,9 @@ SETTINGS = "settings"  # next to it: the settings files, without private values
 HISTORY = "settings-history"  # the versions before, each in a folder with the time when it was replaced
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
 MOST_ROWS = 100  # in the overview of a branch
-MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
+MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000  # also the size of a recording
 MOST_AI_LOGS = 500  # the newest requests to an AI that are looked at for each result; those of before are on the branch already
+VIEWER = "https://app.surfer-project.org/?load_url="  # Surfer shows a recording in the browser, and reads it from the public site
 REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
 MOST_TESTS = 300  # with a log and a JSON file of their own
 MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 1000, 300  # the end of each log; the server keeps all of it
@@ -84,13 +86,15 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     images = [(title, path) for title, path in results.captures if path.stat().st_size <= IMAGE_BYTES][:MOST_IMAGES]
     files = {f"{data['run_id']}/{_image_name(path, results.path)}": path for _, path in images}
     captures = [(_title(title), name) for (title, _), name in zip(images, files)]
+    recordings = {f"{data['run_id']}/{_image_name(path, results.path)}": path for path in (path.with_suffix(".vcd") for _, path in images) if path.is_file() and path.stat().st_size <= IMAGE_BYTES}
+    files |= recordings
     more = ""
     if settings.publish_details:
         if problems := describe_problems(reports, warnings=True):
             more += f"\n## Errors and Warnings\n\n{_block(redact(problems))}"
         if summary:
             more += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
-    page = public_page(data, captures, more, other_logs(data, logs))
+    page = public_page(data, captures, more, other_logs(data, logs), recordings, f"{settings.site}/tests/{settings.server}" if settings.site else "")
     try:
         server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
     except Exception as exc:  # the result is more important
@@ -433,8 +437,16 @@ TERMS, WHY = "**Terms:**", "**Why this test:**"
 MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 
 
-def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", logs: str = "") -> str:
+def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", logs: str = "", recordings: Iterable[str] = (), site: str = "") -> str:
     """Return the result page: the environment, the summary with the steps and the other logs, all tables with a link to each log and JSON file, then more, and at last the values and pictures of each test."""
+    def picture(title: str, link: str) -> list[str]:
+        """A picture shows the important part; its recording has all samples."""
+        name = f"{link.removesuffix('.svg')}.vcd"
+        if name not in recordings:
+            return [f"![{title}]({link})"]
+        viewer = f"[open in the browser]({VIEWER}{urllib.parse.quote(f'{site}/{name}', safe='')}), or " if site else ""
+        return [f"![{title}]({link})", "", f"All samples: {viewer}[download for GTKWave]({name})"]
+
     day, tests = data["run_id"], data["tests"]
     steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
     kind = data.get("kind", "test")
@@ -485,12 +497,12 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", log
         if own and test.get("picture"):
             lines += ["", f"{PICTURE} {test['picture']}"]
         for title, link in own:
-            lines += ["", f"**{title}**", "", f"![{title}]({link})"]
+            lines += ["", f"**{title}**", "", *picture(title, link)]
     others = [(title, link) for title, link in captures if not any(title.startswith(f"{name}: ") for name in tests)]
     if others:
         lines += ["", "## Captures"]
     for title, link in others:
-        lines += ["", f"### {title}", "", f"![{title}]({link})"]
+        lines += ["", f"### {title}", "", *picture(title, link)]
     return "\n".join(lines) + "\n"
 
 

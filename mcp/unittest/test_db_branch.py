@@ -59,6 +59,7 @@ def job(tmp_path, failure="", image=False):
     report = PipelineReport(run_id=1, pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[step], finished=True, passed=not failure)
     if image:
         Path(f"{folder}-wave 1.svg").write_text("<svg/>")
+        Path(f"{folder}-wave 1.vcd").write_text("$end")
     results.finish_run(folder, report)
     return results, [report]
 
@@ -81,10 +82,10 @@ def test_report_and_overview(remote, tmp_path):
     name = results.path.name
     assert line == f"Report on GitHub: https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{name}.md"
     folder = f"docs/tests/server-a/{name}"
-    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/target_boards.toml"]
+    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", f"{folder}/run-001-wave_1.vcd", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/target_boards.toml"]
     page = show(remote, f"db_result_00:{folder}.md")
     assert "0 of 1 runs failed" in page and "| test.unit | passed | - | 1.5 | volt = 3.3 |" in page
-    assert f"({name}/run-001-wave_1.svg)" in page
+    assert f"({name}/run-001-wave_1.svg)\n\nAll samples: " in page and f"[download for GTKWave]({name}/run-001-wave_1.vcd)" in page
     assert f"| [{name}]({folder}.md) | server-a | - | PL-Sim_1-CI-CD-CT-MULTI-Hello-001 | MOCK BD-Sim_1 | **passed**<br/>1 / 1 |" in show(remote, "db_result_00:README.md")
     assert "secret-token" not in git("log", "--all", "-p", folder=remote)
 
@@ -739,6 +740,9 @@ def test_page_describes_each_test():
     assert "| [CT-A-001](#ct-a-001) | Check it | **FAIL** | 2 of 3 | 0.5 |" in page and "| Fixture ID | FIXTURE-001 |" in page
     assert "| Sources | [Board](https://example.com/board) |" in page
     assert "| error | 0.02 | 0.01 | 0.03 |" in page and "Pipeline" not in page
+    assert "All samples" not in page
+    page = db_branch.public_page(data, [("CT-A-001: Wave", "x/wave.svg"), ("other", "x/other.svg")], recordings=["x/wave.vcd"], site="https://o.github.io/n/tests/a")
+    assert "![Wave](x/wave.svg)\n\nAll samples: [open in the browser](https://app.surfer-project.org/?load_url=https%3A%2F%2Fo.github.io%2Fn%2Ftests%2Fa%2Fx%2Fwave.vcd), or [download for GTKWave](x/wave.vcd)\n" in page and page.count("All samples") == 1
     parts = ["| error |", "**Terms:**\n\n- **Edge**: A change.\n", "**Why this test:** It breaks", "**What the values mean:** `error` is", "**What the picture shows:**"]
     assert sorted(parts, key=page.index) == parts
     assert page.index("### CT-A-001") < page.index("**What the picture shows:** A flat line is right.") < page.index("![Wave](x/wave.svg)") < page.index("## Captures") < page.index("![other]")
@@ -773,41 +777,43 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
     for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n## Commits\n<!-- commit-table -->\n")
+        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / "docs/tests/patch-results.md").read_text()
-    of_issue, local, table, recent, commits = re.split(r"^## (?:Local|State|Recent|Commits)$", page, flags=re.MULTILINE)
+    of_issue, local, table, recent = re.split(r"^## (?:Local|State|Recent)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
-    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
+    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
-    assert "| Date | Repository | Patch Count | Bugs |" in table and f"| With the bug: [Result](server-a/{results.path.name}.md)<br/>With the patch: -<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
+    assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
+    assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
     assert f" | {source} | **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
-    bug_log, fix_log = ((folder / f"PT-UART-001-{name}.log").read_text() for name in ("bug", "fix"))
+    bug_log, fix_log, git_log = ((folder / f"PT-UART-001-{name}.log").read_text() for name in ("bug", "fix", "git"))
     assert ("UART loses a byte" in bug_log) == details == ("Wait for the end" in fix_log) == ("+secret_line" in fix_log) == (folder / "PT-UART-001-analysis.log").is_file()
     data = json.loads((folder / "PT-UART-001.json").read_text())
     place = {"branch": "work/uart" if details else None, "commit": "a" * 40, "not_committed_changes": False, "push": True if details else None, "result": None, "run_id": results.path.name}
     assert data["with_the_bug"] == place and data["repository"] == ("https://github.com/owner/firmware" if details else None)
     assert data["with_the_patch"] == dict.fromkeys(place) | {"not_committed_changes": False, "merge": None, "pull_request": None}
     git_lines = f"Repository:   https://github.com/owner/firmware\nBranch:       work/uart\nCommit:       {'a' * 40}\nPushed:       yes\nLink:         https://github.com/owner/firmware/commit/{'a' * 40}\n"
-    assert (git_lines in bug_log) == details and f"Commit:       {'a' * 40}\n" in bug_log and "Commit:       none yet\n" in fix_log
+    assert (git_lines in bug_log) == details and f"Commit:       {'a' * 40}\n" in bug_log and "Commit:       none yet\nResult:       not verified yet\n" in git_log and (git_lines in git_log) == details and f"RUN_ID:       {results.path.name}\n" in git_log and "Commit:" not in fix_log
     assert "    failed in 3 of 10 runs (jitter = 1 to 2)" in bug_log and "    Not verified yet" in fix_log
     if details:
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
-    steps = f"Bug: [log]({logs}-bug.log) →<br/>Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} →<br/>Fix: [log]({logs}-fix.log)"
-    assert all(f"| {steps} |" in part for part in (of_issue, commits)) and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
+    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log) → Git: [log]({logs}-git.log), [JSON]({logs}.json)"
+    assert f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
-    file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
-    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
-    assert f"| {steps} | {commit}<br/>With the patch: - | mock |" in of_issue and "| Repository, Branch, Commit | Mode |" in of_issue
-    assert f"| {named} | {commit}<br/>With the patch: -{file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
+    address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
+    branch = " [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
+    two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
+    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit}{branch} | mock |" in of_issue and "| Repository, Commit / Branch | Mode |" in of_issue
+    assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "\nlnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details
@@ -896,16 +902,16 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert public_branches(tmp_path) == {"work/uart"}
 
 
-def test_the_log_of_a_fix_says_whether_it_is_pushed(monkeypatch):
+def test_the_log_of_git_says_whether_a_patch_is_pushed(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import patch_logs
 
     patch = {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "state": "approved", "mode": "mock", "tests": [], "failed_run": "", "verified_run": "", "commit": "a" * 40, "repository": "https://github.com/owner/a", "verified_branch": "fix/pt-a-001"}
-    assert "Pushed" not in patch_logs(patch)["Fix"]  # a server until v0.27.1 does not say it
-    text = patch_logs(patch | {"not_pushed": ["a" * 40]})["Fix"]
+    assert "Pushed" not in patch_logs(patch, {})["Git"]  # a server until v0.27.1 does not say it
+    text = patch_logs(patch | {"not_pushed": ["a" * 40]}, {})["Git"]
     assert "Branch:       fix/pt-a-001\n" in text and "Pushed:       no\n" in text and "Link:" not in text
-    assert "Merged:       into main\nPull request: https://github.com/owner/a/pull/4 (merged)\n" in patch_logs(patch | {"merge": "main", "pull_request": {"number": 4, "state": "merged"}})["Fix"]
-    assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []})["Fix"]
+    assert "Merged:       into main\nPull request: https://github.com/owner/a/pull/4 (merged)\n" in patch_logs(patch | {"merge": "main", "pull_request": {"number": 4, "state": "merged"}}, {})["Git"]
+    assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []}, {})["Git"]
 
 
 @pytest.mark.parametrize(

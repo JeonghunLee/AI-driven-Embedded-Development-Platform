@@ -121,6 +121,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<RUN_ID>.md` | **Report**: the result page |
 | `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
 | `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run, at most 60, each up to 1 MB |
+| `<RUN_ID>/*.vcd` | **Recordings** of these pictures with all samples, each up to 1 MB. The result page has a link below each picture; open the file with [GTKWave](../hardware/signal-waveform-analysis.md) |
 | `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 1000 lines of each, at most 40 logs. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
 | `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step, at most 300 tests. The log only with `publish_details = true` |
