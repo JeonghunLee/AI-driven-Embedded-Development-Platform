@@ -21,6 +21,7 @@ from main_mcp.secrets import without_private, without_secrets
 
 LOCAL_LLM, CODEX, CLAUDE = "local-llm", "codex", "claude"
 FOLDER = "ai-logs"  # in the folder of the Local LLM MCP, one file for each day
+RESULT_PATH = re.compile(r"/result/(?:[\w.-]+/)+?(\d{8}-\d{6}-[\w.-]+)/")  # the RUN_ID in the path of a file
 ENTRY_ID = re.compile(r"\d{8}-\d{6}-[a-z-]+-[0-9a-f]{6}")
 MOST_LINES, MOST_CHARACTERS = 1000, 2000  # of each text on the DB Branch, and of each of its lines
 
@@ -92,10 +93,19 @@ def _public_text(text: str) -> str:
     return "\n".join(lines)
 
 
+def result_of(entry: dict) -> str:
+    """Return the RUN_ID of the job whose logs the local LLM has read. It is empty for all other work, such as an analysis by Codex or a change of the source: this stays on the server."""
+    if entry["agent"] != LOCAL_LLM or entry["private"]:
+        return ""
+    if found := RESULT_PATH.search(entry["source"]):
+        return found[1]
+    return "" if f"-{LOCAL_LLM}-" in entry["run_id"] else entry["run_id"]
+
+
 def public_entry(entry: dict, details: bool) -> tuple[dict, str]:
     """Return the JSON file and the log of an entry for the DB Branch. The log is empty without details."""
     numbers = ("id", "agent", "model", "run_id", "started", "seconds", "input_tokens", "output_tokens")
-    data = {key: entry.get(key) for key in numbers} | {"who": hide(entry["who"]), "result": entry["result"].split(":")[0]}
+    data = {key: entry.get(key) for key in numbers} | {"run_id": result_of(entry)} | {"who": hide(entry["who"]), "result": entry["result"].split(":")[0]}
     if not details:
         return data, ""
     data |= {"what": hide(entry["what"]).split("\n")[0][:200], "source": "" if entry["private"] else hide(entry["source"])}

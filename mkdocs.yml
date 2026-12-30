@@ -110,7 +110,6 @@ nav:
       - CT Results: tests/ct-results.md
       - Patch Results: tests/patch-results.md
       - Hardware Results: tests/hardware-results.md
-      - AI Logs: tests/ai-logs.md
   - Go To My Profile Page: https://jeonghunlee.github.io/project_ai.html#mcp-based-linux-development-server
 
 plugins:

@@ -305,7 +305,7 @@ It ends with `0`, or with `1` if nothing was changed because of a mistake or ano
 
 #### lnxdev-cli ai-log
 
-What the Local LLM and Codex were asked, and what they answered. The site shows the same in [AI Logs](../tests/ai-logs.md). Only for tests and logs, not for changes of the source.
+What the Local LLM and Codex were asked, and what they answered. The [result page of a job](../tools/local-llm.md#ai-logs) shows what the Local LLM was asked about its logs; everything else stays on the server.
 
 | Command | What it does |
 |---|---|

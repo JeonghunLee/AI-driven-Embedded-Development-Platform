@@ -41,6 +41,7 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "test-framework/test-interface": "test-framework/test-interfaces",
     "tests/pytest-results": "tests/ct-results",
     "tests/remote-server": "tests/all-servers",
+    "tests/ai-logs": "tests/index",
     "code-modification/bug": "code-modification/bug-management",
     "code-modification/patch": "code-modification/patch-management",
     "code-modification/approval": "code-modification/patch-management",

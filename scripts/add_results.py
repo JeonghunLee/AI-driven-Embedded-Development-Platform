@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details", "local-llm-table", "codex-table", "claude-table")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
 FEW = 5  # in each tab on the page of a server
 RECENT = 30
@@ -28,9 +28,9 @@ MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
-AI_FOLDER, AI_PAGE = "ai-logs", "ai-logs.md"  # one JSON file and one log for each request to an AI
+AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; the page of its result shows it
+RESULT_PATH = re.compile(r"/result/(?:[\w.-]+/)+?(\d{8}-\d{6}-[\w.-]+)/")  # the RUN_ID in the path of a file
 AI_NAMES = {"local-llm": "Local LLM", "codex": "Codex", "claude": "Claude Code"}
-MOST_REQUESTS = 100  # in each table of AI Logs
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
 ONLY_DESIGN, NOT_BUILT = "(only its design)", "Not in a board yet"  # as in result_folders.py
@@ -296,8 +296,11 @@ def file_cells(data: dict, name: str, folder: str) -> str:
 
 
 def job_cells(data: dict, only: Iterable[str] | None = None, folder: str = "") -> str:
-    """Return the cell "Log, JSON" for a list. Its rows have two lines anyway, so each link gets one."""
-    return _job_files(data, only, folder).replace("), [", ")<br/>[")
+    """Return the cell "Log, JSON" for a list, also with the log of the AI that has read the logs. Its rows have two lines anyway, so each link gets one."""
+    cell = _job_files(data, only, folder).replace("), [", ")<br/>[")
+    if not data.get("requests"):
+        return cell
+    return "<br/>".join(filter(None, (cell.strip("-"), f"[AI Log]({folder}{data['server']}/{data['run_id']}.md#ai-logs)")))
 
 
 def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
@@ -754,7 +757,7 @@ def linked_ids(line: str) -> str:
     return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../{CI_CD_PAGES[match[3]]}) |", line)
 
 
-def add_ways_back(results: list[dict], root: Path, known: dict[str, str], requests: list[dict] = ()) -> None:
+def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
     """Every result page links to the list of all results and to the other results of the same test.
 
     The files on the db branches stay as they are, so this also works for older results.
@@ -781,8 +784,8 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str], reques
         lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
-        if asked := [entry for entry in requests if entry.get("run_id") == data["run_id"]]:
-            lines += ["", "### AI Logs", "", f"What an AI was asked about this job, and its answer. All requests: [AI Logs](../{AI_PAGE}).", "", *_table(AI_COLUMNS, ai_rows(asked, {}, "../")).split("\n")]
+        if data.get("requests"):
+            lines += ["", "### AI Logs", "", "What an AI was asked about the logs of this job, and its answer.", "", *_table(AI_COLUMNS, ai_rows(data["requests"], "../")).split("\n")]
         lines += ["", "### Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
         lines += ["| Date, Total Time | Result | Failed runs | DB Branch | Log, JSON |", "|---|---|---|---|---|"]
         for other in same[:SAME]:
@@ -1147,31 +1150,29 @@ def _plain(text: object) -> str:
     return re.sub(r"([\\`*_\[\]!~#])", r"\\\1", " ".join(str(text).split())).replace("&", "&amp;").replace("<", "&lt;").replace("|", "\\|")
 
 
-def ai_rows(entries: list[dict], results: dict[str, dict], folder: str = "") -> list[str]:
+def ai_rows(entries: list[dict], folder: str = "") -> list[str]:
     """Return a row for each request to an AI, with its log: the whole prompt and the whole answer."""
     rows = []
     for entry in entries:
-        files, run = f"{folder}{entry['server']}/{AI_FOLDER}/{entry['id']}", entry.get("run_id") or ""
-        job = f"[{run}]({folder}{results[run]['server']}/{run}.md)" if run in results else _plain(run) or "-"
-        tokens = " / ".join(str(entry.get(key) or "-") for key in ("input_tokens", "output_tokens"))
+        files = f"{folder}{entry['server']}/{AI_FOLDER}/{entry['id']}"
         rows.append(_line([
-            _text(entry["started"][:19].replace("T", " ")), _plain(entry["model"]), _plain(entry["who"]), _plain(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
-            f"{entry['seconds']:g}" if entry.get("seconds") else "-", tokens, job, branch_link(entry, folder), f"[Log]({files}.log), [JSON]({files}.json)" if entry.get("log") else f"[JSON]({files}.json)",
+            _text(entry["started"][:19].replace("T", " ")), AI_NAMES[entry["agent"]], _plain(entry["model"]), _plain(entry["who"]), _plain(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
+            f"{entry['seconds']:g}" if entry.get("seconds") else "-", " / ".join(str(entry.get(key) or "-") for key in ("input_tokens", "output_tokens")),
+            f"[Log]({files}.log), [JSON]({files}.json)" if entry.get("log") else f"[JSON]({files}.json)",
         ]))  # fmt: skip
     return rows
 
 
-AI_COLUMNS = "| Date | Model | From | Request | Result | Seconds | Tokens in / out | RUN_ID | DB Branch | Log, JSON |"
+def add_requests(results: list[dict], requests: list[dict]) -> None:
+    """Give each result the requests to an AI about it: those of its own job, and those that have read one of its files. All others are on no page."""
+    runs = {data["run_id"]: data for data in results}
+    for entry in requests:
+        for run in dict.fromkeys([entry.get("run_id") or "", *RESULT_PATH.findall(entry.get("source") or "")]):
+            if run in runs:
+                runs[run].setdefault("requests", []).append(entry)
 
 
-def ai_parts(entries: list[dict], results: list[dict]) -> dict[str, str]:
-    """Return the tables of the page AI Logs, one for each AI."""
-    runs, tables = {data["run_id"]: data for data in results}, {}
-    for agent, name in AI_NAMES.items():
-        own = [entry for entry in entries if entry["agent"] == agent]
-        more = f", the newest {MOST_REQUESTS} are here" if len(own) > MOST_REQUESTS else ""
-        tables[f"{agent}-table"] = f"**Requests: {len(own)}**{more}.\n\n{_table(AI_COLUMNS, ai_rows(own[:MOST_REQUESTS], runs))}" if own else f"There are no requests to {name} yet."
-    return tables
+AI_COLUMNS = "| Date | AI | Model | From | Request | Result | Seconds | Tokens in / out | Log, JSON |"
 
 
 OLD_FIELD = re.compile(r'"(job_id|failed_job|verified_job)":')
@@ -1229,7 +1230,7 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
             try:
                 data = json.loads((root / name).read_text(encoding="utf-8")) | {"db_branch": branch}
                 if data["agent"] in AI_NAMES and name == f"{RESULTS}/{data['server']}/{AI_FOLDER}/{data['id']}.json":
-                    ai_rows([data], {})  # one that makes no row is not used
+                    ai_rows([data])  # one that makes no row is not used
                     requests.append(data)
             except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
                 print(f"{name} is not a request to an AI.")
@@ -1279,9 +1280,10 @@ def collect(root: Path) -> dict[str, dict[str, str]]:
         read_branch(branch, results, root, servers, patches, requests)
     known = known_servers(servers)
     requests.sort(key=lambda entry: entry["started"], reverse=True)
-    add_ways_back(results, root, known, requests)
+    add_requests(results, requests)
+    add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), AI_PAGE: ai_parts(requests, results), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
+    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
@@ -1293,11 +1295,12 @@ def main() -> None:
     Path(RESULTS).mkdir(parents=True, exist_ok=True)
     for name, tables in collect(Path()).items():
         source = index if name == "index.md" else index.with_name(name)
-        if name == AI_PAGE and not source.is_file():
-            continue  # a release from before 0.26.0 has no such page
         page = source.read_text(encoding="utf-8")
         (Path(RESULTS) / name).write_text(fill(page, tables), encoding="utf-8")
+    if (page := Path(RESULTS) / "ai-logs.md").is_file():  # only in v0.26.0 and v0.27.0: links of these releases lead to it
+        page.write_text("# AI Logs\n\nThe result page of each job has them: open **AI Log** in [Pipeline Results](pipeline-results.md), [CI/CD Results](ci-cd-results.md), [CT Results](ct-results.md), or [Hardware Results](hardware-results.md).\n", encoding="utf-8")
     if (config := Path("mkdocs.yml")).is_file():
+        config.write_text(re.sub(r"^ *- AI Logs: tests/ai-logs\.md\n", "", config.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
         add_to_menu(config, server_menu(Path()))
 
 
