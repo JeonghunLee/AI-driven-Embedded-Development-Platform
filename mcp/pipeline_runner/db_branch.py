@@ -640,14 +640,14 @@ def _overview(folder: Path, server: str) -> str:
             test_id = data.get("test_id") or "-"
             pipeline = data["pipeline"] if data["pipeline"] != test_id else "-"  # a single test has no pipeline
             row = f"| [{data['run_id']}]({FOLDER}/{data['server']}/{data['run_id']}.md) | {data['server']} | {test_id} | {pipeline} "
-            row += f"| {data['board']} | **{passed}** | {data['statistics']['failed_runs']} of {data['statistics']['runs']} |"
+            row += f"| {data['board']} | **{passed}**<br/>{data['statistics']['runs'] - data['statistics']['failed_runs']} / {data['statistics']['runs']} |"
             reports.append((data["run_id"], row))
         except (OSError, ValueError, KeyError, TypeError):
             continue  # a file that somebody has changed
     reports.sort(reverse=True)
     lines = [f"# Test Results of {server}", "", f"This branch belongs to {server}: only this server writes here. Do not merge, edit, or delete this branch.", ""]
     lines += [*_settings_list(folder, server), "## Results", ""]
-    lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
+    lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result |", "|---|---|---|---|---|---|"]
     lines += [row for _, row in reports[:MOST_ROWS]]
     if len(reports) > MOST_ROWS:
         lines += ["", f"The latest {MOST_ROWS} of {len(reports)} reports. All are in `{FOLDER}`."]

@@ -67,12 +67,12 @@ Select a kind of result:
 
 === "Pipeline Results"
 
-    | Date | PIPELINE_ID | Latest |
+    | Date | PIPELINE_ID | Result |
     |---|---|---|
 
 === "CI/CD Results"
 
-    | Date | CI_ID or CD_ID | Latest |
+    | Date | CI_ID or CD_ID | Result |
     |---|---|---|
 ```
 
@@ -170,7 +170,7 @@ Every screen capture needs all of this:
 | Begin a table of results with `Date, Total Time`, with the GitHub issue in the same cell if there is one, and sort it by this date | The newest result is what the reader looks for |
 | Write a command that the reader types as a ```` ```bash ```` block, not in a sentence or a table | A block has a button to copy it |
 | Name only the `DB Branch`, not the server, and put `Log, JSON` into the last column | Each server has its own branch, and **All Servers** says which one. Fewer columns fit on the page |
-| Keep a table **Continuous** simple: Date, `BOARD_ID`, the ID, Mode, **Latest**, **Execution Count**, DB Branch | It is the statistics. **Execution Count** has the passed runs and all runs, such as `8 / 9, pass`. GitHub Issue and Local each have their own one, and never count together. Only the ID leads to a result; logs and JSON are in the other tables |
+| Keep a table **Continuous** simple: Date, `BOARD_ID`, the ID, Mode, **Result**, DB Branch | It is the statistics. **Result** has the latest result, and the passed runs of all runs, such as `passed` and `8 / 9`. Never show the runs that have failed instead. **A table has little space: when a cell has two things, each gets its own line**, such as `passed` above `8 / 9`, or several IDs below each other. GitHub Issue and Local each have their own one, and never count together. Only the ID leads to a result; logs and JSON are in the other tables |
 | In `docs/tests/`, the tables come first, and the explanations below them | The result must be visible without scrolling past a text |
 
 ---
