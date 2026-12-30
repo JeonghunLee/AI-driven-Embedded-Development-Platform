@@ -5,9 +5,12 @@ import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 
+from sub_mcp.local_llm import work, work_queue
 from sub_mcp.local_llm.local_llm import extract_file, split_text
 
 
@@ -251,3 +254,40 @@ def test_split_text_keeps_every_line():
     parts = split_text("log", text, 10)
     assert "\n".join(line for part in parts for line in part.lines) == text
     assert [part.source for part in parts] == ["log, lines 1-2", "log, lines 3-3", "log, lines 4-5"]
+
+
+def test_commit_excludes_unrelated_files_staged_while_waiting(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    project.mkdir()
+    work.git("init", "-b", "jobs", directory=project)
+    work.git("config", "user.name", "Test", directory=project)
+    work.git("config", "user.email", "test@example.com", directory=project)
+    work.git("commit", "--allow-empty", "-m", "Initial", directory=project)
+    (project / "job.txt").write_text("job\n", encoding="utf-8")
+    changes = work.GitWork(project)
+
+    def answer(*args, **kwargs):
+        (project / "other.txt").write_text("other\n", encoding="utf-8")
+        work.git("add", "--", "other.txt", directory=project)
+        return SimpleNamespace(answers=[])
+
+    monkeypatch.setattr(work, "run_task", answer)
+    changes.commit(None, SimpleNamespace(model="test", context_tokens=1024))
+    assert work.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD", directory=project) == "job.txt"
+
+
+def test_oversized_request_releases_reserved_place(tmp_path, monkeypatch):
+    calls = []
+
+    def request(command, **arguments):
+        calls.append((command, arguments))
+        return {"ok": True}
+
+    monkeypatch.setattr(work_queue, "load_config", lambda: SimpleNamespace(lock_dir=tmp_path))
+    monkeypatch.setattr(work_queue, "main_client", lambda: SimpleNamespace(request=request))
+    config = SimpleNamespace(queue="priority", queue_limit=1, parallel_jobs=1)
+    job = work_queue.Ticket(config, "agent", "task", "normal")
+    with pytest.raises(ToolError, match="The input is too long"):
+        job.ask({"text": "x" * work_queue.MESSAGE_LIMIT})
+    assert [command for command, _ in calls] == ["submit", "forget"]
+    assert calls[1][1]["id"] == calls[0][1]["request"]["id"]

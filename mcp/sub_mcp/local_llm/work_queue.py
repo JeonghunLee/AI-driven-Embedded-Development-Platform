@@ -204,6 +204,7 @@ class Ticket:
         request_id, self._place = self._place or uuid.uuid4().hex, ""
         request = self._request(request_id, body, None)
         if len(json.dumps(request)) > MESSAGE_LIMIT - 1000:
+            self._forget(request_id)  # its place in the queue
             raise ToolError("The input is too long for the local LLM. Extract the relevant lines first.")
         client = main_client()
         client.request("submit", request=request)
