@@ -208,6 +208,8 @@ def run_command(
 ) -> str:  # fmt: skip
     """Run a command and return why it failed, or "". Setting stop ends it early, after cleanup_seconds at the latest."""
     with _command_slots if limited else nullcontext(), log.open("wb") as output:
+        if stop and stop.is_set():  # while it waited for its turn
+            return STOPPED
         try:
             process = subprocess.Popen(
                 ["setpriv", "--pdeathsig", "KILL", *command],  # do not outlive this server
@@ -344,8 +346,11 @@ class Run:
             self._results.finish_run(self._repetition, report)
             if self._results.summary and not report.stopped:
                 self._actions.finished({**self._results.summary, "folder": str(self._results.path)})
-        except (OSError, ToolError):
+        except ToolError:
             pass  # the agent still gets the report
+        except OSError as exc:  # such as a full disk: a result that is missing in the statistics must not look like a good one
+            report.passed = False
+            report.steps.append(StepReport("diagnose", "result", "failed", failure=f"The result of this run could not be saved: {exc.strerror or exc}"))
         with self._mutex:  # only now, because the next run can start as soon as this one is finished
             self._report = report  # finished, and with its times
             self._done.set()
@@ -732,7 +737,7 @@ class Run:
 
     def _pause(self, report: StepReport, seconds: float) -> bool:
         """Wait before a step, and return whether it can start. The board and the instruments stay reserved."""
-        if not seconds:
+        if not seconds and not self._stop.is_set():
             return True
         with self._mutex:
             report.status, report.sec_pause_in_run = "running", seconds
@@ -852,6 +857,8 @@ class Run:
         with log.open(encoding="utf-8", errors="replace") as file:
             issues, values = find_issues(file), {}  # of the whole log, however long it is
         tests = [path for path, changed in self._test_files().items() if before.get(path) != changed]
+        if not failure and not skipped and (failed := _failed_tests(tests)):  # such as pytest in a pipe, where the exit code is lost
+            failure = f"{', '.join(failed)} failed, but the command of this step has ended without an error."
         if not failure and not skipped and _all_skipped(tests):
             reasons = re.findall(r"(?m)^SKIPPED \[\d+\] [^:]+(?::\d+)?: (.+)$", _ANSI.sub("", text))
             skipped = f"Every test of this step was skipped. {' '.join(dict.fromkeys(reasons))}".strip()[:500]
@@ -895,7 +902,11 @@ class Run:
 
     def _test_files(self) -> dict[Path, int]:
         """Return the results of the CT_IDs and DV_IDs of this repetition, and when each was written."""
-        return {path: path.stat().st_mtime_ns for path in run_files(self._repetition, "test-*.json")}
+        found = {}
+        for path in run_files(self._repetition, "test-*.json"):
+            with suppress(OSError):  # deleted meanwhile
+                found[path] = path.stat().st_mtime_ns
+        return found
 
     def _save_step(self, report: StepReport, log: Path, started: str, tests: list[Path]) -> None:
         """Write the result of a step next to its log: run-001-test-uart.json next to run-001-test-uart.log."""
@@ -909,6 +920,17 @@ class Run:
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def _failed_tests(paths: Iterable[Path]) -> list[str]:
+    """Return the CT_IDs and DV_IDs that have failed."""
+    found = []
+    for path in paths:
+        with suppress(OSError, ValueError, KeyError, TypeError):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data["status"] == "FAIL":
+                found.append(str(data["test_id"]))
+    return sorted(found)
+
+
 def _all_skipped(paths: Iterable[Path]) -> bool:
     """Return whether there are results of CT_IDs or DV_IDs, and all of these tests were skipped. The file of a step is not one of them."""
     found = []
@@ -916,7 +938,7 @@ def _all_skipped(paths: Iterable[Path]) -> bool:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             if "test_id" in data:
-                found.append(data["status"])
+                found.append(str(data["status"]))
         except (OSError, ValueError, KeyError, TypeError):
             return False  # not known, so the result of the step counts
     return bool(found) and set(found) == {"SKIP"}
