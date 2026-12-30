@@ -212,8 +212,8 @@ flowchart LR
 
     | `git remote -v` of the project | What the server needs |
     |---|---|
-    | **`https://github.com/…`** | A [Target Token](../github-docker-setup.md#target-project-token-or-key) |
-    | `git@github.com:…` | A [Target Key](../github-docker-setup.md#target-project-token-or-key) |
+    | **`https://github.com/…`** | A [Target Token](../github-docker-setup.md#register-the-target-token-or-key) |
+    | `git@github.com:…` | A [Target Key](../github-docker-setup.md#register-the-target-token-or-key) |
 
 An AI agent is still needed to find the cause of a bug, to write the patch, and for a recipe of [Yocto](#yocto).
 
@@ -357,7 +357,7 @@ git push                                  # with your own login to GitHub
 
 | Question | Answer |
 |---|---|
-| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#target-project-token-or-key) is only used by the server, for the branches of patches |
+| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#register-the-target-token-or-key) is only used by the server, for the branches of patches |
 | Several patches at once? | Merge one after another, and run the pipeline again after the last one |
 | **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
 

@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub and Docker Setup"
-    **Optional.** The server works with GitHub and Docker Hub by itself. For each of them it needs **one token**, which you create once.
+    **Optional.** The server works with GitHub and Docker Hub by itself. It needs a **Host Token** for this platform, a **Target Token** for each target project that it pushes, and a **Docker Token** for own images. You create each one once.
     Before: [AI Agent Setup](ai-agent-setup.md) · Next: [Environment Verification](environment-verification.md)
 
 ## How It Works
@@ -13,26 +13,28 @@
 ```mermaid
 flowchart LR
     subgraph SRV["LINUX SERVER"]
-        T1["GITHUB TOKEN"]
+        T1["HOST TOKEN <br/> this platform"]
+        T3["TARGET TOKEN OR KEY <br/> one for each project"]
         T2["DOCKER TOKEN"]
     end
-    CLI["gh on your PC <br/> your own login"] --> GH
-    T1 -->|"issues, results"| GH[("GitHub")]
+    CLI["Your PC <br/> your own login"] --> GH
+    T1 -->|"issues, results"| GH[("GitHub: <br/> this platform")]
+    T3 -->|"push of <br/> patches"| GT[("GitHub: <br/> target project")]
     T2 -->|"images"| HUB[("Docker Hub")]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class CLI entry
-    class T1,T2 focus
-    class GH,HUB result
+    class T1,T2,T3 focus
+    class GH,GT,HUB result
     style SRV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! danger "Tokens: copy each token at once"
     **Copy a token at once**: it is shown only one time. Whoever has it works **in your name**. Never write it into a chat, a repository, or a `Dockerfile`, and never give it to an AI agent.
 
-??? question "GitHub token: why it is needed"
+??? question "Host Token: why it is needed"
     The server changes issues while nobody is logged in, and GitHub allows this only to somebody it knows.
 
     | Other login | Why it is not enough |
@@ -44,8 +46,8 @@ flowchart LR
 
 | You want | You need |
 |---|---|
-| **Start tests from a GitHub issue**, and publish results | [Host Token](#host-token), then [GitHub Issues](#github-issues) |
-| **Let the server push** a target project, such as its patches | [Target Project: Token or Key](#target-project-token-or-key) |
+| **Start tests from a GitHub issue**, and publish results | [Host Token](#register-the-host-token), then [GitHub Issues](#github-issues) |
+| **Let the server push** a target project, such as its patches | [Target Token or Target Key](#register-the-target-token-or-key) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
 | **Commit and push**, and see whether the CI has passed | [`git`](#commit-and-push) on your PC, with a token or an SSH key. For the CI: [`gh`](#gh) for the AI agent, the website for you |
@@ -60,9 +62,9 @@ flowchart LR
 |---|---|---|
 | **Tested by** | GitHub Actions | This server, with its pipelines |
 | **Push** | `git`, from your PC | `git`, by the server |
-| **Login of the push** | Your token or SSH key | Its own [Target Token or Target Key](#target-project-token-or-key) |
+| **Login of the push** | Your token or SSH key | Its own [Target Token or Target Key](#register-the-target-token-or-key) |
 | **`gh`** | **Needed by the AI agent**, to look at GitHub Actions | **Not needed** |
-| **Token on the server** | [Host Token](#host-token), for issues and results | Target Token |
+| **Token on the server** | [Host Token](#register-the-host-token), for issues and results | Target Token |
 
 What each of them is:
 
@@ -120,15 +122,15 @@ The first `git push` to an `https://` address asks for the login once:
 | It asks for | Enter |
 |---|---|
 | `Username` | Your GitHub name |
-| **`Password`** | **A token**, not your password: only this repository, with **Contents: Read and write**. [Create it](https://github.com/settings/personal-access-tokens/new) as a [Target Token](#target-project-token-or-key), up to step 3 |
+| **`Password`** | **A token**, not your password: only this repository, with **Contents: Read and write**. [Create it](https://github.com/settings/personal-access-tokens/new) as a [Target Token](#register-the-target-token-or-key), up to step 3 |
 
 Git for Windows opens a window instead: choose **Token**, or sign in with the browser. It then remembers the login. With an address `git@github.com:`, Git uses the SSH key of your PC and asks for nothing.
 
 | Who pushes | What | Login |
 |---|---|---|
 | **You or the AI agent**, on your PC | The source | A token, or the SSH key of your PC |
-| **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The [Host Token](#host-token) |
-| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of a target project: branches with patches | Its [Target Token or Target Key](#target-project-token-or-key) |
+| **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The [Host Token](#register-the-host-token) |
+| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of a target project: branches with patches | Its [Target Token or Target Key](#register-the-target-token-or-key) |
 
 ### gh
 
@@ -157,12 +159,14 @@ The server needs a token, because it signs in to GitHub without you. **Each toke
 
 | Token | File in `~/.config/lnxdev-mcp/` | For |
 |---|---|---|
-| **[Host Token](#host-token)** | `github-token-host` | This server: GitHub issues, and the results |
-| **[Target Token](#target-project-token-or-key)** | `github-token-target-<repository>`, one for each project | The push of a project in `target_projects/`, such as the branches with [patches](code-modification/patch-management.md#options) |
+| **[Host Token](#register-the-host-token)** | `github-token-host` | This server: GitHub issues, and the results |
+| **[Target Token](#register-the-target-token-or-key)** | `github-token-target-<repository>`, one for each project | The push of a project in `target_projects/`, such as the branches with [patches](code-modification/patch-management.md#options) |
 
 Nobody types a token for a commit or a push. The files stay on the server, and only you can read them.
 
-### Host: Token
+### Register the Host Token
+
+**Host = this platform.** Once for each server, for GitHub issues and the results:
 
 1. **Open** your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new).
 2. **Fill in**, and press **Generate token**:
@@ -184,9 +188,9 @@ Nobody types a token for a commit or a push. The files stay on the server, and o
     read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
     ```
 
-### Target Project: Token or Key
+### Register the Target Token or Key
 
-**Only for a target project:** the server pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Register **one of the two**, once for each project in `target_projects/`:
+**Target = one project in `target_projects/`.** The server pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Register **one of the two**, once for each project:
 
 | | **Target Token** (recommended) | **Target Key** (SSH) |
 |---|---|---|
@@ -355,12 +359,14 @@ docker login -u <account>          # check: Login Succeeded
 
 If someone else has seen a token, delete it on the website **first**.
 
-| | GitHub | Docker Hub |
-|---|---|---|
-| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/`: `github-token-host`, and `github-token-target-<repository>` | `~/.docker/config.json` |
-| **Renew** | **Regenerate token**, then save it again | Create a new one, then `docker login` again |
-| **Delete** | **Delete**, then delete the file and the line in `crontab -e` | **Delete**, then `docker logout` |
-| Without it | Host: issues and new results stop. Target: only the push of this project stops | Registering images stops |
+| | **Host Token** | **Target Token** | **Docker Token** |
+|---|---|---|---|
+| **Saved in**, not encrypted | `~/.config/lnxdev-mcp/github-token-host` | `~/.config/lnxdev-mcp/github-token-target-<repository>` | `~/.docker/config.json` |
+| **Renew** | **Regenerate token**, then [save it](#register-the-host-token) again | **Regenerate token**, then [save it](#register-the-target-token-or-key) again | Create a new one, then `docker login` again |
+| **Delete** | **Delete** on the website, then the file and the line in `crontab -e` | **Delete** on the website, then the file | **Delete** on the website, then `docker logout` |
+| **Without it** | Issues and new results stop | Only the push of this project stops | Registering images stops |
+
+A **Target Key** has no date. Delete it in the repository, under **Settings → Deploy keys**.
 
 ## If Something Fails
 
