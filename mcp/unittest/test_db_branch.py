@@ -59,6 +59,7 @@ def job(tmp_path, failure="", image=False):
     report = PipelineReport(run_id=1, pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[step], finished=True, passed=not failure)
     if image:
         Path(f"{folder}-wave 1.svg").write_text("<svg/>")
+        Path(f"{folder}-wave 1.vcd").write_text("$end")
     results.finish_run(folder, report)
     return results, [report]
 
@@ -81,10 +82,10 @@ def test_report_and_overview(remote, tmp_path):
     name = results.path.name
     assert line == f"Report on GitHub: https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{name}.md"
     folder = f"docs/tests/server-a/{name}"
-    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/target_boards.toml"]
+    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", f"{folder}/run-001-wave_1.vcd", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/target_boards.toml"]
     page = show(remote, f"db_result_00:{folder}.md")
     assert "0 of 1 runs failed" in page and "| test.unit | passed | - | 1.5 | volt = 3.3 |" in page
-    assert f"({name}/run-001-wave_1.svg)" in page
+    assert f"({name}/run-001-wave_1.svg)\n\nAll samples: " in page and f"[download for GTKWave]({name}/run-001-wave_1.vcd)" in page
     assert f"| [{name}]({folder}.md) | server-a | - | PL-Sim_1-CI-CD-CT-MULTI-Hello-001 | MOCK BD-Sim_1 | **passed**<br/>1 / 1 |" in show(remote, "db_result_00:README.md")
     assert "secret-token" not in git("log", "--all", "-p", folder=remote)
 
@@ -739,6 +740,9 @@ def test_page_describes_each_test():
     assert "| [CT-A-001](#ct-a-001) | Check it | **FAIL** | 2 of 3 | 0.5 |" in page and "| Fixture ID | FIXTURE-001 |" in page
     assert "| Sources | [Board](https://example.com/board) |" in page
     assert "| error | 0.02 | 0.01 | 0.03 |" in page and "Pipeline" not in page
+    assert "All samples" not in page
+    page = db_branch.public_page(data, [("CT-A-001: Wave", "x/wave.svg"), ("other", "x/other.svg")], recordings=["x/wave.vcd"], site="https://o.github.io/n/tests/a")
+    assert "![Wave](x/wave.svg)\n\nAll samples: [open in the browser](https://app.surfer-project.org/?load_url=https%3A%2F%2Fo.github.io%2Fn%2Ftests%2Fa%2Fx%2Fwave.vcd), or [download for GTKWave](x/wave.vcd)\n" in page and page.count("All samples") == 1
     parts = ["| error |", "**Terms:**\n\n- **Edge**: A change.\n", "**Why this test:** It breaks", "**What the values mean:** `error` is", "**What the picture shows:**"]
     assert sorted(parts, key=page.index) == parts
     assert page.index("### CT-A-001") < page.index("**What the picture shows:** A flat line is right.") < page.index("![Wave](x/wave.svg)") < page.index("## Captures") < page.index("![other]")
