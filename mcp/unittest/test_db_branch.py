@@ -20,6 +20,7 @@ from pipeline_runner import db_branch, issues
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import ResultFolder
+from sub_mcp.equipment.capture_vcd import vcd
 
 
 def git(*arguments, folder):
@@ -1256,6 +1257,27 @@ def test_ct_results_have_no_checks_of_a_design(monkeypatch):
     assert ct["recent-table"].count("| **passed**<br/>1 / 1 |") == 2 and "| **failed**<br/>0 / 1 |" in ct["recent-table"]  # only the DV_ID had failed
     assert [number for number in range(1, 6) if f"[DV-SIM-00{number}]" in hw["recent-table"]] == [1, 2, 3, 4, 5]
     assert "**failed**<br/>1 / 5 passed" in hw["continuous-table"]
+
+
+def test_the_link_to_the_viewer_draws_the_signals(tmp_path, monkeypatch):
+    """Surfer loads the file of the link, but shows only its start page until a signal is chosen."""
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import show_signals, viewer_commands
+
+    voltage = "item_set_analog interpolated;item_set_height 8"
+    assert viewer_commands(vcd([("Channel 1", [0.0, 1.5]), ("Channel 2", [1.0, 2.0])], 1000)) == f"scope_add_recursive capture;item_focus a;{voltage};item_focus b;{voltage};item_unfocus;zoom_fit"
+    assert viewer_commands(vcd([("DIO 0", [0, 1])], 1000, digital=True)) == "scope_add_recursive capture;zoom_fit"
+    logic = "$scope module top $end $var wire 1 ! clk $end $scope module fifo $end $var reg 8 # data $end $upscope $end $upscope $end $scope module b;c $end $upscope $end $enddefinitions $end #0"
+    assert viewer_commands(logic) == "scope_add_recursive top;zoom_fit" and viewer_commands("no recording") == ""
+
+    link = "All samples: [open in the browser](https://app.surfer-project.org/?load_url=https%3A%2F%2Fo.github.io%2Fr%2F{0}.vcd{1}), or [download for GTKWave](r/{0}.vcd)\n"
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r/wave.vcd").write_text(vcd([("DIO 0", [0, 1])], 1000, digital=True))
+    page = tmp_path / "r.md"
+    page.write_text(link.format("wave", "") + link.format("missing", ""))
+    for _ in range(2):  # a second time changes nothing
+        show_signals([page, tmp_path / "r/wave.vcd"])
+        assert page.read_text() == link.format("wave", "&startup_commands=scope_add_recursive%20capture%3Bzoom_fit") + link.format("missing", "")
 
 
 def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):

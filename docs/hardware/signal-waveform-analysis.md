@@ -38,10 +38,32 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save the files of 
 
 | Link | What it does |
 |---|---|
-| **open in the browser** | Shows all samples in [Surfer](https://surfer-project.org/), a free viewer. Nothing has to be installed. It is a page of another project, and reads the file from this public site |
+| **open in the browser** | Shows all samples in [Surfer](https://surfer-project.org/), a free viewer, and draws them at once. Nothing has to be installed, and no file has to be opened. It is a page of another project, and reads the file from this public site |
 | **download for GTKWave** | The `.vcd` file, for GTKWave on your own computer |
 
 Results from before v0.28.0 have only the picture.
+
+??? example "Screen: all signals in the browser, with Surfer"
+    **Result page → a test with a picture → All samples: open in the browser**
+
+    ![Surfer with the signals of the FIFO: the clock at the top, below it the counters, the data, and the states](../imgs/surfer_fifo.png)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **Scopes**, left at the top | The module of the simulation, here `fifo_link`. A recording of the Digilent has `capture` |
+    | **Variables**, left below | The signals of the scope that you have clicked |
+    | **Middle** | Name of each signal |
+    | **Right** | The signals over the time. A voltage is drawn as a line |
+    | **Yellow line**, `zz` | Nothing drives this signal at this time (high impedance) |
+
+    | You want to | Do this |
+    |---|---|
+    | See a short time | `Ctrl` + mouse wheel, at the place that you want to see |
+    | See everything again | The button **Zoom to fit** in the bar at the top |
+    | Remove a signal | Click its name, then `Delete` |
+    | Choose signals yourself | Click the **scope**, then the signal below **Variables**. The button `+` adds all of them |
+
+    **No signals, only the start page of Surfer?** The file is loaded, but no signal is chosen: click the scope, then `+`.
 
 ```bash
 sudo apt install gtkwave
