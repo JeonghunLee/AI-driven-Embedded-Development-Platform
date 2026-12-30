@@ -1503,14 +1503,20 @@ def use_new_names(files: list[Path]) -> None:
 
 
 VIEWER_LINK = re.compile(r"(\(https://app\.surfer-project\.org/\?load_url=[^)&]+)(\), or \[download for GTKWave\]\(([\w./-]+\.vcd)\))")
+VOLTAGE_PAGE = Path(RESULTS) / "voltage.html"  # Surfer cannot draw two voltages in one graph
 VIEWER_LOOK = ("toggle_side_panel", "theme_select light+")  # more room for the signals, and a white page as the site
 MOST_VOLTAGES = 20  # Surfer gives the first 26 signals one letter each
+
+
+def declarations(vcd: str) -> list[list[str]]:
+    """Return the declarations of a recording."""
+    return [part.split() for part in vcd.partition("$enddefinitions")[0].split("$end")]
 
 
 def viewer_commands(vcd: str) -> str:
     """Return what Surfer does after it has loaded a recording. Without this, it draws no signal, and the page looks empty."""
     scopes, kinds, depth = [], [], 0
-    for words in (part.split() for part in vcd.partition("$enddefinitions")[0].split("$end")):
+    for words in declarations(vcd):
         if words[:1] == ["$scope"]:
             scopes += [words[2]] if depth == 0 and re.fullmatch(r"\w+", words[2]) else []
             depth += 1
@@ -1527,11 +1533,17 @@ def viewer_commands(vcd: str) -> str:
 
 
 def show_signals(pages: list[Path]) -> None:
-    """Let the links to Surfer also draw the signals, in older results too. The files on the db branches stay as they are."""
+    """Open voltages in the graph of this site, and let Surfer draw all other signals, in older results too. The files on the db branches stay as they are."""
+    has_graph = VOLTAGE_PAGE.is_file()  # the pages come from the latest tag, which may not have it yet
 
     def link(match: re.Match, page: Path) -> str:
         recording = page.parent / match[3]
-        commands = viewer_commands(recording.read_text(encoding="utf-8", errors="replace")) if recording.is_file() else ""
+        if not recording.is_file():
+            return match[0]
+        vcd = recording.read_text(encoding="utf-8", errors="replace")
+        if has_graph and {words[1] for words in declarations(vcd) if words[:1] == ["$var"]} == {"real"}:
+            return f"(../{VOLTAGE_PAGE.name}?file={urllib.parse.quote(f'{page.parent.name}/{match[3]}')}{match[2]}"
+        commands = viewer_commands(vcd)
         return f"{match[1]}&startup_commands={urllib.parse.quote(commands, safe='')}{match[2]}" if commands else match[0]
 
     for page in pages:
