@@ -317,23 +317,28 @@ def plain(cell: str) -> str:
     return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
 
 
-def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, str]]) -> str:
+def execution_count(passed: int, runs: int) -> str:
+    """Return how many of all runs have passed, for the column Execution Count."""
+    return f"**{passed} / {runs}**, pass"
+
+
+def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
     """Return a table Continuous: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
 
-    A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs there were, and the latest result.
+    A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs have passed, how many there were, and the latest result.
     """
     if not rows:
         return "There are no results yet."
     lines = [
-        f"| {date_of(data)} | {plain(board)} | **{name}** | {mode} | **{latest}** | **{runs}** | {branch_link(data)} |"
-        for data, board, name, mode, runs, latest in newest_first(rows, lambda row: row[0])
+        f"| {date_of(data)} | {plain(board)} | **{name}** | {mode} | **{latest}** | {execution_count(good, runs)} | {branch_link(data)} |"
+        for data, board, name, mode, good, runs, latest in newest_first(rows, lambda row: row[0])
     ]
     return _table(f"| Date | BOARD_ID | {columns} | Mode | Latest | Execution Count | DB Branch |", lines)
 
 
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
     """Return the statistics of each test, or pipeline, on each board, mode, and server. Results are sorted, the newest first."""
-    found: dict[tuple[str, ...], list] = {}  # the newest result, whether it passed, its address, and all runs
+    found: dict[tuple[str, ...], list] = {}  # the newest result, whether it passed, its address, the passed runs, and all runs
     for data in results:
         page = f"{data['server']}/{data['run_id']}.md"
         if kind == "pipeline":
@@ -346,10 +351,12 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
             ]
         for board, name, mode, runs, failed, address in entries:
             if runs:  # a test that was only skipped has no result
-                found.setdefault((name, mode, board, known.get(data["server"], data["server"])), [data, not failed, address, 0])[3] += runs
+                entry = found.setdefault((name, mode, board, known.get(data["server"], data["server"])), [data, not failed, address, 0, 0])
+                entry[3] += runs - failed
+                entry[4] += runs
     rows = [
-        (data, board, f"[{re.sub(r'[|<>`]', ' ', name)}]({address})", mode, runs, "passed" if passed else "failed")
-        for (name, mode, board, _), (data, passed, address, runs) in sorted(found.items(), key=lambda entry: entry[0])
+        (data, board, f"[{re.sub(r'[|<>`]', ' ', name)}]({address})", mode, good, runs, "passed" if passed else "failed")
+        for (name, mode, board, _), (data, passed, address, good, runs) in sorted(found.items(), key=lambda entry: entry[0])
     ]
     return statistics_table("CT_ID" if kind == "test" else "PIPELINE_ID", rows)
 
@@ -411,7 +418,7 @@ def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
     for data in results:
         statistics, names, page = data["statistics"], CI_CD_ID.findall(data["pipeline"]), f"{data['server']}/{data['run_id']}.md"
         links = [", ".join(f"[{name}]({page})" for name in names if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
-        board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "-")
+        board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "none")
         rows.append(
             f"| {when(data)} | {board} | {' | '.join(links)} | {mode} | **{'failed' if statistics['failed_runs'] else 'passed'}** | {statistics['failed_runs']} of {statistics['runs']} "
             f"| {branch_link(data)} | {job_cells(data)} |"
@@ -424,11 +431,13 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
     state: dict[tuple[bool, str, str, str, str], list] = {}  # CI comes before CD
     for data in results:
         for name in CI_CD_ID.findall(data["pipeline"]):
-            place = (board_link(data, known), mode_of(data)) if name.startswith("CD") else ("-", "-")  # CI only builds
-            state.setdefault((name.startswith("CD"), name, *place, known.get(data["server"], data["server"])), [data, 0])[1] += data["statistics"]["runs"]
+            place = (board_link(data, known), mode_of(data)) if name.startswith("CD") else ("-", "none")  # CI only builds
+            entry = state.setdefault((name.startswith("CD"), name, *place, known.get(data["server"], data["server"])), [data, 0, 0])
+            entry[1] += data["statistics"]["runs"] - data["statistics"]["failed_runs"]
+            entry[2] += data["statistics"]["runs"]
     rows = [
-        (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, runs, "failed" if data["statistics"]["failed_runs"] else "passed")
-        for (_, name, board, mode, _), (data, runs) in sorted(state.items(), key=lambda entry: entry[0])
+        (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, good, runs, "failed" if data["statistics"]["failed_runs"] else "passed")
+        for (_, name, board, mode, _), (data, good, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
     return statistics_table("CI_ID or CD_ID", rows)
 
@@ -506,9 +515,9 @@ def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str
 
 
 def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str, str], str]) -> str:
-    """Return one row for each design and server: the newest result of each test, and how often all of them have run. Results are sorted, the newest first."""
+    """Return one row for each design and server: the newest result of each test, and how many runs of all of them have passed. Results are sorted, the newest first."""
     state: dict[tuple[str, str], dict[str, dict[str, bool]]] = {}  # HW_ID and server: kind: DV_ID: passed
-    newest, counts, places = {}, Counter(), {}
+    newest, counts, passes, places = {}, Counter(), Counter(), {}
     for data in results:
         for hw_id, kind, name, passed in hw_tests(data):
             key = (hw_id, known.get(data["server"], data["server"]))
@@ -516,7 +525,9 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
                 places[key] = board_of_design(data, hw_id, known, boards)
             newest.setdefault(key, data)
             test = data.get("tests", {}).get(name)
-            counts[key] += test["passed"] + test["failed"] if test else data["statistics"]["runs"]  # without a test, the job has ended before it
+            runs, failed = (test["passed"] + test["failed"], test["failed"]) if test else (data["statistics"]["runs"], data["statistics"]["failed_runs"])  # without a test, the job has ended before it
+            counts[key] += runs
+            passes[key] += runs - failed
             state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, passed)
 
     def cell(tests: dict[str, bool]) -> str:
@@ -527,7 +538,7 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
         return "There are no results yet."
     rows = [
         f"| {date_of(newest[key])} | {plain(places[key])} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
-        f"| **{counts[key]}** | {branch_link(newest[key])} |"
+        f"| {execution_count(passes[key], counts[key])} | {branch_link(newest[key])} |"
         for key, kinds in newest_first(sorted(state.items(), key=lambda entry: entry[0]), lambda entry: newest[entry[0]])
     ]
     return _table(f"| Date | BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Execution Count | DB Branch |", rows)

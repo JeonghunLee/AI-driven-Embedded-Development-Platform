@@ -281,8 +281,8 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
-    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md)** | mock | **passed** | **1 / 1**, pass | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md)** | mock | **failed** | **0 / 1**, pass | [db_result_0" in issues  # each has its own statistics
     assert f"| NoBoard | [PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md) |" in recent
     assert "| [db_result_00](all-servers.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -298,7 +298,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
     assert "**1 jobs**" not in first and "**2 jobs**: 1 passed, 1 failed." in first and "    All jobs, with their logs: [Pipeline Results](../pipeline-results.md)" in first
-    assert f" | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](../server-a/{names[1]}.md)** | mock | **failed** | **2** |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
+    assert f" | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](../server-a/{names[1]}.md)** | mock | **failed** | **1 / 2**, pass |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
@@ -330,11 +330,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | mock | **passed** | 0 of 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({first})** | - | **passed** | **1** | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
-    assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed** | **1** |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
-    assert f"| - | [CI-APP-001]({first}) | - | - | **passed** | " in recent and second not in recent
+    assert f"| - | **[CI-APP-001]({first})** | none | **passed** | **1 / 1**, pass | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
+    assert of_issue.index(f"**[CI-APP-001]({second})** | none | **passed** | **1 / 1**, pass |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
+    assert f"| - | [CI-APP-001]({first}) | - | none | **passed** | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert f"**[CI-APP-001](../{second})** | - | **passed** | **2**" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
+    assert f"**[CI-APP-001](../{second})** | none | **passed** | **2 / 2**, pass" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID [CI-APP-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) | build 1234567 |" in text and "PIPELINE_ID" not in text
@@ -355,15 +355,15 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
     assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | mock | **passed** | 0 of 5 |" in row and row.endswith("| [db_result_00](all-servers.md#manage-servers) | [JSON](s/20260101-100000-t.json) |")
     [row] = result_rows([inside], "pipeline", {})
     assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
-    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed** | **5** | [db_result_00](all-servers.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
+    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed** | **0 / 5**, pass | [db_result_00](all-servers.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed** | **15** | [db_result_00](all-servers.md#manage-servers) |" in table
+    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed** | **14 / 15**, pass | [db_result_00](all-servers.md#manage-servers) |" in table
     other = continuous_table([result(2, 9, 1) | {"board": "BD-B"}, inside], "test", {})
-    assert "| BD-B | **[CT-A-001](" in other and "| **10** |" in other and "| **5** |" in other  # each board has its own statistics
+    assert "| BD-B | **[CT-A-001](" in other and "| **9 / 10**, pass |" in other and "| **5 / 5**, pass |" in other  # each board has its own statistics
     assert "CT-A-002" not in table
     named = result(3, 1, 0)  # the links to the designs of others are only in the page of the result
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
-    assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | mock | **passed** | **6** |" in continuous_table([named, inside], "test", {})
+    assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | mock | **passed** | **6 / 6**, pass |" in continuous_table([named, inside], "test", {})
     [row] = result_rows([named | {"statistics": {"runs": 1, "failed_runs": 0}, "test_id": "CT-A-*"}], "test", {})
     assert row.startswith("| [2026-01-03 10:00](s/20260103-100000-t.md) | MOCK | [CT-A-*](s/20260103-100000-t.md) | - |")
 
@@ -949,10 +949,10 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     ]
     parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-PCB-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
     second, module, alone, first = parts["continuous-table"].splitlines()[2:6]
-    assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed, 1 of 1 | - | - | **1** |")
-    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **3** | [db_result_00](all-servers.md#manage-servers) |")
-    assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")
-    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
+    assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed, 1 of 1 | - | - | **1 / 1**, pass |")
+    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **1 / 3**, pass | [db_result_00](all-servers.md#manage-servers) |")
+    assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1 / 1**, pass |")
+    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1 / 1**, pass |")  # a board has several designs
     assert len(parts["recent-table"].splitlines()) == 7 and "| **failed** | 0 of 2 |" in parts["recent-table"]
     assert "| board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
