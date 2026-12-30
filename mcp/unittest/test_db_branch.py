@@ -784,7 +784,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     of_issue, local, table, recent, commits = re.split(r"^## (?:Local|State|Recent|Commits)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
-    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
+    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
@@ -812,7 +812,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     file = "[PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else "-"
     address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
     branch = "<br/>[work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
-    two_steps = steps.replace(" → Fix:", "<br/>→ Fix:")
+    two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
     assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit} | mock |" in of_issue and "| Repository, Commit | Mode |" in of_issue
     assert f"| {named} | {address} | {commit}{branch} | - | {file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details

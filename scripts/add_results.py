@@ -1318,7 +1318,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         files = "<br/>".join(text for key in ("failed_run", "verified_run") if (text := tested(key)) != "-")
         place = [_text(patch["mode"]), branch_link(patch)]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
-        date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
+        date = "<br/>".join(filter(None, (f'<span class="one-line">{_text(patch["date"])}</span>', issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
             name = patch.get(key, "")
@@ -1333,12 +1333,12 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
         source = "<br/>".join(filter(None, (address.strip("-"), *(text.partition(" in ")[0] for text in (with_bug, with_patch) if text != "-"))))  # the branches are in the table of the commits
-        two_steps = steps.replace(" → Fix:", "<br/>→ Fix:")
+        two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
         commits.append(_line([name, address, *(text.replace(" in ", "<br/>", 1) for text in (with_bug, with_patch)), patch_file or "-", bug, steps]))
         if type(patch["issue"]) is int and patch["issue"]:
-            of_issues.append(_line([date, name, state, bug, found, two_steps, source, *place]))
+            of_issues.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
         else:
-            recent.append(_line([date, name, state, bug, found, two_steps, source, *place]))
+            recent.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
@@ -1355,7 +1355,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit | Mode | DB Branch |"
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
