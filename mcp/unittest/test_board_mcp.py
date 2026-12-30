@@ -160,7 +160,7 @@ def test_a_command_uses_the_board_directly(connect, board, main_mcp):
 
 def test_each_board_has_its_own_log(connect, board, main_mcp, tmp_path, monkeypatch):
     close = SubMcpProcess.close
-    monkeypatch.setattr(SubMcpProcess, "close", lambda self: (time.sleep(1.5), close(self)))  # it asks for work once more
+    monkeypatch.setattr(SubMcpProcess, "close", lambda self: (time.sleep(2), close(self)))  # it asks for work once more
     log = tmp_path / "sub_mcp" / "boards" / "board-s" / "log.txt"
     log.parent.mkdir(parents=True)
     log.write_text("x" * (LOG_BYTES + 1))
@@ -168,8 +168,9 @@ def test_each_board_has_its_own_log(connect, board, main_mcp, tmp_path, monkeypa
     async def scenario():
         async with connect("claude") as claude:
             await ok(claude, "lock_device", purpose="test")
+            return main_mcp.sub_mcps.boards["board-s"].process._process
 
-    asyncio.run(scenario())
+    asyncio.run(scenario()).wait(10)
     assert log.read_text().endswith("sub_mcp.boards.board_mcp is started.\n") and len(log.read_text()) < 1000
     assert (log.parent / "log.old.txt").stat().st_size == LOG_BYTES + 1  # nothing is lost
     message = {"board": "../x", "config": "", "request": {}}
