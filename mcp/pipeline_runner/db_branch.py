@@ -420,7 +420,7 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", log
         lines.append(f"| **Total** | | | **{data['last_run_seconds']:g}** | | |")
     lines += logs.rstrip("\n").split("\n") if logs else []
     if data.get("ci_cd"):
-        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"], data["last_run"], f"{data['run_id']}/")]
+        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"])]  # the table of the steps has their files
     if tests:
         lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "", steps, f"{data['run_id']}/")]
     lines += more.rstrip("\n").split("\n") if more else []

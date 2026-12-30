@@ -44,7 +44,7 @@ Every result has the same parts in the same order: the page of a result on this 
 |---|---|---|
 | **1** | **Environment** | Where it has run, see below |
 | **2** | **Summary** | `PASS` or `FAIL`, the failure rate, the IDs, the `RUN_ID`, the execution date, and the **total time** of all runs with their pauses |
-| 3 | Steps, Other Logs, Other Results | Below the summary: each step with its time and the total, the logs of no step, and the latest results of the same test |
+| 3 | Steps, Other Logs, Compare Results of the Same Test | Below the summary: each step with its time and the total, the logs of no step, and each run of the same test on the same board, with its GitHub issue |
 | 4 | CI / CD | Each `CI_ID` and `CD_ID` with its build |
 | 5 | CT or DV | Each `CT_ID` or `DV_ID` with its result and time |
 | 6 | Details, Captures | The values and the pictures |

@@ -138,7 +138,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
-    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Other Logs", "### Other Results", "## Errors and Warnings")]
+    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Other Logs", "### Compare Results of the Same Test", "## Errors and Warnings")]
     assert places == sorted(places)
     assert f"| Report | [JSON]({results.path.name}.json) |" in page and "```" not in page.partition("## Errors and Warnings")[0]  # links instead of long boxes
 
@@ -500,8 +500,7 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
         shown = f"[Log]({results.path.name}/run-001-test-unit.log), " if details else ""
         assert f"| test.unit | failed | 2026-01-15 10:00:00 | 1.5 | volt = 3.3 | {shown}[JSON]({results.path.name}/run-001-test-unit.json) |" in page
         assert re.search(rf"\| \[CT-UART-001\].* \| {re.escape(f'[JSON]({results.path.name}/run-001-test-CT-UART-001.json) |')}", page)  # its own one
-        shown = f"Log: [build]({results.path.name}/run-001-build-CI-A-001.build.log)<br/>" if details else ""
-        assert f"| {shown}JSON: [build]({results.path.name}/run-001-build-CI-A-001.build.json) |" in page
+        assert "| **PASS** | 1 of 1 |" in (table := page.partition("## CI / CD")[2].partition("\n#")[0]) and "CI-A-001.build" not in table and page.count("CI-A-001.build.json)") == 1  # only in the steps
         assert not details or "printed nothing" in show(remote, f"db_result_00:{folder}/run-001-build-CI-A-001.build.log")
         assert "| check.never | waiting | - | 0 | - | - |" in page
         assert step["step"] == "test.unit" and step["status"] == "failed" and step["started"] == saved["started"]
@@ -649,6 +648,15 @@ def test_older_pages_get_the_order_of_today(monkeypatch):
     assert sum("run-001-test-a.log" in line for line in new) == 1 and in_order_of_today(list(new), data) == new
 
 
+def test_files_of_ci_and_cd_are_only_in_the_steps(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import files_only_once
+
+    old = ["## CI / CD", "", "| CI_ID / CD_ID | Time (s) | Log, JSON |", "|---|---:|---|", "| CI-A-001 | 2 | Log: [a](a)<br/>JSON: [a](b) |", "", "## CT", "| CT_ID | Log, JSON |", "| CT-A-001 | [Log](c) |"]
+    new = files_only_once(old)
+    assert new == ["## CI / CD", "", "| CI_ID / CD_ID | Time (s) |", "|---|---:|", "| CI-A-001 | 2 |", *old[5:]] and files_only_once(new) == new
+
+
 def test_older_pages_get_one_column_for_log_and_json(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import one_column
@@ -672,9 +680,9 @@ def test_steps_and_logs_belong_to_the_summary(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import below_summary
 
-    old = ["# x", "", "## CT Summary", "", "| a |", "", "## CT", "| t |", "", "## Steps of the Last Run", "| s |", "", "## Captures", "![c](c)", "", "## Other Results", "| o |"]
+    old = ["# x", "", "## CT Summary", "", "| a |", "", "## CT", "| t |", "", "## Steps of the Last Run", "| s |", "", "## Captures", "![c](c)", "", "## Compare Results of the Same Test", "| o |"]
     new = "\n".join(below_summary(old))
-    assert new == "# x\n\n## CT Summary\n\n| a |\n\n### Steps of the Last Run\n| s |\n\n### Other Results\n| o |\n\n## CT\n| t |\n\n## Captures\n![c](c)\n"
+    assert new == "# x\n\n## CT Summary\n\n| a |\n\n### Steps of the Last Run\n| s |\n\n### Compare Results of the Same Test\n| o |\n\n## CT\n| t |\n\n## Captures\n![c](c)\n"
     assert "\n".join(below_summary(new.split("\n"))).rstrip() == new.rstrip()
     assert below_summary(["# x", "## Captures"]) == ["# x", "## Captures"]
 
