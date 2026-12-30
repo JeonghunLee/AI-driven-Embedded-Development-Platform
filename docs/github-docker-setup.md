@@ -44,8 +44,8 @@ flowchart LR
 
 | You want | You need |
 |---|---|
-| **Start tests from a GitHub issue**, and publish results | [Host Token](#register-the-host-token), then [GitHub Issues](#github-issues) |
-| **Let the server push patches** of a project | [Target Token](#register-the-target-token) |
+| **Start tests from a GitHub issue**, and publish results | [Host Token](#host-token), then [GitHub Issues](#github-issues) |
+| **Let the server push** a target project, such as its patches | [Target Project: Token or Key](#target-project-token-or-key) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
 | **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
@@ -114,7 +114,7 @@ gh run list --workflow CI --branch fix/uart-timeout             # has the CI pas
 |---|---|---|
 | **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
 | **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
-| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [own token](#register-the-target-token), for a project with `https://`. With `git@`, an [SSH key](workspace-structure.md#server-to-github) |
+| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [Target Token or Target Key](#target-project-token-or-key) |
 
 ### gh
 
@@ -135,12 +135,12 @@ The server needs a token, because it signs in to GitHub without you. **Each toke
 
 | Token | File in `~/.config/lnxdev-mcp/` | For |
 |---|---|---|
-| **[Host Token](#register-the-host-token)** | `github-token-host` | This server: GitHub issues, and the results |
-| **[Target Token](#register-the-target-token)** | `github-token-target-<repository>`, one for each project | The push of a project in `target_projects/`, such as the branches with [patches](code-modification/patch-management.md#options) |
+| **[Host Token](#host-token)** | `github-token-host` | This server: GitHub issues, and the results |
+| **[Target Token](#target-project-token-or-key)** | `github-token-target-<repository>`, one for each project | The push of a project in `target_projects/`, such as the branches with [patches](code-modification/patch-management.md#options) |
 
 Nobody types a token for a commit or a push. The files stay on the server, and only you can read them.
 
-### Register the Host Token
+### Host: Token
 
 1. **Open** your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new).
 2. **Fill in**, and press **Generate token**:
@@ -162,50 +162,72 @@ Nobody types a token for a commit or a push. The files stay on the server, and o
     read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
     ```
 
-### Register the Target Token
+### Target Project: Token or Key
 
-Once for each project that the server pushes. The example is `esp32-test-firmware`:
+**Only for a target project:** the server pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Register **one of the two**, once for each project in `target_projects/`:
 
-1. **Open** [Generate new token](https://github.com/settings/personal-access-tokens/new), as above.
-2. **Fill in**, and press **Generate token**:
+| | **Target Token** (recommended) | **Target Key** (SSH) |
+|---|---|---|
+| **`git remote -v` shows** | `https://github.com/...` | `git@github.com:...` |
+| **Reaches** | Only this repository | Only this repository |
+| **Ends** | At its date, then renew it | Never, until you delete it |
+| **Is in** | `~/.config/lnxdev-mcp/github-token-target-<repository>` | `~/.ssh/github_<owner>_<repository>` |
 
-    | Field | Value |
-    |---|---|
-    | Expiration | A date |
-    | **Repository access** | **Only select repositories**: only `esp32-test-firmware` |
-    | **Contents** | **Read and write** |
-    | Issues | Not needed |
+A project that is only on this server, such as `hello`, needs none.
 
-3. **Copy** the token.
-4. **Save it** in a terminal of the server. The end of the file name is the name of the **repository**:
+=== "Target Token"
 
-    ```bash
-    file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
-    read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
-    ```
+    The example is `esp32-test-firmware`:
 
-5. **Try it**. This sends nothing:
+    1. **Open** [Generate new token](https://github.com/settings/personal-access-tokens/new), as above.
+    2. **Fill in**, and press **Generate token**:
 
-    ```bash
-    cd ~/workspace/target_projects/esp32-test-firmware
-    git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f' push --dry-run origin HEAD:refs/heads/token-check
-    ```
+        | Field | Value |
+        |---|---|
+        | Expiration | A date |
+        | **Repository access** | **Only select repositories**: only `esp32-test-firmware` |
+        | **Contents** | **Read and write** |
+        | Issues | Not needed |
 
-    | Answer | Meaning |
-    |---|---|
-    | **`[new branch] HEAD -> token-check`** | It works |
-    | `403` | The repository or **Contents: Read and write** is missing: **Edit** the token on GitHub. It stays the same, so do not save it again |
-    | `Authentication failed` | The file has another text than the token. Save it again |
+    3. **Copy** the token.
+    4. **Save it** in a terminal of the server. The end of the file name is the name of the **repository**:
 
-6. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
+        ```bash
+        file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
+        read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+        ```
 
-!!! info "Target Token: when it is not needed"
-    | Project | Why |
-    |---|---|
-    | Only on this server, such as `hello` | It has no repository on GitHub |
-    | `git remote -v` shows `git@github.com:` | It uses a [key for this project](workspace-structure.md#server-to-github) |
+    5. **Try it**. This sends nothing:
 
-    Without the file, the server tries the Host Token.
+        ```bash
+        cd ~/workspace/target_projects/esp32-test-firmware
+        git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f' push --dry-run origin HEAD:refs/heads/token-check
+        ```
+
+        | Answer | Meaning |
+        |---|---|
+        | **`[new branch] HEAD -> token-check`** | It works |
+        | `403` | The repository or **Contents: Read and write** is missing: **Edit** the token on GitHub. It stays the same, so do not save it again |
+        | `Authentication failed` | The file has another text than the token. Save it again |
+
+    6. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
+
+    Without this file, the server tries the Host Token.
+
+=== "Target Key"
+
+    1. **Start it** on the server: the VS Code Task `Remote Setup Option: GitHub SSH Key`, or
+
+        ```bash
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/esp32-test-firmware
+        ```
+
+        It makes a new key, only for this project, and changes the address of the project to `git@github.com:`. Your other keys stay as they are.
+
+    2. **Copy** the public key that it shows, `ssh-ed25519 ...`.
+    3. **Add it** on the GitHub page that it names, with **Allow write access**.
+    4. **Press Enter**. `Done: this server can push to ...` means that it works.
+    5. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
 
 ### GitHub Issues
 
