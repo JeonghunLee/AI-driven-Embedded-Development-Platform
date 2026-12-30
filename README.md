@@ -108,6 +108,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-131754-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131754-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed** | 0 of 1 |
 | [20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
+| [20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
@@ -203,6 +204,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055532-CT-PROFILE-all](docs/tests/Server-JH/20261230-055532-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055532-CT-NETWORK-all](docs/tests/Server-JH/20261230-055532-CT-NETWORK-all.md) | Server-JH | CT-NETWORK-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055527-CT-FPGA-all](docs/tests/Server-JH/20261230-055527-CT-FPGA-all.md) | Server-JH | CT-FPGA-* | - | MOCK | **passed** | 0 of 1 |
-| [20261230-055526-CT-MDIO-all](docs/tests/Server-JH/20261230-055526-CT-MDIO-all.md) | Server-JH | CT-MDIO-* | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 621 reports. All are in `docs/tests`.
+The latest 100 of 622 reports. All are in `docs/tests`.

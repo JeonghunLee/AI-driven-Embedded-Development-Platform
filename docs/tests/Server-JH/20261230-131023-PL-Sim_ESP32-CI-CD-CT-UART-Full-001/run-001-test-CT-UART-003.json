@@ -1,0 +1,34 @@
+{
+  "run_id": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "test_id": "CT-UART-003",
+  "status": "FAIL",
+  "mode": "mock",
+  "seconds": 5.372,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T13:11:01+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "period_ms": 1000.9,
+    "jitter_ms": 18.1
+  },
+  "statistics": {
+    "board": "virtual ESP32"
+  },
+  "sub_tests": [
+    {
+      "name": "Every tick arrives",
+      "status": "PASS"
+    },
+    {
+      "name": "No tick is missing",
+      "status": "FAIL"
+    }
+  ],
+  "log": "run-001-test-CT-UART-003.log"
+}
