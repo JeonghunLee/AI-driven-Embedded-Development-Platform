@@ -760,6 +760,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     (results.path / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "a" * 40, "branch": "work/uart", "not_committed": []}))
     monkeypatch.setattr(db_branch, "public_repository", lambda project: "https://github.com/owner/firmware")
     monkeypatch.setattr(db_branch, "public_branches", lambda project: {"main", "work/uart"})
+    monkeypatch.setattr(db_branch, "is_pushed", lambda project, address, commit: True)
     monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
     patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
     patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
@@ -860,6 +861,7 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert commit_link("a" * 40, address, "fix/x").endswith(") in fix/x")
     assert commit_link("a" * 40, address, "fix/x", True).endswith(f") in [fix/x]({address}/tree/fix/x)")
     assert " in " not in commit_link("a" * 40, address) and commit_link("", address, "fix/x", True) == "-"
+    assert commit_link("a" * 40, address, "fix/x", False, ["a" * 40]) == "`aaaaaaa` (not pushed yet) in fix/x"
     other = tmp_path / "other"
     other.mkdir()
     git("init", "--quiet", "--initial-branch", "work/uart", folder=other)
@@ -868,6 +870,28 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert public_branches(tmp_path) == set()
     git("remote", "add", "origin", str(other), folder=tmp_path)
     assert public_branches(tmp_path) == {"work/uart"}
+
+
+@pytest.mark.parametrize(("answer", "pushed"), [(None, True), (404, False), (429, True)])
+def test_a_commit_that_is_not_on_github(tmp_path, monkeypatch, answer, pushed):
+    from pipeline_runner import bugs
+
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        if answer:
+            raise bugs.urllib.error.HTTPError(request.full_url, answer, "", None, None)
+        return nullcontext()
+
+    monkeypatch.setattr(bugs.urllib.request, "urlopen", urlopen)
+    git("init", "--quiet", folder=tmp_path)
+    assert bugs.is_pushed(tmp_path, "https://github.com/owner/a", "c" * 40) == pushed
+    assert asked == [f"https://github.com/owner/a/commit/{'c' * 40}"]
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--allow-empty", "-m", "one", folder=tmp_path)
+    commit = git("rev-parse", "HEAD", folder=tmp_path).strip()
+    git("update-ref", "refs/remotes/origin/main", commit, folder=tmp_path)
+    assert bugs.is_pushed(tmp_path, "https://github.com/owner/a", commit) and len(asked) == 1  # Git knows it already
 
 
 def test_the_commit_of_a_job(tmp_path):

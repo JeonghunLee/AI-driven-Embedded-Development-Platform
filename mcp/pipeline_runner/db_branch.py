@@ -25,7 +25,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_projects, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
-from pipeline_runner.bugs import Records, public_branches, public_patches, public_repository, source_of_run
+from pipeline_runner.bugs import Records, is_pushed, public_branches, public_patches, public_repository, source_of_run
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
@@ -199,6 +199,7 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
     target = folder / FOLDER / settings.server
     target.mkdir(parents=True, exist_ok=True)
     public, addresses, branches = public_patches(patches, settings.publish_details), {}, {}
+    pushed: dict[tuple[str, str], bool] = {}
     for patch, entry in zip(patches, public, strict=True):
         for name, run_id in (("failed", patch.failed_run), ("verified", patch.verified_run)):
             entry[f"{name}_commit"], branch = source_of_run(results, run_id)
@@ -212,6 +213,12 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
                         addresses[patch.project], branches[patch.project] = address, public_branches(place)
             entry |= {"project": redact(patch.project), "repository": addresses.get(patch.project, "")}
             entry["public_branches"] = sorted({entry["failed_branch"], entry["verified_branch"]} & branches.get(patch.project, set()))  # only these get a link
+            if address := entry["repository"]:
+                for commit in {entry[key].rstrip("+") for key in ("failed_commit", "commit", "verified_commit")} - {""}:
+                    if (address, commit) not in pushed:
+                        pushed[address, commit] = is_pushed(load_projects().find(patch.project), address, commit)
+                    if not pushed[address, commit]:
+                        entry.setdefault("not_pushed", []).append(commit)
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
                 entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
     shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more

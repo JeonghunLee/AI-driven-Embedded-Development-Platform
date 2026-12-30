@@ -16,7 +16,7 @@
 
     With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
 
-    **Is an approved patch in Git already?** Not by the approval itself: `apply_patch` does it afterwards, as [`commit` and `push`](../code-modification/patch-management.md) of `[patches]` say. Both are off by default; then the commit and the push are made separately. **Repository, Branch, Commit** shows the commit as soon as it is there.
+    **Is an approved patch in Git already?** Not by the approval itself: `apply_patch` does it afterwards, as [`commit` and `push`](../code-modification/patch-management.md) of `[patches]` say. Both are off by default; then the commit and the push are made separately. **With the patch** in the column **Repository, Branch, Commit** has the link to the commit; *not pushed yet* means that GitHub does not have it.
 
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |
@@ -33,7 +33,7 @@
     | Column | Meaning |
     |---|---|
     | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
-    | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
+    | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects |
     | **Patch Information** | Three [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix |
 

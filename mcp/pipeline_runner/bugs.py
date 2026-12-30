@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
@@ -460,6 +461,21 @@ def public_branches(project: Path) -> set[str]:
     except (OSError, subprocess.SubprocessError):
         return set()
     return {line.partition("refs/heads/")[2] for line in done.stdout.splitlines() if "refs/heads/" in line}
+
+
+def is_pushed(project: Path, address: str, commit: str) -> bool:
+    """Tell whether the public repository of a project has a commit. Only an answer of GitHub that it is not there counts as no."""
+    command = ["git", "-C", str(project), "branch", "--remotes", "--contains", commit]
+    with suppress(OSError, subprocess.SubprocessError):
+        if subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30).stdout.strip():
+            return True
+    try:  # somebody else can have pushed it
+        with urllib.request.urlopen(urllib.request.Request(f"{address}/commit/{commit}", method="HEAD"), timeout=10):
+            return True
+    except urllib.error.HTTPError as exc:
+        return exc.code != 404
+    except OSError:
+        return True
 
 
 def _same(source: str, commit: str) -> bool:
