@@ -38,7 +38,7 @@
     | **With the patch** | The commit that has the correction, and its branch. "not pushed yet": GitHub does not have this commit, so it has no link |
     | **Patch file** | The same change as its commit. It is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
-    | **Patch Information** | Three [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix |
+    | **Patch Information** | Four [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix → Git |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 
@@ -48,17 +48,20 @@
 
 <br/>
 
-The tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
+The tables have the column **Patch Information**: Bug → Analysis → Fix → Git. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
 
 | Log | What it has |
 |---|---|
 | **Bug** | What is wrong, the job that has failed, **repository, branch, commit, and whether it is pushed**, the result of the test before the patch, and the **whole log of the first run that has failed**. It stays, also when the patch is verified |
 | **Analysis** | Why it is wrong, and the places in the source |
-| **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed and merged**, the result of the test after the patch, and the change itself |
+| **Fix** | What the patch changes, the result of the test after the patch, and the change itself |
+| **Git** | **Where the patch is in Git**: repository, and for the commit with the bug and the one with the patch its branch, whether it is pushed, and `FAIL` or `PASS` of the test. The one with the patch also has its merge and its pull request |
 
-**Log, JSON**, the last column, tells whether the patch has helped: **`FAIL Log`** is the test with the bug, and **`PASS Log`** below it the same test with the patch. Without `PASS Log`, the patch is not verified yet. **Repository, Commit** has the two commits in the same order, one below the other.
+**Repository, Commit** has the commit with the bug, and below it the one with the patch, as soon as there is one.
 
-**JSON** has where the patch is in Git: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
+The [page of the patch](#page-of-a-patch) has the logs of the tests, **`FAIL Log`** with the bug and **`PASS Log`** with the patch.
+
+**JSON**, next to the log **Git**, has the same for programs: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
 ??? info "Logs of a Patch: what is only on the server"
     The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
@@ -114,7 +117,7 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
 
 | Part | What it shows |
 |---|---|
-| **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, and fix, repository, branch, and commits |
+| **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, fix, and Git, repository, branch, and commits, and the logs of the tests |
 | **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
 | **Change** | The change itself, only if the project is public on GitHub |
 | **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch says that it must not be applied |
@@ -151,7 +154,7 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
     | Section | What it shows |
     |---|---|
     | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits with their branches: with the bug, and with the correction |
-    | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, and the fix have |
+    | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, the fix, and Git have |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |

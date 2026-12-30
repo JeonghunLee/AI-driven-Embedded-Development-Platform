@@ -787,25 +787,26 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
-    assert "| Date | Repository | Patch Count | Bugs |" in table and f"| [Result](server-a/{results.path.name}.md)<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
+    assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
+    assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
     assert f" | {source} | **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
-    bug_log, fix_log = ((folder / f"PT-UART-001-{name}.log").read_text() for name in ("bug", "fix"))
+    bug_log, fix_log, git_log = ((folder / f"PT-UART-001-{name}.log").read_text() for name in ("bug", "fix", "git"))
     assert ("UART loses a byte" in bug_log) == details == ("Wait for the end" in fix_log) == ("+secret_line" in fix_log) == (folder / "PT-UART-001-analysis.log").is_file()
     data = json.loads((folder / "PT-UART-001.json").read_text())
     place = {"branch": "work/uart" if details else None, "commit": "a" * 40, "not_committed_changes": False, "push": True if details else None, "result": None, "run_id": results.path.name}
     assert data["with_the_bug"] == place and data["repository"] == ("https://github.com/owner/firmware" if details else None)
     assert data["with_the_patch"] == dict.fromkeys(place) | {"not_committed_changes": False, "merge": None, "pull_request": None}
     git_lines = f"Repository:   https://github.com/owner/firmware\nBranch:       work/uart\nCommit:       {'a' * 40}\nPushed:       yes\nLink:         https://github.com/owner/firmware/commit/{'a' * 40}\n"
-    assert (git_lines in bug_log) == details and f"Commit:       {'a' * 40}\n" in bug_log and "Commit:       none yet\n" in fix_log
+    assert (git_lines in bug_log) == details and f"Commit:       {'a' * 40}\n" in bug_log and "Commit:       none yet\nResult:       not verified yet\n" in git_log and (git_lines in git_log) == details and f"RUN_ID:       {results.path.name}\n" in git_log and "Commit:" not in fix_log
     assert "    failed in 3 of 10 runs (jitter = 1 to 2)" in bug_log and "    Not verified yet" in fix_log
     if details:
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
-    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log)"
+    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log) → Git: [log]({logs}-git.log), [JSON]({logs}.json)"
     assert f"| {steps} |" in commits and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
     file = "[PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else "-"
@@ -902,16 +903,16 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert public_branches(tmp_path) == {"work/uart"}
 
 
-def test_the_log_of_a_fix_says_whether_it_is_pushed(monkeypatch):
+def test_the_log_of_git_says_whether_a_patch_is_pushed(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import patch_logs
 
     patch = {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "state": "approved", "mode": "mock", "tests": [], "failed_run": "", "verified_run": "", "commit": "a" * 40, "repository": "https://github.com/owner/a", "verified_branch": "fix/pt-a-001"}
-    assert "Pushed" not in patch_logs(patch)["Fix"]  # a server until v0.27.1 does not say it
-    text = patch_logs(patch | {"not_pushed": ["a" * 40]})["Fix"]
+    assert "Pushed" not in patch_logs(patch, {})["Git"]  # a server until v0.27.1 does not say it
+    text = patch_logs(patch | {"not_pushed": ["a" * 40]}, {})["Git"]
     assert "Branch:       fix/pt-a-001\n" in text and "Pushed:       no\n" in text and "Link:" not in text
-    assert "Merged:       into main\nPull request: https://github.com/owner/a/pull/4 (merged)\n" in patch_logs(patch | {"merge": "main", "pull_request": {"number": 4, "state": "merged"}})["Fix"]
-    assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []})["Fix"]
+    assert "Merged:       into main\nPull request: https://github.com/owner/a/pull/4 (merged)\n" in patch_logs(patch | {"merge": "main", "pull_request": {"number": 4, "state": "merged"}}, {})["Git"]
+    assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []}, {})["Git"]
 
 
 @pytest.mark.parametrize(
