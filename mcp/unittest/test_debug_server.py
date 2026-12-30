@@ -6,6 +6,7 @@ import signal
 import subprocess
 import sys
 import time
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -81,13 +82,27 @@ def test_nothing_is_printed_for_gdb(monkeypatch, capsys):
 
 def test_the_menu_fits_to_the_server():
     read = lambda name: json.loads(re.sub(r"(?m)^\s*//.*$", "", (ROOT / "scripts" / name).read_text(encoding="utf-8")))  # noqa: E731
-    entries, tasks = read("server_launch.json")["configurations"], {task["label"] for task in read("server_tasks.json")["tasks"]}
+    entries = read("server_launch.json")["configurations"]
+    tasks = {task["label"]: task for task in read("server_tasks.json")["tasks"]}
+    builds = tomllib.loads((ROOT / "mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
     assert {entry["type"] for entry in entries} == {"debugpy", "cppdbg"}
-    assert {entry["preLaunchTask"] for entry in entries if "preLaunchTask" in entry} <= tasks
+    assert {entry["preLaunchTask"] for entry in entries if "preLaunchTask" in entry} <= tasks.keys()
     for entry in entries:
         if entry["type"] == "cppdbg":
-            assert entry["miDebuggerServerAddress"].startswith("| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-")  # the GDB of the ESP32 sets both
+            address = entry["miDebuggerServerAddress"]
+            assert address.startswith("| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-")  # the GDB of the ESP32 sets both
             assert (ROOT / entry["cwd"].removeprefix("${workspaceFolder}/")).is_dir()
+            board_id = address.split(" debug ", 1)[1].split()[0]
+            task_label = f"Build: {board_id}"
+            assert entry["preLaunchTask"] == task_label
+            args = tasks[task_label]["args"]
+            if args[:1] == ["run"]:
+                ci_id = args[1]
+                assert "--no-publish" in args  # otherwise it asks, and F5 waits
+                assert ci_id.startswith("CI-") and ci_id in builds
+                build = builds[ci_id]
+                directory = build["directory"].format(target_projects="target_projects", mcp="mcp")
+                assert Path(directory) / build["firmware"] == Path(entry["program"].removeprefix("${workspaceFolder}/"))
     page = (ROOT / "docs/vs-code-debugging.md").read_text(encoding="utf-8")
     assert all(f"`{entry['name']}`" in page for entry in entries)
     assert all(f"`{name}`" in page for name in read("server_extensions.json")["recommendations"])

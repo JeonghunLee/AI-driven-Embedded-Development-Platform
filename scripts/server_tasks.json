@@ -74,12 +74,26 @@
             "args": ["config", "--check", "--install"],
             "problemMatcher": []
         },
+        // Run and Debug starts these first. They use no board. "--no-publish": it must not wait for an answer.
         {
-            // Before Run and Debug on the virtual board
-            "label": "Target Project: Build hello",
+            "label": "Build: BD-Sim_1",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["use", "hello", "make", "-C", "${userHome}/workspace/target_projects/hello"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build: BD-Sim_ESP32",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "CI-ESP32-002", "--no-publish"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build: BD-ESP32",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "CI-ESP32-001", "--no-publish"],
             "problemMatcher": []
         },
         {

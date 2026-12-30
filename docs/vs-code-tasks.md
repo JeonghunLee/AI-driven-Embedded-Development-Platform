@@ -50,7 +50,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 | Group | Tasks | What for | When |
 |---|---|---|---|
 | **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Host Setup-1: Copy SSH Key`, `Host Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
-| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Target Project: ...`, `Results: ...`, `Target Patch: ...` | Use the installed server | Every day |
+| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `Build: ...`, `CLI: ...`, `Main MCP: ...`, `Target Project: ...`, `Results: ...`, `Target Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
@@ -77,7 +77,9 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` | - |
 | `Local LLM: Recommend Model` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model` | - |
 | `Local LLM: Compare Models` | Lets the models answer, and compares them | `lnxdev-cli model --try` | - |
-| `Target Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make -C <folder>` | - |
+| `Build: BD-Sim_1` | Builds `hello.elf` for the virtual board | `lnxdev-cli use hello make -C ~/workspace/target_projects/hello` | - |
+| `Build: BD-Sim_ESP32` | Builds the ELF file for the virtual ESP32 | `lnxdev-cli run CI-ESP32-002 --no-publish` | - |
+| `Build: BD-ESP32` | Builds the ELF file for the real ESP32 | `lnxdev-cli run CI-ESP32-001 --no-publish` | - |
 | `Target Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
 | `Target Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Target Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
@@ -95,7 +97,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 
 <br/>
 
-The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [VS Code Debugging](vs-code-debugging.md) shows it, and the [extensions](vs-code-debugging.md#extensions) that the window needs.
+Press ++f5++ in **Run and Debug** to debug the selected test or board. For a board, VS Code runs its `Build:` task first. The build uses no hardware. The page [VS Code Debugging](vs-code-debugging.md) shows the menu and the [extensions](vs-code-debugging.md#extensions) that the window needs.
 
 ## Tests in the Testing View
 

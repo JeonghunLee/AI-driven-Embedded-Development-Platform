@@ -23,7 +23,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/target_projects/hello/hello.elf",
             "cwd": "${workspaceFolder}/target_projects/hello",
-            "preLaunchTask": "Target Project: Build hello",
+            "preLaunchTask": "Build: BD-Sim_1",
             "targetArchitecture": "arm",
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/bin/gdb-multiarch",
@@ -33,24 +33,26 @@
             "stopAtConnect": true
         },
         {
-            // The virtual ESP32. Its ELF file comes from PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001: run this pipeline once before, and set a breakpoint in main.c.
+            // The virtual ESP32. VS Code builds its ELF file first. Set a breakpoint in main.c.
             "name": "Board: BD-Sim_ESP32",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/target_projects/esp32-test-firmware/build-sim/esp32_test.elf",
             "cwd": "${workspaceFolder}/target_projects/esp32-test-firmware",
+            "preLaunchTask": "Build: BD-Sim_ESP32",
             "MIMode": "gdb",
             "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
             "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-Sim_ESP32 ${workspaceFolder}/target_projects/esp32-test-firmware/build-sim/esp32_test.elf",
             "setupCommands": [{ "text": "set remotetimeout 20" }]
         },
         {
-            // The real ESP32, through JTAG. It restarts, and then runs its own firmware: write that of this ELF file first, with CD-ESP32-001.
+            // The real ESP32, through JTAG. Its flash must have the same build as the ELF file. Write it with CD-ESP32-001 before debugging.
             "name": "Board: BD-ESP32",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/target_projects/esp32-test-firmware/build-board/esp32_test.elf",
             "cwd": "${workspaceFolder}/target_projects/esp32-test-firmware",
+            "preLaunchTask": "Build: BD-ESP32",
             "MIMode": "gdb",
             "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
             "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-ESP32",
