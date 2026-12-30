@@ -1145,6 +1145,32 @@ def commit_link(commit: str, repository: str) -> str:
     return (f"[`{number[:7]}`]({repository}/commit/{number})" if repository else f"`{number[:7]}`") + more
 
 
+def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
+    """Return a closed box with the commands for one patch: on the server, and in an own copy of a public project."""
+    name, state = patch["patch_id"], patch["state"]
+    if not re.fullmatch(r"PT-[A-Z0-9]+-\d{3}", name):
+        return []
+    if state == "rejected":
+        return [f'??? failure "{name}: do not apply it"', "    It was **rejected**. Look for a newer patch with the same `BUG_ID`.", ""]
+    found = re.fullmatch(r"\d{8}-\d{6}-((?:PL|CI|CD)-[\w-]+)", patch["failed_run"])
+    again = f"run `{found[1]}` again" if found else "run the test of the bug again"
+    steps = {"proposed": [f"lnxdev-cli patch show {name}       # bug, analysis, and change", f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"]}.get(state, [f"lnxdev-cli patch show {name}       # bug, analysis, and change"])
+    then = {
+        "proposed": f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}. Only when it passes, the patch is **verified**.",
+        "approved": f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}.",
+    }.get(state, "It is in the source already, and its test has passed.")
+    lines = [f'??? example "{name}: how to apply it"', "    **On the server**", "", "    ```bash", *(f"    {step}" for step in steps), "    ```", "", f"    {then}", ""]
+    commit, bug, file, site = patch["commit"].rstrip("+"), patch.get("failed_commit", "").rstrip("+"), patch.get("file", ""), repository()
+    raw = f"{site.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{patch.get('db_branch', '')}/{RESULTS}/{server}/{file}"
+    if not address or not re.fullmatch(r"[0-9a-f]{7,40}", bug) or not re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", file) or not re.fullmatch(r"https://[\w./-]+", raw):
+        return lines
+    own = [f"git clone {address}.git", f"cd {address.rsplit('/', 1)[1]}", f"git switch --detach {bug[:12]}    # the source with the bug", f"curl -LO {raw}", f"git apply --check {name}.diff      # says nothing if it fits", f"git apply {name}.diff"]
+    lines += ["    **In your own copy**", "", "    ```bash", *(f"    {step}" for step in own), "    ```", ""]
+    if re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        lines += [f"    Or take the commit, which has the same change: `git cherry-pick {commit[:12]}`", ""]
+    return lines
+
+
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     if not patches:
@@ -1175,13 +1201,13 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
         tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
         rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
-        repository = patch.get("repository", "")
-        repository = repository if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", repository) else ""
-        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), repository)
-        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), repository)
+        project_address = patch.get("repository", "")
+        project_address = project_address if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", project_address) else ""
+        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address)
+        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address)
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", patch.get("file", "")) else ""
-        address = f"[{repository.removeprefix('https://github.com/')}]({repository})" if repository else "-"
+        address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}", patch_file and f"Patch file: {patch_file}")))
         content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
         commits.append(_line([name, places, bug, content or "Only on the server"]))
@@ -1203,7 +1229,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             _line([_text(test["test_id"]), _text(test["description"]) or "-", _text(patch["mode"]), _text(test["before"]), _text(test["after"]) or "Not verified yet"])
             for test in tests
         ]
-        details.append("")
+        details += ["", *how_to_apply(server, patch, project_address)]
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
     columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Mode | DB Branch | Log, JSON |"

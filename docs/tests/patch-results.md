@@ -74,6 +74,14 @@
 ??? info "Before and after"
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
 
+??? info "How to apply a patch: two ways"
+    | Way | For whom |
+    |---|---|
+    | **On the server** | You approve it, and the AI agent applies and tests it. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
+    | **In your own copy** | Everyone, if the project is public on GitHub: get the source with the bug, and apply the patch file |
+
+    The box **how to apply it** below each patch has the commands for this patch. A rejected one has none.
+
 <!-- patch-details -->
 
 ## Where They Are Kept
@@ -117,7 +125,7 @@
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |
     | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
-    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
+    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, the analysis, and **how to apply it** |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
 
 ??? info "DB Branch and server"
