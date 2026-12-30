@@ -20,7 +20,7 @@
 ??? info "Patches and Commits: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
+    | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
     | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects |
     | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
@@ -40,7 +40,7 @@
 
     To see whether a bug is still there, or whether a patch helps, run its test again with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
 
-    Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
+    Select the **number** to open the issue, or the **PATCH_ID** to see the patch.
 
 ## Local Patch Result
 
@@ -54,7 +54,7 @@
 ### Continuous Patches
 
 ??? info "Continuous Patches: state and Patch Count"
-    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the patch below, and the other tables have the logs.
+    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the page of the patch, and the other tables have the logs.
 
     **Patch Count** tells how often this bug was patched: `1 / 3, verified` means that its `BUG_ID` has had 3 patches, and 1 of them was verified by its test.
 
@@ -67,22 +67,21 @@
 ??? info "About this table"
     The latest 30, the newest first.
 
-## Each Patch
+## Page of a Patch
 
 <br/>
 
-??? info "Before and after"
+Select a **PATCH_ID** in a table: each patch has a page of its own.
+
+| Part | What it shows |
+|---|---|
+| **Patch Summary** | State, bug, analysis, source, repository, branch, and commits |
+| **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
+| **Change** | The change itself, only if the project is public on GitHub |
+| **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch has none |
+
+??? info "Before and after: which jobs"
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
-
-??? info "How to apply a patch: two ways"
-    | Way | For whom |
-    |---|---|
-    | **On the server** | You approve it, and the AI agent applies and tests it. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
-    | **In your own copy** | Everyone, if the project is public on GitHub: get the source with the bug, and apply the patch file |
-
-    The box **how to apply it** below each patch has the commands for this patch. A rejected one has none.
-
-<!-- patch-details -->
 
 ## Where They Are Kept
 
@@ -125,7 +124,7 @@
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |
     | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
-    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, the analysis, and **how to apply it** |
+    | **[Page of a Patch](#page-of-a-patch)** | Its bug, its tests before and after, the analysis, and **how to apply it** |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
 
 ??? info "DB Branch and server"

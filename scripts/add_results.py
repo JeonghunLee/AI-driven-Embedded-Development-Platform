@@ -20,14 +20,15 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
 FEW = 5  # in each tab on the page of a server
 RECENT = 30
 MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
-PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
+PATCH_FILE, PATCH_PAGE, PATCH_FOLDER = "patches.json", "patch-results.md", "patches"
+PATCH_ID = re.compile(r"PT-[A-Z0-9]+-\d{3}")
 AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; its result has it in Run Logs
 RESULT_PATH = re.compile(r"/result/(?:[\w.-]+/)+?(\d{8}-\d{6}-[\w.-]+)/")  # the RUN_ID in the path of a file
 READ_FILE = re.compile(r"/(run-\d+)-(?:log-)?([\w.-]+?)\.\w+(?:,|$)")  # the file of a result that an AI has read
@@ -1053,7 +1054,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
         ("Pipeline Results", "pipeline-results.md", brief(continuous_table(pipelines, "pipeline", known), pipelines)),
         (CI_CD_TITLE, CI_CD_PAGE, brief(ci_cd_state(built, known), built)),
         ("CT Results", "ct-results.md", brief(continuous_table(tests, "test", known), tests)),
-        ("Patch Results", PATCH_PAGE, brief(patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#")) if mine else []),
+        ("Patch Results", PATCH_PAGE, brief(patch_parts(mine, own, known, {})["continuous-table"]) if mine else []),
         ("Hardware Results", HW_PAGE, brief(hw_state(hardware, known, boards), hardware)),
     ]
     lines = []
@@ -1151,37 +1152,49 @@ def branch_of(branch: str, repository: str) -> str:
 
 
 def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
-    """Return a closed box with the commands for one patch: on the server, and in an own copy of a public project."""
-    name, state = patch["patch_id"], patch["state"]
-    if not re.fullmatch(r"PT-[A-Z0-9]+-\d{3}", name):
-        return []
+    """Return the part with the commands for one patch: on the server, and in an own copy of a public project."""
+    name, state, title = patch["patch_id"], patch["state"], "## How to Apply It"
     if state == "rejected":
-        return [f'??? failure "{name}: do not apply it"', "    It was **rejected**. Look for a newer patch with the same `BUG_ID`.", ""]
+        return [title, "", "**Do not apply it:** it was rejected. Look for a newer patch with the same `BUG_ID`.", ""]
     found = re.fullmatch(r"\d{8}-\d{6}-((?:PL|CI|CD)-[\w-]+)", patch["failed_run"])
     again = f"run `{found[1]}` again" if found else "run the test of the bug again"
-    steps = {"proposed": [f"lnxdev-cli patch show {name}       # bug, analysis, and change", f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"]}.get(state, [f"lnxdev-cli patch show {name}       # bug, analysis, and change"])
-    then = {
-        "proposed": f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}. Only when it passes, the patch is **verified**.",
-        "approved": f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}.",
-    }.get(state, "It is in the source already, and its test has passed.")
-    lines = [f'??? example "{name}: how to apply it"', "    **On the server**", "", "    ```bash", *(f"    {step}" for step in steps), "    ```", "", f"    {then}", ""]
+    steps = [f"lnxdev-cli patch show {name}       # bug, analysis, and change"]
+    steps += [f"lnxdev-cli patch approve {name}    # only you; an AI agent never does it"] if state == "proposed" else []
+    ask = f"Then ask the AI agent: *\"Apply {name}\"*. It uses `apply_patch`, makes a commit, and has to {again}. Only when it passes, the patch is **verified**."
+    lines = [title, "", "### On the Server", "", "```bash", *steps, "```", "", ask if state in ("proposed", "approved") else "It is in the source already, and its test has passed.", ""]
     commit, bug, file, site = patch["commit"].rstrip("+"), patch.get("failed_commit", "").rstrip("+"), patch.get("file", ""), repository()
     raw = f"{site.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{patch.get('db_branch', '')}/{RESULTS}/{server}/{file}"
-    if not address or not re.fullmatch(r"[0-9a-f]{7,40}", bug) or not re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", file) or not re.fullmatch(r"https://[\w./-]+", raw):
+    if not address or not re.fullmatch(r"[0-9a-f]{7,40}", bug) or file != f"{PATCH_FOLDER}/{name}.diff" or not re.fullmatch(r"https://[\w./-]+", raw):
         return lines
     own = [f"git clone {address}.git", f"cd {address.rsplit('/', 1)[1]}", f"git switch --detach {bug[:12]}    # the source with the bug", f"curl -LO {raw}", f"git apply --check {name}.diff      # says nothing if it fits", f"git apply {name}.diff"]
-    lines += ["    **In your own copy**", "", "    ```bash", *(f"    {step}" for step in own), "    ```", ""]
+    lines += ["### In Your Own Copy", "", "```bash", *own, "```", ""]
     if re.fullmatch(r"[0-9a-f]{7,40}", commit):
-        lines += [f"    Or take the commit, which has the same change: `git cherry-pick {commit[:12]}`", ""]
+        lines += [f"Or take the commit, which has the same change: `git cherry-pick {commit[:12]}`", ""]
     return lines
+
+
+def add_patch_pages(pages: dict[str, str], root: Path) -> None:
+    """Write a page for each patch, with the change itself if the server has published its file."""
+    for name, text in pages.items():
+        page = root / RESULTS / name
+        page.parent.mkdir(parents=True, exist_ok=True)
+        if (file := page.with_suffix(".diff")).is_file():
+            change = file.read_text(encoding="utf-8").rstrip("\n")
+            text = text.replace("\n## How to Apply It\n", f"\n## Change\n\n~~~~diff\n{change}\n~~~~\n\n## How to Apply It\n", 1)
+        page.write_text(text, encoding="utf-8")
 
 
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
+    return patch_tables_and_pages(patches, results, known, servers)[0]
+
+
+def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> tuple[dict[str, str], dict[str, str]]:
+    """Return the tables, and one page for each patch by its path in docs/tests, such as Server-A/patches/PT-UART-001.md."""
     if not patches:
-        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet.") | {"patch-details": ""}
+        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
-    of_issues, local, rows, recent, commits, details = [], [], [], [], [], []
+    of_issues, local, rows, recent, commits, pages = [], [], [], [], [], {}
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
@@ -1193,11 +1206,12 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             return next((build for build in builds if re.fullmatch(r"[0-9a-f]{7,40}\+?", build)), "")
 
         issue = {"run_id": "", "issue": patch["issue"]}
-        title = f"{_text(patch['patch_id'])} on {known.get(server, server)}"
-        anchor = re.sub(r"[^\w-]", "", title.lower().replace(" ", "-"))
+        if not PATCH_ID.fullmatch(patch["patch_id"]):
+            raise ValueError("not a PATCH_ID")
+        page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}.md"
         tests = patch["tests"]
         branch = patch.get("db_branch", "-")
-        name, bug, state = f"**[{_text(patch['patch_id'])}](#{anchor})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
+        name, bug, state = f"**[{patch['patch_id']}]({page})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
         run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
         files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]) if run else "-"
         place = [_text(patch["mode"]), branch_link(patch), files]
@@ -1216,16 +1230,17 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address, *branch_in("failed_branch"))
         with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address, *branch_in("verified_branch"))
         project = _text(patch.get("project", "")) or "-"
-        patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", patch.get("file", "")) else ""
+        patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
-        places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}", patch_file and f"Patch file: {patch_file}")))
+        source = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
+        places = source + (f"<br/>Patch file: {patch_file}" if patch_file else "")
         content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
         commits.append(_line([name, places, bug, content or "Only on the server"]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
         if type(patch["issue"]) is int and patch["issue"]:
-            of_issues.append(_line([date, name, state, bug, found, *ends, *place]))
+            of_issues.append(_line([date, name, state, bug, found, *ends, source, *place]))
         else:
-            recent.append(_line([date, name, state, bug, found, *ends, *place]))
+            recent.append(_line([date, name, state, bug, found, *ends, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
@@ -1233,24 +1248,25 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
             ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
-        details += [f"### {title}", "", "Go Back to all [Patch Results](#continuous-patches)", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
-        details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
-        details += [
+        lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
+        lines += [f"## {title_of_tests([test['test_id'] for test in tests])} Results", "", "| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
+        lines += [
             _line([_text(test["test_id"]), _text(test["description"]) or "-", _text(patch["mode"]), _text(test["before"]), _text(test["after"]) or "Not verified yet"])
             for test in tests
         ]
-        details += ["", *how_to_apply(server, patch, project_address)]
+        text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
+        back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
+        pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Mode | DB Branch | Log, JSON |"
+    columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Repository, Branch, Commit | Mode | DB Branch | Log, JSON |"
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
         "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
         "commit-table": _table("| PATCH_ID | Repository, Branch, Commit | BUG_ID | Content |", commits),
-        "patch-details": "\n".join(details),
-    }
+    }, pages
 
 
 def _plain(text: object) -> str:
@@ -1398,7 +1414,9 @@ def collect(root: Path) -> dict[str, dict[str, str]]:
     add_requests(results, requests)
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
+    tables, pages = patch_tables_and_pages(found, results, known, servers)
+    add_patch_pages(pages, root)
+    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: tables, SERVER_PAGE: server_table(servers, results, root, known, found)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
