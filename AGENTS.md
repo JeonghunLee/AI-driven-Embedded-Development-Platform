@@ -95,7 +95,7 @@ There are four roles. The Local LLM has its own; the user gives each AI Agent on
 | **Development Agent** | Claude Code or Codex | Implements the tests and the target board, and makes the patch |
 | **Review Agent** | Claude Code or Codex | Reviews the target code, finds defects, and checks that the documents agree with it |
 
-- **Local LLM:** finds and reports errors, and decides nothing. A test runs without it; give it only the output of what has failed. A small model gets less: see the table in `docs/tools/local-llm.md`, section Role.
+- **Local LLM:** finds and reports errors, and decides nothing. A test runs without it; give it only the output of what has failed. A test from a GitHub issue runs to its result without an AI Agent: look only at `test:failed`, `test:error`, and a run that is `stalled` in `get_mcp_status`. A small model gets less: see the table in `docs/tools/local-llm.md`, section Role.
 - **Analyst:** starts from the summary of the Local LLM, and records the root cause with `report_bug`. It changes no source.
 - **Development Agent:** works on a work branch, and records its change for a `BUG_ID` with `propose_patch`.
 - **Review Agent:** changes nothing, neither the source nor the documents; it reports what does not agree. With two Review Agents, finish and save your own review as `result/<BOARD_ID>/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.

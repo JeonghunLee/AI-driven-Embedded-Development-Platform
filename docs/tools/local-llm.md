@@ -108,6 +108,16 @@ flowchart LR
 !!! note "Tests run by themselves"
     No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed**.
 
+**From the GitHub issue to the result, no AI agent is needed.** It looks only when there is an error or a delay:
+
+| What happens | Who does it | AI agent |
+|---|---|---|
+| A [GitHub issue](github-issue-driven-workflow.md) starts a test | The server runs it, and repeats it as often as the issue says | - |
+| Everything has passed: `test:passed` | The server writes the result into the issue | - |
+| **Error**: `test:failed` | The **Local LLM** sums up the errors in the issue | **Looks**: finds the root cause |
+| **Error** before the test: `test:error` | The server writes into the issue what is wrong or missing, such as a cable | **Looks**: corrects the request, or asks you to connect it |
+| **Delay**: a run makes no progress for longer than it usually takes | The [Monitor MCP](monitor.md#monitor-mcp) records it as `stalled` | **Looks**: `get_mcp_status` shows it |
+
 **How much you can give it depends on the size of the model**, and this on the memory of the graphics card:
 
 | Model | Graphics card | Its role | Leave to the AI agent |
