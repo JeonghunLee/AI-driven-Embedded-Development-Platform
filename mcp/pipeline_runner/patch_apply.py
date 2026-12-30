@@ -52,7 +52,7 @@ def push(project: Path, branch: str) -> None:
         git(project, "push", "--set-upstream", "origin", branch, environment=git_login(address) if address.startswith("https://github.com/") else None)
     except ToolError as exc:
         if any(sign in str(exc) for sign in ("403", "Authentication failed", "could not read Username", "Permission")):
-            raise ToolError(f"{exc} The server needs a GitHub token for this repository, with Contents: Read and write, in ~/.config/lnxdev-mcp/github-token-<repository>.") from None
+            raise ToolError(f"{exc} The server needs a GitHub token for this repository, with Contents: Read and write, in ~/.config/lnxdev-mcp/target-github-token-<repository>.") from None
         raise
 
 

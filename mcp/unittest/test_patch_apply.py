@@ -97,14 +97,14 @@ def test_a_failed_push_is_told(project):
 def test_a_project_can_have_its_own_token(tmp_path, monkeypatch):
     monkeypatch.setattr(github, "TOKEN_FILE", tmp_path / "github-token")
     monkeypatch.delenv(github.TOKEN, raising=False)
-    for name, text in (("github-token", "of-the-server"), ("github-token-hello", "of-hello")):
+    for name, text in (("github-token", "of-the-server"), ("target-github-token-hello", "of-hello")):
         (tmp_path / name).write_text(f"{text}\n")
         (tmp_path / name).chmod(0o600)
     assert github.read_token() == github.read_token("https://github.com/owner/other") == "of-the-server"
     assert github.read_token("https://github.com/owner/hello.git") == github.read_token("https://github.com/owner/hello") == "of-hello"
     monkeypatch.setenv(github.TOKEN, "of-the-environment")
     assert (github.read_token(), github.read_token("https://github.com/owner/hello")) == ("of-the-environment", "of-hello")
-    (tmp_path / "github-token-hello").chmod(0o644)
+    (tmp_path / "target-github-token-hello").chmod(0o644)
     with pytest.raises(ToolError, match="chmod 600"):
         github.read_token("https://github.com/owner/hello")
 
