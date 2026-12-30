@@ -25,7 +25,8 @@ fetch() {  # folder, address, commit or tag
     [[ -d "$1/.git" ]] && return
     rm -rf "$1.new"  # of an installation that was cut off
     git init --quiet "$1.new"
-    git -C "$1.new" fetch --quiet --depth 1 "$2" "$3"
+    git -C "$1.new" remote add origin "$2"  # the submodules of openEMS have addresses relative to it
+    git -C "$1.new" fetch --quiet --depth 1 origin "$3"
     git -C "$1.new" checkout --quiet FETCH_HEAD
     git -C "$1.new" submodule --quiet update --init --recursive --depth 1
     rm -rf "$1"  # a folder without .git, such as one of an older version: mv would put the new one into it

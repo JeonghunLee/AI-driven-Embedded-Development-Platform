@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PipelineConfig, load_db_branch_config, load_projects
+from main_mcp.config import NO_BOARD, PipelineConfig, load_config, load_db_branch_config, load_ids, load_projects
 from pipeline_runner.result_folders import board_of_designs
 from pipeline_runner.server_info import read_system, software_version
 from sub_mcp.boards.devices import channels_of, tested_hardware
@@ -36,12 +36,21 @@ def git_commit(directory: Path) -> str:
 
 
 def board_source(config: PipelineConfig) -> str:
-    """Return the commit of the source of the target board: that of the pipeline, or the project of the server."""
+    """Return the commit of the source of the target board: that of its CI_IDs, the pipeline, or the project of the server."""
+    places = []
+    if config.board != NO_BOARD:
+        try:
+            ci_ids, cd_ids, _ = load_ids()
+            board = load_config().devices.get(config.board)
+            names = [*(cd.ci_id for cd in cd_ids.values() if cd.board == config.board), *(board.ci_ids if board else [])]
+            places = [ci_ids[name].directory for name in names if name in ci_ids]
+        except ToolError:
+            pass
     try:
         project = load_projects().default
     except ToolError:
         project = None
-    places = [*([config.directory] if config.kind != "test" else []), *([project] if project else [])]
+    places.extend([*([config.directory] if config.kind != "test" else []), *([project] if project else [])])
     return next(filter(None, map(git_commit, places)), NO_GIT)
 
 
