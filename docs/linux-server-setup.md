@@ -111,10 +111,12 @@ Run the Host Tasks in this order:
 
 #### Setup Options
 
-Nobody needs these three for the installation. Each one is only for a special case:
+Nobody needs these for the installation. Each one is only for a special case:
 
 | Task | Only if | Run it in |
 |---|---|---|
+| `Remote Setup Option: GitHub Host Token` | Tests start from GitHub issues, or results go to the result site, see [Host Token](github-docker-setup.md#register-the-host-token) | VS Code Remote (Linux server) |
+| `Remote Setup Option: GitHub Target Token` | The server pushes a target project over `https://`, see [Target Token](github-docker-setup.md#register-the-target-token-or-key) | VS Code Remote (Linux server) |
 | `Remote Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | VS Code Remote (Linux server) |
 | `Host Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | VS Code Host (your PC), only Windows |
 | `Host Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |

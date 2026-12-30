@@ -83,6 +83,20 @@
             "problemMatcher": []
         },
         {
+            "label": "Remote Setup Option: GitHub Host Token",
+            "type": "process",
+            "command": "bash",
+            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh", "host"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Remote Setup Option: GitHub Target Token",
+            "type": "process",
+            "command": "bash",
+            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh", "target", "${userHome}/workspace/target_projects/${input:project}"],
+            "problemMatcher": []
+        },
+        {
             "label": "Remote Setup Option: GitHub SSH Key",
             "type": "process",
             "command": "bash",

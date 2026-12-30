@@ -181,12 +181,13 @@ Nobody types a token for a commit or a push. The files stay on the server, and o
     ![Repository access with only this repository, and the permissions Contents and Issues with Read and write](imgs/github_token_00.png)
 
 3. **Copy** the token, `github_pat_...`. GitHub shows it only once.
-4. **Save it** in a terminal of the server. After `Token:`, paste it and press Enter; it is not shown:
+4. **Save it** on the server, with the VS Code Task **`Remote Setup Option: GitHub Host Token`**, or in a terminal:
 
     ```bash
-    file=~/.config/lnxdev-mcp/github-token-host
-    read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+    bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh host
     ```
+
+    Paste the token and press Enter; it is not shown. The script tries it, and saves it only if GitHub accepts it: `Done: the token is in ...`.
 
 ### Register the Target Token or Key
 
@@ -216,30 +217,39 @@ A project that is only on this server, such as `hello`, needs none.
         | Issues | Not needed |
 
     3. **Copy** the token.
-    4. **Save it** in a terminal of the server. The end of the file name is the name of the **repository**:
+    4. **Save it** on the server, with the VS Code Task **`Remote Setup Option: GitHub Target Token`**, or in a terminal:
 
         ```bash
-        file=~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware
-        read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh target ~/workspace/target_projects/esp32-test-firmware
         ```
 
-    5. **Let `git` use it** in this project, and try it. `--dry-run` sends nothing:
+        Paste the token and press Enter; it is not shown. The script does the rest:
 
-        ```bash
-        cd ~/workspace/target_projects/esp32-test-firmware
-        git config credential.helper '!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f'
-        git push --dry-run origin HEAD:refs/heads/token-check
-        ```
-
-        From now on, `git push` works in this folder without a question. The token stays in its file; the project has only the name of the file.
-
-        | Answer | Meaning |
+        | Step | Result |
         |---|---|
-        | **`[new branch] HEAD -> token-check`** | It works |
-        | `403` | The repository or **Contents: Read and write** is missing: **Edit** the token on GitHub. It stays the same, so do not save it again |
-        | `Authentication failed` | The file has another text than the token. Save it again |
+        | Tries the token with `git push --dry-run`, which sends nothing | A wrong token changes nothing |
+        | Saves it | `github-token-target-esp32-test-firmware`. The end of the name is the name of the **repository** |
+        | Sets `credential.helper` in this project | **Your own `git push`** in this folder works without a question. The server does not need this setting |
 
-    6. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
+    5. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
+
+    | It says | What to do |
+    |---|---|
+    | `403` | The repository or **Contents: Read and write** is missing: **Edit** the token on GitHub. It stays the same, so start the script again with it |
+    | `could not read Username`, or `Authentication failed` | The text is not the whole token. Copy it again |
+
+    ??? question "`credential.helper`: how `git` finds the token"
+        `git` does not know our file. When GitHub asks for a login, it runs the command in this setting, and takes the name and the password from its output:
+
+        ```bash
+        git config --get-all credential.helper      # in the folder of the project
+        ```
+
+        | Part | Meaning |
+        |---|---|
+        | The first, empty value | No login of another place comes first |
+        | `username=x-access-token` | The name for every token |
+        | `password=$(cat ...)` | The file is read at each push. So a renewed token needs no new setting |
 
     Without this file, the server tries the Host Token.
 
