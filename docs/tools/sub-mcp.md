@@ -86,7 +86,7 @@ flowchart LR
     The agent never talks to a Sub MCP directly. The only exception is the **GitHub MCP**, `lnxdev-github-mcp`: it needs no device of this server.
 
 !!! info "GitHub MCP: it does not commit"
-    It reads and writes **issues** on the website, and needs no board. **Commit and push** is done by the command `git`, with the login of `gh`, see [GitHub MCP](#github-mcp).
+    It reads and writes **issues** on the website, and needs no board. **Commit and push** is done by the command `git`, with a token or an SSH key, see [GitHub MCP](#github-mcp).
 
     An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
@@ -1227,7 +1227,8 @@ config:
 ---
 flowchart LR
     subgraph PC["YOUR PC (HOST)"]
-        AG["AI Agent"] ==> GHC["gh <br/> your own login"]
+        AG["AI Agent"] ==> GIT["git <br/> token or SSH key"]
+        AG --> GHC["website, or gh <br/> (option)"]
     end
     AG ==> SSH["SSH <br/> to the server"]
     subgraph SRV["LINUX SERVER"]
@@ -1241,7 +1242,8 @@ flowchart LR
         A["Actions <br/> has the CI passed?"]
         I["Issues"]
     end
-    GHC ==>|HTTPS| P & A & I
+    GIT ==> P
+    GHC -->|HTTPS| A & I
     GH ==>|"HTTPS, token"| I
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -1249,7 +1251,8 @@ flowchart LR
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     class AG,SSH,RUN entry
-    class GH,GHC focus
+    class GH,GIT focus
+    class GHC entry
     class MAIN mcp
     class P,A,I result
     style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
@@ -1257,14 +1260,15 @@ flowchart LR
     style WEB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
-**Two ways lead to GitHub, both over HTTPS:**
+**The ways to GitHub:**
 
 | Way | Where | Login | Does |
 |---|---|---|---|
-| **`gh`** | Your PC (Host), by the AI agent or you | Your own, once with the browser | **`git push`** of your source, **issues**, and **Actions**: has the CI passed? |
+| **`git`** | Your PC (Host), by the AI agent or you | Your own token or SSH key | **`git push`** of your source |
+| **`gh`**, an option | Your PC (Host) | Your own, once with the browser | **Issues**, and **Actions**: has the CI passed? The website shows the same |
 | **GitHub MCP** | Linux server, also at night | [GitHub Token](../github-docker-setup.md#github-token) | **Issues** only |
 
-`git push` is a command of `git`; `gh` gives it the login, see [Commit and Push](../github-docker-setup.md#commit-and-push).
+`git push` needs no `gh`, see [Commit and Push](../github-docker-setup.md#commit-and-push).
 
 | Connection of the agent, through SSH with STDIO | For |
 |---|---|

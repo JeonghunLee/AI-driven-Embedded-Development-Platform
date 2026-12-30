@@ -129,21 +129,9 @@ flowchart LR
 #### Server to GitHub
 
 !!! info "Target project Git: it is an optional setting"
-    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. **With an `https://` address, no key is needed:** patches use the [token of the project](github-docker-setup.md#token-of-a-project), results and issues that of the server.
+    For the Git of your **target project**, only if the **server itself** pushes it. Register a token or a key for this project: [Target Project: Token or Key](github-docker-setup.md#target-project-token-or-key).
 
-??? note "Option 1: an own key of the server"
-    It works without you, and reaches only this one repository.
-
-    1. Run the task `Remote Setup Option: GitHub SSH Key` in VS Code Remote (Linux server), or the script. It asks for the Git name and email if they are missing, and shows a public key.
-
-        ```bash
-        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32
-        ```
-
-    2. Add the key on the GitHub page that it names, and turn on **Allow write access**.
-    3. Press Enter. The script checks that the server can push.
-
-??? note "Option 2: share the GitHub SSH key of your PC"
+??? note "Without a token or key on the server: share the GitHub SSH key of your PC"
     It works only while you are connected, and reaches every repository of your GitHub account.
 
     The remote server then pushes to GitHub with the key of your PC. The key itself stays on your PC.

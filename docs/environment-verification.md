@@ -185,7 +185,8 @@ Only if you use [issues or the result site](github-docker-setup.md). The server 
 
 | Where | Check | Command | You should see |
 |---|---|---|---|
-| **Your PC (Host)** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-docker-setup.md#gh) | `gh auth status` | `Logged in to github.com` |
+| **Your PC (Host)** | [`git`](github-docker-setup.md#commit-and-push) may push. This sends nothing | `git push --dry-run` | No `denied`, `403`, or `failed` |
+| Your PC (Host), an option | [`gh`](github-docker-setup.md#gh) is logged in, to see whether the CI has passed | `gh auth status` | `Logged in to github.com` |
 | **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token-host` | `600` |
 | **Server** | The token works for your repository | The command below | The number of an issue |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
