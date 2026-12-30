@@ -143,7 +143,7 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | `CT-TOOL-LTRACE-001`, number 006 of the test tools until 0.26.0, failed once: "0 calls of `write`", although every message came back | The server kept only the first 10 lines of `ltrace`, sorted by time. Once `write` was the ninth function, and was cut off | `strace` and `ltrace` keep 40 lines. Found by Claude Code and Codex independently |
 | An ESP32-S3 was silent once: both cores were halted, without a debugger | Not known. It came after GDB, a flash through JTAG, and a restart by the watchdog; the same steps did not show it again | **Open**. `run_gdb` with `bt` shows where it stands, and lets it run again |
 | A result did not tell which containers it had used | Docker was only named in the build step | `run-*-log-docker.log` of each run, and its link under **Other Logs** |
-| Nobody could see what the Local LLM was asked | Only its answers were stored | [AI Logs](../tests/ai-logs.md) |
+| Nobody could see what the Local LLM was asked | Only its answers were stored | [AI Logs](../tools/local-llm.md#ai-logs), on the page of each result |
 | GitHub issues got no answer after the new installation | `github-mcp-server` is in the workspace, and was missing | [Install it again](../linux-server-setup.md#install-again) |
 
 ## Tools of the Server

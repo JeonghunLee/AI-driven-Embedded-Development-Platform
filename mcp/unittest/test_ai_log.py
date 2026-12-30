@@ -105,11 +105,29 @@ def test_from_the_branch_to_the_page(server, tmp_path):
     (folder / saved["log"]).write_text("not again")
     db_branch._add_ai_logs(tmp_path / "branch", settings)  # the next result
     assert (folder / saved["log"]).read_text() == "not again"
-    tables = add_results.ai_parts([saved | {"db_branch": "db_result_00"}], [{"run_id": JOB["id"], "server": "Server-A"}])
-    assert f"[Log](Server-A/ai-logs/{entry['id']}.log)" in tables["local-llm-table"] and f"[{JOB['id']}](Server-A/{JOB['id']}.md)" in tables["local-llm-table"]
-    row = add_results.ai_rows([saved | {"db_branch": "db_result_00", "what": "![x](https://example.com/a.png) <b>|`y`"}], {})[0]
+    job = {"run_id": JOB["id"], "server": "Server-A", "last_run": []}
+    add_results.add_requests([job, other := {"run_id": "20260101-110000-CT-A-001", "server": "Server-A"}], [saved])
+    assert job["requests"] == [saved] and "requests" not in other
+    assert add_results.job_cells(job).endswith(f"[JSON](Server-A/{JOB['id']}.json)<br/>[AI Log](Server-A/{JOB['id']}.md#ai-logs)")
+    row = add_results.ai_rows([saved | {"what": "![x](https://example.com/a.png) <b>|`y`"}], "../")[0]
+    assert "| Local LLM | small | codex |" in row and f"[Log](../Server-A/ai-logs/{entry['id']}.log)" in row
     assert "![x](" not in row and "<b>" not in row and "`y`" not in row  # text of a request is never a picture or a link
-    assert tables["codex-table"] == "There are no requests to Codex yet."
+
+
+def test_only_the_logs_of_a_job_are_published(server, tmp_path):
+    """A log that was read belongs to the job in its path. An analysis by Codex and work on the source stay on the server."""
+    run, own = "20260101-120000-CT-UART-002", {"id": "20260101-130000-local-llm-0a1b2c", "who": "codex", "what": "Read"}
+    for job, source, private in ((own, f"~/workspace/result/BD-A/{run}/run-001-test.log, lines 1-9", False), (own, "", False), (JOB, "diff", True)):
+        with ai_log.recorded(job, "small", "", "Task: x", source, private):
+            pass
+    ai_log.write({"agent": "codex", "model": "m", "run_id": "", "who": "codex", "what": "Analysis", "source": "", "started": "2026-01-01T12:00:00+00:00", "seconds": None, "result": "answered", "private": False, "system": "", "prompt": "p", "answer": "a"})
+    assert sorted(ai_log.result_of(entry) for entry in ai_log.entries(9)) == ["", "", "", run]
+    db_branch._add_ai_logs(tmp_path / "branch", DbBranchConfig("owner/name", "Server-A", "", True))
+    [file] = (tmp_path / "branch/docs/tests/Server-A/ai-logs").glob("*.json")
+    assert json.loads(file.read_text())["run_id"] == run
+    design = {"run_id": "20260101-120000-DV-RTL-001", "server": "s"}
+    add_results.add_requests([design], [{"source": "~/workspace/result/BD-FPGA/hw/HW-RTL-PWM-001/20260101-120000-DV-RTL-001/run-001-check.log"}])
+    assert design["requests"]
 
 
 def test_an_entry_that_the_server_has_removed_leaves_the_branch(server, tmp_path):

@@ -14,7 +14,7 @@
 
     Both have the same two tables, and count only their own jobs. **Continuous** is the statistics: how often each `CI_ID` and `CD_ID` has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Continuous.
 
-    A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
+    A `CI_ID` or `CD_ID` that ran **inside a pipeline** is here too, with its `PIPELINE_ID`. Select this to see the whole job, which is also in the [Pipeline Results](pipeline-results.md).
 
 ## GitHub Issue
 
@@ -47,7 +47,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of the local jobs: one row for each `CI_ID` and `CD_ID` on each board, mode, and server. Look at **Latest** and **Execution Count**. The ID leads to the newest result, which names the build, and the other tables have the logs.
+    The statistics of the local jobs: one row for each `CI_ID` and `CD_ID` on each board, mode, and server, also when a pipeline has run it. Look at **Latest** and **Execution Count**. The ID leads to the newest result, which names the build, and the other tables have the logs.
 
 ### Recent CI/CD
 
@@ -66,14 +66,15 @@
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
     | **CI_ID** | What is built and verified, such as `CI-HELLO-001` |
     | **CD_ID** | Which build is brought onto which board, such as `CD-HELLO-001` |
+    | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran them as some of its steps, with a link to its result. `-` means that they ran alone |
     | **Build**, on the page of a result | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
     | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
-    | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one. `none` for a `CI_ID`, because it needs no board |
+    | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one. `-` for a `CI_ID`, because it needs no board |
     | **Latest** | `passed` or `failed` in the newest job |
     | **Execution Count** | How many of all runs have passed: `8 / 9, pass` means that it has run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
-    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
+    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step. `AI Log` is what the Local LLM was asked about these logs, and its answer |
 
 ??? info "What each section shows"
     | Section | What it shows |

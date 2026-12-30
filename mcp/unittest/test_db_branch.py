@@ -328,16 +328,36 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     first, second = (f"server-a/{name}.md" for name in names)
     issue = "[#12](https://github.com/owner/name/issues/12)"
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
-    assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | mock | **passed** | 0 of 1 | " in of_issue
+    assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | - | mock | **passed** | 0 of 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({first})** | none | **passed** | **1 / 1**, pass | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
-    assert of_issue.index(f"**[CI-APP-001]({second})** | none | **passed** | **1 / 1**, pass |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
-    assert f"| - | [CI-APP-001]({first}) | - | none | **passed** | " in recent and second not in recent
+    assert f"| - | **[CI-APP-001]({first})** | - | **passed** | **1 / 1**, pass | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
+    assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed** | **1 / 1**, pass |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
+    assert f"| - | [CI-APP-001]({first}) | - | - | - | **passed** | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert f"**[CI-APP-001](../{second})** | none | **passed** | **2 / 2**, pass" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
+    assert f"**[CI-APP-001](../{second})** | - | **passed** | **2 / 2**, pass" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID [CI-APP-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) | build 1234567 |" in text and "PIPELINE_ID" not in text
+
+
+def test_ci_cd_inside_a_pipeline(monkeypatch):
+    """CI/CD Results have it with its PIPELINE_ID and only its own steps, and count its own runs: a later test that has failed does not matter."""
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import ci_cd_jobs, ci_cd_rows, ci_cd_state
+
+    steps = [{"step": name, "seconds": 1, "log": f"{name}.log", "json": f"{name}.json"} for name in ("build.CI-A-001.build", "deploy.CD-A-001.flash", "test.uart")]
+    count = {"passed": 2, "failed": 0}
+    pipeline = {"run_id": "20260102-100000-PL-A", "server": "s", "board": "MOCK", "kind": "pipeline", "pipeline": "PL-A", "db_branch": "db_result_00", "statistics": {"runs": 2, "failed_runs": 2},
+                "ci_cd": {"CI-A-001": count, "CD-A-001": count | {"passed": 1, "failed": 1}, "CD-B-001": {"passed": 0, "failed": 0}}, "last_run": steps}  # fmt: skip
+    alone = pipeline | {"run_id": "20260101-100000-CI-A-001", "kind": "ci-cd", "pipeline": "CI-A-001", "statistics": {"runs": 1, "failed_runs": 0}}
+    jobs = ci_cd_jobs([alone, pipeline, pipeline | {"ci_cd": {}}])
+    page = "s/20260102-100000-PL-A"
+    assert len(jobs) == 2 and [step["step"] for step in jobs[0]["last_run"]] == ["build.CI-A-001.build", "deploy.CD-A-001.flash"]
+    inside, own = ci_cd_rows(jobs, {})
+    assert f"| MOCK | [CI-A-001]({page}.md) | [CD-A-001]({page}.md) | [PL-A]({page}.md) | mock | **failed** | 1 of 2 |" in inside and "[2 Logs]" in inside
+    assert "| - | [CI-A-001](s/20260101-100000-CI-A-001.md) | - | - | - | **passed** | 0 of 1 |" in own
+    state = ci_cd_state(jobs, {})
+    assert f"**[CI-A-001]({page}.md)** | - | **passed** | **3 / 3**, pass |" in state and f"**[CD-A-001]({page}.md)** | mock | **failed** | **1 / 2**, pass |" in state
 
 
 def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):

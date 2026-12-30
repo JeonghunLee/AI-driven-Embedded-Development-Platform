@@ -18,7 +18,6 @@
 | **[CT Results](ct-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID`. No `DV_ID`: these are in the Hardware Results |
 | **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis, by `PATCH_ID` |
 | **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID`, with every `DV_ID` |
-| **[AI Logs](ai-logs.md)** | What the Local LLM and Codex were asked, with the whole prompt and answer |
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
 
@@ -127,7 +126,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step, at most 300 tests. The log only with `publish_details = true` |
 | `settings/` | The [settings files](all-servers.md#saved-settings) and own pipelines of the server, without private values |
 | `settings-history/<time>/` | The versions of the settings files before, up to 4. The time is when each was replaced |
-| `ai-logs/<ID>.log`, `.json` | [What an AI was asked](ai-logs.md), and its answer. The log only with `publish_details = true` |
+| `ai-logs/<ID>.log`, `.json` | **AI Log**: [what the Local LLM was asked](../tools/local-llm.md#ai-logs) about the logs of a job, and its answer. The log only with `publish_details = true` |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, shown on its page in [All Servers](all-servers.md) |
 

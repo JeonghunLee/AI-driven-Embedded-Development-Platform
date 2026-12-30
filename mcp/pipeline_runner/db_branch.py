@@ -201,16 +201,17 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
 
 
 def _add_ai_logs(folder: Path, settings: DbBranchConfig) -> None:
-    """Add what the local LLM and Codex were asked, and their answers. An entry never changes, so only new ones are written.
+    """Add what the local LLM was asked about the logs of a job, and its answers. An entry never changes, so only new ones are written.
 
-    One that somebody has removed from the log of the server is removed here too. Those older than the log stay.
+    An analysis and work on the source are not added. One that somebody has removed from the log of the server is removed here too. Those older than the log stay.
     """
     target = folder / FOLDER / settings.server / ai_log.FOLDER
     try:
         entries = ai_log.entries(MOST_AI_LOGS)
+        oldest, entries = min((entry["id"] for entry in entries), default=""), [entry for entry in entries if ai_log.result_of(entry)]
         known = {entry["id"] for entry in entries}
-        for saved in target.glob("*.json") if known else ():
-            if saved.stem > min(known) and saved.stem not in known:
+        for saved in target.glob("*.json") if oldest else ():
+            if saved.stem >= oldest and saved.stem not in known:
                 saved.with_suffix(".log").unlink(missing_ok=True)
                 saved.unlink()
         for entry in entries:

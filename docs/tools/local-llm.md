@@ -493,3 +493,33 @@ With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A resu
 
 !!! success "Next"
     See every tool in [MCP Overview](overview.md).
+
+### AI Logs
+
+Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: open **AI Log** in the column "Log, JSON" of [Execution Results](../tests/index.md).
+
+An analysis by Codex, a review, and all work on the source, such as a commit message, are **not published**. They stay on the server, where [`lnxdev-cli ai-log`](../specification/cli-commands.md#lnxdev-cli-ai-log) shows them.
+
+??? info "What is hidden"
+    **Passwords, tokens, and private keys are not even stored.** The server keeps the rest in `~/workspace/mcp/sub_mcp/local-llm/ai-logs/`, one file for each day, which only its account can read. The DB Branch can be public, so this is hidden there:
+
+    | Hidden | Shown instead |
+    |---|---|
+    | Email addresses, `ssid`, and serial numbers with their name | `<email>`, `<hidden>` |
+    | Account, server, IP and MAC addresses | `<user>`, `<server>`, `<address>`, `<mac>` |
+
+    Prompts and answers are published only with `publish_details = true` in [`[db_branch]`](../specification/configuration.md). Otherwise only who asked, the model, the time, the result, the tokens, and the `RUN_ID` are.
+
+    The logs of tests, runs, and commands are published **as they are**, without this filter. `sudo` never shows a password, so none is in them. Never write one into a command or a test.
+
+??? info "Columns of the table AI Logs"
+    A long input is sent in several parts, so one job can have several rows.
+
+    | Column | Meaning |
+    |---|---|
+    | **From** | Who has asked: an AI agent, a GitHub issue, or a command |
+    | **Result** | `answered`, `split` when the input was too long and each half was asked for alone, `cut off` when the model had no more room for its answer, or the error |
+    | **Tokens in / out** | How much the model has read and written |
+
+!!! warning "A program cannot find every secret"
+    It knows the usual forms, such as `password = ...` or `ghp_...`. So never send a secret to an AI.
