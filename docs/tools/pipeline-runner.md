@@ -110,7 +110,7 @@ flowchart LR
 
 | When | Phase of its channels |
 |---|---|
-| **Before the start** | Is one of them `busy`, the pipeline waits in line, and starts by itself |
+| **Before the start** | Is one of them `busy`, a job of `delegate_work` or an issue waits in line, and starts by itself. `run_pipeline` needs the lock of its board before, with `lock_device` |
 | **From the start to the end** | Those of its board and instruments are `busy`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle`; one whose cable is gone stays `missing` |
@@ -337,7 +337,7 @@ The report goes to these places after a run. A report that fails never changes t
 |---|---|---|
 | **`result/<BOARD_ID>/<RUN_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
 | Who started it | Always | Each step, and the result folder |
-| **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-cli status` |
+| **Main MCP** | Always | The latest 50 jobs, in `get_job_results`; `lnxdev-cli status` shows the newest 5 |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
@@ -539,7 +539,7 @@ test = { boot = { expect = "tick" } }
 
 | Step | Stage | Passes when |
 |---|---|---|
-| `command` | Any | The command exits with 0. It can use the [names of folders](../specification/configuration.md#folder-names), such as `{mcp}/pytest` |
+| `command` | Any | The command exits with 0. It can use the [names of folders](../specification/configuration.md#folders), such as `{mcp}/pytest` |
 | `expect` | Test | The text appears on the UART |
 | `send` with `expect` | Test | The text appears after sending |
 | **`uart_command`**, optionally with `expect` | Test, check | The command on the console of the board exits with 0 and its output contains the text |
@@ -691,7 +691,7 @@ SPI uses mode 0 with the highest bit first. After each step, all pins are releas
 !!! warning "Not yet tried with a real device"
     It is tested with an imitated WaveForms SDK. A real chip on real wires has not answered yet.
 
-A real board with `openocd` or `esptool` is flashed with `firmware`, after the `deploy` steps. Without both, leave out `firmware` and flash it with a `deploy` command.
+A real board with `openocd` or `esptool` is flashed with `firmware`: by `step flash` or a step with `--cd` in the script. Without both, leave out `firmware` and flash it with a `deploy` command.
 
 !!! warning "Current limit"
     `max_current` in ampere is required. If two measurements in a row are above it, the run switches the output off and fails. This check is slow, so also set the limit on the power supply itself.
@@ -785,7 +785,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Behavior | Detail |
 |---|---|
 | Background | `run_pipeline` returns at once, so the agent can work on something else |
-| **Stop** | `stop_pipeline` ends build and test commands at once, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. Stop `lnxdev-cli run` with ++ctrl+c++ |
+| **Stop** | `stop_pipeline` ends build and test commands at once, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. A lock from `lock_device` stays, so release it with `unlock_device`. Stop `lnxdev-cli run` with ++ctrl+c++ |
 | Progress | For repeated runs, the status shows for example `run-037 of 100, 2 failed, test.boot` |
 | Expected end | `get_job_status` and `lnxdev-cli status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
 | Order | Steps run one after another; different pipelines on different devices run at the same time |

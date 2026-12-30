@@ -200,9 +200,10 @@ def test_example_of_the_server():
 
 def test_templates_of_the_skill_are_correct_settings(tmp_path, monkeypatch):
     text = (EXAMPLES.parent / "SKILL.md").read_text(encoding="utf-8")
-    board, equipment, server = re.findall(r"^```toml\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
+    board, equipment, supply, server = re.findall(r"^```toml\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
     (tmp_path / "target_boards.toml").write_text(board)
     (tmp_path / "test_equipments.ft2232.toml").write_text(equipment)
+    (tmp_path / "test_equipments.power_supply.toml").write_text(supply)
     (tmp_path / "server.toml").write_text(f'[folders]\nmcp = "{tmp_path}"\n{server}')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     devices = config.load_config().devices
@@ -210,7 +211,7 @@ def test_templates_of_the_skill_are_correct_settings(tmp_path, monkeypatch):
     assert config.load_db_branch_config().server == "server-a"
     # A wrong name in these entries gives no message, so look at the names here.
     known = {field.name for field in dataclasses.fields(config.DeviceEntry)}
-    entries = [*tomllib.loads(board)["target"].values(), *tomllib.loads(equipment)["equipment"].values()]
+    entries = [*tomllib.loads(board)["target"].values(), *tomllib.loads(equipment)["equipment"].values(), *tomllib.loads(supply)["equipment"].values()]
     assert not {name for entry in entries for name in entry} - known - {"ci_ids", "cd_ids", "board_changes"}  # these three are read elsewhere
     # Each file of the settings is named, and each example.
     names = [path.name for path in EXAMPLES.parent.iterdir() if path.suffix == ".toml"] + [path.name for path in EXAMPLES.iterdir()]

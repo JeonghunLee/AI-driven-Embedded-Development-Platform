@@ -1,6 +1,7 @@
 # PL-Sim_ESP32-CI-CD-CT-UART-Full-001
 
 Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. It is the rehearsal for `PL-ESP32-CI-CD-CT-MULTI-Full-001`.
+Setup, only once: `lnxdev-cli install esp-idf`, and `lnxdev-cli config --example Sim-Boards --write` when `BD-Sim_ESP32` is not in `target_boards.toml`.
 
 Ask the AI agent to run `PL-Sim_ESP32-CI-CD-CT-UART-Full-001`. In a terminal, where it comes after all agents and issues:
 

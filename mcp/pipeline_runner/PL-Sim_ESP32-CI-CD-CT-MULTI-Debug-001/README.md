@@ -1,7 +1,7 @@
 # PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001
 
 Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint.
-It needs no hardware and no approval. Install the programs once with `lnxdev-cli install esp-idf`.
+It needs no hardware and no approval. Setup, only once: `lnxdev-cli install esp-idf`, and `lnxdev-cli config --example Sim-Boards --write` when `BD-Sim_ESP32` is not in `target_boards.toml`.
 
 Ask the AI agent to run `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001`. In a terminal, where it comes after all agents and issues:
 

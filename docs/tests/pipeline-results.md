@@ -66,7 +66,7 @@
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
     | **PIPELINE_ID** | The name of a pipeline: several steps that run one after another by themselves |
     | **CI_ID, CD_ID** | What the pipeline has [built and brought onto the board](ci-cd-results.md). `-` means that its steps build and flash without an ID, or not at all |
-    | **CT_ID** | The [tests](ct-results.md) inside the pipeline: one, many, or none. `-` means that its steps test the board directly |
+    | **CT_ID or DV_ID** | The [tests](ct-results.md) inside the pipeline: one, many, or none. `-` means that its steps test the board directly |
     | **Step** | One of them, such as `build.build` or `deploy.flash` |
     | **CI, CD, CT** | Build the software, put it on the board, and test it |
     | **BOARD_ID** | The board that was tested |

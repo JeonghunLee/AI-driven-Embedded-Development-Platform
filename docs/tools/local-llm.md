@@ -179,12 +179,13 @@ In VS Code it is the task `Local LLM: Check`. Use it after the installation, aft
 |---|---|
 | `Ollama` | Its version, and whether it runs **on this server** or elsewhere, such as on Windows |
 | `Installed models`, `Model` | What Ollama has, and the model of the settings |
-| `Speed`, `Time to load`, `Context` | Measured with this answer |
+| `Speed`, `Time to load` | Measured with this answer |
+| `Context` | The limit in the settings |
 | `Graphics card` | Its name and memory, if this Linux sees it |
 | `NVIDIA driver`, `CUDA of the driver` | Its version, and the newest CUDA that it can run |
 | `CUDA in Ollama`, **`CUDA in use`** | Ollama brings its own CUDA, usually several versions, and takes one at its start |
 | `Compute capability` | The generation of the graphics card, for example 7.5 for Turing |
-| **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, or `NO`, see [Check GPU](#check-gpu) |
+| **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, `NO`, or `Unknown` without an answer, see [Check GPU](#check-gpu) |
 | `To do` | Only without `YES`: the cause, and the command that helps |
 
 The exit code is `0` with `YES`, else `1`.

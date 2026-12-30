@@ -15,10 +15,10 @@ description: "How to add a cross compiler or SDK to target_tools: the file <PROJ
    gcc-riscv = "gcc-riscv-13/bin"      # in target_tools: without a / in front
    ```
 
-2. Check it: `lnxdev-cli config --check` shows `Found` or `Wrong`.
+2. Check it: `lnxdev-cli config --check` shows `Found`, `Not installed` for a missing folder in `target_tools/`, or `Wrong`.
 
 Rules:
 
-- Leave an SDK in `/opt` where it is. ESP-IDF: `lnxdev-cli install esp-idf`.
+- Leave an SDK in `/opt` where it is. ESP-IDF: `lnxdev-cli install esp-idf`; with Docker, the compilers are in its image, and `lnxdev-cli install esp-idf-full` also installs them here.
 - Never guess a path or a version: ask the user. Never use `export PATH` in `~/.bashrc`.
 - Compilers are never in Git. Other programs belong into `mcp/tools`.

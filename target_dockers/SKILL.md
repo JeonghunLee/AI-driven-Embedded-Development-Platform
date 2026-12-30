@@ -32,7 +32,7 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
 Stop at the first that fits:
 
 1. **An image as it is:** add the project to its line.
-2. **Something is missing in it:** copy the file with a higher version, add a `RUN` of its own at the end, and move the projects into the new file. The old one stays, without projects.
+2. **Something is missing in it:** copy the file with a higher version, add a `RUN` of its own at the end, and move the projects into the new file. Give its `# image:` the new version too, and add the line that `python scripts/check_docs.py` prints to `versions.txt`. The old one stays, without projects.
 3. **A new `Dockerfile.target.<name>.1.0`:** only for another family of chips, or an SDK that does not fit into the others. Never a folder for it.
 
 ## Speed

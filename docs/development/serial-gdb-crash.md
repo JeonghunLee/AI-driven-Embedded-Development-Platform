@@ -67,7 +67,7 @@ flowchart LR
 
 3. For `openocd`, write the configuration of your probe and processor, see [OpenOCD](#openocd).
 
-    An ESP32 without a debug probe needs `esptool = "esp32s3"` instead, the name of its chip: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](../tools/esp32.md#an-esp32-s3-without-a-debug-probe).
+    An ESP32 without a debug probe needs `esptool` with the name of its chip instead, such as `esptool = "esp32s3"`: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](../tools/esp32.md#an-esp32-s3-without-a-debug-probe).
 
 !!! note "Virtual boards need no settings"
     Their UART and GDB connections are built in.
@@ -107,7 +107,7 @@ Copy the entry of `ports` to `serial` in `target_boards.toml`. If an adapter is 
 To see the output live in your own terminal, without an agent and without saving it, reserve the board and start the terminal of pyserial. Leave it with `Ctrl+]`.
 
 ```bash
-lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB1 115200
+lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB0 115200
 ```
 
 !!! note "Where UART output is saved"
@@ -192,7 +192,7 @@ The short forms work as well, such as `bt`, `f`, `l`, `p`, `b`, `c`, `s`, and `n
 |---|---|
 | `firmware` | Absolute path of the ELF file that is running, for its symbols |
 | `commands` | 1 to 50 |
-| `timeout_seconds` | Up to 60, `10` if not set. Then the firmware is stopped, and the answer says so |
+| `timeout_seconds` | Up to 60, `10` if not set. Then GDB is interrupted, and the answer says so |
 
 Other commands are refused, because GDB can also run programs and write files on the server.
 

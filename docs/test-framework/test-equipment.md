@@ -329,16 +329,14 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 #### Wires
 
 !!! tip "Change only one wire"
-    Keep `W1` on `1+`, and `GND` on `1-` and `2-`. Then move only the wire on `2+`:
+    Keep `W1` on `1+`, and `GND` on `1-` and `2-`: this is enough for `CT-DIGILENT-005`, `007` to `009`, and `013`. For others, move only the wire on `2+`. The table of the tests names all wires:
 
     | Wire on `2+` | Tests |
     |---|---|
-    | `V+` | `CT-DIGILENT-005` to `010`, `013`, `016` |
+    | `V+` | `CT-DIGILENT-006`, `029` |
     | `V-` | `CT-DIGILENT-018` |
     | `W2` | `CT-DIGILENT-014` |
     | `W1` | `CT-DIGILENT-015` |
-
-    `CT-DIGILENT-029` also needs `V+` on `2+`.
 
     `CT-DIGILENT-011` needs two resistors of 1 kOhm: `W1` and `1+`, first resistor, `2+`, second resistor, `GND`. Remove `V+` from `2+` first. `CT-DIGILENT-017` needs 4.7 kOhm from `DIO 5` and from `DIO 6` to `V+`.
 
@@ -605,7 +603,7 @@ Two boards take part. The test needs no router, no network name, and no password
 !!! tip "What this tells about a real connection"
     Many repeated frames mean that the other side does not hear the board, or that the board does not hear the answer. The program on the board sees only a slow connection.
 
-The board sends with the made-up address `02:00:00:00:00:01`, so its real one is in no recording. A run locks both boards.
+The board sends with the made-up address `02:00:00:00:00:01`, so its real one is in no recording. A run locks the board, and the USB port of the sniffer.
 
 ```toml title="test_equipments.wifi_sniffer.toml"
 [equipment.wifi-sniffer]
@@ -621,7 +619,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 | **UART** (left) | `10c4:ea60` | Write the firmware, read the log, and choose the channel: `wifi ch 6` |
 | **USB** (right) | `303a:4001` | The frames. Nothing comes out of the other port |
 
-!!! danger "The first second is incomplete"
+!!! danger "The first two seconds are incomplete"
     While nobody reads, the sniffer keeps old frames and loses some. The tests throw away the first 2 seconds, and then read all the time, also between two measurements. A program of your own must do that as well.
 
 !!! success "Corrected: some frames were cut"

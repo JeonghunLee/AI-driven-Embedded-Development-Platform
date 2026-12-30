@@ -209,7 +209,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 
 | You want to use | Also needed |
 |---|---|
-| `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, and tests with `mock` | Only the tools of the [Virtual Board](tools/virtual-board.md) |
+| `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | Only the tools of the [Virtual Board](tools/virtual-board.md). Tests with `mock` need nothing |
 | A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
@@ -322,7 +322,7 @@ Take from the old one what you need:
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `target_boards.toml` and `test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
-| `result/`, and your sources in `target_projects/` | Empty, and the small example | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
+| `result/`, and your sources in `target_projects/` | Empty, and the examples `hello` and `esp32` | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
 
 !!! warning "Do not copy server.toml without reading it"
     It can switch on two things at once: `[issues]` with `hil = true` lets GitHub issues use your **real boards**, and `[db_branch]` **publishes results**. Look at both before you copy them.

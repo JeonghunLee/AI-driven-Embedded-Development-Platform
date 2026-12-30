@@ -80,7 +80,7 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
     lnxdev-cli use hello make -C ~/workspace/target_projects/hello
     ```
 
-3. Add a virtual board to `~/workspace/mcp/configs/target_boards.toml`.
+3. `BD-Sim_1` is already in `~/workspace/mcp/configs/target_boards.toml`. Add another virtual board in the same way.
 
     ```toml
     [target.BD-Sim_1]

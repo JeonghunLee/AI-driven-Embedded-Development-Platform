@@ -67,7 +67,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | Events of the kernel with LTTng | The kernel modules of LTTng, which WSL does not have |
 | Order at PCBWay | A key of PCBWay |
 | A server on a second real computer | The computer. Until now it was WSL, and a virtual machine |
-| JTAG of the ESP32-S3 | Its right USB port, which the Wi-Fi sniffer uses |
+| JTAG of the ESP32-S3 | Its right USB port, which the Wi-Fi sniffer uses. It was tried as a board with JTAG |
 | Flash, debugging, and crash dump of a real Cortex-M | The board and a debug probe |
 | `usbmon` | Linux without WSL, and a USB device |
 

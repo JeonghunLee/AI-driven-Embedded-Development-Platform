@@ -66,7 +66,7 @@ def pipeline_table(folder: Path) -> list[str]:
         text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
         device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
-        board = "NoBoard" if device in (None, "NoBoard") else f"{device} (virtual)" if device.lower().startswith("bd-sim-") else f"**{device}** (real)"
+        board = "NoBoard" if device in (None, "NoBoard") else f"{device} (virtual)" if device.lower().startswith("bd-sim_") else f"**{device}** (real)"
         lines.append(f"| {path.parent.name} | {re.split(r'(?<=[.])(?: |$)', text)[0].rstrip('.')} | {board} | {', '.join(ids_of(path.with_suffix('.sh'))) or '-'} |")
     return lines
 
@@ -74,7 +74,7 @@ def pipeline_table(folder: Path) -> list[str]:
 def id_rows(root: Path) -> tuple[list[list[str]], list[list[str]]]:
     """Return each CI_ID with what it builds, and each CD_ID with what it does, its CI_ID, and its board."""
     entries = tomllib.loads((root / "mcp" / "pipeline_runner" / "ci_cd_ids.toml").read_text(encoding="utf-8"))
-    real = lambda board: f"{board} (virtual)" if board.lower().startswith("bd-sim-") else f"**{board}** (real)"  # noqa: E731
+    real = lambda board: f"{board} (virtual)" if board.lower().startswith("bd-sim_") else f"**{board}** (real)"  # noqa: E731
     ci = [[name, entry["description"]] for name, entry in sorted(entries.items()) if name.startswith("CI-")]
     return ci, [[name, entry["description"], entry["build"], real(entry["board"])] for name, entry in sorted(entries.items()) if name.startswith("CD-")]
 

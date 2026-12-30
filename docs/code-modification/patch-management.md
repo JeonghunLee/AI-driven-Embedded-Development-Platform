@@ -75,7 +75,7 @@ push = false
 | **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-cli patch approve <PATCH_ID>` |
 | | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
-| | `"yocto"` | Only the patch file is added to a recipe. The source stays as it is |
+| | `"yocto"` | The patch file is added next to a recipe, and its name into the recipe. The source stays as it is |
 | **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
 | | `false` | The branch that is checked out is used |
 | **`commit`** | **`false`** (default), `true` | Commit the change |
@@ -128,7 +128,7 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 Without your approval, no patch gets into the source, unless you have chosen `auto`:
 
 ```bash
-lnxdev-cli patch list                           # which patches wait for me? --all: also verified and rejected ones
+lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
 lnxdev-cli patch approve PT-UART-001            # shows it again, and asks: type yes
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
@@ -149,7 +149,7 @@ A patch is not the only thing that needs it:
 | **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: type `yes`. Without a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
-| `hil` from a GitHub issue | Once, by the owner of the server | `hil = true` in [`[issues]`](../specification/configuration.md#settings-of-the-server) |
+| `hil` from a GitHub issue | Once, by the owner of the server | `hil = true` in [`[issues]`](../specification/configuration.md#issues) |
 | Virtual boards, `mock`, builds, and reading | None | - |
 
 ## Verify a Patch

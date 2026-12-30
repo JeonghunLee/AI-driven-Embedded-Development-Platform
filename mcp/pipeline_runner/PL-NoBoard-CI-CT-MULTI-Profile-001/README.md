@@ -1,9 +1,9 @@
 # PL-NoBoard-CI-CT-MULTI-Profile-001
 
-Measures the program of `PL-NoBoard-CI-CT-MULTI-Check-001` with four profilers, one after another. The report has a table for each one.
+Measures the program of `PL-NoBoard-CI-CT-MULTI-Check-001` with four profilers, one after another. The report links the log of each one.
 **An example for finding out why a program is slow or needs much memory.**
 
-It needs `gcc`, `make`, `strace`, and `valgrind`, but no board.
+It needs `gcc`, `make`, `time`, `strace`, and `valgrind`, but no board.
 
 Ask the AI agent to run `PL-NoBoard-CI-CT-MULTI-Profile-001`. In a terminal, where it comes after all agents and issues:
 

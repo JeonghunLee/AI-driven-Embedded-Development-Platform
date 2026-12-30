@@ -13,7 +13,7 @@
 --8<-- "README.md:workspace"
 
 !!! info "The names and paths of the folders are a setting of the MCP"
-    They are in `[folders]` of `mcp/configs/server.toml`, see [Folder Names](specification/configuration.md#folder-names).
+    They are in `[folders]` of `mcp/configs/server.toml`, see [`[folders]`](specification/configuration.md#folders).
 
 !!! info "Two sides: Target and MCP"
     The rest of this page has one part for each side, and then how they work together:
@@ -119,7 +119,7 @@ flowchart LR
     |---|---|---|
     | 1 | Keep the old settings | `cp server.toml server.toml.before` in `mcp/configs` |
     | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
-    | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [Folder Names](specification/configuration.md#folder-names) |
+    | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [`[folders]`](specification/configuration.md#folders) |
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
     | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
@@ -189,7 +189,7 @@ flowchart LR
 
 | Folder | What is in it | In the repository | On the server | Who changes it |
 |---|---|---|---|---|
-| **`mcp/configs/`** | Settings of the server, the boards, and the instruments | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files), never in Git | You |
+| **`mcp/configs/`** | Settings of the server, the boards, and the instruments | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#mcp-server-config-configs), never in Git | You |
 | **`mcp/pipeline_runner/`** | One folder for each pipeline, and all `CI_ID`s, `CD_ID`s, and `HW_ID`s | What all servers can use | A copy, and your own files | You and AI agents |
 | **`mcp/pytest/`** | Tests of the boards, with a `CT_ID` or `DV_ID` | What all servers can use | A copy, and your own files | You and AI agents |
 | `mcp/tools/` | Programs of the server, such as FastHenry and KiCad libraries | A list | The programs | `lnxdev-cli install` |

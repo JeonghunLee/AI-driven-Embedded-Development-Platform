@@ -46,7 +46,7 @@ For the **heat inspection of a PCB**: it shows the temperature of the whole boar
 | Is a place much warmer than the board? | Short circuit, bad solder joint, wrong or damaged part | `CT-THERMAL-003` |
 | Does a part exceed its limit under load? | Missing heat sink, regulator with too much load | `CT-THERMAL-002` |
 | What warms up when the load starts? | Shows which part uses the power | `CT-THERMAL-004` |
-| How hot will it get in the end? | Too little cooling, seen after the first minute | `CT-THERMAL-005` |
+| How hot will it get in the end? | Too little cooling, seen before the board is hot | `CT-THERMAL-005` |
 
 The camera shows **where** it is hot, not why. Measure the voltage and current there next, for example with [Digilent](../test-framework/test-equipment.md#digilent). To analyze your own images, see [Thermal Images](../tools/sub-mcp.md#thermal-images-of-the-target-board).
 

@@ -318,14 +318,16 @@ flowchart LR
 
 <br/>
 
+These pipelines are **planned**. Their names are for a board `BD-A`, and follow the [rule for names](id-structure.md#name-of-a-pipeline).
+
 | Connection | Linux native tools | Steps | Pipelines |
 |---|---|---|---|
-| **FTDI: UART** | `pyserial` | UART analysis, UART commands | `PL-uart-log`, `PL-uart-command` |
-| FTDI: JTAG / SWD | OpenOCD, GDB | Flash, reset, registers, crash analysis | `PL-jtag-flash`, `PL-jtag-debug` |
-| FTDI: SPI / I2C | `pyftdi`, `flashrom` | Read an ID, write a flash memory, check a sensor | `PL-bus-check` |
+| **FTDI: UART** | `pyserial` | UART analysis, UART commands | `PL-A-CT-UART-Log-001`, `PL-A-CT-UART-Command-001` |
+| FTDI: JTAG / SWD | OpenOCD, GDB | Flash, reset, registers, crash analysis | `PL-A-CD-CT-JTAG-Flash-001`, `PL-A-CT-JTAG-Debug-001` |
+| FTDI: SPI / I2C | `pyftdi`, `flashrom` | Read an ID, write a flash memory, check a sensor | `PL-A-CT-MULTI-Bus-001` |
 | FTDI: MDIO | `CT-MDIO-001` | Number, link, and speed of the Ethernet PHY | None yet |
 | FTDI: FIFO | `CT-FIFO-001` | Fast data to an FPGA: the [FTDI Extension](test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) | None yet |
-| Ethernet | `ssh`, `iperf3`, `ethtool` | SSH analysis | `PL-ssh-network`, `PL-ssh-perf`, `PL-ssh-status` |
+| Ethernet | `ssh`, `iperf3`, `ethtool` | SSH analysis | `PL-A-CT-SSH-Network-001`, `PL-A-CT-SSH-Perf-001`, `PL-A-CT-SSH-Status-001` |
 | SCPI over LAN or serial | Python | Controls the power supply and other instruments | See below |
 
 #### Test Equipment
@@ -334,11 +336,11 @@ flowchart LR
 
 | Connection | Linux native tools | Steps | Pipelines |
 |---|---|---|---|
-| **Power supply** | SCPI | Power on reset, voltage, current, current limit | `PL-power-cycle`, `PL-power-margin`, `PL-power-current` |
-| Multimeter | SCPI | Exact voltage of one point | `PL-rail-check` |
-| **Digilent** | WaveForms SDK | Voltage during power on, reset pulse, clock, decoded UART, SPI, and I2C | `PL-power-sequence`, `PL-signal-check` |
-| Saleae | Logic 2 Automation API | Long recordings of digital signals, protocol decoding | `PL-bus-capture` |
-| Other logic analyzers | `sigrok-cli` | Same as Saleae | `PL-bus-capture` |
+| **Power supply** | SCPI | Power on reset, voltage, current, current limit | `PL-A-CT-POWER-Cycle-001`, `PL-A-CT-POWER-Margin-001`, `PL-A-CT-POWER-Current-001` |
+| Multimeter | SCPI | Exact voltage of one point | `PL-A-CT-POWER-Rail-001` |
+| **Digilent** | WaveForms SDK | Voltage during power on, reset pulse, clock, decoded UART, SPI, and I2C | `PL-A-CT-POWER-Sequence-001`, `PL-A-CT-MULTI-Signal-001` |
+| Saleae | Logic 2 Automation API | Long recordings of digital signals, protocol decoding | `PL-A-CT-MULTI-Capture-001` |
+| Other logic analyzers | `sigrok-cli` | Same as Saleae | `PL-A-CT-MULTI-Capture-001` |
 
 #### Pipelines by Connection
 
@@ -346,14 +348,14 @@ flowchart LR
 
 | Pipeline | Steps, one after another | Finds |
 |---|---|---|
-| `PL-power-cycle` | Power off and on, UART analysis; many times | Boots that fail only sometimes |
-| `PL-power-margin` | Set a voltage, power on reset, UART analysis; then the next voltage | The range of voltages in which the board boots |
-| `PL-power-current` | Power on reset, measure the current in each boot phase | Short circuit, high current in standby |
-| `PL-jtag-debug` | Reset through JTAG, run to a breakpoint, read registers | Crashes before the UART works |
-| `PL-power-sequence` | Start the recording of the oscilloscope, power on reset, compare the order of the rails | Wrong power sequence, late reset |
-| `PL-signal-check` | UART command that starts a signal, measure it | Wrong clock, wrong pin, bad level |
-| `PL-bus-check` | UART command that uses SPI or I2C, record the bus, compare both | Driver or wiring |
-| **`PL-board-health`** | Power supply, UART, then Ethernet: every connection once | Which connection is broken |
+| `PL-A-CT-POWER-Cycle-001` | Power off and on, UART analysis; many times | Boots that fail only sometimes |
+| `PL-A-CT-POWER-Margin-001` | Set a voltage, power on reset, UART analysis; then the next voltage | The range of voltages in which the board boots |
+| `PL-A-CT-POWER-Current-001` | Power on reset, measure the current in each boot phase | Short circuit, high current in standby |
+| `PL-A-CT-JTAG-Debug-001` | Reset through JTAG, run to a breakpoint, read registers | Crashes before the UART works |
+| `PL-A-CT-POWER-Sequence-001` | Start the recording of the oscilloscope, power on reset, compare the order of the rails | Wrong power sequence, late reset |
+| `PL-A-CT-MULTI-Signal-001` | UART command that starts a signal, measure it | Wrong clock, wrong pin, bad level |
+| `PL-A-CT-MULTI-Bus-001` | UART command that uses SPI or I2C, record the bus, compare both | Driver or wiring |
+| **`PL-A-CT-MULTI-Health-001`** | Power supply, UART, then Ethernet: every connection once | Which connection is broken |
 
 | Rule | Detail |
 |---|---|
@@ -374,30 +376,30 @@ flowchart LR
 
 | Pipeline | Steps | Sub MCPs that it uses |
 |---|---|---|
-| `PL-ci` | Build, unit test, RTL simulation | Build |
-| `PL-cd` | Deploy, flash, power on reset | Target Board, Equipment (power supply) |
-| `PL-ct` | UART analysis, UART commands, SSH analysis, equipment test if defined | Target Board, Equipment |
-| **`PL-full`** | `PL-ci`, then `PL-cd`, then `PL-ct` | All of these |
-| **`PL-ct-loop`** | `PL-ct` again and again, see [Continuous Test](#continuous-test) | Target Board, Equipment |
-| `PL-repeat` | Build, deploy, and flash once, then power on reset, UART analysis, and SSH analysis many times | All of these |
-| **`PL-uart-log`** | Power on reset, UART analysis | Target Board, Equipment |
-| **`PL-uart-command`** | UART commands: `/proc`, `/sys`, and others | Target Board |
-| **`PL-ssh-network`** | SSH analysis of Ethernet | Target Board |
-| **`PL-ssh-perf`** | SSH analysis with `perf` and `trace-cmd` | Target Board, Profiling |
-| **`PL-ssh-status`** | SSH analysis of services, logs, and processes | Target Board |
-| `PL-collect` | All sources, UART first | Target Board, Profiling |
+| `PL-A-CI-Build-001` | Build, unit test, RTL simulation | Build |
+| `PL-A-CD-Deploy-001` | Deploy, flash, power on reset | Target Board, Equipment (power supply) |
+| `PL-A-CT-MULTI-Check-001` | UART analysis, UART commands, SSH analysis, equipment test if defined | Target Board, Equipment |
+| **`PL-A-CI-CD-CT-MULTI-Full-001`** | `PL-A-CI-Build-001`, then `PL-A-CD-Deploy-001`, then `PL-A-CT-MULTI-Check-001` | All of these |
+| **`PL-A-CT-MULTI-Loop-001`** | `PL-A-CT-MULTI-Check-001` again and again, see [Continuous Test](#continuous-test) | Target Board, Equipment |
+| `PL-A-CI-CD-CT-MULTI-Repeat-001` | Build, deploy, and flash once, then power on reset, UART analysis, and SSH analysis many times | All of these |
+| **`PL-A-CT-UART-Log-001`** | Power on reset, UART analysis | Target Board, Equipment |
+| **`PL-A-CT-UART-Command-001`** | UART commands: `/proc`, `/sys`, and others | Target Board |
+| **`PL-A-CT-SSH-Network-001`** | SSH analysis of Ethernet | Target Board |
+| **`PL-A-CT-SSH-Perf-001`** | SSH analysis with `perf` and `trace-cmd` | Target Board, Profiling |
+| **`PL-A-CT-SSH-Status-001`** | SSH analysis of services, logs, and processes | Target Board |
+| `PL-A-CT-MULTI-Collect-001` | All sources, UART first | Target Board, Profiling |
 
-`PL-ct` is made of the source pipelines that you choose. In a continuous test every run checks the UART, and the SSH pipelines take turns after it, so that every source is checked on the same build.
+`PL-A-CT-MULTI-Check-001` is made of the source pipelines that you choose. In a continuous test every run checks the UART, and the SSH pipelines take turns after it, so that every source is checked on the same build.
 
 These are the pipelines to start with. Add your own for each purpose:
 
 | Example | Steps |
 |---|---|
-| `PL-smoke` | Flash, power on reset, and a short UART analysis after every commit |
-| `PL-boot-time` | Power on reset many times, and the time until the login |
-| `PL-power-cycle` | Power on reset at different voltages, with the power supply |
-| `PL-cable` | `PL-ssh-network` while the link goes down and up again |
-| `PL-release` | `PL-full` on Mock and then on every real board |
+| `PL-A-CD-CT-MULTI-Smoke-001` | Flash, power on reset, and a short UART analysis after every commit |
+| `PL-A-CT-UART-Boot_Time-001` | Power on reset many times, and the time until the login |
+| `PL-A-CT-POWER-Cycle-001` | Power on reset at different voltages, with the power supply |
+| `PL-A-CT-MULTI-Cable-001` | `PL-A-CT-SSH-Network-001` while the link goes down and up again |
+| `PL-A-CI-CD-CT-MULTI-Release-001` | `PL-A-CI-CD-CT-MULTI-Full-001` on Mock and then on every real board |
 
 #### One After Another on a Board
 
@@ -429,7 +431,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 1. Create one folder in `mcp/pipeline_runner/`, with a TOML file and a script of the same name.
 
     ```bash
-    # mcp/pipeline_runner/PL-smoke/PL-smoke.sh, with the board in PL-smoke.toml
+    # mcp/pipeline_runner/PL-A-CD-CT-MULTI-Smoke-001/PL-A-CD-CT-MULTI-Smoke-001.sh, with the board in PL-A-CD-CT-MULTI-Smoke-001.toml
     step flash
     step boot --power cycle --expect "login:" --timeout 60
     step memory --uart "cat /proc/meminfo" --min MemAvailable=100000
@@ -440,7 +442,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 3. Start it with the command of the runner, or with `run_pipeline`.
 
     ```bash
-    lnxdev-cli run PL-smoke -b BD-A -n 100   # BD-A is in boards of PL-smoke.toml
+    lnxdev-cli run PL-A-CD-CT-MULTI-Smoke-001 -b BD-A -n 100   # BD-A is in boards of PL-A-CD-CT-MULTI-Smoke-001.toml
     ```
 
 | Rule | Detail |
@@ -528,7 +530,7 @@ The Pipeline Runner compares the build before every run and starts only what is 
 | Same firmware | The checksum of the firmware that the Main MCP flashed last on this board |
 | Unknown firmware | After a flash that failed or was interrupted, or after someone used the board outside the Main MCP |
 
-This also holds for a pipeline that an agent starts, such as `PL-full`. The report then shows CI and CD as `reused`, with the `RUN_ID` of the job that did the work, and never as passed again. An agent can ask for a new build.
+This also holds for a pipeline that an agent starts, such as `PL-A-CI-CD-CT-MULTI-Full-001`. The report then shows CI and CD as `reused`, with the `RUN_ID` of the job that did the work, and never as passed again. An agent can ask for a new build.
 
 | Behavior | Detail |
 |---|---|

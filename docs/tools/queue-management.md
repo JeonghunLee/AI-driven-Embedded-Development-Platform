@@ -32,7 +32,7 @@ flowchart LR
     |---|---|---|
     | **New job** | A pipeline, a `CI_ID`, a `CD_ID`, or a test. It says in advance what it needs | [Everything a Job Needs](#everything-a-job-needs) |
     | **Error** | A cable or a compiler is missing, so waiting would not help | [Errors Before the Start](main-mcp.md#errors-before-the-start) |
-    | **Queue of the Main MCP** | The job waits until **all** its channels are free: first come, first served. Only [commands](device-locks.md#commands-come-last) are always behind agents and issues | [Queue of the Main MCP](#queue-of-the-main-mcp) |
+    | **Queue of the Main MCP** | The job waits until **all** its channels are free: first come, first served. Only [commands](device-locks.md#commands-come-last) are always behind agents and issues. `lock_device` does not wait, and `run_pipeline` needs its lock | [Queue of the Main MCP](#queue-of-the-main-mcp) |
     | **Queue of the local LLM** | The job is handed over and gets a number. The agent does something else, and asks for the result later | [Queue of the Local LLM](#queue-of-the-local-llm) |
     | Starts | It starts at once when all its channels are free. Two jobs [without a common channel](mcp-id-channel-management.md#four-concurrent-runs) run at the same time | [Who Gets a Device](#who-gets-a-device) |
 
@@ -70,7 +70,7 @@ flowchart LR
 | **AI agent** | The [MCP tools](main-mcp.md#tools), such as `run_pipeline` | First come, first served |
 | **GitHub issue** | A [label](github-issue-driven-workflow.md) such as `PIPELINE_ID:PL-ESP32-CI-CD-CT-MULTI-Debug-001` | The same as an agent |
 | **[Local LLM MCP](sub-mcp.md#local-llm-mcp)** | The work that an agent gave it with `delegate_work` | The same as an agent |
-| **[CLI MCP](sub-mcp.md#cli-mcp)** | `lnxdev-cli run`, `lnxdev-cli use` | [Behind all others](device-locks.md#commands-come-last), and it stops when one of them needs its channels |
+| **[CLI MCP](sub-mcp.md#cli-mcp)** | `lnxdev-cli run`, `lnxdev-cli use` | [Behind all others](device-locks.md#commands-come-last), and `run` stops when one of them needs its channels |
 
 Each of them learns the exact reason from the Main MCP:
 
