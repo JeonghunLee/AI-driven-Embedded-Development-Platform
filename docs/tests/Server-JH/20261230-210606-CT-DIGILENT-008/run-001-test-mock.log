@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-008 MOCK
+  level_v 1.0000289013772399
+  distortion 0.00033276936776900065
+  wiring W1 to 1+, GND to 1-
+1 passed in 0.32s

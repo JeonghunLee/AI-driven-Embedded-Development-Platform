@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-008 HIL
+  level_v 0.9987162111088891
+  distortion 0.0009399885910844448
+  wiring W1 to 1+, GND to 1-
+1 passed in 1.59s
