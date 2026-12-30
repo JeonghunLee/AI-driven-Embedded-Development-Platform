@@ -787,7 +787,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
-    assert "| Date | Repository | Patch Count | Bugs |" in table and f"| With the bug: [Result](server-a/{results.path.name}.md)<br/>With the patch: -<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
+    assert "| Date | Repository | Patch Count | Bugs |" in table and f"| [Result](server-a/{results.path.name}.md) → -<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
     assert f" | {source} | **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
@@ -805,13 +805,15 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     if details:
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
-    steps = f"Bug: [log]({logs}-bug.log) →<br/>Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} →<br/>Fix: [log]({logs}-fix.log)"
-    assert all(f"| {steps} |" in part for part in (of_issue, commits)) and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
+    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log)"
+    assert f"| {steps} |" in commits and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
-    file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
-    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
-    assert f"| {steps} | {commit}<br/>With the patch: - | mock |" in of_issue and "| Repository, Branch, Commit | Mode |" in of_issue
-    assert f"| {named} | {commit}<br/>With the patch: -{file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
+    file = "[PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else "-"
+    address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
+    branch = "<br/>[work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
+    two_steps = steps.replace(" → Fix:", "<br/>→ Fix:")
+    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit} → - | mock |" in of_issue and "| Repository, Commit | Mode |" in of_issue
+    assert f"| {named} | {address} | {commit}{branch} | - | {file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "\nlnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details

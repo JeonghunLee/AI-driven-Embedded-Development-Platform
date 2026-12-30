@@ -63,6 +63,18 @@
     white-space: nowrap;
 }
 
+/* All tables have the same width, that of the page or of their box, also those with few columns. One with many columns scrolls. */
+.md-typeset .md-typeset__table {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset .md-typeset__table table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
 /* A name in a table that must stay in one line */
 .nowrap code {
     white-space: nowrap;

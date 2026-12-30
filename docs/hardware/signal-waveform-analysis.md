@@ -41,7 +41,7 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save the files of 
 | **open in the browser** | Shows all samples in [Surfer](https://surfer-project.org/), a free viewer. Nothing has to be installed. It is a page of another project, and reads the file from this public site |
 | **download for GTKWave** | The `.vcd` file, for GTKWave on your own computer |
 
-Results from before v0.29.0 have only the picture.
+Results from before v0.28.0 have only the picture.
 
 ```bash
 sudo apt install gtkwave

@@ -16,7 +16,7 @@
 
     With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
 
-    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. **With the patch** in the column **Repository, Branch, Commit** has the link to the commit; *not pushed yet* means that GitHub does not have it.
+    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. **With the patch** has the link to the commit; *not pushed yet* means that GitHub does not have it.
 
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |
@@ -33,7 +33,10 @@
     | Column | Meaning |
     |---|---|
     | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
-    | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
+    | **Repository** | Where the source is on GitHub |
+    | **With the bug** | The commit that was built when the test has failed, and its branch. "with changes": something was not committed yet |
+    | **With the patch** | The commit that has the correction, and its branch. "not pushed yet": GitHub does not have this commit, so it has no link |
+    | **Patch file** | The same change as its commit. It is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **Patch Information** | Three [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix |
 
@@ -53,12 +56,7 @@ The tables have the column **Patch Information**: Bug → Analysis → Fix. Sele
 | **Analysis** | Why it is wrong, and the places in the source |
 | **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed and merged**, the result of the test after the patch, and the change itself |
 
-**Log, JSON**, the last column, tells whether the patch has helped: the same test with each of the two commits.
-
-| Line | Commit | Result |
-|---|---|---|
-| **With the bug** | The one in which the test has found the bug | **FAIL** |
-| **With the patch** | The one with the correction | **PASS**, or `-` until the patch is verified |
+**Log, JSON**, the last column, tells whether the patch has helped: **`FAIL Log → PASS Log`** is the same test with the bug, and with the patch. A `-` means that the patch is not verified yet. **Repository, Commit** has the two commits in the same order.
 
 **JSON** has where the patch is in Git: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
