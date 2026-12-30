@@ -48,20 +48,19 @@ flowchart LR
 | **Let the server push** a target project, such as its patches | [Target Project: Token or Key](#target-project-token-or-key) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
-| **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
+| **Commit and push**, and see whether the CI has passed | [`git`](#commit-and-push) on your PC, with a token or an SSH key. For the CI: the website, or [`gh`](#gh) |
 
 ## GitHub
 
 <br/>
 
-**`git`, `gh`, and the GitHub Token** are three things that work together, and are easily mixed up:
+**`git` and a token are enough.** `gh` is only an option:
 
-| | **`git`** | **`gh`** | **GitHub Token** |
+| | **`git`** | **GitHub Token** | **`gh`** (option) |
 |---|---|---|---|
-| **What is it?** | A program for files and commits | A program that asks GitHub for everything else | A password for the programs of the server |
-| **Where?** | Your PC (Host), and the server | **Only your PC (Host)** | **Only the server** |
-| **What for?** | `git commit`, `git push` | Has the CI passed? Issues. It also **logs in `git`** | Reads and answers issues, sends the results |
-| **Login** | Commit: none. Push: that of `gh`, or an SSH key | Your own, once with the browser | It is the login itself |
+| **What is it?** | A program for files and commits | The password of `git` and of the server for GitHub | A program that asks GitHub for everything else |
+| **Where?** | Your PC (Host), and the server | The server. Also your PC, if you have no other login | Only your PC (Host) |
+| **What for?** | `git commit`, `git push` | Push, issues, and results | Has the CI passed? Issues. The website shows the same |
 
 ```mermaid
 flowchart LR
@@ -69,12 +68,13 @@ flowchart LR
         PUSH["git push <br/> test results"]
         ISS["lnxdev-mcp-issues <br/> every 10 minutes"]
     end
-    subgraph PC["YOUR PC (HOST): gh, your own login"]
-        GHC["gh <br/> you or the AI agent"]
+    subgraph PC["YOUR PC (HOST): your own login"]
+        GIT["git push <br/> you or the AI agent"]
+        GHC["website, or gh <br/> (option)"]
     end
     PUSH -->|"Git"| DB[("DB Branch")]
     ISS -->|"read, label, <br/> comment"| GI["GitHub issues"]
-    GHC -->|"git push, <br/> HTTPS"| SRC["Your source"]
+    GIT -->|"token <br/> or SSH key"| SRC["Your source"]
     GHC -->|"has the CI <br/> passed?"| CI["GitHub Actions"]
     GHC -->|"read, write"| GI
 
@@ -82,7 +82,7 @@ flowchart LR
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class PUSH,ISS focus
-    class GHC entry
+    class GIT,GHC entry
     class DB,GI,CI,SRC result
     style SRV fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
@@ -92,42 +92,47 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Linux server** | Works by itself, also at night. Its login is the token |
-    | **Your PC (Host)** | You or the AI agent work here. The login is yours, with `gh` |
+    | **Your PC (Host)** | You or the AI agent work here. The login is yours: a token or an SSH key |
 
 ### Commit and Push
 
-On **your PC (Host)**, by you or the AI agent:
+On **your PC (Host)**, by you or the AI agent. This needs only `git`:
 
 ```bash
-gh auth login                          # once: choose HTTPS, and Yes for "Authenticate Git"
-
 git add src/uart.c
 git commit -m "fix: wait for the end of the UART transfer"      # stays on this PC, needs no login
-git push -u origin fix/uart-timeout                             # goes to GitHub, with the login of gh
-gh run list --workflow CI --branch fix/uart-timeout             # has the CI passed?
+git push -u origin fix/uart-timeout                             # goes to GitHub
 ```
 
-!!! tip "Already logged in, but `git push` asks for a password?"
-    Run `gh auth setup-git` once: `git` then uses the login of `gh`. GitHub accepts no password of your account there.
+The first `git push` to an `https://` address asks for the login once:
+
+| It asks for | Enter |
+|---|---|
+| `Username` | Your GitHub name |
+| **`Password`** | **A token**, not your password: only this repository, with **Contents: Read and write**. [Create it](https://github.com/settings/personal-access-tokens/new) as a [Target Token](#target-project-token-or-key), up to step 3 |
+
+Git for Windows opens a window instead: choose **Token**, or sign in with the browser. It then remembers the login. With an address `git@github.com:`, Git uses the SSH key of your PC and asks for nothing.
 
 | Who pushes | What | Login |
 |---|---|---|
-| **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
-| **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
-| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [Target Token or Target Key](#target-project-token-or-key) |
+| **You or the AI agent**, on your PC | The source | A token, or the SSH key of your PC |
+| **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The [Host Token](#host-token) |
+| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of a target project: branches with patches | Its [Target Token or Target Key](#target-project-token-or-key) |
 
 ### gh
 
-!!! warning "`gh` login: do not log in on the server"
-    Do not type `gh auth login` there: such a login reaches **all** your repositories, and every program of your account can use it. The server needs only the [token](#github-token).
-
-Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/), then log in once, as above.
+**An option, only on your PC (Host).** Without it, look at the same things on the GitHub website, under **Actions** and **Issues**.
 
 | Question | Command |
 |---|---|
 | **Has the CI passed?** | `gh run list --workflow CI --branch <branch>` |
 | Why has it failed? | `gh run view <number> --log-failed` |
 | Which issues are open? | `gh issue list` |
+
+Install it from [cli.github.com](https://cli.github.com/), and log in once with `gh auth login`.
+
+!!! warning "`gh` login: never on the server"
+    Such a login reaches **all** your repositories, and every program of your account can use it. The server needs only its [tokens](#github-token).
 
 ### GitHub Token
 
@@ -197,12 +202,15 @@ A project that is only on this server, such as `hello`, needs none.
         read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
         ```
 
-    5. **Try it**. This sends nothing:
+    5. **Let `git` use it** in this project, and try it. `--dry-run` sends nothing:
 
         ```bash
         cd ~/workspace/target_projects/esp32-test-firmware
-        git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f' push --dry-run origin HEAD:refs/heads/token-check
+        git config credential.helper '!f() { echo username=x-access-token; echo "password=$(cat ~/.config/lnxdev-mcp/github-token-target-esp32-test-firmware)"; }; f'
+        git push --dry-run origin HEAD:refs/heads/token-check
         ```
+
+        From now on, `git push` works in this folder without a question. The token stays in its file; the project has only the name of the file.
 
         | Answer | Meaning |
         |---|---|
