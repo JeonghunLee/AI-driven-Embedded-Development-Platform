@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Licenses"
-    **This project has the GPL-3.0. The firmware and programs that you build and test with it keep your own license.**
+    **This project has the GPL-3.0. The firmware and programs that you build and test with it keep your own license. The examples are an exception under MIT-0.**
     [System Specification](overview.md) · [Toolchains](../toolchains.md)
 
 ## This Project
