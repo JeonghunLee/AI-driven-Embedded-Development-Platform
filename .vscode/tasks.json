@@ -1,6 +1,6 @@
 {
     // These tasks run on this computer. "Host Setup-1" and "Host Setup-2" install the server from here.
-    // The Remote Tasks, those of the server, are in scripts/server_tasks.json: the installation puts them into ~/workspace on the server.
+    // The Remote Tasks, those of the server, are in scripts/vscode_server/tasks.json: the installation puts them into ~/workspace on the server.
     // "Host Setup: Install venv on this", "Host Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
     // Run "Host Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",

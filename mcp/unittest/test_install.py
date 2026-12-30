@@ -146,7 +146,8 @@ def test_install_and_update(install):
     assert "PL-Sim_1-CI-CD-CT-MULTI-Hello-001/PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
     assert (workspace / "mcp/configs/BD-ESP32.cfg").is_file()
-    assert ".vscode/tasks.json is kept" in second.stdout and tasks.read_text() == "{}\n"
+    assert "tasks.json.before-update" in second.stdout and tasks.with_name("tasks.json.before-update").read_text() == "{}\n"
+    assert tasks.read_bytes() == (ROOT / "scripts/vscode_server/tasks.json").read_bytes()
     assert hello.read_text().startswith("# mine") and not (workspace / "target_projects" / "hello").exists()
     assert f"in {workspace}/target_projects/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
