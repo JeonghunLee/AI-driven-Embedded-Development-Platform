@@ -1,0 +1,10 @@
+..                                                                       [100%]
+PASS CT-UART-002 MOCK
+  bytes 1252
+  wrong_bytes 0
+  board virtual ESP32
+PASS CT-UART-003 MOCK
+  period_ms 998.5
+  jitter_ms 23.3
+  board virtual ESP32
+2 passed in 5.69s

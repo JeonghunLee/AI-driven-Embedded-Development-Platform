@@ -1,0 +1,10 @@
+BD-Sim_ESP32 is running ~/workspace/result/BD-Sim_ESP32/builds/CI-ESP32-002/1620fad/build-sim/esp32_test.elf.
+Chip: esp32
+Flash: 4MB, mode dio, 40m
+Address 0x1000: bootloader/bootloader.bin
+Address 0x8000: partition_table/partition-table.bin
+Address 0x10000: esp32_test.bin
+Toolchain: ESP-IDF 6.1.1
+Docker image: jeonghunlee/esp32-build:6.1.1
+Program: idf.py: ESP-IDF v6.1.1
+Variable: IDF_TARGET=esp32

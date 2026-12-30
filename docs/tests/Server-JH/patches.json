@@ -243,22 +243,22 @@
     },
     {
       "patch_id": "PT-UART-007",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-005",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "1620fad",
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261231-024610-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 204,
-      "date": "2026-12-31 02:42",
+      "date": "2026-12-31 02:46",
       "tests": [
         {
           "test_id": "CT-UART-003",
           "description": "The target board sends its tick once a second, and none is missing",
           "before": "failed in 1 of 1 runs (period_ms = 1000.9, jitter_ms = 18.1)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (period_ms = 998.5, jitter_ms = 23.3)"
         }
       ],
       "bug": "Tick counter skips every even value",
@@ -269,14 +269,17 @@
       "summary": "Count each tick only once, so that the numbers have no gaps.",
       "failed_commit": "0a60e0b2e4275e81aa1b7ec765f74a9fe3379c5b",
       "failed_branch": "practice/tick-count-twice",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "1620fadc6ae116738d19e96725c6a56bab317e5c",
+      "verified_branch": "fix/pt-uart-007",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-007",
         "practice/tick-count-twice"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-007.diff"
     },
     {
