@@ -593,6 +593,17 @@ def _record_logic(device: str, digital: list[int], analog: list[int], seconds: f
         return _opened_digilent(device, entry).capture_logic(digital, seconds or 0.01)
 
 
+def record_logic(device: str, digital: list[int], analog: list[int], seconds: float | None) -> dict:
+    """Check the recording settings and capture logic on a locked instrument."""
+    if not digital and not analog or len(set(digital)) != len(digital) or len(set(analog)) != len(analog):
+        raise ToolError("Name at least one channel, and each one once.")
+    if any(not 0 <= channel <= 15 for channel in (*digital, *analog)):
+        raise ToolError("Use logic channels from 0 to 15.")
+    if seconds is not None and not 0 < seconds <= 30:
+        raise ToolError("The logic recording must last more than 0 and at most 30 seconds.")
+    return board_job(device, "capture_logic", digital=digital, analog=analog, seconds=seconds)
+
+
 def _capture_logic(device: str, digital: list[int], analog: list[int], seconds: float | None = None) -> dict:
     rate, capture = _record_logic(device, digital, analog, seconds)
     files: dict[str, str | None] = {"svg": None, "vcd": None, "analog_svg": None}
@@ -689,6 +700,45 @@ def _transfer(device: str, step: dict) -> tuple[str, str]:
     if step.expect and bus_bytes(step.expect) not in received:
         return f"Received {received.hex(' ') or 'nothing'}, expected {bus_bytes(step.expect).hex(' ')}.", log
     return "", log
+
+
+def record_waveform(
+    device: str,
+    channels: list[int],
+    sample_rate: float,
+    samples: int,
+    range_volts: int,
+    trigger_level: float | None = None,
+    trigger_edge: str = "rising",
+    trigger_channel: int | None = None,
+    trigger_timeout_seconds: float = 5,
+) -> dict:
+    """Check the recording settings and capture a waveform on a locked instrument."""
+    if not 1 <= len(channels) <= 4 or any(channel < 1 for channel in channels):
+        raise ToolError("Name one to four positive channel numbers.")
+    if len(set(channels)) != len(channels):
+        raise ToolError("Name each channel once.")
+    if not 0 < sample_rate < float("inf"):
+        raise ToolError("The sample rate must be a positive, finite number.")
+    if not 16 <= samples <= 65536:
+        raise ToolError("Use 16 to 65536 samples.")
+    if samples / sample_rate > 15:
+        raise ToolError("The recording may last at most 15 seconds. Use fewer samples or a higher sample rate.")
+    trigger = None
+    if trigger_level is not None:
+        if not -25 <= trigger_level <= 25:
+            raise ToolError("The trigger level must be between -25 V and 25 V.")
+        channel = channels[0] if trigger_channel is None else trigger_channel
+        if channel not in channels:
+            raise ToolError("trigger_channel must be one of channels.")
+        trigger = {
+            "channel": channel, "level": trigger_level, "edge": trigger_edge,
+            "timeout_seconds": trigger_timeout_seconds,
+        }  # fmt: skip
+    return board_job(
+        device, "capture_waveform", channels=channels, sample_rate=sample_rate, samples=samples,
+        range_volts=range_volts, trigger=trigger,
+    )  # fmt: skip
 
 
 def _capture_waveform(device: str, channels: list[int], sample_rate: float, samples: int, range_volts: int,
