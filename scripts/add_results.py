@@ -840,7 +840,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         lines[1:1] = ["", f"{back} · See the [results of the same test](#compare-results-of-the-same-test)"]
         lines = with_requests(lines, data.get("requests", []))
         lines += ["", "### Compare Results of the Same Test", "", f"Each run of {test_of(data)[0]} on {data['board']}, newest first, at most {SAME}:", ""]
-        lines += ["| Date, Total Time | Result | DB Branch | Log, JSON |", "|---|---|---|---|---|"]
+        lines += ["| Date, Total Time | Result | DB Branch | Log, JSON |", "|---|---|---|---|"]
         for other in same[:SAME]:
             statistics, date = other["statistics"], date_of(other)
             link = "<br/>".join(filter(None, (f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)", run_time(other), issue_link(other))))
