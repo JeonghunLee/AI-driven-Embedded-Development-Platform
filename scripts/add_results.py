@@ -1255,6 +1255,18 @@ def add_patch_pages(pages: dict[str, str], root: Path, patches: list[tuple[str, 
         page.write_text(text, encoding="utf-8")
 
 
+def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[str]:
+    """Return a row for each repository: how many of its patches are verified, and how many of its bugs are fixed by one."""
+    rows = []
+    for (_, repository_link), own in sources.items():
+        states, (newest, name) = [patch["state"] for patch, _ in own], own[0]
+        bugs = {patch["bug_id"] for patch, _ in own}
+        fixed = {patch["bug_id"] for patch, _ in own if patch["state"] == "verified"}
+        counts = [f"**{states.count('verified')} / {len(own)}**, verified", f"**{len(fixed)} / {len(bugs)}**, fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
+        rows.append(_line([_text(newest["date"]), repository_link, *counts, f"{name}<br/>{_text(newest['state'])}", branch_link(newest)]))
+    return rows
+
+
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     return patch_tables_and_pages(patches, results, known, servers)[0]
@@ -1265,7 +1277,8 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
     if not patches:
         return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
-    of_issues, local, rows, recent, commits, pages = [], [], [], [], [], {}
+    of_issues, local, recent, commits, pages = [], [], [], [], {}
+    sources: dict[tuple[str, str], list[tuple[dict, str]]] = {}  # the patches of each repository, the newest first
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
@@ -1299,9 +1312,6 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         place = [_text(patch["mode"]), branch_link(patch), files]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
-        of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
-        tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
-        rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, *place[:2]]))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
             name = patch.get(key, "")
@@ -1314,6 +1324,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
+        sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
         source = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
         places = source + (f"<br/>Patch file: {patch_file}" if patch_file else "")
         commits.append(_line([name, places, bug, steps]))
@@ -1341,7 +1352,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | Mode | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources)),
         "recent-table": recent_table(f"| {columns}", recent),
         "commit-table": _table("| PATCH_ID | Repository, Branch, Commit | BUG_ID | Patch Information |", commits),
     }, pages

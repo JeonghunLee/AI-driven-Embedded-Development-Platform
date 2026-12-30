@@ -783,8 +783,9 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
-    assert "| Mode | DB Branch |" in table and "| Date | PATCH_ID |" in table and f"| With the bug: [Result](server-a/{results.path.name}.md)<br/>With the patch: -<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
-    assert " | **[PT-UART-001](server-a/patches/PT-UART-001.md)** | **proposed** | 0 / 1, verified | [BG-UART-001](server-a/patches/PT-UART-001-bug.log)" in table and each.startswith("# PT-UART-001 Patch Result\n")
+    assert "| Date | Repository | Patch Count | Bugs |" in table and f"| With the bug: [Result](server-a/{results.path.name}.md)<br/>With the patch: -<br/>[JSON](server-a/patches/PT-UART-001.json) |\n" in of_issue  # of the job that has failed
+    source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
+    assert f" | {source} | **0 / 1**, verified | **0 / 1**, fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
@@ -801,7 +802,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
     steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log)"
-    assert all(f"| {steps} |" in part for part in (of_issue, commits)) and 'log](' not in table.replace(f"[BG-UART-001]({logs}-bug.log)", '') and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
+    assert all(f"| {steps} |" in part for part in (of_issue, commits)) and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
     file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
     commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
@@ -818,7 +819,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "patches/PT-UART-001.diff" not in "".join(files(remote, "db_result_00"))
 
 
-def test_patches_of_the_same_bug_are_counted(monkeypatch):
+def test_patches_and_bugs_of_a_repository_are_counted(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import patch_parts
 
@@ -831,7 +832,7 @@ def test_patches_of_the_same_bug_are_counted(monkeypatch):
     assert sorted(page for page in pages if page.endswith(".md")) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
     each = "".join(text for page, text in pages.items() if page.endswith(".md"))
     assert each.count("**Do not apply it:**") == 1 and each.count("### On the Server") == 3 and each.count("patch approve") == 1  # only the proposed one
-    assert table.count("| 1 / 2, verified | [BG-A-001](a/patches/PT-A-00") == 2 and "| 0 / 1, verified | [BG-B-001](a/patches/PT-B-001-bug.log) |" in table and "| **approved** | 0 / 1, verified | [BG-A-001](b/patches/PT-A-001-bug.log) |" in table
+    assert "| **1 / 3**, verified | **1 / 2**, fixed | 1 | 0 | 1 |" in table and "| **0 / 1**, verified | **0 / 1**, fixed | 0 | 1 | 0 |" in table
 
 
 def test_the_log_of_a_bug_has_the_log_of_the_failed_test(tmp_path, monkeypatch):
