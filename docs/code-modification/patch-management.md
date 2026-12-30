@@ -211,6 +211,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 |---|---|
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
+| **There is a patch** | The bug is open and has no other patch that waits, and **Git can read the change**. A change that is cut off is refused before you approve it |
 | **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |

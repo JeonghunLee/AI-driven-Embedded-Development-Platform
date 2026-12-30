@@ -132,6 +132,7 @@ class Records:
         summary = _line(summary, "summary")
         if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
+        _check_diff(diff)
         with self._locked():
             bug = self.bug(bug_id)
             if self._pages and not (folder := self.project_of(bug)).is_dir():
@@ -408,6 +409,18 @@ def public_patches(patches: list[Patch], details: bool) -> list[dict]:
         | {key: [redact(text) for text in value] if isinstance(value := getattr(patch, key), list) else redact(value) for key in texts}
         for patch in patches
     ]
+
+
+def _check_diff(diff: str) -> None:
+    """Refuse a diff that git cannot read, before anybody approves it. Whether it fits the source is only known when it is applied: another branch can be there now."""
+    git = ["git", "apply", "--numstat", "-"]
+    try:
+        done = subprocess.run(git, input=diff.rstrip("\n").encode() + b"\n", cwd=tempfile.gettempdir(), capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ToolError(f"The diff cannot be checked: {exc}") from exc
+    if done.returncode:
+        reason = done.stderr.decode(errors="replace").strip().splitlines()
+        raise ToolError(f"git cannot read this diff: {reason[0] if reason else 'unknown reason'}. The two numbers in each line @@ must be the lines that follow. Give at least 3 lines of context before and after the change, as git diff prints them.")
 
 
 def commit_of_run(results: Path, run_id: str) -> str:
