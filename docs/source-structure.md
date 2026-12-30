@@ -227,9 +227,7 @@ They are only in the repository, in `scripts/`.
 | `issue_title.py` | Title and labels of a request in an issue |
 | `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
-| `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
-| `server_launch.json`, `server_extensions.json` | [Run and Debug](vs-code-debugging.md) of the server, and the extensions that VS Code offers there; installed in the same way |
-| `server_settings.json` | The VS Code settings of the server, for the [Testing view](vs-code-tasks.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
+| **`vscode_server/`** | The VS Code files of the server: `tasks.json`, `launch.json`, `settings.json`, and `extensions.json`. Change them here: each installation copies them into `~/workspace/.vscode/` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](id-structure.md#all-ids) |
 

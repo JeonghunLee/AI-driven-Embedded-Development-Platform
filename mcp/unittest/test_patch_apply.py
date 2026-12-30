@@ -179,3 +179,30 @@ def test_wrong_settings(project, text):
     project.set(text)
     with pytest.raises(ToolError, match=r"\[patches\]"):
         load_patches_config()
+
+
+def test_failed_recipe_write_leaves_no_patch(tmp_path, monkeypatch):
+    recipe = tmp_path / "hello.bb"
+    recipe.write_text("# hello\n")
+    patch = SimpleNamespace(patch_id="PT-UART-001", bug_id="BG-UART-001", summary="Wait", diff="diff")
+    write_text = Path.write_text
+
+    def write(path, text, **kwargs):
+        if 'SRC_URI += ' in text:
+            raise OSError("recipe write failed")
+        return write_text(path, text, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", write)
+    with pytest.raises(OSError, match="recipe write failed"):
+        patch_apply._add_to_recipe(tmp_path, recipe, patch)
+    assert recipe.read_text() == "# hello\n" and not (tmp_path / "files" / "PT-UART-001.patch").exists()
+
+
+def test_patch_missing_from_bug_record_blocks_another_proposal(project):
+    name = project.patch(approve=False)
+    patch = project.records.patch(name)
+    bug = project.records.bug(patch.bug_id)
+    bug.patches.clear()
+    project.records._save(bug)
+    with pytest.raises(ToolError, match=f"{name} for {bug.bug_id} is not finished"):
+        project.records.propose_patch(bug.bug_id, "Wait", patch.diff, "claude")

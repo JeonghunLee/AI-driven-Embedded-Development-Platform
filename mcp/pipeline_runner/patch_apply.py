@@ -79,7 +79,11 @@ def _add_to_recipe(project: Path, recipe: Path, patch: Patch) -> list[str]:
     header = f"{patch.summary}\n\nBug: {patch.bug_id}\nPatch: {patch.patch_id}\nUpstream-Status: Pending\n---\n"  # Yocto checks the status
     file.parent.mkdir(exist_ok=True)
     file.write_text(header + patch.diff.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
-    recipe.write_text(text.rstrip("\n") + "\n".join([*lines, ""]), encoding="utf-8", newline="\n")
+    try:
+        recipe.write_text(text.rstrip("\n") + "\n".join([*lines, ""]), encoding="utf-8", newline="\n")
+    except OSError:
+        file.unlink()  # otherwise the next try says that it is already in
+        raise
     return [str(path.relative_to(project)) for path in (file, recipe)]
 
 

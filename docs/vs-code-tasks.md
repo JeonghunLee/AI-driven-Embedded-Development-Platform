@@ -16,7 +16,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Runs on** | Your PC, Windows or Linux | The Linux server |
 | **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
-| **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
+| **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/vscode_server/tasks.json` |
 | **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
 | Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option A: GitHub Host HTTPS-Token`, `Remote Setup Option B: GitHub Target HTTPS-Token`, `Remote Setup Option B: GitHub Target SSH Key` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
@@ -58,7 +58,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 <br/>
 
-They use the installed server. Run them in **VS Code Remote (Linux server)**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
+They use the installed server. Run them in **VS Code Remote (Linux server)**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, each time again:
 
 | Task | What it does | Terminal | Asks for (Default) |
 |---|---|---|---|
@@ -80,6 +80,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Build: BD-Sim_1` | Builds `hello.elf` for the virtual board | `lnxdev-cli use hello make -C ~/workspace/target_projects/hello` | - |
 | `Build: BD-Sim_ESP32` | Builds the ELF file for the virtual ESP32 | `lnxdev-cli run CI-ESP32-002 --no-publish` | - |
 | `Build: BD-ESP32` | Builds the ELF file for the real ESP32 | `lnxdev-cli run CI-ESP32-001 --no-publish` | - |
+| `Build: BD-ESP32_S3` | Builds the ELF file for the real ESP32-S3 | `lnxdev-cli run CI-ESP32S3-001 --no-publish` | - |
 | `Target Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
 | `Target Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Target Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
@@ -104,7 +105,7 @@ Press ++f5++ in **Run and Debug** to debug the selected test or board. For a boa
 <br/>
 
 !!! tip "Testing view: refresh tests when the view is empty"
-    Select **Refresh Tests** at the top of the view, or reload the window. If you have a `settings.json` of your own, the installation keeps it: copy the lines from `scripts/server_settings.json` of this repository.
+    Select **Refresh Tests** at the top of the view, or reload the window. If the tests are still missing, install the server again: it writes `settings.json`.
 
 The installation also writes `~/workspace/.vscode/settings.json`. In **VS Code Remote (Linux server)**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
 

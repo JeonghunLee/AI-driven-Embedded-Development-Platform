@@ -96,3 +96,13 @@ def test_a_hot_spot_gets_the_name_of_a_part(tmp_path):
     for options, reason in ((["-p", "U1"], "need --board"), (["-b", "x.kicad_pcb", "-p", "C1"], "no part C1"), (["-b", "x.kicad_pcb", "-v", "5,0,9,6"], "outside")):
         refused = run(*options)
         assert refused.returncode == 2 and reason in refused.stderr
+
+
+def test_a_hole_in_the_image_is_an_error_but_text_below_it_is_not(tmp_path):
+    line = ";".join(["21,5"] * 8)
+    file = tmp_path / "x.csv"
+    file.write_text(f"Camera A\n{line}\n{line}\n\nhighest;21,5\n")
+    assert len(read_csv(file).rows) == 2
+    file.write_text(f"{line}\n{line.replace('21,5', 'nan?', 1)}\n{line}\n")
+    with pytest.raises(ValueError, match="line 2"):
+        read_csv(file)

@@ -89,9 +89,10 @@ class GitWork:
         """Commit the files and return the commit and its message."""
         if not self._files:
             raise ToolError("There was nothing to commit.")
-        git("add", "--", *self._files, directory=self._root)
-        changes = git("diff", "--cached", "--stat=100", directory=self._root) + "\n\n"
-        changes += git("diff", "--cached", "--unified=1", directory=self._root)
+        files = ("--", *self._files)  # somebody else can have other files staged
+        git("--literal-pathspecs", "add", *files, directory=self._root)
+        changes = git("--literal-pathspecs", "diff", "--cached", "--stat=100", *files, directory=self._root) + "\n\n"
+        changes += git("--literal-pathspecs", "diff", "--cached", "--unified=1", *files, directory=self._root)
         message = ""
         try:
             changes = changes[: config.context_tokens // 2]
@@ -102,7 +103,7 @@ class GitWork:
             pass  # use the plain message
         if not message:
             message = f"chore: update {', '.join(self._files)[:60]}"
-        git("commit", "-m", message, "-m", f"Commit message by {config.model} (local LLM).", directory=self._root)
+        git("--literal-pathspecs", "commit", "-m", message, "-m", f"Commit message by {config.model} (local LLM).", *files, directory=self._root)
         return git("rev-parse", "--short", "HEAD", directory=self._root), message
 
     def push(self) -> None:

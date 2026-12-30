@@ -131,17 +131,19 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
     done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
 # For a VS Code window that is opened on the workspace: the tasks, the settings that show the tests of the boards behind the
-# flask symbol, the menu of Run and Debug, and the extensions that all of them need. Your own file is never replaced.
+# flask symbol, the menu of Run and Debug, and the extensions that all of them need. They are always those of this version.
 for name in tasks settings launch extensions; do
-    file="$workspace/.vscode/$name.json" before="$installed/files/vscode-$name.json" new="$root/scripts/server_$name.json"
-    if [[ ! -e "$file" ]] || cmp -s "$before" "$file"; then
-        cmp -s "$new" "$file" || echo "   .vscode/$name.json is written for VS Code on this server."
-        mkdir -p "${file%/*}" "${before%/*}"
-        cat "$new" > "$file"
-        cat "$new" > "$before"
-    elif ! cmp -s "$new" "$file"; then
-        echo "   .vscode/$name.json is kept, because it was changed on the server. It differs from the repository."
+    file="$workspace/.vscode/$name.json" before="$installed/files/vscode-$name.json" new="$root/scripts/vscode_server/$name.json"
+    if ! cmp -s "$new" "$file"; then
+        echo "   .vscode/$name.json is written for VS Code on this server."
+        if [[ -e "$file" ]] && ! cmp -s "$before" "$file"; then
+            cp "$file" "$file.before-update"
+            echo "      It was changed on the server: your file is now $name.json.before-update."
+        fi
     fi
+    mkdir -p "${file%/*}" "${before%/*}"
+    cat "$new" > "$file"
+    cat "$new" > "$before"
 done
 # The pipeline "PL-Sim_1-CI-CD-CT-MULTI-Hello-001" builds an example until there is a project.
 hello="$workspace/target_projects/hello"

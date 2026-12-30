@@ -148,9 +148,9 @@ class Records:
                 raise ToolError(f"There is no project {folder}. Set project in [folders] of server.toml.")
             if bug.state == "closed":
                 raise ToolError(f"{bug_id} is closed. If its test fails again, record a new bug.")
-            for name in bug.patches:
-                if self.patch(name).state in ("proposed", "approved"):
-                    raise ToolError(f"{name} for {bug_id} is not finished yet. Verify or reject it first.")
+            for patch in self.patches():
+                if patch.bug_id == bug_id and patch.state in ("proposed", "approved"):
+                    raise ToolError(f"{patch.patch_id} for {bug_id} is not finished yet. Verify or reject it first.")
             patch = Patch(
                 self._new("PT", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),

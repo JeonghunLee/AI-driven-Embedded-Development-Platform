@@ -97,6 +97,13 @@
             "problemMatcher": []
         },
         {
+            "label": "Build: BD-ESP32_S3",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "CI-ESP32S3-001", "--no-publish"],
+            "problemMatcher": []
+        },
+        {
             "label": "Remote Setup Option A: GitHub Host HTTPS-Token",
             "type": "process",
             "command": "bash",

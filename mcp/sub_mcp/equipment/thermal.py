@@ -99,12 +99,14 @@ class ThermalImage:
 def read_csv(path: Path) -> ThermalImage:
     """Read the CSV file of a camera program. Lines before the temperatures are skipped."""
     rows = []
-    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
         separator = next((mark for mark in (";", "\t", ",") if mark in line), ",")
         cells = [cell.strip().strip('"') for cell in line.strip().strip(separator).split(separator)]
         try:
             row = tuple(float(cell.replace(",", ".")) for cell in cells)
         except ValueError:
+            if rows and len(cells) == len(rows[0]):  # a hole in the image, and no text below it
+                raise ValueError(f"{path} has a value that is no temperature in line {number}") from None
             continue
         if len(row) >= MIN_COLUMNS:
             rows.append(row)
