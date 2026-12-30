@@ -10,23 +10,7 @@
 
 <br/>
 
-**The license of this server does not apply to what it builds, flashes, and tests:**
-
-| Item | License |
-|---|---|
-| This server | GPL-3.0-only. Copyright © 2026 Jeonghun Lee. |
-| wifisniffer | Apache-2.0. A separate project by the same author. |
-| Your own projects in `target_projects` | **Your own license.** The server only builds and tests them, as separate programs. |
-
-<br/>
-
-What the [GPL-3.0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE) means for you, if you use this server:
-
-| You can… | What it means |
-|---|---|
-| Use it inside a company | Without a condition, also with your own changes. You do not have to publish them. |
-| Change it | As you like, as long as you do not pass it on. |
-| Pass it on | **With the source and your changes, under the same license**, and with the copyright notice. |
+--8<-- "README.md:license"
 
 ## Python Packages
 

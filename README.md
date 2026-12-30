@@ -1015,6 +1015,25 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 ## License
 
-Copyright © 2026 Jeonghun Lee. This project is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). What it means, and the licenses of the packages and tools: [Licenses](docs/specification/licenses.md).
+<!-- --8<-- [start:license] -->
+**Copyright © 2026 Jeonghun Lee.** This project is free software under the **[GNU General Public License v3.0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE)** (`GPL-3.0-only`): the server, its commands, its pipelines and tests, and this documentation.
 
-The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer) is a separate project of the same author. It is not part of this repository and has its own license, the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE).
+| You may | Condition |
+| :--- | :--- |
+| **Use it**, also in a company and for commercial products | None |
+| **Change it** for yourself or inside your company | None: you do not have to publish your changes |
+| **Pass it on**, changed or not, also for money | With the **complete source**, under the **same license**, with the copyright notice and the text of the license. Say what you have changed |
+| Put parts of it into your own program, and pass that on | Your program then needs the GPL-3.0 as well |
+
+| Not covered by this license | License |
+| :--- | :--- |
+| **Your firmware and programs** that this server builds, flashes, and tests | **Yours.** They stay separate programs, so the GPL-3.0 does not apply to them |
+| Tests and pipelines that you write yourself | Yours as long as you keep them. If you pass them on together with this project, they need a license that fits the GPL-3.0 |
+| The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), a separate project of the same author | [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE) |
+| Packages, tools, and Docker images that the server uses | Their own |
+| Designs of other companies in `target_reference/` | They belong to these companies, and are never in this repository |
+
+**No warranty:** the program comes as it is, see sections 15 and 16 of the license. It drives real hardware: you are responsible for your boards and instruments.
+<!-- --8<-- [end:license] -->
+
+The licenses of the packages, tools, and images are in [Licenses](docs/specification/licenses.md).
