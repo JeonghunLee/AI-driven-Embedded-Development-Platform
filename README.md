@@ -108,6 +108,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-131754-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131754-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed** | 0 of 1 |
 | [20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
+| [20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
@@ -203,6 +204,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055526-CT-MDIO-all](docs/tests/Server-JH/20261230-055526-CT-MDIO-all.md) | Server-JH | CT-MDIO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-JTAG-all](docs/tests/Server-JH/20261230-055526-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-I2C-all](docs/tests/Server-JH/20261230-055526-CT-I2C-all.md) | Server-JH | CT-I2C-* | - | MOCK | **passed** | 0 of 1 |
-| [20261230-055526-CT-GPIO-all](docs/tests/Server-JH/20261230-055526-CT-GPIO-all.md) | Server-JH | CT-GPIO-* | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 618 reports. All are in `docs/tests`.
+The latest 100 of 619 reports. All are in `docs/tests`.
