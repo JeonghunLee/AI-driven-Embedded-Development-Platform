@@ -784,10 +784,16 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"]({'server-a'}/{results.path.name}.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
-    assert "secret_line" not in git("log", "--all", "-p", folder=remote)
+    assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
+    file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
     commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "With the bug: `aaaaaaa`"
     content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
-    assert f"| {named} | {commit}<br/>With the patch: - | BG-UART-001 | {content} |" in commits
+    assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {content} |" in commits
+    assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
+
+    monkeypatch.setattr(db_branch, "public_repository", lambda project: "")  # it is private now
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
+    assert "patches/PT-UART-001.diff" not in "".join(files(remote, "db_result_00"))
 
 
 def test_patches_of_the_same_bug_are_counted(monkeypatch):

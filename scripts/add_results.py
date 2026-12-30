@@ -1180,8 +1180,9 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), repository)
         with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), repository)
         project = _text(patch.get("project", "")) or "-"
+        patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", patch.get("file", "")) else ""
         address = f"[{repository.removeprefix('https://github.com/')}]({repository})" if repository else "-"
-        places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
+        places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}", patch_file and f"Patch file: {patch_file}")))
         content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
         commits.append(_line([name, places, bug, content or "Only on the server"]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
@@ -1194,7 +1195,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
             ("GitHub Issue", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
-            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
+            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
         details += [f"### {title}", "", "Go Back to all [Patch Results](#continuous-patches)", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
