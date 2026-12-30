@@ -114,7 +114,7 @@ build = {{ slow = {shell("sleep 60 & wait", timeout_seconds=1)}, next = {shell("
         async with connect("claude") as claude:
             report = await ok(claude, "run_pipeline", pipeline="one", wait_seconds=20)
             assert report["finished"] and not report["passed"]
-            assert statuses(report) == {
+            assert {name: status for name, status in statuses(report).items() if not name.startswith("diagnose.")} == {  # messages of the kernel can add a step
                 "build.bad": "failed", "build.next": "skipped", "deploy.copy": "skipped", "check.hint": "skipped",
             }  # fmt: skip
             bad = report["steps"][0]

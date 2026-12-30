@@ -152,7 +152,11 @@ ADBUS2 = "The TDO buffer of the ESP-Prog drives this pin"
 
 [equipment.ft2232.board_changes]
 add_channels = []
+```
 
+A power supply is in another file, `test_equipments.power_supply.toml`:
+
+```toml
 [equipment.psu-1]
 description = "Power supply of BD-A"
 scpi = "psu.example:5025"
