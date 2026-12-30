@@ -49,6 +49,27 @@ flowchart LR
 
 <br/>
 
+??? tip "VS Code Run and Debug: Test: CT_ID"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: ++ctrl+shift+d++, select **`Test: CT_ID`**, then ++f5++ |
+    | **What it does** | Runs one test in the debugger, and stops at your breakpoints in its Python file |
+    | **It asks for** | The `CT_ID` (`CT-UART-003`) |
+    | **Then you see** | The line of the test, with its variables |
+    | **Hardware** | None, `mock` |
+    | Stop | ++shift+f5++ |
+
+    The keys and the views: [VS Code Debugging](vs-code-debugging.md#debug-a-test).
+
+??? tip "VS Code Task: CLI: Run CT"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `CLI: Run CT`** |
+    | **What it does** | Runs one test, also with real hardware |
+    | **It asks for** | The `CT_ID` (`CT-UART-001`), `mock` or `hil` (`mock`), the `BOARD_ID` (`NoBoard`), and the number of runs (`1`). With `hil`, also your `y` |
+    | **Then you see** | `passed` or `failed`, and the folder with the logs |
+    | In a terminal | `lnxdev-cli run <CT_ID> -m <mode> -b <BOARD_ID> -n <N>` |
+
 Runs **one test or one group**, and builds and flashes nothing. Several steps in order, such as build, flash, and test, are a [pipeline](tools/pipeline-runner.md).
 
 An AI agent uses `run_test("CT-UART-001", repeat=100)` and reads the result with `get_test_result`; a [GitHub issue](tools/github-issue-driven-workflow.md) does it without an agent.

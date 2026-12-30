@@ -208,6 +208,24 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 
 #### Check Local LLM
 
+??? tip "VS Code Task: Local LLM: Check"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Local LLM: Check`** |
+    | **What it does** | Checks Ollama, the model, its speed, and whether the graphics card calculates |
+    | **It asks for** | Nothing |
+    | **Then you see** | One line for each check, and what to do if one is wrong |
+    | In a terminal | `lnxdev-cli model --check` |
+
+??? tip "VS Code Task: Local LLM: Fix GPU"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Local LLM: Fix GPU`** |
+    | **What it does** | The same check, then it removes the cause |
+    | **It asks for** | `y` before each repair; `sudo` can ask for your password |
+    | **Then you see** | The check again, with the graphics card in use |
+    | In a terminal | `lnxdev-cli model --fix` |
+
 One command checks everything: does Ollama answer, is the model there, how fast is it, and **does the graphics card (GPU) calculate it**?
 
 ```bash
@@ -273,6 +291,24 @@ nvidia-smi      # the graphics card, its driver, and its memory
 ```
 
 ### Which Model
+
+??? tip "VS Code Task: Local LLM: Recommend Model"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Local LLM: Recommend Model`** |
+    | **What it does** | Checks Ollama, and compares the memory of the graphics card with the models. It installs nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | The largest model that fits, with its `ollama pull` command |
+    | In a terminal | `lnxdev-cli model` |
+
+??? tip "VS Code Task: Local LLM: Compare Models"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Local LLM: Compare Models`** |
+    | **What it does** | Gives every installed model the same tasks, and a program checks the answers. This can take minutes |
+    | **It asks for** | Nothing |
+    | **Then you see** | Right answers and speed of each model |
+    | In a terminal | `lnxdev-cli model --try` |
 
 Two things count: **does it fit into the graphics card**, and **does it work well for the AI agents**? One command answers both:
 
@@ -537,6 +573,15 @@ With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A resu
     See every tool in [MCP Overview](overview.md).
 
 ### AI Logs
+
+??? tip "VS Code Task: AI Logs: List"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `AI Logs: List`** |
+    | **What it does** | Lists what the Local LLM and Codex were asked |
+    | **It asks for** | Nothing |
+    | **Then you see** | The ID, model, result, and seconds of each request, and who asked what. `lnxdev-cli ai-log <ID>` shows its answer |
+    | In a terminal | `lnxdev-cli ai-log` |
 
 Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: look at **Run Logs** on it, next to the logs of the UART and of Docker.
 

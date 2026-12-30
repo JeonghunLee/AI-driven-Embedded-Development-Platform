@@ -178,6 +178,15 @@ The name in the list is only for you. Give a token the name of its repository, s
 
 ### Register the Host Token
 
+??? tip "VS Code Task: Remote Setup Option A: GitHub Host HTTPS-Token"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup Option A: GitHub Host HTTPS-Token`** |
+    | **What it does** | Tries the token of this platform at GitHub, and saves it only if it works |
+    | **It asks for** | The token. It is not shown while you paste it |
+    | **Then you see** | Which permissions it needs, and whether the token works |
+    | In a terminal | `bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh host` |
+
 **Host = this platform.** Once for each server, for GitHub issues and the results:
 
 1. **Open** your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new).
@@ -202,6 +211,24 @@ The name in the list is only for you. Give a token the name of its repository, s
     Paste the token and press Enter; it is not shown. The script reads the issues with it, and saves it only if this works: `Done: the token is in ...`. Whether it may also **write**, the first issue or result shows.
 
 ### Register the Target Token or Key
+
+??? tip "VS Code Task: Remote Setup Option B: GitHub Target HTTPS-Token"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup Option B: GitHub Target HTTPS-Token`** |
+    | **What it does** | Tries the token of one target project, and saves it only if it works |
+    | **It asks for** | The folder of the project (`hello`), then the token |
+    | **Then you see** | Whether the server, and your own `git push` there, can push |
+    | In a terminal | `bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh target <folder>` |
+
+??? tip "VS Code Task: Remote Setup Option B: GitHub Target SSH Key"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup Option B: GitHub Target SSH Key`** |
+    | **What it does** | Makes a key for the Git of one target project. Use it instead of the token, not with it |
+    | **It asks for** | The folder of the project (`hello`), your Git name and email if they are missing, and Enter after you have added the key |
+    | **Then you see** | The public key for GitHub, then whether the server can push |
+    | In a terminal | `bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh <folder>` |
 
 **Target = one project in `target_projects/`.** The server pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Register **one of the two**, once for each project:
 

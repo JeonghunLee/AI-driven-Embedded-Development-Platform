@@ -188,6 +188,24 @@ There are four ways, the same as in the picture above. The checklist says which 
 
 <br/>
 
+??? tip "VS Code Task: Remote Setup-1: Checklist"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup-1: Checklist`** |
+    | **What it does** | Compares the server with the checklist. It installs nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | Each program with `[x]` or `MISSING`, then the devices of the settings |
+    | In a terminal | `lnxdev-cli config --check` |
+
+??? tip "VS Code Task: Remote Setup-2: Install Missing Tools"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup-2: Install Missing Tools`** |
+    | **What it does** | Installs what is missing, only what you choose |
+    | **It asks for** | The numbers of the programs, then your password on the server |
+    | **Then you see** | The same list again, with fewer `MISSING` |
+    | In a terminal | `lnxdev-cli config --check --install` |
+
 `Remote Setup-2: Install Missing Tools` installs all of these.
 
 <!-- tools:automatic -->

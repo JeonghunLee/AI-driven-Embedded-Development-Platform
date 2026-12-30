@@ -64,6 +64,30 @@ flowchart LR
 
 <br/>
 
+??? tip "VS Code Run and Debug: Board: BD-ESP32"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: ++ctrl+shift+d++, select **`Board: BD-ESP32`**, then ++f5++ |
+    | **What it does** | Builds the ELF file, restarts the real ESP32, and debugs the firmware in its flash. **It does not flash**: bring the same build onto the board first, with `CD-ESP32-001` |
+    | **It asks for** | Nothing. Set at most two breakpoints |
+    | **Then you see** | It stops at your breakpoint, such as in `tick` |
+    | **Hardware** | ESP32 with JTAG |
+    | Stop | ++shift+f5++. The board is then free for others again |
+
+    The keys, the views, and what to do after an error: [VS Code Debugging](../vs-code-debugging.md#debug-a-board).
+
+??? tip "VS Code Run and Debug: Board: BD-ESP32_S3"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: ++ctrl+shift+d++, select **`Board: BD-ESP32_S3`**, then ++f5++ |
+    | **What it does** | The same for the real ESP32-S3, first with `CD-ESP32S3-001`. **Not tried yet** |
+    | **It asks for** | Nothing. Set a breakpoint in `main.c` before |
+    | **Then you see** | It stops at your breakpoint |
+    | **Hardware** | ESP32-S3 with its own JTAG in the USB connector |
+    | Stop | ++shift+f5++. The board is then free for others again |
+
+    The keys, the views, and what to do after an error: [VS Code Debugging](../vs-code-debugging.md#debug-a-board).
+
 1. Install the tools once on the server. With [Docker](../toolchains.md#build-in-docker): 0.3 GB in 20 seconds. Without it: ESP-IDF as well, 6 GB in 4 minutes. No `sudo`.
 
     ```bash

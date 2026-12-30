@@ -173,6 +173,24 @@ This is only for results. The source of your board needs a real clone with its h
 
 ### Send a Result Later
 
+??? tip "VS Code Task: Results: Not on GitHub"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Results: Not on GitHub`** |
+    | **What it does** | Lists the results that are only on this server. It sends nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | The `RUN_ID` of each one |
+    | In a terminal | `lnxdev-cli publish` |
+
+??? tip "VS Code Task: Results: Publish"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Results: Publish`** |
+    | **What it does** | Sends the results that you choose. No test runs again |
+    | **It asks for** | The numbers in the list |
+    | **Then you see** | The address of each result. The site shows it after about two minutes |
+    | In a terminal | `lnxdev-cli publish --choose` |
+
 A result goes to GitHub by itself only if one of these is true. Otherwise it stays in `~/workspace/result`:
 
 | The run was started | Goes to GitHub |

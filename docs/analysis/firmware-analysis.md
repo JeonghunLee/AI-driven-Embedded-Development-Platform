@@ -6,6 +6,18 @@
     Find the cause of a problem in the firmware of a board **without Linux**, such as an ESP32 or a Cortex-M.
     [Linux Analysis](../linux-analysis.md) · [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md)
 
+!!! danger "UART console: most firmware bugs are found here"
+    **Always look at the console first.** Most firmware says there what is wrong.
+
+    | On the console | What it tells | Look at |
+    |---|---|---|
+    | **A crash report** | The function and the line | [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) |
+    | **The text is wrong, or patterns do not come back** | The UART itself: baud rate, buffer, or cable | [`CT-UART-002`](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+    | **Text is missing or late** | A lost interrupt, a full buffer, or a task that hangs | [`CT-UART-003`](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+    | **No start text after a reset** | The board does not start | [`CT-UART-004`](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+
+    **A `CT-UART` test that fails comes first, before all other bugs.** Without a working console, nobody sees the others. It becomes a [`BG-UART-<NNN>`](../code-modification/bug-management.md), and its fix a [`PT-UART-<NNN>`](../code-modification/patch-management.md). A message that is found after another failed test belongs to the `BUG_ID` of that test.
+
 ```mermaid
 flowchart LR
     F["A test <br/> fails"] --> U["1. UART <br/> last text"]

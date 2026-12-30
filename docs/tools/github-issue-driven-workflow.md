@@ -222,21 +222,29 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 
 ```mermaid
 flowchart LR
-    FORM["Form <br/> your answers"] --> ACT["GitHub Actions <br/> checks the answers"]
-    ACT --> WHAT["What runs <br/> CT_ID, PIPELINE_ID, ..."]
-    ACT --> HOW["How it runs <br/> mode, repeat, interval, server"]
-    ACT --> START["test:start <br/> the permission"]
-    WHAT --> RUN["Runner on the server <br/> reads the labels"]
-    HOW --> RUN
-    START --> RUN
-    RUN --> STATE["test:passed, test:failed, <br/> or test:error"]
+    subgraph GH["GITHUB"]
+        FORM["Form <br/> your answers"] --> ACT["GitHub Actions <br/> checks the answers"]
+        ACT --> WHAT["What runs <br/> CT_ID, PIPELINE_ID, ..."]
+        ACT --> HOW["How it runs <br/> mode, repeat, interval, server"]
+        ACT --> START["test:start <br/> the permission"]
+        STATE["test:passed, test:failed, <br/> or test:error"]
+    end
+    subgraph SRV["LINUX SERVER"]
+        RUN["lnxdev-mcp-issues <br/> reads the labels"] --> MAIN["MAIN MCP <br/> gives the board <br/> and the channels"] --> SUB["SUB MCPs <br/> build, flash, test"]
+    end
+    WHAT & HOW & START --> RUN
+    SUB --> STATE
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class FORM,ACT entry
-    class WHAT,HOW,START focus
-    class RUN,STATE result
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class FORM,ACT,WHAT,HOW,START entry
+    class RUN,SUB mcp
+    class MAIN focus
+    class STATE result
+    style GH fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#7048e811,stroke:#7048e8,stroke-width:2px
 ```
 
 !!! info "Issue text: why the server does not read it"

@@ -186,6 +186,7 @@ changes = "Also without audio"
 tests = ["DV-DRC-010"]
 ```
 
+<!-- --8<-- [start:hw-id-settings] -->
 | Setting | Default | Meaning |
 |---|---|---|
 | **`description`** | Empty | What it is |
@@ -193,6 +194,7 @@ tests = ["DV-DRC-010"]
 | `based_on` | None: the first version | The version that it was made from |
 | `changes` | None | What is different from it |
 | **`tests`** | None | The `DV-*` tests that verify this design |
+<!-- --8<-- [end:hw-id-settings] -->
 
 | Rule | Why |
 |---|---|

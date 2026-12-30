@@ -171,8 +171,8 @@ class Records:
             self._save(bug)
         return patch
 
-    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str, place: str = "") -> Patch:
-        """place is where a patch was approved."""
+    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str, place: str = "", flashed: str = "") -> Patch:
+        """place is where a patch was approved, and flashed the job in which the server has flashed the board for this test, without releasing it."""
         if commit and not COMMIT.fullmatch(commit):
             raise ToolError("commit must have 7 to 40 characters, such as 6a48ae7.")
         with self._locked():
@@ -184,7 +184,7 @@ class Records:
                 raise ToolError("Write the reason, so that nobody tries this patch again.")
             if state == "verified":
                 self._check(bug, patch, run_id)
-                patch.tested = self._check_build(bug, patch, run_id, commit)
+                patch.tested = self._check_build(bug, patch, run_id, commit, flashed)
                 patch.verified_run, bug.state = run_id, "closed"
                 results = self._tests(run_id)
                 for test in patch.tests:
@@ -314,9 +314,9 @@ class Records:
                         found.add(build if "@" in build else f"{name}@{build}")
         return found
 
-    def _check_build(self, bug: Bug, patch: Patch, run_id: str, commit: str) -> str:
+    def _check_build(self, bug: Bug, patch: Patch, run_id: str, commit: str, flashed: str = "") -> str:
         """The tested build must not be the one with the bug, and if its commit is known, the patch must be in it."""
-        builds = self._builds(run_id)
+        builds = self._builds(run_id) or (self._builds(flashed) if flashed else set())
         if not builds:
             if bug.mode == "hil":
                 raise ToolError(f"{run_id} does not tell which build was on the board. Run the CI_ID, the CD_ID, and the test in one pipeline.")

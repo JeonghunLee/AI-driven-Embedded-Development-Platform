@@ -77,6 +77,15 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 
 #### Allow the Outputs
 
+??? tip "VS Code Task: Equipment: Allow Outputs"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Equipment: Allow Outputs`** |
+    | **What it does** | Lets tests drive the pins of one instrument. Run it again to switch that off |
+    | **It asks for** | The number of the instrument, then `y` after you have checked the wires |
+    | **Then you see** | `allow_outputs = true`, and the command for a test |
+    | In a terminal | `lnxdev-cli outputs` |
+
 !!! danger "`allow_outputs = off`: a test that sends a signal cannot measure anything"
     It is `off` after the installation. The wave generator, the supply, SPI, I2C, and GPIO need `on`: change it before the test, and back after it.
 

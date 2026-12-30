@@ -92,6 +92,30 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
 
 <br/>
 
+??? tip "VS Code Run and Debug: Board: BD-Sim_1, hello"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: ++ctrl+shift+d++, select **`Board: BD-Sim_1, hello`**, then ++f5++ |
+    | **What it does** | Builds `target_projects/hello`, and starts it on the virtual board |
+    | **It asks for** | Nothing |
+    | **Then you see** | It stops at the first line, in `reset`. ++f5++ goes on to your breakpoint |
+    | **Hardware** | None: QEMU |
+    | Stop | ++shift+f5++. The board is then free for others again |
+
+    The keys, the views, and what to do after an error: [VS Code Debugging](../vs-code-debugging.md#debug-a-board).
+
+??? tip "VS Code Run and Debug: Board: BD-Sim_ESP32"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: ++ctrl+shift+d++, select **`Board: BD-Sim_ESP32`**, then ++f5++ |
+    | **What it does** | Builds the test firmware, and starts it on the virtual ESP32 |
+    | **It asks for** | Nothing. Set a breakpoint in `main.c` before |
+    | **Then you see** | It stops at your breakpoint, such as in `tick` |
+    | **Hardware** | None: QEMU |
+    | Stop | ++shift+f5++. The board is then free for others again |
+
+    The keys, the views, and what to do after an error: [VS Code Debugging](../vs-code-debugging.md#debug-a-board).
+
 Ask the agent, for example:
 
 !!! example "Virtual board prompt: lock BD-Sim_1, flash firmware, and show the UART log"

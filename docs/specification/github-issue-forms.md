@@ -8,18 +8,41 @@
 
 ```mermaid
 flowchart LR
-    F["Form <br/> your choices"] --> G["GitHub Actions <br/> checks them"]
-    G --> L["LABELS <br/> CT_ID:, mode:, repeat:"]
-    L --> S["lnxdev-mcp-issues <br/> on the server"]
-    T["Text of <br/> the issue"] -.->|"only for people"| P["Maintainer, <br/> AI agent"]
+    subgraph GH["GITHUB: only the request and the answer"]
+        F["1. Form <br/> your choices"] --> A["2. GitHub Actions <br/> checks them, <br/> adds the labels"]
+        A --> L["LABELS <br/> CT_ID:, mode:, <br/> repeat:, test:start"]
+        R["6. Answer <br/> comment, test:passed <br/> or test:failed"]
+    end
+    subgraph SRV["LINUX SERVER: the MCP does the work"]
+        I["3. lnxdev-mcp-issues <br/> brings the request"] --> M["4. MAIN MCP <br/> registers it, waits for <br/> the board, gives channels"]
+        M --> S["5. SUB MCPs <br/> build, flash, test, <br/> measure"]
+    end
+    L -->|"asked every 10 minutes"| I
+    S -->|"result"| R
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class F,T entry
-    class L focus
-    class G,S,P result
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class F,A,L entry
+    class I,S mcp
+    class M focus
+    class R result
+    style GH fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#7048e811,stroke:#7048e8,stroke-width:2px
 ```
+
+!!! info "How to read the picture"
+    | Step | Where | What it does |
+    |---|---|---|
+    | **1. Form** | GitHub | You choose what runs, and how often |
+    | 2. GitHub Actions | GitHub | **Builds and tests nothing.** It only checks the choices, and writes them as labels |
+    | 3. `lnxdev-mcp-issues` | Server | Asks GitHub for issues with `test:start`. GitHub never logs in to the server |
+    | **4. Main MCP** | Server | Knows what is in use. The request waits here until its board and instruments are free |
+    | **5. Sub MCPs** | Server | Do the work: the Build MCP, the Target Board MCP of this board, and the Equipment MCP |
+    | 6. Answer | GitHub | The server writes the result as a comment, and changes the label |
+
+    If GitHub Actions fails, the server reads the form of the owner itself after 3 minutes.
 
 !!! danger "Issue text: why it is not read"
     Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. Without labels, the server reads only the choices of the form, and only in a request of the owner, see [Labels](../tools/github-issue-driven-workflow.md#why-labels). A label can have only a value that the server already knows.

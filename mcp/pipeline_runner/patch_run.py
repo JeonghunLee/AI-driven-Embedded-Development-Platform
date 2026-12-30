@@ -142,7 +142,7 @@ def follow(records: Records, patch_id: str, config: PipelineConfig | None = None
         _, reports, job = jobs[-1]
         records.tested(patch_id, run_ids(jobs), "tested")
         _push_again(project, done, tell)
-        result = _record(records, patch_id, done, reports, job)
+        result = _record(records, patch_id, done, reports, job, flashed_in(jobs))
     finally:
         with suppress(ToolError):  # the next patch begins there again. Without a commit, the change stays where it is
             if settings.commit and before and not git(project, "status", "--porcelain", "--untracked-files=no"):
@@ -200,20 +200,37 @@ Job = tuple[PipelineConfig, list[PipelineReport], ResultFolder]
 
 
 def check(config: PipelineConfig, project: Path, repeat: int, purpose: str, wait_seconds: float, tell: Callable[[str], None]) -> list[Job]:
-    """Build the source, bring it onto the board, and test it. It ends with the first job that fails; the last one is the result."""
+    """Build the source, bring it onto the board, and test it. It ends with the first job that fails; the last one is the result.
+
+    The board stays reserved in between, so that nobody else can flash it before the test.
+    """
     jobs: list[Job] = []
-    for build in builds_of(config, project):
-        jobs.append((build, *_test(build, 1, purpose, wait_seconds, tell)))
-        if not all(report.passed for report in jobs[-1][1]):
-            return jobs
-    return [*jobs, (config, *_test(config, repeat, purpose, wait_seconds, tell))]
+    try:
+        for build in builds_of(config, project):
+            jobs.append((build, *_test(build, 1, purpose, wait_seconds, tell, keep=True)))
+            if not all(report.passed for report in jobs[-1][1]):
+                return jobs
+        return [*jobs, (config, *_test(config, repeat, purpose, wait_seconds, tell))]
+    finally:
+        _release(config)
+
+
+def flashed_in(jobs: list[Job]) -> str:
+    """Return the job that has brought the build onto the board just before the test, or ""."""
+    return next((job.path.name for config, _, job in reversed(jobs[:-1]) if config.device and job.path), "")
+
+
+def _release(config: PipelineConfig) -> None:
+    if config.device and locks.held(config.device):
+        with suppress(ToolError):  # expired
+            locks.release(config.device)
 
 
 def run_ids(jobs: list[Job]) -> list[str]:
     return [job.path.name for _, _, job in jobs if job.path]
 
 
-def _test(config: PipelineConfig, repeat: int, purpose: str, wait_seconds: float, tell: Callable[[str], None]) -> tuple[list[PipelineReport], ResultFolder]:
+def _test(config: PipelineConfig, repeat: int, purpose: str, wait_seconds: float, tell: Callable[[str], None], keep: bool = False) -> tuple[list[PipelineReport], ResultFolder]:
     time.sleep(1.1)  # a job counts only if its RUN_ID, in whole seconds, is later than the approval
     job, reports = pipeline_runs.result_folder(config, load_result_dir()), []
     job.planned = repeat
@@ -232,19 +249,18 @@ def _test(config: PipelineConfig, repeat: int, purpose: str, wait_seconds: float
             if not report.passed:
                 break  # the bug is still there, so more runs say nothing new
     finally:
-        if config.device and locks.held(config.device):
-            with suppress(ToolError):  # expired
-                locks.release(config.device)
+        if not keep:
+            _release(config)
         job.discard()
     return reports, job
 
 
-def _record(records: Records, patch_id: str, done: Applied, reports: list[PipelineReport], job: ResultFolder) -> Followed:
+def _record(records: Records, patch_id: str, done: Applied, reports: list[PipelineReport], job: ResultFolder, flashed: str) -> Followed:
     run_id = job.path.name if job.path else ""
     try:
         if failed := [report for report in reports if not report.passed]:
             raise ToolError(describe_problems(failed)[:1000] or "a step has failed")
-        records.update_patch(patch_id, "verified", "", run_id, done.commit, AGENT)
+        records.update_patch(patch_id, "verified", "", run_id, done.commit, AGENT, flashed=flashed)
     except ToolError as exc:
         records.followed(patch_id, f"not verified in {run_id}: {' '.join(str(exc).split())[:300]}")
         return Followed(False, f"{patch_id} is applied on {done.branch}, but not verified in {run_id}: {exc}", run_id)

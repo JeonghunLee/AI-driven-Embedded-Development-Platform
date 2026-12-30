@@ -315,10 +315,11 @@ step hot-spots --profile 3
 
 `pipeline_runner.toml` has the settings that all pipelines share. A pipeline can set them again for itself.
 
+<!-- --8<-- [start:pipeline-settings] -->
 | Setting | For all | Meaning |
 |---|---|---|
 | **`tools`** | Yes | Folders with programs, such as compilers. Those of the pipeline are searched first, then the common ones |
-| **`report`** | Yes | Where to report besides the result folder, see [Reports](#reports) |
+| **`report`** | Yes | Where to report besides the result folder, see [Reports](../tools/pipeline-runner.md#reports) |
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
 | `sec_run_interval` | Yes | [Run interval](../pytest-framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
@@ -328,6 +329,7 @@ step hot-spots --profile 3
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
 | `test_groups` | No | Your own names for several CT_IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
 | `uses_hil` | No | Instruments that a CT_ID or a group uses, locked only with `--fixture-mode hil`, for example `"CT-FTDI-*" = ["ft2232"]` |
+<!-- --8<-- [end:pipeline-settings] -->
 
 #### Reports
 
@@ -362,19 +364,21 @@ One file for somebody without access to the server:
 
 A step has a name and does one thing. A name can tell its stage, such as `build.kernel` or `deploy.app`; `build`, `deploy`, and `flash` do so by themselves. All others are tests. With `--continuous`, the steps of build and deploy are skipped while the source stays the same.
 
+<!-- --8<-- [start:step-options] -->
 | Option of `step` | In the table below |
 |---|---|
 | No option, only a command | `command` |
 | **`--ci CI_ID`**, **`--cd CD_ID`** | Not in the table: only for scripts, see [Combine Them](../pipeline/overview.md#combine-them) |
-| **`--test CT_ID`** or `DV_ID`, `--mode mock` or `hil` | Not in the table: only for scripts, see [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline) |
+| **`--test CT_ID`** or `DV_ID`, `--mode mock` or `hil` | Not in the table: only for scripts, see [CT_IDs in a Pipeline](../tools/pipeline-runner.md#ct_ids-in-a-pipeline) |
 | `--expect`, `--send`, `--power`, `--gdb` | The same name |
 | `--uart "..."`, `--ssh "..."` | `uart_command`, `ssh_command` |
-| **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
-| **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
+| **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](../tools/pipeline-runner.md#measure-in-a-step) |
+| **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](../tools/pipeline-runner.md#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
-| **`--pause SECONDS`** or **`--pause-ms MILLISECONDS`**, for every step | `sec_pause_in_run` or `msec_pause_in_run`, see [Pause in Run and Run Interval](#pause-in-run-and-run-interval) |
+| **`--pause SECONDS`** or **`--pause-ms MILLISECONDS`**, for every step | `sec_pause_in_run` or `msec_pause_in_run`, see [Pause in Run and Run Interval](../tools/pipeline-runner.md#pause-in-run-and-run-interval) |
 | `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng`. `bpftrace=FILE.bt` runs [your own eBPF program](../test-framework/profilers.md#your-own-ebpf-program) | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profilers.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
+<!-- --8<-- [end:step-options] -->
 
 Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`, with which each file of this repetition starts, for example `"$RUN_PREFIX-log-server.txt"`.
 
@@ -702,6 +706,24 @@ A real board with `openocd` or `esptool` is flashed with `firmware`: by `step fl
 ## Run a Pipeline
 
 <br/>
+
+??? tip "VS Code Task: CLI: List"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `CLI: List`** |
+    | **What it does** | Lists everything that you can run. It runs nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | All pipelines with their steps, `CI_ID`s, `CD_ID`s, tests, and what cannot run here |
+    | In a terminal | `lnxdev-cli list` |
+
+??? tip "VS Code Task: CLI: Run"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `CLI: Run`** |
+    | **What it does** | Runs one ID, such as a pipeline or a `CI_ID`. Its tests use no hardware (`mock`) |
+    | **It asks for** | The ID (`PL-Sim_1-CI-CD-CT-MULTI-Hello-001`), and the number of runs (`1`) |
+    | **Then you see** | Each step with `passed` or `failed`. Then it asks whether the result goes to GitHub |
+    | In a terminal | `lnxdev-cli run <ID> --repeat <N>` |
 
 Through an AI agent or a [GitHub issue](github-issue-driven-workflow.md). A command in a terminal is possible, but not recommended.
 

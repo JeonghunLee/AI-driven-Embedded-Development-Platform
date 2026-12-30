@@ -190,19 +190,23 @@ def test_it_builds_and_flashes_before_a_single_test(tmp_path, monkeypatch):
 
 
 def test_a_failed_build_ends_the_check(monkeypatch):
-    ran = []
+    ran, released = [], []
+    jobs_of = {name: SimpleNamespace(name=name, device=device) for name, device in (("CI", None), ("CD", "BD-A"), ("CT", "BD-A"))}
+    monkeypatch.setattr(patch_run, "_release", lambda config: released.append(config.device))
 
-    def run(config, repeat, *_):
-        ran.append((config, repeat))
-        return [SimpleNamespace(passed=config != "CD")], SimpleNamespace(path=Path(f"RUN-{config}"))
+    def run(config, repeat, *_, keep=False):
+        ran.append((config.name, repeat, keep))
+        return [SimpleNamespace(passed=config.name != "CD")], SimpleNamespace(path=Path(f"RUN-{config.name}"))
 
-    monkeypatch.setattr(patch_run, "builds_of", lambda *_: ["CI", "CD"])
+    monkeypatch.setattr(patch_run, "builds_of", lambda *_: [jobs_of["CI"], jobs_of["CD"]])
     monkeypatch.setattr(patch_run, "_test", run)
-    jobs = patch_run.check("CT", Path(), 5, "", 0, print)
-    assert ran == [("CI", 1), ("CD", 1)] and patch_run.run_ids(jobs) == ["RUN-CI", "RUN-CD"]
-    monkeypatch.setattr(patch_run, "builds_of", lambda *_: ["CI"])
-    patch_run.check("CT", Path(), 5, "", 0, print)
-    assert ran[-2:] == [("CI", 1), ("CT", 5)]
+    jobs = patch_run.check(jobs_of["CT"], Path(), 5, "", 0, print)
+    assert ran == [("CI", 1, True), ("CD", 1, True)] and patch_run.run_ids(jobs) == ["RUN-CI", "RUN-CD"]
+    monkeypatch.setattr(patch_run, "builds_of", lambda *_: [jobs_of["CI"]])
+    patch_run.check(jobs_of["CT"], Path(), 5, "", 0, print)
+    assert ran[-2:] == [("CI", 1, True), ("CT", 5, False)] and released == ["BD-A", "BD-A"]
+    flashed = [(jobs_of[name], [], SimpleNamespace(path=Path(f"RUN-{name}"))) for name in ("CI", "CD", "CT")]
+    assert patch_run.flashed_in(flashed) == "RUN-CD" and patch_run.flashed_in([flashed[0], flashed[2]]) == ""
 
 
 def test_the_command_asks_a_person(server, monkeypatch, capsys):
