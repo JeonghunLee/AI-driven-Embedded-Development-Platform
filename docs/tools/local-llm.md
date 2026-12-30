@@ -106,7 +106,7 @@ flowchart LR
     The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
 
 !!! note "Tests: they run without a model"
-    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed**.
+    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed or has warnings**, and for the text of a commit.
 
 !!! note "Commands: the model never chooses one"
     Programs run the pipeline, Git, and the log collection. The model writes only texts, such as summaries and commit messages, so a wrong answer cannot start a wrong command.
@@ -432,11 +432,11 @@ flowchart LR
 <br/>
 
 !!! tip "Repeated runs: find failures that happen only sometimes"
-    Ask for repeated runs, for example 50. The result has the failure rate, its likely range (95 % confidence), and the failures of each step.
+    Ask for repeated runs, for example 50. The result has the failure rate, its likely range (95 % confidence), and the failures of each step. If a later run cannot start, such as with an expired lock, `stopped_early` says why, and the runs before it count.
     No failure in 50 runs still means a rate of up to about 7 %.
 
 !!! warning "Commits: `delegate_work` commits only if every run passed"
-    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
+    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main` or `master`. It refuses files that look like secrets, such as `.env` and private keys.
 
 !!! warning "Model answers: are drafts"
     A small model can miss lines or invent details. The agent checks important facts at the source.
@@ -457,7 +457,7 @@ flowchart LR
 
 ### Write Pull Requests
 
-`lnxdev-cli pr` gives the commits and the diff of the current branch to Ollama, which writes the title and the summary.
+`lnxdev-cli pr` gives the commits of the current branch and their diff, nothing that is not committed, to Ollama, which writes the title and the summary.
 
 1. Write a draft. The first line of the file is the title.
 
@@ -481,7 +481,7 @@ flowchart LR
 | `--verification` | Empty | The commands that were run, and their results |
 | `--output` | The terminal | Write the draft to this file |
 | `--create` | Off | Open it on GitHub as a draft pull request |
-| `--from-file` | None | With `--create`: use this reviewed draft |
+| `--from-file` | None | Uses this reviewed draft and does not ask Ollama. Without `--create`, it only shows it |
 <!-- --8<-- [end:pr-options] -->
 
 !!! note "Large diffs: summary relies on commit messages"
@@ -498,7 +498,7 @@ This queue is only for the model. Boards and other channels have the [queue of t
 | Queue | What happens |
 |---|---|
 | Short | The job waits for its turn, and the agent does other work in parallel |
-| Long (`queue_limit` jobs waiting) | The call fails at once, and the agent does the task itself |
+| Long (`queue_limit` jobs waiting) | A new job fails at once, and the agent does the task itself |
 | Agent disconnects | Its open jobs are recorded as interrupted and leave the queue; the model stops working on them |
 | Local LLM MCP ends or hangs | The Main MCP starts it again and repeats the request once |
 | Main MCP restarts | No request is lost: the clients submit again what has no response yet |
@@ -507,7 +507,7 @@ Pipelines do not wait for the model. They wait only while another job uses the s
 
 #### Reports
 
-`get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged, but only the last 4000 characters of each.
+`get_local_llm_report` returns the request and the results with their times, at most 60. The state is `waiting`, `running`, `finished`, `failed`, or `interrupted`. The logs in it are unchanged, but only the last 4000 characters of each.
 
 ```text
 A. AI Agent: codex

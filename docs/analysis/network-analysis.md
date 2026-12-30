@@ -59,7 +59,7 @@ The AI agent finds the lowest and the highest speed with `delegate_work("PL-NoBo
 
 | What to record | With | How | Tried |
 |---|---|---|---|
-| **Packets of a program on the server** | [tcpdump](../test-framework/test-tools.md#tcpdump) | `step net --with tcpdump ./app` | Inside the server |
+| **Packets on the server while a program runs**, also those of others | [tcpdump](../test-framework/test-tools.md#tcpdump) | `step net --with tcpdump ./app` | Inside the server |
 | **Packets between the server and a board** | `tcpdump` in `FIXTURE-014` | `CT-NETWORK-002` | No: it needs a board with Linux |
 | What the board really received | `tcpdump` on the board | `tcpdump -i eth0 -c 1000 -w /tmp/board.pcap`, then copy the file | No |
 | **Wi-Fi frames in the air** | [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer), an ESP32-S3 | `CT-SNIFFER-001` to `004` | **Real ESP32** |

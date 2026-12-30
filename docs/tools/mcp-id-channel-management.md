@@ -250,7 +250,7 @@ flowchart LR
 | **`CI_ID`** | **None**: it is the ID of a target project, and only builds files | None for a device | **Yes**, different `CI_ID`s run in parallel |
 | **`CD_ID`** | **Has to get and check** those of its board | Board in `ci_cd_ids.toml`, and its connections in `target_boards.toml` | Only on different boards |
 | **`CT_ID`**, `hil` | **Has to get and check** those of its board and instruments | The same, and its instruments | Only with different channels |
-| `CT_ID`, `mock` | A simulated one of its own | None | Yes |
+| `CT_ID`, `mock` | A simulated one of its own | None | Yes, but the same test only once at a time |
 
 The details and an example of the settings are in [Channel & Phase](#channel-phase).
 
@@ -494,7 +494,7 @@ The name tells what the device is, and whether it is real.
 
 #### Channel Naming Rules
 
-The server makes the name by itself, from the settings and the USB. Nobody writes it down:
+The server makes the name by itself, from the settings and the USB. Nobody has to write it down:
 
 ```text
 IF - TA - UART - ESP32 - 0403:6010 - B
@@ -519,14 +519,14 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 
 | Part | Values |
 |---|---|
-| **1. Beginning** | **`IF`**: <b>I</b>nter<b>f</b>ace. CI and CD have no channel, so there is no name for them |
+| **1. Beginning** | **`IF`**: <b>I</b>nter<b>f</b>ace. CI has no channel, and CD uses those of its board, so there is no other name for them |
 | **2. HIL or MOCK** | **`TA`**: <b>Ta</b>rget board. **`EQ`**: <b>Eq</b>uipment. **`MO`**: <b>Mo</b>ck. |
 | **3. Kind** | `UART`, `JTAG`, `MAC` (<b>M</b>edia <b>A</b>ccess <b>C</b>ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several. Only simulated: `MDIO`, `GPIO`, `NETWORK` |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
 | **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
 | **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
 
-**You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule in this section first.
+**You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. If two channels have this name, the error shows the full names. A new kind of channel gets its rule in this section first.
 
 #### Channel Naming Examples
 
@@ -628,7 +628,7 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 | **Three runs at the same time** | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `PL-Sim_Linux-CD-CT-UART-Boot-001`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
 | **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. They are two channels of **one instrument**, `IF-EQ-WAVE-DIGILENT-1` and `IF-EQ-SCOPE-DIGILENT-1`, and one job has the whole instrument: see above |
 | **`PL-ESP32-CT-MULTI-Check-001` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
-| CI and CD are not in the lower part | They have no channel: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
+| CI and CD are not in the lower part | CI has no channel, and CD takes those of its board: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
 
 #### Request and RUN_ID
 

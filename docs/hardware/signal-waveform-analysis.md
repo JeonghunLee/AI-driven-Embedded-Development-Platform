@@ -48,7 +48,7 @@ sudo apt install gtkwave
 gtkwave ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-001-test-CT-DIGILENT-004-1.vcd
 ```
 
-In VS Code Remote (Linux server), the extension **VaporView** (`lramseyer.vaporview`) opens the same file without GTKWave. This was not tried yet.
+In VS Code Remote (Linux server), the extension **VaporView** (`lramseyer.vaporview`) opens the same file without GTKWave. This was not tried yet. The tool `run_rtl_simulation` shows no waveform over 50 MB: open the file in GTKWave, or simulate a shorter time.
 
 In GTKWave, double-click a signal to show it. For voltages, select `Data Format`, then `Analog` and `Step` in its context menu.
 

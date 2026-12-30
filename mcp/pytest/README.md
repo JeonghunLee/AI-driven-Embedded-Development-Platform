@@ -29,13 +29,13 @@ step uart lnxdev-pytest "$MCP_DIR/pytest" --test-id CT-UART-001 --fixture-mode m
 
 1. The number is the same everywhere: `fixture_001_*.py`, `FIXTURE-001`, `fixture_001`, and `test_fixture_001_*.py`.
 2. Each test has a `ct` marker with a `test_id` of its own. `--test-id "CT-UART-*"` selects a group.
-3. `mock` runs without hardware, `hil` with a real board. Select it with `--fixture-mode`; without it, the marker
+3. `mock` runs without hardware, `hil` with a real board or instrument. Select it with `--fixture-mode`; without it, the marker
    decides. A fixture that has no `hil` mode refuses it and never uses `mock` instead.
 4. Ports and serial numbers of real devices are only in `mcp/configs/`, in `target_boards.toml` and `test_equipments.<name>.toml`, never here.
 5. Hardware that is both an interface and an instrument, such as an FTDI adapter, is described once, in
    `test_equipments.ft2232.toml`. A fixture opens it once and gives it to both parts.
-6. A real board or instrument needs the approval of the user and its lock. The pipeline does both: name it in `device`
-   or `uses`.
+6. A real board or instrument needs the approval of the user and its lock. The pipeline locks the instruments: name the board in `device`
+   and the instruments in `uses`. Before `run_pipeline`, the agent locks the board itself.
 7. Tests that need no board, such as `test_firmware.py`, need neither a fixture nor a marker.
 8. A test that drives pins or a supply has `outputs="..."` in its marker, and one that needs wires has `wiring="..."`.
    In `hil` mode, a group leaves both out, unless the instrument has `allow_outputs = true`. Wires always need a single test.

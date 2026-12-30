@@ -10,7 +10,7 @@
     | | `CT_ID` | `DV_ID` |
     |---|---|---|
     | **Tests** | A **board** with its firmware | A **design**: its circuit diagram, layout, or FPGA logic |
-    | **Needs** | The real board (`hil`), or an imitated one (`mock`) | Only the files of the design, also before the board is built |
+    | **Needs** | The real board or instrument (`hil`), or an imitated one (`mock`) | Only the files of the design, also before the board is built |
     | **Finds** | A mistake in the firmware or on the board | A mistake in the hardware, before you pay for it |
     | **Results** | This page | [Hardware Results](hardware-results.md), by `HW_ID` |
 
@@ -81,7 +81,7 @@
     | **CT_ID** | The name of a test, such as `CT-JTAG-001`. With `*`, it is a group of tests |
     | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran the test as one of its steps. `-` means that the test ran alone |
     | **BOARD_ID** | The board that was tested. |
-    | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
+    | **Mode** | `hil` (hardware in the loop) uses the real board or instrument, `mock` only imitates it |
     | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
     | **Result (Test Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |

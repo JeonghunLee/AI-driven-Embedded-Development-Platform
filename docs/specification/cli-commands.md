@@ -134,9 +134,9 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `--test-id` | Only this test, or a group such as `CT-UART-*`, if the script of the pipeline uses `$TEST_ID` | All of its tests |
 | `-w`, `--wait` | Wait for a device or project that is in use, in seconds, and go on after an agent or an issue has needed it | `0`: end at once |
 | `--worktree` | Folder name, only if `directory` has `{worktree}` | None |
-| `--json` | One JSON report at the end, see [Result Data Format](result-data-format.md) | Text |
-| **`--approved`** | The user has approved this run on real hardware | Not approved |
-| **`--publish`**, `--no-publish` | Send the result to the DB Branch, which can be public, or do not ask for it | Asks at the end, if a person started it in a terminal; else not sent |
+| `--json` | One JSON report at the end, with `statistics`, `folder`, and `runs`. The saved report has more, see [Result Data Format](result-data-format.md) | Text |
+| **`--approved`** | The user has approved this run on real hardware | Asks in a terminal, and wants the word `yes`; without a terminal it stops |
+| **`--publish`**, `--no-publish` | Send the result to the DB Branch, which can be public, or do not ask for it | Asks at the end, if a person started it in a terminal, without `--json`, and `[db_branch]` is set; else not sent |
 
 Tests have no `--continuous`, `--worktree`, and `--test-id`. Their `--fixture-mode` is `mock` by default.
 
@@ -254,7 +254,7 @@ It shows the patches, and only people approve or reject them with it:
 | **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal. A patch of a GitHub issue is refused: it is approved in the issue |
-| `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption |
+| `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
 | `--no-publish`, with `approve` and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |

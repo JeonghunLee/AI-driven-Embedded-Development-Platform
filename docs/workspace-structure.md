@@ -324,7 +324,7 @@ There are **two kinds of examples**, in two folders. This section is about the s
 | Side | Example of | Folder | What is there |
 |---|---|---|---|
 | **Target** | **Source** of a board | `target_projects/` | The projects `hello` and `esp32-test-firmware`, which you can build and copy, see [Target Projects](#target-projects) |
-| **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `target_boards.toml`, instruments, and pipelines |
+| **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `target_boards.toml`, instruments, and for `BD-Bench` and `BD-Linux` also pipelines |
 
 The settings are complete, so a new server does not start with empty files. The installation copies them into the workspace.
 

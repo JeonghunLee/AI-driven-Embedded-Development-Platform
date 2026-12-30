@@ -30,10 +30,10 @@ flowchart LR
 
 | Field | CT Request | PL Request | CI/CD Request | Default |
 |---|---|---|---|---|
-| **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both: then the `CI_ID` whose build the `CD_ID` uses | A pipeline has to be chosen |
-| **Server** | Yes | Yes | Yes | `Server-JH` |
+| **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both: then the `CI_ID` whose build the `CD_ID` uses | None for CI and CD: choose at least one of them. A pipeline has to be chosen |
+| **Server** | Yes | Yes | Yes | `Server-JH`. With `Any server`, there is no label for it |
 | Fixture Mode | `mock` or `hil` | Fixed by the pipeline | - | `mock` |
-| **BOARD_ID** | The board of the test, or `NoBoard` | Its own board, or another one from its `boards` | - | `NoBoard`; for a pipeline `Board of the pipeline`. The issue then has the label `BOARD_ID:<value>` |
+| **BOARD_ID** | The board of the test, or `NoBoard` | Its own board, or another one from its `boards` | - | `NoBoard`; for a pipeline `Board of the pipeline`. The issue then has the label `BOARD_ID:<value>`, but not with `Board of the pipeline` |
 | Commit | - | - | Only for a `CD_ID` alone: an older build, as 7 to 40 small letters and digits (hexadecimal) | The newest build |
 | Number of runs | Yes | Yes | Yes | `10` |
 | Pause between runs (seconds) | Yes | Yes | Yes | `0` |
@@ -72,7 +72,7 @@ What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 
 <br/>
 
-GitHub makes all labels from the answers in the form. Each one is explained in [Labels](../tools/github-issue-driven-workflow.md#labels).
+GitHub makes all labels from the answers in the form. Only `test:start` starts the run: GitHub adds it for the owner of the repository, and a maintainer for everybody else. Each one is explained in [Labels](../tools/github-issue-driven-workflow.md#labels).
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).

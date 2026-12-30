@@ -286,7 +286,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 | Creates the workspace | With the example firmware `hello` and `esp32-test-firmware` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
 | Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
 | Creates `target_boards.toml` and `server.toml` | Only if there is no `target_boards.toml`; `~/.config/lnxdev-mcp/target_boards.toml` is a link to it. If you have deleted the workspace, both are made again |
-| **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
+| **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service`, or without `systemd`, it is not started: run `lnxdev-main_mcp serve` yourself |
 
 ### Install Again
 

@@ -68,7 +68,7 @@ flowchart LR
 | **[Network Profilers](#network-profilers)** | **How fast is the network, and is something lost?** | [iperf3](#iperf3) |
 | **[Boot Profilers](#boot-profilers)** | **What is slow when the computer starts?** | [bootchart](#bootchart) |
 
-`--with` belongs to a [step of a pipeline](../tools/pipeline-runner.md#steps). The most important lines are in the report, and the whole output is in `run-001-profiling-<step>.log`. For a program on a Linux board, use `step load --ssh "..."`.
+`--with` belongs to a [step of a pipeline](../tools/pipeline-runner.md#steps). The most important lines are in the report, and the whole output is in `run-001-profiling-<step>.log`. A recording has the ending of its tool, such as `.perf` or `.pcap`. For a program on a Linux board, use `step load --ssh "..."`.
 
 !!! info "Blog, in Korean: Profile and trace"
     | Post | Topic |
@@ -300,7 +300,7 @@ Shows once a second how much each process uses the processor and the disk.
 | About | Details |
 |---|---|
 | **Pipeline** | `step load --with pidstat ./app` |
-| **Report shows** | The processes that needed the processor most on average, with their memory and what they wrote |
+| **Report shows** | The processes that needed the processor most on average, with their memory and what they wrote. A command that takes less than a second gives no values |
 | Use it when | Another program may disturb the test |
 | Package | `sysstat` |
 
@@ -311,7 +311,7 @@ Shows once a second how busy each disk is.
 | About | Details |
 |---|---|
 | **Pipeline** | `step disk --with iostat ./app` |
-| **Report shows** | The busiest disks, and the slowest write |
+| **Report shows** | The busiest disks, and the longest time that a write took on average in one second. A command that takes less than a second gives no values |
 | Use it when | A program waits although the processor is free |
 | Package | `sysstat` |
 
@@ -378,7 +378,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | About | Details |
 |---|---|
 | **Pipeline** | `step late --with ftrace ./app` |
-| **Report shows** | How often each program got a processor, and the number of each interrupt |
+| **Report shows** | The total, and the programs and interrupts that came most often |
 | Whole trace | `run-001-profiling-*`, a file for `trace-cmd report` or KernelShark |
 | **One at a time** | The kernel has one buffer for it. A second step with `ftrace` [waits](../tools/device-locks.md#what-is-reserved) |
 | Package | `trace-cmd` |
@@ -438,7 +438,7 @@ Records events of the kernel and of your own app on one time line, also over a l
 |---|---|
 | **Pipeline** | `step long --with lttng ./app` |
 | **Report shows** | The most frequent events |
-| Without `root` | Only the events that your app sends |
+| Without `root` | Only the events that your app sends. The group `tracing` is enough for those of the kernel |
 | Look at the whole trace | [Trace Compass](https://ahyuo79.blogspot.com/2019/10/trace-compass.html), post in Korean |
 | Packages | `lttng-tools`, `babeltrace2` |
 

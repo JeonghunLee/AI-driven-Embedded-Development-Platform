@@ -149,7 +149,7 @@ Most tests use the loopback **inside the chip**, so they also run while a board 
 | Answer of the MPSSE, opening again | `CT-FTDI-002`, `011` | The adapter can be used many times |
 | Clock from 10 kHz to 30 MHz | `CT-FTDI-006`, `007` | The speed of a connection is right |
 | Throughput and round trip | `CT-FTDI-008`, `009` | How long a test needs at least |
-| Both channels at once | `CT-FTDI-010` | JTAG and UART do not disturb each other |
+| Both channels at once | `CT-FTDI-010` | Both channels carry different data at the same time, as JTAG and UART do |
 | GPIO, SPI, I2C, JTAG, UART | `CT-FTDI-012` to `016` | The buses. These tests drive pins |
 
 #### Pins
@@ -477,7 +477,7 @@ query = "MEAS:VOLT:DC?"
 
 <br/>
 
-A target board together with its instruments. The board says in `target_boards.toml` what is right, see [Limits of a Board](../tools/sub-mcp.md#bench-limits-of-a-board).
+A target board together with its instruments. The settings for an example are in `mcp/configs/examples/BD-Bench/`. The board says in `target_boards.toml` what is right, see [Limits of a Board](../tools/sub-mcp.md#bench-limits-of-a-board).
 
 ```mermaid
 flowchart LR

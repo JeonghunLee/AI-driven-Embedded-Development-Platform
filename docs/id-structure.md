@@ -82,7 +82,7 @@ flowchart LR
 | **Request** | **ISSUE_ID** | - (the number of GitHub) | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
 | **Work** | **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 | | **CI_ID** (`CI-`) | <b>C</b>ontinuous <b>I</b>ntegration | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
-| | **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
+| | **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back: `lnxdev-cli run CD-HELLO-001@<commit>` | `CD-ESP32-001` |
 | | **CT_ID** (`CT-`) | <b>C</b>ontinuous <b>T</b>esting | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** (`DV-`) | <b>D</b>esign <b>V</b>erification | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
@@ -392,7 +392,7 @@ The name of a test starts with its kind:
 | CD_ID | BOARD_ID | `cd_ids` of the board, or `board` of the `CD_ID` |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
 | **HW_ID** | **BOARD_ID** | `hw_ids` in `target_boards.toml`: the designs in this board, each with its version. For a board that is not built yet, or that you do not have, `board` in `hw_ids.toml` names it |
-| HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
+| HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design. If several versions name the same test, the newest one gets the result |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
 | PIPELINE_ID, CI_ID, CD_ID, CT_ID, DV_ID, HW_ID | RUN_ID | Each start gives a new one |

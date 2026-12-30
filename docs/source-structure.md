@@ -40,7 +40,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   ├── SKILL.md                 # skill for AI agents: how to make these files
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
-│   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
+│   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs, pipeline_runner.toml the settings for all pipelines
 │   │   ├── SKILL.md                 # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/               # one pipeline: PL-<name>.toml, PL-<name>.sh, README.md
 │   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit

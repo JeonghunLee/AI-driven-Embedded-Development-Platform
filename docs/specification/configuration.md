@@ -141,7 +141,7 @@ What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/githu
 | Key | Default | Meaning |
 |---|---|---|
 | `repository` | Required | `owner/name` |
-| `pipelines` | `[]` | The only `PIPELINE_ID`, `CI_ID`, and `CD_ID` that an issue may start |
+| `pipelines` | `[]` | The only `PIPELINE_ID`, `CI_ID`, and `CD_ID` that an issue may start, without another approval. With a real board, `hil = true` is needed as well |
 | `repeat` | `10` | Runs without a label such as `repeat:50`, 1 to 1000 |
 | `most_repeats` | `100` | The highest number in this label, 1 to 1000 |
 | `worktree` | `""` | Folder name, only if a pipeline has `{worktree}` in `directory` |

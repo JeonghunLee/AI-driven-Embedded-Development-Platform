@@ -127,7 +127,7 @@ The name of the file is the path of its tests, with dots: `test_equipments.salea
 | FTDI adapter | `test_equipments.ft2232.toml` | `usb_id`, and `channels` |
 | Digilent, such as the Analog Discovery 2 | `test_equipments.digilent.toml` | `digilent = "auto"` |
 | Saleae logic analyzer | `test_equipments.saleae.toml` | `usb_id`; `logic2` to record. Also `sample_rate`, `analog_sample_rate`, and `capture_seconds` |
-| Power supply or multimeter with SCPI | `test_equipments.power_supply.toml` | `scpi`; `query` for a multimeter |
+| Power supply or multimeter with SCPI | `test_equipments.power_supply.toml`, `test_equipments.multimeter.toml` | `scpi`; `query` for a multimeter |
 | Wi-Fi sniffer (ESP32-S3) | `test_equipments.wifi_sniffer.toml` | `usb_id` |
 | Simulated instruments, only for a virtual board | `test_equipments.mock.toml` | `mock = true` |
 

@@ -43,7 +43,7 @@ flowchart LR
     |---|---|
     | **Watchdog** | `systemd` of Linux. It starts the Main MCP again if it is dead |
     | **Monitor MCP** | A Sub MCP that only looks and reports. It never opens a UART or an instrument, and never ends a run |
-    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute ([you can change it](#change-the-times)): does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
+    | Checked | Each Sub MCP and each channel (cable) every second, tools and runs every 10 seconds, and the local LLM every minute ([you can change it](#change-the-times)): does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
 
 ## Monitor MCP
 
@@ -53,7 +53,7 @@ flowchart LR
     | | Monitor MCP | Other Sub MCPs |
     |---|---|---|
     | **Started by** | The Main MCP, together with itself | The Main MCP, with their first job |
-    | **Runs** | Always, as the process `lnxdev-sub_mcp_monitor` | While they are used |
+    | **Runs** | Always, as the process `lnxdev-sub_mcp_monitor` | While they are used. The Docker MCP also runs always |
     | **Does** | Checks the others and reports to the Main MCP | Jobs, such as a build or a measurement |
     | Takes jobs of an agent | No | Yes |
 
