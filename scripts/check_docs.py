@@ -213,8 +213,9 @@ def pictures_and_examples() -> list[str]:
             continue
         found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the picture has no explanation below it" for entry in re.finditer(r"```mermaid\n(?:(?!```).)*```\n\s*(?=#|\Z)", page, re.DOTALL)]
         for entry in re.finditer(r"^( *)```toml[^\n]*\n(.*?)^\1```", page, re.DOTALL | re.MULTILINE):  # people copy the examples
+            text = "\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n"))
             try:
-                tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
+                tomllib.loads(re.sub(r'^--8<-- "([\w./-]+\.toml)"$', lambda file: read(ROOT / file[1]), text, flags=re.MULTILINE))  # or a file that the page shows
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
         for entry in re.finditer(r"^ *```mermaid\n(.*?)```", page, re.DOTALL | re.MULTILINE):

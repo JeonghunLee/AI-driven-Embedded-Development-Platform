@@ -13,7 +13,7 @@
 --8<-- "README.md:workspace"
 
 !!! info "The names and paths of the folders are a setting of the MCP"
-    They are in `[folders]` of `mcp/configs/server.toml`, see [MCP Server Config: Folders](specification/configuration.md#mcp-server-config-folders).
+    They are in `[folders]` of `mcp/configs/server.toml`, see [MCP Server Config: `[folders]`](specification/configuration.md#mcp-server-config-folders).
 
 !!! info "Two sides: Target and MCP"
     The rest of this page has one part for each side, and then how they work together:
@@ -119,7 +119,7 @@ flowchart LR
     |---|---|---|
     | 1 | Keep the old settings | `cp server.toml server.toml.before` in `mcp/configs` |
     | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
-    | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [MCP Server Config: Folders](specification/configuration.md#mcp-server-config-folders) |
+    | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [MCP Server Config: `[folders]`](specification/configuration.md#mcp-server-config-folders) |
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
     | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |

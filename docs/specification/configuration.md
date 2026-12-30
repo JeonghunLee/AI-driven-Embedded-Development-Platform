@@ -40,18 +40,25 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 
 <br/>
 
-All settings of the MCP server are in one file, `mcp/configs/server.toml`. Its tables:
+All settings of the MCP server are in one file, `~/workspace/mcp/configs/server.toml`. This is the file as it is installed. On your server, it has your own values, and `[issues]` and `[db_branch]` without `#` when you use them:
+
+???+ example "server.toml"
+    ```toml
+    --8<-- "mcp/configs/server.toml"
+    ```
+
+Its tables, in the same order:
 
 | Table or setting | Meaning | Explained in |
 |---|---|---|
 | `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
 | `result_dir` | Where all results are kept | [Result Data Format](result-data-format.md) |
 | `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [MCP Server Config: Folders](#mcp-server-config-folders) |
+| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [MCP Server Config: `[folders]`](#mcp-server-config-folders) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
+| `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
-| `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
 
 ### MCP Server Config: Every Key
@@ -92,25 +99,9 @@ All settings of the MCP server are in one file, `mcp/configs/server.toml`. Its t
 
 --8<-- "docs/tools/local-llm.md:llm-settings"
 
-### MCP Server Config: Folders
+### MCP Server Config: `[folders]`
 
-**Where the MCP server finds its folders.** Their names are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
-
-```toml
-lock_dir = "{mcp}"
-result_dir = "{result}"
-pipelines_dir = "{mcp}/pipeline_runner"
-
-[folders]
-workspace = "~/workspace"
-target_projects = "{workspace}/target_projects"
-project = "{target_projects}/hello"
-target_tools = "{workspace}/target_tools"
-target_dockers = "{workspace}/target_dockers"
-result = "{workspace}/result"
-mcp = "{workspace}/mcp"
-programs = "~/.local/bin"
-```
+**The table `[folders]` of `server.toml`: where the MCP server finds its folders.** Their names are only here. Other paths use them as `{name}`, such as `result_dir = "{result}"`. The [file above](#mcp-server-config) has all of them.
 
 A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
 
