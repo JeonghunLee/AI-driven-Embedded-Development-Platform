@@ -123,22 +123,22 @@
     },
     {
       "patch_id": "PT-UART-004",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-003",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "3b27013",
       "failed_run": "20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261231-024351-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 202,
-      "date": "2026-12-31 02:42",
+      "date": "2026-12-31 02:44",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 224)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "UART echo truncates each 64-byte read to 32 bytes",
@@ -149,14 +149,17 @@
       "summary": "Write the full UART read buffer and count so each echo returns all received bytes.",
       "failed_commit": "4efec8404f8be25ac14b2e0a654627de22ae6922",
       "failed_branch": "practice/echo-small-buffer",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "3b270137fcf729867e2abaadb848618a9a390c16",
+      "verified_branch": "fix/pt-uart-004",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-004",
         "practice/echo-small-buffer"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-004.diff"
     },
     {
