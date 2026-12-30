@@ -416,21 +416,21 @@
     },
     {
       "patch_id": "PT-UART-012",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-010",
       "issue": 200,
       "mode": "mock",
-      "commit": "",
+      "commit": "6e2380d",
       "failed_run": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261230-221121-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "issue",
-      "date": "2026-12-30 22:10",
+      "date": "2026-12-30 22:11",
       "tests": [
         {
           "test_id": "CT-UART-003",
           "description": "The target board sends its tick once a second, and none is missing",
           "before": "failed in 1 of 1 runs (period_ms = 920.7, jitter_ms = 793.6)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (period_ms = 998.9, jitter_ms = 28.3)"
         }
       ],
       "bug": "The time between two ticks is alternately 0.6 and 1.4 seconds",
@@ -441,14 +441,17 @@
       "summary": "Wait 1000 ms after every tick, so that all periods are the same.",
       "failed_commit": "9115ede389025c6c4eb5eed6bdf385261a749999",
       "failed_branch": "practice/tick-uneven",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "6e2380da0218433a4f27fd3b7fa80d25af3b4e75",
+      "verified_branch": "fix/pt-uart-012",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-012",
         "practice/tick-uneven"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-012.diff"
     }
   ]
