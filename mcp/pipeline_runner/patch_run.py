@@ -79,18 +79,17 @@ def builds_of(config: PipelineConfig, project: Path) -> list[PipelineConfig]:
     return [load_id(name) for name in own]
 
 
-def full_pipeline(config: PipelineConfig, bug: Bug, project: Path) -> PipelineConfig | None:
-    """Return the board's full pipeline if it builds this project and is not the bug's pipeline."""
-    if bug.mode != "hil" or not config.device or config.device == NO_BOARD:
-        return None
-    pipelines, _ = load_pipelines()
-    name = next((name for name in sorted(pipelines) if "-CI-CD-CT-" in name and "Full" in name.split("-") and pipelines[name].device == config.device), "")
-    if not name or name == config.name:
-        return None
-    full = load_pipeline(name)
-    words = full.script.split()
-    sources = [full.directory, *(ci.directory for ci_id, ci in load_ids()[0].items() if ci_id in words)]
-    return full if any(source.resolve().is_relative_to(project.resolve()) for source in sources) else None
+def full_pipeline(config: PipelineConfig, project: Path) -> PipelineConfig | None:
+    """Return the whole pipeline of the board, PL-<board>-CI-CD-CT-<kind>-Full-<NNN>, if it builds this project and has not found the bug itself."""
+    good, bad = load_pipelines()
+    for name in sorted({*good, *bad}):
+        if name.startswith(f"PL-{config.board.removeprefix('BD-')}-CI-CD-CT-") and "-Full-" in name:
+            full = load_pipeline(name)  # it raises an error for broken settings, so that nothing is merged without this test
+            words = full.script.split()
+            sources = [ci.directory for ci_id, ci in load_ids()[0].items() if ci_id in words] or [full.directory]
+            if any(source.resolve().is_relative_to(project.resolve()) for source in sources):
+                return full if name != config.name else None
+    return None
 
 
 def steps_of(config: PipelineConfig, bug: Bug, project: Path) -> str:

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import NO_BOARD, load_patches_config
+from main_mcp.config import NO_BOARD, load_config, load_patches_config
 from main_mcp.job_errors import require_everything
 from main_mcp.locks import when_free
 from pipeline_runner.bugs import Patch, Records, _contains
@@ -76,9 +76,10 @@ def describe_merge(records: Records, patch: Patch) -> str:
     base, bug = target_of(records, patch), records.bug(patch.bug_id)
     config, repeat = test_of(bug), repeats_of(bug)
     project = records.project_of(patch)
-    full = full_pipeline(config, bug, project)
+    full = full_pipeline(config, project)
     board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
-    real = " This changes the real board." if bug.mode == "hil" else ""
+    entry = load_config().devices.get(full.device) if full else None
+    real = " This changes the real board." if bug.mode == "hil" or full and not (entry and entry.target) else ""  # target: a virtual board
     jobs = f"{steps_of(config, bug, project)}{board}{f' {repeat} times' if repeat > 1 else ''}"
     if full:
         jobs += f", then {full.name} once"
@@ -99,7 +100,7 @@ def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: fl
     test_only = test_only or needs_test(patch)
     base, bug, project, settings = target_of(records, patch), records.bug(patch.bug_id), records.project_of(patch), load_patches_config()
     config = test_of(bug)
-    full = full_pipeline(config, bug, project)
+    full = full_pipeline(config, project)
     require_everything(config)
     if full:
         require_everything(full)

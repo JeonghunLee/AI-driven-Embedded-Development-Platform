@@ -10,7 +10,7 @@
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
     A --> S["SOURCE <br/> the server applies it"] --> T["CI, CD, CT <br/> build, flash, test"] -->|passed| V["verified"]
-    V -->|YOU merge| J["SERVER joins it <br/> with the branch of the bug, <br/> CI, CD, CT again"] -->|passed| M["merged <br/> and pushed"]
+    V -->|YOU merge| J["SERVER joins it <br/> with the branch of the bug, <br/> CI, CD, CT again, <br/> whole pipeline"] -->|passed| M["merged <br/> and pushed"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
     T & Y -->|did not help| R
@@ -322,7 +322,7 @@ flowchart LR
     | **Approval** | With `ask`, only you can do it: [in the issue or in a terminal](#approve-a-patch). With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
     | **Merge** | Only you decide, see [Merge a Patch](#merge-a-patch) |
-    | **Whole pipeline** | Proves that nothing else is broken. The server runs it with the joined source, and merges only if it passes |
+    | **Whole pipeline** | Finds what else is broken, as far as its tests can see it. The server runs it with the joined source, and merges only if it passes |
 
 #### What the Server Checks
 
@@ -408,7 +408,7 @@ There are three ways to merge a verified patch:
     6. After a passed test, push with **Sync Changes**.
 
 !!! warning "Merge by hand: nothing has tested the joined source yet"
-    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
+    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged. Only after you answer `y`, it runs CI, CD, and CT and the whole pipeline of the board. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
 
 **You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Then it runs the **whole pipeline of the board**, so that nothing else is broken. Only if all of them pass, the server pushes the result into the branch with the bug.
 
@@ -439,7 +439,7 @@ flowchart LR
     | **CI** | Server | Build and verify the joined source, with the `CI_ID` of the project |
     | **CD** | Server | Bring this build onto the board, with its `CD_ID`. Without a board there is no CD |
     | **CT** | Server | The tests that have found the bug, as often as they ran before |
-    | **Whole pipeline** | Server | The pipeline with `Full` in its name, once. It is left out if it has found the bug itself, if the bug was found with `mock`, or if the board has none |
+    | **Whole pipeline** | Server | The pipeline with `Full` in its name, once. It is left out if it has found the bug itself, or if the board has none |
     | **Merged** | Server | Only a passing test is pushed into the branch with the bug |
     | **Merged with Git** | You | Merge in VS Code Source Control or through a GitHub pull request; testing starts after your `y` |
 

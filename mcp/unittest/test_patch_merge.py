@@ -32,15 +32,21 @@ def server(tmp_path, monkeypatch):
 def hil_merge(server, monkeypatch):
     patch = server.records.patch("PT-UART-001")
     bug = replace(server.records.bug(patch.bug_id), mode="hil", runs_of={"CT-UART-001": 3})
-    config = SimpleNamespace(name="test", kind="test", device="BD-A", board_id="BD-A")
-    full = SimpleNamespace(name="PL-A-CI-CD-CT-MULTI-Full-001", device="BD-A", directory=server.project.parent, script="step build --ci CI-A-001 # CI\n")
+    config = SimpleNamespace(name="test", kind="test", device="BD-A", board_id="BD-A", board="BD-A")
+    full = SimpleNamespace(name="PL-A-CI-CD-CT-MULTI-Full-001", kind="pipeline", device="BD-A", board_id="", board="BD-A", directory=server.project.parent, script="step build --ci CI-A-001 # CI\n")
     pipelines = {full.name: full}
     ci = {"CI-A-001": SimpleNamespace(directory=server.project / "src"), "CI-B-001": SimpleNamespace(directory=server.project.parent / "other")}
     monkeypatch.setattr(server.records, "bug", lambda _: bug)
     monkeypatch.setattr(patch_merge, "test_of", lambda _: config)
     monkeypatch.setattr(patch_merge, "require_everything", lambda _: None)
     monkeypatch.setattr(patch_run, "load_pipelines", lambda: (pipelines, {"PL-B-CI-CD-CT-MULTI-Full-001": "Cannot read settings"}))
-    monkeypatch.setattr(patch_run, "load_pipeline", pipelines.__getitem__)
+
+    def load(name):
+        if name not in pipelines:
+            raise ToolError("Cannot read settings")
+        return pipelines[name]
+
+    monkeypatch.setattr(patch_run, "load_pipeline", load)
     monkeypatch.setattr(patch_run, "load_ids", lambda: (ci, {}, {}))
     return bug, config, full, pipelines
 
@@ -91,18 +97,16 @@ def test_the_full_pipeline_checks_the_joined_source(server, monkeypatch, hil_mer
         assert server.git("ls-remote", "origin", "refs/heads/work") == origin
 
 
-@pytest.mark.parametrize("skip", ["same pipeline", "no full pipeline", "other project", "mock"])
+@pytest.mark.parametrize("skip", ["same pipeline", "no full pipeline", "other project"])
 def test_the_merge_can_need_only_the_bug_check(server, monkeypatch, hil_merge, skip):
-    bug, config, full, pipelines = hil_merge
+    _, config, full, pipelines = hil_merge
     if skip == "same pipeline":
         config = full
         monkeypatch.setattr(patch_merge, "test_of", lambda _: config)
     elif skip == "no full pipeline":
         pipelines.clear()
-    elif skip == "other project":
-        full.script = "step build --ci CI-B-001\n"
     else:
-        monkeypatch.setattr(server.records, "bug", lambda _: replace(bug, mode="mock"))
+        full.directory, full.script = server.project, "step build --ci CI-B-001\n"  # without directory, a pipeline has the default project
     monkeypatch.setattr(patch_merge, "check", lambda *args: [(config, [SimpleNamespace(passed=True)], SimpleNamespace(path=Path("RUN-BUG")))])
     monkeypatch.setattr(patch_merge, "_test", lambda *args: pytest.fail("The full pipeline started"))
 
@@ -130,6 +134,41 @@ def test_the_merge_question_names_the_full_pipeline(server, monkeypatch, hil_mer
     server.git("merge", "-q", "--no-ff", "-m", "Merge patch", "fix/pt-uart-001")
     assert patch_merge.merged_by_hand(server.records) == [name]
     assert f"The server {runs}" in patch_merge.describe_merge(server.records, server.records.patch(name))
+
+
+def test_the_full_pipeline_of_this_project_is_found_behind_another_one(server, hil_merge):
+    _, config, full, pipelines = hil_merge
+    second = SimpleNamespace(**{**vars(full), "name": "PL-A-CI-CD-CT-MULTI-Full-002"})
+    full.script = "step build --ci CI-B-001\n"
+    pipelines[second.name] = second
+
+    assert patch_run.full_pipeline(config, server.project) is second
+
+
+def test_broken_settings_of_the_full_pipeline_stop_the_merge(server, monkeypatch, hil_merge):
+    origin = server.git("ls-remote", "origin", "refs/heads/work")
+    monkeypatch.setattr(patch_run, "load_pipelines", lambda: ({}, {"PL-A-CI-CD-CT-MULTI-Full-001": "Cannot read settings"}))
+    monkeypatch.setattr(patch_run, "load_pipeline", lambda name: (_ for _ in ()).throw(ToolError("Cannot read settings")))
+    monkeypatch.setattr(patch_merge, "check", lambda *args: pytest.fail("A test started"))
+
+    with pytest.raises(ToolError, match="Cannot read settings"):
+        patch_merge.merge(server.records, "PT-UART-001", "user", "terminal", publish=False)
+
+    assert server.git("ls-remote", "origin", "refs/heads/work") == origin
+
+
+@pytest.mark.parametrize("target, real", [("esp32", False), ("", True)])
+def test_a_bug_of_mock_mode_needs_the_full_pipeline_too(server, monkeypatch, hil_merge, target, real):
+    bug, config, full, _ = hil_merge
+    monkeypatch.setattr(server.records, "bug", lambda _: replace(bug, mode="mock"))  # so are all bugs of a virtual board
+    monkeypatch.setattr(patch_run, "builds_of", lambda *args: [])
+    monkeypatch.setattr(patch_merge, "load_config", lambda: SimpleNamespace(devices={"BD-A": SimpleNamespace(target=target)}))
+    config.device = ""
+
+    text = patch_merge.describe_merge(server.records, server.records.patch("PT-UART-001"))
+
+    assert f"then {full.name} once" in text
+    assert ("This changes the real board" in text) == real
 
 
 def test_verified_patch_is_merged_and_pushed(server):
