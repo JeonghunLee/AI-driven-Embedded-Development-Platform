@@ -26,9 +26,15 @@
       ],
       "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes.",
       "failed_commit": "a22730c5a787ccd96fe7754e1180daff1569498c",
+      "failed_branch": "practice/echo-as-text",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-as-text"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-001.diff"
     },
     {
@@ -56,9 +62,15 @@
       ],
       "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes.",
       "failed_commit": "a22730c5a787ccd96fe7754e1180daff1569498c",
+      "failed_branch": "practice/echo-as-text",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-as-text"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-002.diff"
     },
     {
@@ -86,9 +98,15 @@
       ],
       "summary": "Remove the 7-bit mask so the UART echo preserves every input byte.",
       "failed_commit": "1e2c09c1700cf2a3fdad8429ba7e481d21b14550",
+      "failed_branch": "practice/echo-ascii",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-ascii"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-003.diff"
     },
     {
@@ -116,9 +134,15 @@
       ],
       "summary": "Write the full UART read buffer and count so each echo returns all received bytes.",
       "failed_commit": "4efec8404f8be25ac14b2e0a654627de22ae6922",
+      "failed_branch": "practice/echo-small-buffer",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-small-buffer"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-004.diff"
     },
     {
@@ -146,9 +170,15 @@
       ],
       "summary": "Set the tick loop delay to 1000 ms so tick output matches the once per second timing test.",
       "failed_commit": "b718f52d20ede4911a69d179c36e51dc68a9efd8",
+      "failed_branch": "practice/tick-period",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/tick-period"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-005.diff"
     },
     {
@@ -176,9 +206,15 @@
       ],
       "summary": "Remove the extra even-value increment so each tick advances the counter exactly once.",
       "failed_commit": "0a60e0b2e4275e81aa1b7ec765f74a9fe3379c5b",
+      "failed_branch": "practice/tick-count-twice",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/tick-count-twice"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-006.diff"
     },
     {
@@ -206,9 +242,15 @@
       ],
       "summary": "Count each tick only once, so that the numbers have no gaps.",
       "failed_commit": "0a60e0b2e4275e81aa1b7ec765f74a9fe3379c5b",
+      "failed_branch": "practice/tick-count-twice",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/tick-count-twice"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-007.diff"
     },
     {
@@ -236,9 +278,15 @@
       ],
       "summary": "Send all bytes that were read, so that the last one of each piece comes back.",
       "failed_commit": "4fe65d0a0f272f5aa420715d7d9a34e92d655c3a",
+      "failed_branch": "practice/echo-without-end",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-without-end"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-008.diff"
     },
     {
@@ -266,9 +314,15 @@
       ],
       "summary": "Print every tick again, so that no number is missing.",
       "failed_commit": "12e11efa1904959b65b831b3adee2171ed2b5939",
+      "failed_branch": "practice/tick-missing",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/tick-missing"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-009.diff"
     },
     {
@@ -296,9 +350,15 @@
       ],
       "summary": "Send the bytes as they were received, also carriage returns.",
       "failed_commit": "a42190316dfa2694af2ed19e7109417ad62757d6",
+      "failed_branch": "practice/echo-line-ends",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-line-ends"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-010.diff"
     },
     {
@@ -326,9 +386,15 @@
       ],
       "summary": "Send every byte that was received, also 0xff.",
       "failed_commit": "23ed4ba6b6a04e375c49143d5a19cace0c12f1a2",
+      "failed_branch": "practice/echo-idle-line",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/echo-idle-line"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-011.diff"
     },
     {
@@ -356,9 +422,15 @@
       ],
       "summary": "Wait 1000 ms after every tick, so that all periods are the same.",
       "failed_commit": "9115ede389025c6c4eb5eed6bdf385261a749999",
+      "failed_branch": "practice/tick-uneven",
       "verified_commit": "",
+      "verified_branch": "",
       "project": "esp32",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "public_branches": [
+        "practice/tick-uneven"
+      ],
+      "not_pushed": [],
       "file": "patches/PT-UART-012.diff"
     }
   ]
