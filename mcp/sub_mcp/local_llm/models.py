@@ -27,6 +27,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import LocalLlmConfig, has_local_llm, load_local_llm_config
 from main_mcp.process_name import program, show_command
+from main_mcp.waiting import waiting
 from sub_mcp.local_llm.local_llm import chat, list_models, loaded_models, ollama_version
 from sub_mcp.local_llm.pull_request import TITLE
 from sub_mcp.local_llm.work import COMMIT_TASK, SUMMARY_TASK
@@ -179,8 +180,14 @@ def _cuda_of_ollama(log: str, parts: Path = Path("/usr/local/lib/ollama")) -> li
 
 
 def _log_of_ollama() -> str:
-    with suppress(OSError, subprocess.SubprocessError):
-        command = ["journalctl", "--unit", "ollama", "--boot", "--no-pager", "--output", "cat", "--grep", "inference compute", "--lines", "1"]
+    with suppress(OSError, subprocess.SubprocessError, ValueError):
+        command = ["systemctl", "show", "ollama", "--property=ActiveEnterTimestamp", "--value", "--timestamp=unix"]
+        timestamp = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20).stdout.strip()
+        if not timestamp:
+            return ""
+        start = int(timestamp.removeprefix("@"))
+        # Ollama reports CUDA at startup. Searching the whole journal is slow.
+        command = ["journalctl", "--unit", "ollama", "--since", f"@{start - 5}", "--until", f"@{start + 60}", "--no-pager", "--output", "cat", "--grep", "inference compute", "--lines", "1"]
         return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20).stdout
     return ""
 
@@ -363,44 +370,47 @@ def check_gpu(config: LocalLlmConfig) -> tuple[int, list[list[str]], bool]:
 
     Return 0 only if all of the model is in the graphics card, the commands that help otherwise, and whether there was an answer.
     """
+    rows = []
+
+    def show(name: str, value: str) -> None:
+        rows.append([name, value])
+        print(f"{name + ':':20}{value}", flush=True)
+
     here = runs_here(config.url)
-    installed = list_models(config)
-    rows = [
-        ["Ollama", f"{ollama_version(config)}, {'on this server' if here else 'on another computer, or on Windows with the server in WSL'}"],
-        ["Installed models", ", ".join(installed) or "none"],
-    ]
+    with waiting("Ollama"):
+        installed = list_models(config)
+        version = ollama_version(config)
+    show("Ollama", f"{version}, {'on this server' if here else 'on another computer, or on Windows with the server in WSL'}")
+    show("Installed models", ", ".join(installed) or "none")
     share, commands, reply = None, [], {}
     limit = min(config.timeout_seconds, ANSWER_SECONDS)
     if config.model in installed:
-        with suppress(TimeoutError):
+        show("Model", config.model)
+        with suppress(TimeoutError), waiting(f"{config.model} to load and answer"):
             reply = chat(config, config.model, "Count from 1 to 40, separated by spaces.", "start", "Begin", limit)
             share = loaded_models(config).get(config.model)
         seconds = reply.get("eval_duration", 0) / 1e9
-        rows += [
-            ["Model", config.model],
-            ["Speed", f"{reply.get('eval_count', 0) / seconds:.0f} tokens per second" if seconds else f"no answer in {limit:g} s"],
-            ["Time to load", f"{reply.get('load_duration', 0) / 1e9:.0f} s" if reply else "-"],
-            ["Context", f"{config.context_tokens} tokens"],
-        ]
+        show("Speed", f"{reply.get('eval_count', 0) / seconds:.0f} tokens per second" if seconds else f"no answer in {limit:g} s")
+        show("Time to load", f"{reply.get('load_duration', 0) / 1e9:.0f} s" if reply else "-")
+        show("Context", f"{config.context_tokens} tokens")
     else:
-        rows.append(["Model", f"{config.model or 'none in server.toml'}, not installed: ollama pull {config.model or '<model>'}"])
+        show("Model", f"{config.model or 'none in server.toml'}, not installed: ollama pull {config.model or '<model>'}")
     if card := gpu_memory_gb():
-        rows.append(["Graphics card", f"{card[0]}, {card[1]:.0f} GB"])
+        show("Graphics card", f"{card[0]}, {card[1]:.0f} GB")
     if here:
-        rows += nvidia_driver() + _cuda_of_ollama(_log_of_ollama())
+        for name, value in nvidia_driver() + _cuda_of_ollama(_log_of_ollama()):
+            show(name, value)
     if share is None:
         verdict = "Unknown, because the model gave no answer" if not reply else "Unknown, Ollama does not tell it"
     elif share == 100:
         verdict = "YES, all of the model is in the graphics card"
     else:
         verdict = f"ONLY {share} %, the processor calculates the rest" if share else "NO, the processor calculates everything"
-    rows.append(["Uses the GPU", verdict])
+    show("Uses the GPU", verdict)
     if config.model in installed and share != 100 and (share is not None or not reply):
         cause, commands = _repair(here, share)
-        rows.append(["To do", f"{cause}{' lnxdev-cli model --fix does it.' if commands else ''}"])
-    rows.append(["Checked", f"{datetime.now():%Y-%m-%d %H:%M}"])
-    for name, value in rows:
-        print(f"{name + ':':20}{value}", flush=True)
+        show("To do", f"{cause}{' lnxdev-cli model --fix does it.' if commands else ''}")
+    show("Checked", f"{datetime.now():%Y-%m-%d %H:%M}")
     with suppress(ToolError, OSError):
         check_file().write_text(json.dumps(rows), encoding="utf-8")
     return 0 if share == 100 else 1, commands, bool(reply)
@@ -452,7 +462,8 @@ def _check_ollama(config: LocalLlmConfig) -> list[str]:
     print(f"Ollama:        answers at {config.url}, with {', '.join(installed) or 'no model'}")
     if config.model in installed:
         try:
-            chat(config, config.model, "Reply only with OK.", "start", "OK", config.timeout_seconds)
+            with waiting(f"{config.model} to load and answer"):
+                chat(config, config.model, "Reply only with OK.", "start", "OK", config.timeout_seconds)
             share = loaded_models(config).get(config.model)
             print(f"Model:         {config.model}, {'?' if share is None else share} % in the memory of the graphics card")
         except (ToolError, TimeoutError) as exc:
@@ -491,7 +502,8 @@ def _measure(config: LocalLlmConfig, names: list[str], repeat: int) -> int:
     print(f"{'Model':22} {'Right':>7}  {'One answer':>10}  {'Tokens/s':>8}  {'On the GPU':>10}  Wrong", flush=True)
     for name in names or installed:
         try:
-            scores.append(try_model(config, name, repeat))
+            with waiting(f"{name} to load and answer"):
+                scores.append(try_model(config, name, repeat))
             _show_score(scores[-1])
         except (ToolError, TimeoutError) as exc:
             print(f"{name:22} left out: {exc or 'no answer in time'}", flush=True)

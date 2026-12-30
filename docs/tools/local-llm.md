@@ -214,7 +214,7 @@ One command checks everything: does Ollama answer, is the model there, how fast 
 lnxdev-cli model --check
 ```
 
-In VS Code it is the task `Local LLM: Check`. Use it after the installation, after a new graphics driver, and when answers become slow. The model of the settings answers once, so it takes some seconds:
+In VS Code it is the task `Local LLM: Check`. Use it after the installation, after a new graphics driver, and when answers become slow. After 3 seconds it shows what it waits for. The model of the settings answers once, so it takes some seconds:
 
 | Line | Tells |
 |---|---|
