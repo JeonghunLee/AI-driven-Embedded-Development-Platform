@@ -75,7 +75,7 @@
     | **Execution Count** | How many of all runs have passed: `8 / 9, pass` means that it has run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
-    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step. `AI Log` is what the Local LLM was asked about these logs, and its answer |
+    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
 ??? info "What each section shows"
     | Section | What it shows |
@@ -93,7 +93,7 @@
     | **Environment** | The server, the board, its source, the equipment, and the builds | - |
     | **PIPELINE Summary** | Passed or failed, and when it ran and the **total time** | JSON of the whole job |
     | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
-    | **Other Logs** | What belongs to no step, such as the UART | The log |
+    | **Other Logs** | What belongs to no step, such as the UART, and [what the Local LLM was asked](../tools/local-llm.md#ai-logs) about the logs | The log |
     | **Other Results** | The latest results of the same pipeline | Of each result |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
     | **CT** | Each `CT_ID` | Of each test |

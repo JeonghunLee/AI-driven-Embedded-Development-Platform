@@ -28,8 +28,9 @@ MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
-AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; the page of its result shows it
+AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; its result has it in Other Logs
 RESULT_PATH = re.compile(r"/result/(?:[\w.-]+/)+?(\d{8}-\d{6}-[\w.-]+)/")  # the RUN_ID in the path of a file
+READ_FILE = re.compile(r"/(run-\d+)-(?:log-)?([\w.-]+?)\.\w+(?:,|$)")  # the file of a result that an AI has read
 AI_NAMES = {"local-llm": "Local LLM", "codex": "Codex", "claude": "Claude Code"}
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
@@ -296,11 +297,8 @@ def file_cells(data: dict, name: str, folder: str) -> str:
 
 
 def job_cells(data: dict, only: Iterable[str] | None = None, folder: str = "") -> str:
-    """Return the cell "Log, JSON" for a list, also with the log of the AI that has read the logs. Its rows have two lines anyway, so each link gets one."""
-    cell = _job_files(data, only, folder).replace("), [", ")<br/>[")
-    if not data.get("requests"):
-        return cell
-    return "<br/>".join(filter(None, (cell.strip("-"), f"[AI Log]({folder}{data['server']}/{data['run_id']}.md#ai-logs)")))
+    """Return the cell "Log, JSON" for a list. Its rows have two lines anyway, so each link gets one."""
+    return _job_files(data, only, folder).replace("), [", ")<br/>[")
 
 
 def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
@@ -805,8 +803,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
-        if data.get("requests"):
-            lines += ["", "### AI Logs", "", "What an AI was asked about the logs of this job, and its answer.", "", *_table(AI_COLUMNS, ai_rows(data["requests"], "../")).split("\n")]
+        lines = with_requests(lines, data.get("requests", []))
         lines += ["", "### Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
         lines += ["| Date, Total Time | Result | Failed runs | DB Branch | Log, JSON |", "|---|---|---|---|---|"]
         for other in same[:SAME]:
@@ -1171,17 +1168,27 @@ def _plain(text: object) -> str:
     return re.sub(r"([\\`*_\[\]!~#])", r"\\\1", " ".join(str(text).split())).replace("&", "&amp;").replace("<", "&lt;").replace("|", "\\|")
 
 
-def ai_rows(entries: list[dict], folder: str = "") -> list[str]:
-    """Return a row for each request to an AI, with its log: the whole prompt and the whole answer."""
+def ai_rows(entries: list[dict]) -> list[str]:
+    """Return a row of the table Other Logs for each request to an AI: the file that it has read, and the log with the whole prompt and answer."""
     rows = []
-    for entry in entries:
-        files = f"{folder}{entry['server']}/{AI_FOLDER}/{entry['id']}"
-        rows.append(_line([
-            _text(entry["started"][:19].replace("T", " ")), AI_NAMES[entry["agent"]], _plain(entry["model"]), _plain(entry["who"]), _plain(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
-            f"{entry['seconds']:g}" if entry.get("seconds") else "-", " / ".join(str(entry.get(key) or "-") for key in ("input_tokens", "output_tokens")),
-            f"[Log]({files}.log), [JSON]({files}.json)" if entry.get("log") else f"[JSON]({files}.json)",
-        ]))  # fmt: skip
+    for entry in sorted(entries, key=lambda entry: entry["started"]):
+        files, source = f"../{entry['server']}/{AI_FOLDER}/{entry['id']}", entry.get("source") or ""
+        repetition, what = READ_FILE.search(source).groups() if READ_FILE.search(source) else ("-", "")
+        name = AI_NAMES[entry["agent"]] + (f", {_plain(what)}" if what else "")
+        rows.append(_line([name, repetition, f"[Log]({files}.log)" if entry.get("log") else f"[JSON]({files}.json)"]))
     return rows
+
+
+def with_requests(lines: list[str], entries: list[dict]) -> list[str]:
+    """Add the requests to an AI about a job to its Other Logs."""
+    if not entries:
+        return lines
+    place = next((number for number, line in enumerate(lines) if re.fullmatch(r"#+ Other Logs", line)), None)
+    if place is None:
+        return [*lines, "", "## Other Logs", "", "| Of | Run | Log |", "|---|---|---|", *ai_rows(entries)]
+    end = next((number for number in range(place + 1, len(lines)) if lines[number].startswith("#")), len(lines))
+    last = max(number for number in range(place, end) if number == place or lines[number].startswith("|"))
+    return [*lines[: last + 1], *ai_rows(entries), *lines[last + 1 :]]
 
 
 def add_requests(results: list[dict], requests: list[dict]) -> None:
@@ -1191,9 +1198,6 @@ def add_requests(results: list[dict], requests: list[dict]) -> None:
         for run in dict.fromkeys([entry.get("run_id") or "", *RESULT_PATH.findall(entry.get("source") or "")]):
             if run in runs:
                 runs[run].setdefault("requests", []).append(entry)
-
-
-AI_COLUMNS = "| Date | AI | Model | From | Request | Result | Seconds | Tokens in / out | Log, JSON |"
 
 
 OLD_FIELD = re.compile(r'"(job_id|failed_job|verified_job)":')
@@ -1319,7 +1323,7 @@ def main() -> None:
         page = source.read_text(encoding="utf-8")
         (Path(RESULTS) / name).write_text(fill(page, tables), encoding="utf-8")
     if (page := Path(RESULTS) / "ai-logs.md").is_file():  # only in v0.26.0 and v0.27.0: links of these releases lead to it
-        page.write_text("# AI Logs\n\nThe result page of each job has them: open **AI Log** in [Pipeline Results](pipeline-results.md), [CI/CD Results](ci-cd-results.md), [CT Results](ct-results.md), or [Hardware Results](hardware-results.md).\n", encoding="utf-8")
+        page.write_text("# AI Logs\n\nThe result page of each job has them, in **Other Logs**: see [Pipeline Results](pipeline-results.md), [CI/CD Results](ci-cd-results.md), [CT Results](ct-results.md), or [Hardware Results](hardware-results.md).\n", encoding="utf-8")
     if (config := Path("mkdocs.yml")).is_file():
         config.write_text(re.sub(r"^ *- AI Logs: tests/ai-logs\.md\n", "", config.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
         add_to_menu(config, server_menu(Path()))

@@ -496,7 +496,7 @@ With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A resu
 
 ### AI Logs
 
-Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: open **AI Log** in the column "Log, JSON" of [Execution Results](../tests/index.md).
+Every request to the Local LLM is kept, with its **prompt** and its **answer**. When it was about the logs of a job, the **result page of this job** has it: look at **Other Logs** on it, next to the logs of the UART and of Docker.
 
 An analysis by Codex, a review, and all work on the source, such as a commit message, are **not published**. They stay on the server, where [`lnxdev-cli ai-log`](../specification/cli-commands.md#lnxdev-cli-ai-log) shows them.
 
@@ -512,14 +512,15 @@ An analysis by Codex, a review, and all work on the source, such as a commit mes
 
     The logs of tests, runs, and commands are published **as they are**, without this filter. `sudo` never shows a password, so none is in them. Never write one into a command or a test.
 
-??? info "Columns of the table AI Logs"
-    A long input is sent in several parts, so one job can have several rows.
+??? info "What a log has"
+    One for each request. A long input is sent in several parts, so one job can have several.
 
-    | Column | Meaning |
+    | Line | Meaning |
     |---|---|
-    | **From** | Who has asked: an AI agent, a GitHub issue, or a command |
-    | **Result** | `answered`, `split` when the input was too long and each half was asked for alone, `cut off` when the model had no more room for its answer, or the error |
-    | **Tokens in / out** | How much the model has read and written |
+    | `who` | Who has asked: an AI agent, a GitHub issue, or a command |
+    | `source` | The file that the model has read |
+    | `result` | `answered`, `split` when the input was too long and each half was asked for alone, `cut off` when the model had no more room for its answer, or the error |
+    | `input_tokens`, `output_tokens` | How much the model has read and written |
 
 !!! warning "A program cannot find every secret"
     It knows the usual forms, such as `password = ...` or `ghp_...`. So never send a secret to an AI.
