@@ -13,12 +13,12 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import NO_BOARD, load_patches_config
+from main_mcp.config import NO_BOARD, load_config, load_patches_config
 from main_mcp.job_errors import require_everything
 from main_mcp.locks import when_free
 from pipeline_runner.bugs import Patch, Records, _contains
 from pipeline_runner.patch_apply import git, login_of, push
-from pipeline_runner.patch_run import AGENT, LOCK_SECONDS, Followed, _has, _publish, check, repeats_of, require_free, run_ids, steps_of, test_of
+from pipeline_runner.patch_run import AGENT, LOCK_SECONDS, Followed, _has, _publish, _test, check, full_pipeline, repeats_of, require_free, run_ids, steps_of, test_of
 from sub_mcp.boards.devices import locks, project_name, reserve_project
 from sub_mcp.local_llm.work import describe_problems
 
@@ -75,18 +75,26 @@ def describe_merge(records: Records, patch: Patch) -> str:
     """Return what the server does after a yes, for the question."""
     base, bug = target_of(records, patch), records.bug(patch.bug_id)
     config, repeat = test_of(bug), repeats_of(bug)
-    if needs_test(patch):
-        board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
-        real = " This changes the real board." if bug.mode == "hil" else ""
-        return f"{patch.patch_id} was merged into {base} with Git. The joined source is not tested yet.\nThe server runs {steps_of(config, bug, records.project_of(patch))}{board}{f' {repeat} times' if repeat > 1 else ''}.{real}"
-    lines = sum(line.startswith(("+", "-")) and not line.startswith(("+++", "---")) for line in patch.diff.splitlines())
+    project = records.project_of(patch)
+    full = full_pipeline(config, project)
     board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
-    real = " This changes the real board." if bug.mode == "hil" else ""
+    real = bug.mode == "hil" or any(
+        (device := getattr(job, "device", None)) and device != NO_BOARD
+        and not getattr(load_config().devices.get(device), "target", None)
+        for job in (config, full)
+    )
+    warning = " This changes the real board." if real else ""
+    jobs = f"{steps_of(config, bug, project)}{board}{f' {repeat} times' if repeat > 1 else ''}"
+    if full:
+        jobs += f", then {full.name} once"
+    if needs_test(patch):
+        return f"{patch.patch_id} was merged into {base} with Git. The joined source is not tested yet.\nThe server runs {jobs}.{warning}"
+    lines = sum(line.startswith(("+", "-")) and not line.startswith(("+++", "---")) for line in patch.diff.splitlines())
     after = "pushes it" if load_patches_config().push else "merges it on this server, without a push"
     return (
         f"{patch.patch_id}: {patch.commit} -> {base}, {lines} changed line{'s' * (lines != 1)}\n"
-        f"The server joins both on a branch of their own, and runs {steps_of(config, bug, records.project_of(patch))}{board}{f' {repeat} times' if repeat > 1 else ''}.{real} "
-        f"Only if it passes, the server {after} into {base}."
+        f"The server joins both on a branch of their own, and runs {jobs}.{warning} "
+        f"Only if {'both checks pass' if full else 'it passes'}, the server {after} into {base}."
     )
 
 
@@ -96,7 +104,10 @@ def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: fl
     test_only = test_only or needs_test(patch)
     base, bug, project, settings = target_of(records, patch), records.bug(patch.bug_id), records.project_of(patch), load_patches_config()
     config = test_of(bug)
+    full = full_pipeline(config, project)
     require_everything(config)
+    if full:
+        require_everything(full)
     name, trial = project_name(project), f"merge/{patch_id.lower()}"
 
     def reserve() -> None:
@@ -145,7 +156,11 @@ def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: fl
             trial_tip = git(project, "rev-parse", "HEAD")
             commit = git(project, "rev-parse", "--short", trial_tip)
             tell(f"Joined with {base} on the branch {trial}, commit {commit}")
-        jobs = check(config, project, repeats_of(bug), f"test the merge of {patch_id}", wait_seconds, tell)
+        purpose = f"test the merge of {patch_id}"
+        jobs = check(config, project, repeats_of(bug), purpose, wait_seconds, tell)
+        if full and all(report.passed for report in jobs[-1][1]):
+            tell(f"Running {full.name} once on the joined source.")
+            jobs.append((full, *_test(full, 1, purpose, wait_seconds, tell)))
         _, reports, job = jobs[-1]
         passed = all(report.passed for report in reports)
         records.tested(patch_id, run_ids(jobs), "merge tested" if passed else "merge failed")

@@ -13,7 +13,6 @@
 | What | State | Waits for |
 |---|---|---|
 | [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): Renode, Verilator, and SystemC, next to QEMU | **Planned** | Renode: a board that it supports. Verilator and SystemC: a design that is too large for Icarus Verilog |
-| [From a failed pipeline to the merge](../code-modification.md#from-a-failed-pipeline-to-the-merge): the server records the `BUG_ID`, and runs the whole pipeline before a patch is verified and before it is merged | **Planned** | Nothing: it is next |
 | [Several channels in one Digilent](../tools/mcp-id-channel-management.md#several-channels-in-one-device): two runs use different functions of it at the same time | **Planned** | The Equipment MCP opens the device and shares it, because only one program can open it |
 | [Load or flash a real FPGA](../hardware/rtl-verification.md#load-flash-and-test-an-fpga) as CI, CD, and CT, and its tests with `hil` | **Planned** | A board with an FPGA |
 | [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |

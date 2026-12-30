@@ -10,7 +10,7 @@
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
     A --> S["SOURCE <br/> the server applies it"] --> T["CI, CD, CT <br/> build, flash, test"] -->|passed| V["verified"]
-    V -->|YOU merge| J["SERVER joins it <br/> with the branch of the bug, <br/> CI, CD, CT again"] -->|passed| M["merged <br/> and pushed"]
+    V -->|YOU merge| J["SERVER joins it <br/> with the branch of the bug, <br/> CI, CD, CT again, <br/> whole pipeline"] -->|passed| M["merged <br/> and pushed"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
     T & Y -->|did not help| R
@@ -304,8 +304,7 @@ flowchart LR
     Y -->|yes| C["Applied <br/> by the server"]
     C --> S["CI, CD, CT <br/> same test, <br/> as often as before"]
     S --> V["verified"]
-    V --> R["REGRESSION <br/> all other tests"]
-    R --> G{"MERGE <br/> only you"} -->|"CI, CD, CT <br/> passed again"| M["merged"]
+    V --> G{"MERGE <br/> only you"} --> R["Joined source: <br/> same test, then the <br/> WHOLE PIPELINE"] -->|passed| M["merged"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -322,8 +321,8 @@ flowchart LR
     |---|---|
     | **Approval** | With `ask`, only you can do it: [in the issue or in a terminal](#approve-a-patch). With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
-    | **Regression** | Proves that nothing else is broken. You start it, before you merge |
-    | **Merge** | Only you decide. The server tests the joined source once more, see [Merge a Patch](#merge-a-patch) |
+    | **Merge** | Only you decide, see [Merge a Patch](#merge-a-patch) |
+    | **Whole pipeline** | Finds what else is broken, as far as its tests can see it. The server runs it with the joined source, and merges only if it passes |
 
 #### What the Server Checks
 
@@ -343,7 +342,7 @@ flowchart LR
     The page of the patch shows the **Tested build**.
 
 ??? question "`PIPELINE_ID`: why patches are not part of it"
-    A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again. **Planned:** the server connects them, see [From a Failed Pipeline to the Merge](../code-modification.md#from-a-failed-pipeline-to-the-merge).
+    A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
 
 !!! note "Build failure: it has no `BUG_ID`"
     The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
@@ -370,7 +369,7 @@ A regression is an old function that a new change has broken. There is **no spec
 |---|---|---|
 | **After every change** | `run_test("smoke")` | Seconds, without a board |
 | **Before a patch is `verified`** | The test of the bug, as often as before | Depends on the bug |
-| **Before the merge** | The pipeline of the board, such as `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Full-001")` | Minutes |
+| **Before the merge** | Nothing: the server runs the whole pipeline of the board, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001` | Minutes |
 | A rare failure | `delegate_work("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001", repeat=100, continuous=true)` | Longer |
 
 | Question | Answer |
@@ -387,7 +386,7 @@ A regression is an old function that a new change has broken. There is **no spec
     | | |
     |---|---|
     | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: Merge`** |
-    | **What it does** | Joins a verified patch with the branch of its bug, runs CI, CD, and CT, and pushes only if all pass |
+    | **What it does** | Joins a verified patch with the branch of its bug, runs CI, CD, and CT and the whole pipeline of the board, and pushes only if all pass |
     | **It asks for** | The number of the project if several can be merged, then `y` or `n` for each patch |
     | **Then you see** | `merged into <branch>`, or why not |
     | In a terminal | `lnxdev-cli patch merge` |
@@ -396,7 +395,7 @@ There are three ways to merge a verified patch:
 
 | Way | How | Test of the joined source |
 |---|---|---|
-| **Server** | Task `Target Patch: Merge`, `lnxdev-cli patch merge`, or label `patch:merge` | CI, CD, and CT run before the merge. This is the recommended way |
+| **Server** | Task `Target Patch: Merge`, `lnxdev-cli patch merge`, or label `patch:merge` | CI, CD, CT, and the whole pipeline of the board run before the merge. This is the recommended way |
 | **VS Code** | Merge by hand in Source Control | After the merge, before the push, when you start `Target Patch: Merge` |
 | **Pull request on GitHub** | Use the link in Patch Results | After the merge, the same way |
 
@@ -409,17 +408,17 @@ There are three ways to merge a verified patch:
     6. After a passed test, push with **Sync Changes**.
 
 !!! warning "Merge by hand: nothing has tested the joined source yet"
-    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
+    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged. Only after you answer `y`, it runs CI, CD, and CT and the whole pipeline of the board. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
 
-**You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
+**You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Then it runs the **whole pipeline of the board**, so that nothing else is broken. Only if all of them pass, the server pushes the result into the branch with the bug.
 
 ```mermaid
 flowchart LR
-    F["fix/pt-uart-001 <br/> patch verified"] --> G["REGRESSION <br/> optional: whole pipeline <br/> of the board"] --> D{"YOU choose"}
+    F["fix/pt-uart-001 <br/> patch verified"] --> D{"YOU choose"}
     D -->|merge| S["Server branch <br/> merge/pt-uart-001"] --> C["CI <br/> build the joined source"] --> B["CD <br/> onto the board"] --> T["CT <br/> the tests of the bug"]
-    T -->|passed| M["merged into <br/> the branch with the bug"]
-    D -->|"by hand: VS Code <br/> or pull request"| H["merged with Git"] --> C2["CI, CD, CT <br/> after your y"] --> M
-    C & B & T -.->|failed| F
+    T -->|passed| G["WHOLE PIPELINE <br/> of the board"] -->|passed| M["merged into <br/> the branch with the bug"]
+    D -->|"by hand: VS Code <br/> or pull request"| H["merged with Git"] --> C2["the same tests <br/> after your y"] --> M
+    C & B & T & G -.->|failed| F
     S -.->|conflict| F
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -436,11 +435,11 @@ flowchart LR
     | In the picture | Who | Meaning |
     |---|---|---|
     | **Patch verified** | Server | The test of the bug passed on the patch branch |
-    | **Regression** | You | For a full regression, run the whole pipeline of the board before the merge |
     | **You choose** | **You** | Only you can start the merge |
     | **CI** | Server | Build and verify the joined source, with the `CI_ID` of the project |
     | **CD** | Server | Bring this build onto the board, with its `CD_ID`. Without a board there is no CD |
     | **CT** | Server | The tests that have found the bug, as often as they ran before |
+    | **Whole pipeline** | Server | The pipeline with `Full` in its name, once. It is left out if it has found the bug itself, or if the board has none |
     | **Merged** | Server | Only a passing test is pushed into the branch with the bug |
     | **Merged with Git** | You | Merge in VS Code Source Control or through a GitHub pull request; testing starts after your `y` |
 
@@ -462,10 +461,10 @@ An AI agent never merges a patch. The server merges it after you choose **Target
 
 | Question | Answer |
 |---|---|
-| Which jobs run during the merge? | The pipeline that has found the bug: it has CI, CD, and CT. If a single test has found it, the `CI_ID` and `CD_ID` of the board run first |
+| Which jobs run during the merge? | The pipeline that has found the bug: it has CI, CD, and CT. If a single test has found it, the `CI_ID` and `CD_ID` of the board run first. After it, the whole pipeline of the board |
 | Where are their results? | In [CI/CD Results](../tests/ci-cd-results.md) and [CT Results](../tests/ct-results.md), with `PT-… merged` next to them |
-| How do I check for a full regression? | Run the whole pipeline of the board before the merge. **Planned:** [the server does it](../code-modification.md#from-a-failed-pipeline-to-the-merge) |
-| Several patches at once? | Choose each patch in turn. Run the whole pipeline after the merges if you want a full regression |
+| How do I check for a full regression? | The server runs the whole pipeline of the board before it merges: the one with `Full` in its name, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001`. **If it fails, nothing is merged.** A board without one: run its pipelines yourself |
+| Several patches at once? | Choose each patch in turn. Each merge runs the whole pipeline with the patches that were merged before |
 | **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
 
 ## Source in a Build
