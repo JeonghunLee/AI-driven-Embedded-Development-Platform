@@ -187,7 +187,6 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | 5. Write down the cause | `BG-UART-001` | `main.c`, line 31: adds 2 instead of 1 |
 | 6. Propose the change | `PT-UART-001` | Approved by the user |
 | 7. Build, flash, and test again | The same IDs | **Passed**: the patch is `verified`, the bug is `closed` |
-| 8. Merge, after your yes | The same IDs, with the joined source | **Passed**: the patch is [merged](../code-modification/patch-management.md#merge-a-patch) into the branch with the bug |
 | 8. Go back to the first build | `CD-ESP32-001@<build>` | Passed, without building it again |
 
 ### What Belongs to Which ID
