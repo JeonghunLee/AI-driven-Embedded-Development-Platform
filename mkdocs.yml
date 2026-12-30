@@ -95,6 +95,7 @@ nav:
       - Configuration: specification/configuration.md
       - GitHub Issue Forms: specification/github-issue-forms.md
       - Result Data Format: specification/result-data-format.md
+      - Licenses: specification/licenses.md
   - Development:
       - Overview: development/overview.md
       - Serial, GDB, and Crash Analysis: development/serial-gdb-crash.md

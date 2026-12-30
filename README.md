@@ -1015,6 +1015,6 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 ## License
 
-Copyright © 2026 Jeonghun Lee. This project is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).
+Copyright © 2026 Jeonghun Lee. This project is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). What it means, and the licenses of the packages and tools: [Licenses](docs/specification/licenses.md).
 
 The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer) is a separate project of the same author. It is not part of this repository and has its own license, the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE).

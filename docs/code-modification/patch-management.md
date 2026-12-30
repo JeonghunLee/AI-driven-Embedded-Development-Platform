@@ -386,7 +386,7 @@ There are three ways to merge a verified patch:
     6. After a passed test, push with **Sync Changes**.
 
 !!! warning "Merge by hand: nothing has tested the joined source yet"
-    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch.
+    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
 
 **You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
 

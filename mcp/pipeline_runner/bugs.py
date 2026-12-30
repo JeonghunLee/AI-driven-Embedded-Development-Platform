@@ -246,6 +246,15 @@ class Records:
             patch.history.append(f"{_now()} merged into {branch}{f', commit {commit}' if commit else ', it was there already'}, by {by}")
             self._save(patch)
 
+    def taken_back(self, patch_id: str) -> None:
+        """Forget a merge that the user has undone with Git. The patch is verified, and can be merged again."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.history.append(f"{_now()} not in {patch.merged_into} any more: the merge was taken back")
+            patch.merged_into = patch.merge_commit = patch.merged_in = ""
+            patch.jobs = {run_id: "merge tested" if why == "merged" else why for run_id, why in patch.jobs.items()}
+            self._save(patch)
+
     def not_merged(self, patch_id: str, why: str) -> None:
         """Keep why a merge has not worked. The patch stays verified."""
         with self._locked():
@@ -580,13 +589,15 @@ def _same(source: str, commit: str) -> bool:
     return bool(COMMIT.fullmatch(source)) and (source.startswith(commit) or commit.startswith(source))
 
 
-def _contains(project: Path, commit: str, patch: Patch) -> bool:
-    """Tell whether a commit has the change of a patch, or its file in a recipe of Yocto. A commit of another repository says nothing against it."""
+def _contains(project: Path, commit: str, patch: Patch, *, require_tree: bool = False) -> bool:
+    """Tell whether a commit has the change of a patch, or its file in a recipe of Yocto."""
     git = ["git", "-C", str(project)]
     with tempfile.TemporaryDirectory(prefix="patch-") as folder:
         environment = {**os.environ, "GIT_INDEX_FILE": f"{folder}/index"}  # so the project itself stays as it is
         if subprocess.run([*git, "read-tree", commit], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode:
-            return True
+            if require_tree:
+                raise ToolError(f"Cannot read the tree of {commit} to check for {patch.patch_id}.")
+            return True  # a commit of another repository says nothing against it
         names = subprocess.run([*git, "ls-files", "--", f"*/files/{patch.patch_id}.patch"], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
         if names.stdout.strip():
             return True

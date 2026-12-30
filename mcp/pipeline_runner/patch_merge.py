@@ -40,7 +40,7 @@ def target_of(records: Records, patch: Patch) -> str:
 
 
 def needs_test(patch: Patch) -> bool:
-    """Tell whether the user has merged it with Git, so that the joined source is not tested yet."""
+    """Tell whether the user has merged it with Git, and the joined source has not passed its test yet."""
     return patch.merged_in == "git" and "merged" not in patch.jobs.values()
 
 
@@ -56,11 +56,14 @@ def merged_by_hand(records: Records) -> list[str]:
     """Record the patches that the user has merged with Git, for example in VS Code or with a pull request. It asks nobody on the network."""
     found = []
     for patch in records.patches():
-        if patch.state != "verified" or not patch.commit or patch.merged_into:
+        if patch.state != "verified" or not patch.commit or (patch.merged_into and not needs_test(patch)):
             continue
         try:
-            base = target_of(records, patch)
-            if _found_in(records.project_of(patch), base, patch):
+            base = patch.merged_into or target_of(records, patch)
+            there = _found_in(records.project_of(patch), base, patch)
+            if patch.merged_into and not there:
+                records.taken_back(patch.patch_id)
+            elif there and not patch.merged_into:
                 records.merged(patch.patch_id, base, "", "Git", "git")
                 found.append(patch.patch_id)
         except (ToolError, OSError, subprocess.TimeoutExpired):
@@ -87,9 +90,10 @@ def describe_merge(records: Records, patch: Patch) -> str:
     )
 
 
-def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: float = 0, tell: Callable[[str], None] = print, publish: bool = True) -> Followed:
+def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: float = 0, tell: Callable[[str], None] = print, publish: bool = True, *, test_only: bool = False) -> Followed:
     """Join, test, and push. DeviceBusy means that nothing was done, so it can start again later."""
     patch = records.patch(patch_id)
+    test_only = test_only or needs_test(patch)
     base, bug, project, settings = target_of(records, patch), records.bug(patch.bug_id), records.project_of(patch), load_patches_config()
     config = test_of(bug)
     require_everything(config)
@@ -100,43 +104,102 @@ def merge(records: Records, patch_id: str, by: str, place: str, wait_seconds: fl
         reserve_project(name, AGENT, f"merge {patch_id}", LOCK_SECONDS)
 
     when_free(reserve, wait_seconds, tell)
-    before = ""
+    before, detached, trial_tip = "", "", ""
     try:
-        target_of(records, records.patch(patch_id))  # somebody can have merged it while this one waited for the project
+        current = records.patch(patch_id)
+        if target_of(records, current) != base or current.commit != patch.commit or records.project_of(current) != project:
+            raise ToolError(f"The source of {patch_id} has changed. Ask about the merge again.")
+        patch = current
         if changed := git(project, "status", "--porcelain", "--untracked-files=no"):
             raise ToolError(f"The project has changes that are not committed:\n{changed[:1000]}")
         before = git(project, "branch", "--show-current")
-        found = _found_in(project, base, patch)  # also before its push: the test comes first
+        if not before:
+            detached = git(project, "rev-parse", "HEAD")
+        found = _found_in(project, base, patch, remote=False)
+        if not found:
+            if settings.push:
+                git(project, "fetch", "--quiet", "--prune", "origin", environment=login_of(project))
+            found = _found_in(project, base, patch)
+        if not found and (test_only or needs_test(patch)):
+            raise ToolError(f"{patch_id} is no longer in {base}. Ask about the merge again.")
         start = found or _start_of(project, base, settings.push)
-        already = bool(found) or _has_patch(project, start, patch)
-        if already:
-            if not patch.merged_into:
-                records.merged(patch_id, base, "", "Git", "git")
-            git(project, "switch", "--quiet", "--no-track", "--force-create", trial, start)
-            commit = ""
-        else:
-            commit = _join(project, patch, start, trial)
+        already = bool(found)
+        if already and not patch.merged_into:
+            records.merged(patch_id, base, "", "Git", "git")
+        start_tip = git(project, "rev-parse", "--verify", f"{start}^{{commit}}")
+        if _has(project, trial):
+            old_tip = git(project, "rev-parse", "--verify", f"refs/heads/{trial}")
+            if not (_is_in(project, old_tip, start_tip) or _is_in(project, old_tip, patch.commit)):
+                parents, _, message = git(project, "show", "-s", "--format=%P%n%B", old_tip).partition("\n")
+                if len(parents.split()) < 2 or f"Patch: {patch_id}" not in message:
+                    raise ToolError(f"The branch {trial} has commits that are not of this server. Look at them, then delete or rename it.")
+            if before == trial:
+                git(project, "checkout", "--quiet", "--no-overwrite-ignore", "--detach", old_tip)
+                detached = old_tip
+            git(project, "branch", "--quiet", "-D", trial)
+        git(project, "checkout", "--quiet", "--no-overwrite-ignore", "--no-track", "-b", trial, start_tip)
+        trial_tip = start_tip
+        commit = ""
+        if not already:
+            _join(project, patch, start)
+            trial_tip = git(project, "rev-parse", "HEAD")
+            commit = git(project, "rev-parse", "--short", trial_tip)
             tell(f"Joined with {base} on the branch {trial}, commit {commit}")
         jobs = check(config, project, repeats_of(bug), f"test the merge of {patch_id}", wait_seconds, tell)
-        records.tested(patch_id, run_ids(jobs), "merged")
         _, reports, job = jobs[-1]
+        passed = all(report.passed for report in reports)
+        records.tested(patch_id, run_ids(jobs), "merge tested" if passed else "merge failed")
         run_id = job.path.name if job.path else ""
         if failed := [report for report in reports if not report.passed]:
             if already:
                 return Followed(False, f"{patch_id} is in {base} already, but the test {run_id} has failed there: {describe_problems(failed)[:1000] or 'a step has failed'}. Nothing was taken back.", run_id)
             records.not_merged(patch_id, f"the test {run_id} has failed")
             return Followed(False, f"{patch_id} is not merged, and {base} is as it was. The test {run_id} has failed: {describe_problems(failed)[:1000] or 'a step has failed'}", run_id)
-        if not already:
-            _finish(project, base, trial, settings.push)
-            records.merged(patch_id, base, commit, by, place)
+        later = _bring_in(records, patch, project, base, trial, trial_tip, found, commit, by, place, settings.push, run_ids(jobs), tell)
     finally:
-        _tidy(project, before, trial)
-        locks.release(name)
+        try:
+            if trial_tip:
+                _tidy(project, before, detached, trial, trial_tip)
+        finally:
+            locks.release(name)
     if publish:
         _publish(jobs, patch, tell)
     if already:
-        return Followed(True, f"{patch_id} is in {base} already, and its build and test have passed there in {run_id}.", run_id)
+        return Followed(True, f"{patch_id} is in {base} already, and its build and test have passed there in {run_id}.{later}", run_id)
     return Followed(True, f"{patch_id} is merged into {base}, commit {commit}{'' if settings.push else ', only on this server: push = false in [patches]'}. Its build and test have passed again in {run_id}.", run_id)
+
+
+def _bring_in(
+    records: Records, patch: Patch, project: Path, base: str, trial: str, trial_tip: str,
+    found: str, commit: str, by: str, place: str, with_push: bool, runs: list[str],
+    tell: Callable[[str], None],
+) -> str:
+    """Check the tested refs, bring in the result, and return any push reminder."""
+    patch_id = patch.patch_id
+    if git(project, "rev-parse", "--verify", f"refs/heads/{trial}") != trial_tip or git(project, "rev-parse", "HEAD") != trial_tip:
+        raise ToolError(f"The trial branch of {patch_id} moved during the test. Test it again.")
+    if found:
+        if git(project, "rev-parse", "--verify", f"{found}^{{commit}}") != trial_tip:
+            raise ToolError(f"{base} moved during the test of {patch_id}. Test it again.")
+        records.tested(patch_id, runs, "merged")
+        if with_push and found == f"refs/heads/{base}":
+            with suppress(ToolError):
+                if not _found_in(project, base, patch, local=False):
+                    return f" GitHub does not have it yet: push {base}."
+        return ""
+    if with_push:
+        push(project, trial_tip, base)
+        records.merged(patch_id, base, commit, by, place)
+        if _has(project, base):
+            try:
+                _advance(project, base, trial_tip)
+            except ToolError as exc:
+                tell(f"{base} was pushed. The local branch could not be updated: {exc}")
+    else:
+        _advance(project, base, trial_tip)
+        records.merged(patch_id, base, commit, by, place)
+    records.tested(patch_id, runs, "merged")
+    return ""
 
 
 def _start_of(project: Path, base: str, with_push: bool) -> str:
@@ -144,61 +207,60 @@ def _start_of(project: Path, base: str, with_push: bool) -> str:
     if not with_push:
         if not _has(project, base):
             raise ToolError(f"The branch {base} with the bug does not exist any more.")
-        return base
-    git(project, "fetch", "--quiet", "--prune", "origin", environment=login_of(project))
+        return f"refs/heads/{base}"
     if not _has(project, f"origin/{base}", "remotes"):
         raise ToolError(f"The branch {base} with the bug does not exist on GitHub any more.")
-    if _has(project, base) and not _is_in(project, base, f"origin/{base}"):  # they would be pushed with the patch, and nobody has asked for that
+    origin = f"refs/remotes/origin/{base}"
+    if _has(project, base) and not _is_in(project, f"refs/heads/{base}", origin):  # they would be pushed with the patch, and nobody has asked for that
         raise ToolError(f"{base} has commits on this server that GitHub does not have. Push them first.")
-    return f"origin/{base}"
+    return origin
 
 
-def _found_in(project: Path, base: str, patch: Patch) -> str:
-    """Return the branch with the bug that has the patch already, here or on GitHub, or ""."""
-    refs = [ref for ref, kind in ((base, "heads"), (f"origin/{base}", "remotes")) if _has(project, ref, kind)]
-    return next((ref for ref in refs if _has_patch(project, ref, patch)), "")
+def _found_in(project: Path, base: str, patch: Patch, *, local: bool = True, remote: bool = True) -> str:
+    """Return the ref with the patch already, or ""."""
+    refs = [*[f"refs/heads/{base}"] * local, *[f"refs/remotes/origin/{base}"] * remote]
+    known = set(git(project, "for-each-ref", "--format=%(refname)", *refs).splitlines())
+    return next((ref for ref in refs if ref in known and _has_patch(project, ref, patch)), "")
 
 
 def _has_patch(project: Path, branch: str, patch: Patch) -> bool:
     """A squash or a rebase has the change, but not the commit."""
-    return _is_in(project, patch.commit, branch) or _contains(project, branch, patch)
+    try:
+        return _is_in(project, patch.commit, branch) or _contains(project, branch, patch, require_tree=True)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ToolError(f"Cannot check for {patch.patch_id} in {branch}: {exc}") from None
 
 
 def _is_in(project: Path, commit: str, branch: str) -> bool:
     """Tell whether a branch has a commit."""
-    git(project, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}")
     with suppress(ToolError):
         git(project, "merge-base", "--is-ancestor", commit, branch)
         return True
     return False
 
 
-def _join(project: Path, patch: Patch, start: str, trial: str) -> str:
-    """Join both on the branch trial, and return the commit. A branch that an interrupted start has left is made again."""
-    git(project, "switch", "--quiet", "--no-track", "--force-create", trial, start)
+def _join(project: Path, patch: Patch, start: str) -> None:
+    """Join both on the checked-out trial branch."""
     try:
-        git(project, "merge", "--no-ff", "-m", f"Merge {patch.patch_id}: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}", patch.commit)
+        git(project, "merge", "--no-overwrite-ignore", "--no-ff", "-m", f"Merge {patch.patch_id}: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}", patch.commit)
     except ToolError as exc:
         with suppress(ToolError):  # without a conflict there is nothing to end
             git(project, "merge", "--abort")
         raise ToolError(f"{patch.patch_id} does not fit {start} any more, because the same lines have changed. Nothing was merged. Propose a new patch, or merge fix/{patch.patch_id.lower()} in VS Code, where the Merge Editor shows both changes. {exc}") from None
-    return git(project, "rev-parse", "--short", "HEAD")
 
 
-def _finish(project: Path, base: str, trial: str, with_push: bool) -> None:
-    """Bring the tested commit into the real branch: first on GitHub, which refuses it if the branch has moved meanwhile."""
-    if with_push:
-        push(project, trial, base)
-    if with_push and not _has(project, base):
-        return
-    git(project, "switch", "--quiet", base)
-    git(project, "merge", "--quiet", "--ff-only", trial)
+def _advance(project: Path, base: str, commit: str) -> None:
+    """Fast-forward the local branch to the tested commit."""
+    git(project, "checkout", "--quiet", "--no-overwrite-ignore", base)
+    git(project, "merge", "--quiet", "--no-overwrite-ignore", "--ff-only", commit)
 
 
-def _tidy(project: Path, before: str, trial: str) -> None:
-    """Go back to the branch of before, and delete the one of the test."""
+def _tidy(project: Path, before: str, detached: str, trial: str, trial_tip: str) -> None:
+    """Restore the original checkout and remove the trial if its tip is still ours."""
     with suppress(ToolError):  # a build can have changed a file: then everything stays, so that nobody loses it
-        if before and git(project, "branch", "--show-current") != before:
-            git(project, "switch", "--quiet", before)
-        if _has(project, trial):
+        if detached:
+            git(project, "checkout", "--quiet", "--no-overwrite-ignore", "--detach", detached)
+        elif git(project, "branch", "--show-current") != before:
+            git(project, "checkout", "--quiet", "--no-overwrite-ignore", before)
+        if git(project, "rev-parse", "--verify", f"refs/heads/{trial}") == trial_tip:
             git(project, "branch", "--quiet", "-D", trial)

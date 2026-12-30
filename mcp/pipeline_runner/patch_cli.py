@@ -30,7 +30,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import is_board, load_config, load_patches_config, sources_of_board
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records, open_records
-from pipeline_runner.patch_merge import can_merge, describe_merge, merge, merged_by_hand, needs_test, target_of
+from pipeline_runner.patch_merge import can_merge, describe_merge, merge, merged_by_hand, needs_test
 from pipeline_runner.patch_run import describe as describe_steps, follow
 from pipeline_runner.pipeline_cli import start_command
 from sub_mcp.patch.source_changes import as_text, source_changes
@@ -148,35 +148,37 @@ def approve_all(records: Records, names: list[str]) -> list[str]:
     return approved
 
 
-def ask_merge(records: Records, names: list[str]) -> list[str]:
-    """Ask about the merge of every patch, and return those with a yes."""
+def ask_merge(records: Records, names: list[str]) -> list[tuple[str, bool]]:
+    """Ask about each patch, and return the confirmed names and their test-only choices."""
     yes = []
     for name in dict.fromkeys(names):
         try:
             patch = records.patch(name)
-            question = "Test" if needs_test(patch) else "Merge"
+            test_only = needs_test(patch)
+            question = "Test" if test_only else "Merge"
             print(f"\n{describe_merge(records, patch)}\n{question} {name}? [y/n] ", end="", flush=True)
             if sys.stdin.readline().strip().lower() in ("y", "yes"):
-                yes.append(name)
+                yes.append((name, test_only))
         except ToolError as exc:
             print(exc, file=sys.stderr)
     return yes
 
 
-def merge_all(records: Records, names: list[str], publish: bool) -> int:
-    """Merge one patch after another. It goes on when the terminal is closed."""
+def merge_all(records: Records, confirmed: list[tuple[str, bool]], publish: bool) -> int:
+    """Process one confirmed patch after another, even when the terminal is closed."""
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
     failed = 0
-    for name in names:
+    for name, test_only in confirmed:
         _tell(f"\n== {name}")
         try:
-            done = merge(records, name, USER, "terminal", WAIT_SECONDS, _tell, publish)
+            done = merge(records, name, USER, "terminal", WAIT_SECONDS, _tell, publish, test_only=test_only)
             failed += not done.passed
             _tell(done.text)
         except (ToolError, OSError) as exc:
             failed += 1
-            _tell(f"{name} was not merged, and stays verified: {exc}")
+            outcome = "was not tested" if test_only else "was not merged, and stays verified"
+            _tell(f"{name} {outcome}: {exc}")
     return 1 if failed else 0
 
 
@@ -268,8 +270,6 @@ def main() -> int:
             if not sys.stdin.isatty():
                 raise ToolError("Only a person can merge a patch, in a terminal. An AI agent shows the patch to the user and waits.")
             chosen = [name for name in arguments.patch_ids if name.startswith("PT-")]
-            for name in chosen:
-                target_of(records, records.patch(name))  # says why not
             found = [patch for name in arguments.patch_ids if name not in chosen for patch in patches_of(records, name)] if arguments.patch_ids else records.patches()
             found = [patch for patch in found if can_merge(records, patch) or needs_test(patch)]
             if not arguments.patch_ids:
@@ -279,8 +279,8 @@ def main() -> int:
             if not chosen and not found:
                 print("No patch can be merged or tested.")
                 return 0
-            merged = ask_merge(records, [*chosen, *(patch.patch_id for patch in found)])
-            return start_command(lambda: merge_all(records, merged, arguments.publish)) or int(not {*chosen} <= {*merged})
+            confirmed = ask_merge(records, [*chosen, *(patch.patch_id for patch in found)])
+            return start_command(lambda: merge_all(records, confirmed, arguments.publish)) or int(not set(chosen) <= {name for name, _ in confirmed})
         elif arguments.action == "apply":
             return start_command(lambda: apply_all(records, arguments.patch_ids, arguments.publish))
         else:
