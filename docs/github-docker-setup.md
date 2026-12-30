@@ -164,6 +164,18 @@ The server needs a token, because it signs in to GitHub without you. **Each toke
 
 Nobody types a token for a commit or a push. The files stay on the server, and only you can read them.
 
+**On GitHub, both are in one list**, under [Fine-grained tokens](https://github.com/settings/personal-access-tokens):
+
+![Fine-grained personal access tokens on GitHub: esp32-test-firmware and MCP-based-Linux-Development-Server, each with the date on which it expires](imgs/github_token_02.png)
+
+| In the picture | Is the | Saved on the server as |
+|---|---|---|
+| **`esp32-test-firmware`** | **Target Token** of this project | `github-token-target-esp32-test-firmware` |
+| **`MCP-based-Linux-Development-Server`**, the former name of this platform | **Host Token** | `github-token-host` |
+| `Expires on ...` | After this day it does not work: [renew it](#renew-or-delete-a-token) before | |
+
+The name in the list is only for you. Give a token the name of its repository, so that you find it again.
+
 ### Register the Host Token
 
 **Host = this platform.** Once for each server, for GitHub issues and the results:
