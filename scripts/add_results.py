@@ -412,18 +412,39 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
     }
 
 
-CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | Mode | Result | Failed runs | DB Branch | Log, JSON |"
+CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | PIPELINE_ID | Mode | Result | Failed runs | DB Branch | Log, JSON |"
+
+
+def ci_cd_counts(data: dict) -> dict[str, tuple[int, int]]:
+    """Return each CI_ID and CD_ID that a job has run, also inside a pipeline, with its passed runs and all runs."""
+    if kind_of(data) == CI_CD:
+        runs = data["statistics"]["runs"]
+        return dict.fromkeys(CI_CD_ID.findall(data["pipeline"]), (runs - data["statistics"]["failed_runs"], runs))
+    counts = {name: (entry["passed"], entry["passed"] + entry["failed"]) for name, entry in (data.get("ci_cd") or {}).items() if CI_CD_ID.fullmatch(name)}
+    return {name: count for name, count in counts.items() if count[1]}  # one that was only skipped has no result
+
+
+def ci_cd_jobs(results: list[dict]) -> list[dict]:
+    """Return the jobs for the page CI/CD Results, the newest first: also pipelines, with only their steps of a CI_ID or CD_ID."""
+    jobs = []
+    for data in results:
+        if names := ci_cd_counts(data):
+            steps = data.get("last_run", [])
+            jobs.append(data if kind_of(data) == CI_CD else data | {"last_run": [step for step in steps if any(f".{name}." in f"{step['step']}." for name in names)]})
+    return sorted(jobs, key=lambda data: data["run_id"], reverse=True)
 
 
 def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
-    """Return one row for each job with a CI_ID, a CD_ID, or both. Only a CD_ID has a board."""
+    """Return one row for each job with a CI_ID, a CD_ID, or both. Only a CD_ID has a board. The PIPELINE_ID leads to the result of the pipeline that has run them."""
     rows = []
     for data in results:
-        statistics, names, page = data["statistics"], CI_CD_ID.findall(data["pipeline"]), f"{data['server']}/{data['run_id']}.md"
-        links = [", ".join(f"[{name}]({page})" for name in names if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
-        board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "none")
+        counts, page = ci_cd_counts(data), f"{data['server']}/{data['run_id']}.md"
+        links = [", ".join(f"[{name}]({page})" for name in counts if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
+        links.append("-" if kind_of(data) == CI_CD else f"[{data['pipeline']}]({page})")
+        board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "-")
+        good, runs = min(counts.values(), key=lambda count: count[0] - count[1])  # the one that has failed most often
         rows.append(
-            f"| {when(data)} | {board} | {' | '.join(links)} | {mode} | **{'failed' if statistics['failed_runs'] else 'passed'}** | {statistics['failed_runs']} of {statistics['runs']} "
+            f"| {when(data)} | {board} | {' | '.join(links)} | {mode} | **{'failed' if good < runs else 'passed'}** | {runs - good} of {runs} "
             f"| {branch_link(data)} | {job_cells(data)} |"
         )
     return rows
@@ -433,21 +454,21 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
     """Return the statistics of each CI_ID and CD_ID on each board, mode, and server. Results are sorted, the newest first."""
     state: dict[tuple[bool, str, str, str, str], list] = {}  # CI comes before CD
     for data in results:
-        for name in CI_CD_ID.findall(data["pipeline"]):
-            place = (board_link(data, known), mode_of(data)) if name.startswith("CD") else ("-", "none")  # CI only builds
-            entry = state.setdefault((name.startswith("CD"), name, *place, known.get(data["server"], data["server"])), [data, 0, 0])
-            entry[1] += data["statistics"]["runs"] - data["statistics"]["failed_runs"]
-            entry[2] += data["statistics"]["runs"]
+        for name, (good, runs) in ci_cd_counts(data).items():
+            place = (board_link(data, known), mode_of(data)) if name.startswith("CD") else ("-", "-")  # CI only builds
+            entry = state.setdefault((name.startswith("CD"), name, *place, known.get(data["server"], data["server"])), [data, "passed" if good == runs else "failed", 0, 0])
+            entry[2] += good
+            entry[3] += runs
     rows = [
-        (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, good, runs, "failed" if data["statistics"]["failed_runs"] else "passed")
-        for (_, name, board, mode, _), (data, good, runs) in sorted(state.items(), key=lambda entry: entry[0])
+        (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, good, runs, latest)
+        for (_, name, board, mode, _), (data, latest, good, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
     return statistics_table("CI_ID or CD_ID", rows)
 
 
 def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page CI/CD Results, with the same markers as Pipeline Results."""
-    own = sorted((data for data in results if kind_of(data) == CI_CD), key=lambda data: data["run_id"], reverse=True)
+    own = ci_cd_jobs(results)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
     return {
         "issue-continuous-table": ci_cd_state(issues, known),
@@ -1001,7 +1022,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     """Return one tab for each kind of result, in the order of the menu: only an overview of this server. The page of each kind has all jobs."""
     own = sorted((data for data in results if known.get(data["server"], data["server"]) == server), key=lambda data: data["run_id"], reverse=True)
     pipelines, tests = jobs_of(own, "pipeline"), jobs_of(own, "test")
-    built, hardware = [data for data in own if kind_of(data) == CI_CD], [data for data in own if hw_tests(data)]
+    built, hardware = ci_cd_jobs(own), [data for data in own if hw_tests(data)]
     mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
     tabs = [
         ("Pipeline Results", "pipeline-results.md", brief(continuous_table(pipelines, "pipeline", known), pipelines)),
