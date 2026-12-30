@@ -193,7 +193,7 @@ The name in the list is only for you. Give a token the name of its repository, s
     ![Repository access with only this repository, and the permissions Contents and Issues with Read and write](imgs/github_token_00.png)
 
 3. **Copy** the token, `github_pat_...`. GitHub shows it only once.
-4. **Save it** on the server, with the VS Code Task **`Remote Setup Option: GitHub Host Token`**, or in a terminal:
+4. **Save it** on the server, with the VS Code Task **`Remote Setup Option A: GitHub Host HTTPS-Token`**, or in a terminal:
 
     ```bash
     bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh host
@@ -229,7 +229,7 @@ A project that is only on this server, such as `hello`, needs none.
         | Issues | Not needed |
 
     3. **Copy** the token.
-    4. **Save it** on the server, with the VS Code Task **`Remote Setup Option: GitHub Target Token`**, or in a terminal:
+    4. **Save it** on the server, with the VS Code Task **`Remote Setup Option B: GitHub Target HTTPS-Token`**, or in a terminal:
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh target ~/workspace/target_projects/esp32-test-firmware
@@ -267,7 +267,7 @@ A project that is only on this server, such as `hello`, needs none.
 
 === "Target Key"
 
-    1. **Start it** on the server: the VS Code Task `Remote Setup Option: GitHub SSH Key`, or
+    1. **Start it** on the server: the VS Code Task `Remote Setup Option B: GitHub Target SSH Key`, or
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/esp32-test-firmware

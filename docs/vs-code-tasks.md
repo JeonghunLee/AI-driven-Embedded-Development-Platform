@@ -18,7 +18,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
 | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
 | **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
-| Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option: GitHub Host Token`, `Remote Setup Option: GitHub Target Token`, `Remote Setup Option: GitHub SSH Key` |
+| Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option A: GitHub Host HTTPS-Token`, `Remote Setup Option B: GitHub Target HTTPS-Token`, `Remote Setup Option B: GitHub Target SSH Key` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
 **You need VS Code Remote (Linux server) only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
@@ -32,7 +32,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | Click a test and run it | **Yes**: the [Testing view](#tests-in-the-testing-view) |
 | Stop a board or a test at a line of its source | **Yes**: [Run and Debug](#run-and-debug) |
 | Send older results to GitHub | **Yes**: `Results: Publish` |
-| Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
+| Approve a patch, which only you can do | **Yes**: `Target Patch: Approve` |
 | Look at files of the server, or change them yourself | Useful |
 
 !!! info "Blog, in Korean: VS Code"
@@ -50,7 +50,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 | Group | Tasks | What for | When |
 |---|---|---|---|
 | **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Host Setup-1: Copy SSH Key`, `Host Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
-| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
+| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `Build: ...`, `CLI: ...`, `Main MCP: ...`, `Target Project: ...`, `Results: ...`, `Target Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
@@ -64,9 +64,9 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 |---|---|---|---|
 | **`Remote Setup-1: Checklist`** | Shows [what is installed and what is missing](tool-installation.md#the-checklist) | `lnxdev-cli config --check` | - |
 | `Remote Setup-2: Install Missing Tools` | The same, and installs what you choose | `lnxdev-cli config --check --install` | - |
-| `Remote Setup Option: GitHub Host Token` | Tries and saves the [token of this platform](github-docker-setup.md#register-the-host-token), for issues and results | `setup_github_token.sh host` | Token |
-| `Remote Setup Option: GitHub Target Token` | Tries and saves the [token of a target project](github-docker-setup.md#register-the-target-token-or-key), for its push | `setup_github_token.sh target <folder>` | Project (`hello`), token |
-| `Remote Setup Option: GitHub SSH Key` | Only for a project of your own: [a key for its Git](linux-server-setup.md) | `setup_github_ssh.sh <folder>` | Project (`hello`) |
+| `Remote Setup Option A: GitHub Host HTTPS-Token` | Tries and saves the [token of this platform](github-docker-setup.md#register-the-host-token), for issues and results | `setup_github_token.sh host` | Token |
+| `Remote Setup Option B: GitHub Target HTTPS-Token` | Tries and saves the [token of a target project](github-docker-setup.md#register-the-target-token-or-key), for its push | `setup_github_token.sh target <folder>` | Project (`hello`), token |
+| `Remote Setup Option B: GitHub Target SSH Key` | Only for a project of your own: [a key for its Git](linux-server-setup.md) | `setup_github_ssh.sh <folder>` | Project (`hello`) |
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` | - |
 | `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` | - |
 | **`CLI: Run`** | Runs an ID. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run <ID> --repeat <N>` | ID (`PL-Sim_1-CI-CD-CT-MULTI-Hello-001`), number of runs (`1`) |
@@ -77,17 +77,19 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` | - |
 | `Local LLM: Recommend Model` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model` | - |
 | `Local LLM: Compare Models` | Lets the models answer, and compares them | `lnxdev-cli model --try` | - |
-| `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make -C <folder>` | - |
-| `Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
-| `Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
-| `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
-| `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
-| `Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`), for an older build `CI_ID@<commit>` |
+| `Build: BD-Sim_1` | Builds `hello.elf` for the virtual board | `lnxdev-cli use hello make -C ~/workspace/target_projects/hello` | - |
+| `Build: BD-Sim_ESP32` | Builds the ELF file for the virtual ESP32 | `lnxdev-cli run CI-ESP32-002 --no-publish` | - |
+| `Build: BD-ESP32` | Builds the ELF file for the real ESP32 | `lnxdev-cli run CI-ESP32-001 --no-publish` | - |
+| `Target Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
+| `Target Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
+| `Target Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
+| `Target Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
+| `Target Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`), for an older build `CI_ID@<commit>` |
 | `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
-| `Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |
-| `Patch: Approve` | Approves one without a GitHub issue, then applies and tests it; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
+| `Target Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |
+| `Target Patch: Approve` | Approves one without a GitHub issue, then applies and tests it; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
 
@@ -95,7 +97,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 
 <br/>
 
-The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [VS Code Debugging](vs-code-debugging.md) shows it, and the [extensions](vs-code-debugging.md#extensions) that the window needs.
+Press ++f5++ in **Run and Debug** to debug the selected test or board. For a board, VS Code runs its `Build:` task first. The build uses no hardware. The page [VS Code Debugging](vs-code-debugging.md) shows the menu and the [extensions](vs-code-debugging.md#extensions) that the window needs.
 
 ## Tests in the Testing View
 

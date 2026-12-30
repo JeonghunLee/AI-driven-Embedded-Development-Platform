@@ -68,7 +68,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
 | **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
 | **The programs are there** | `lnxdev-cli config --check`, task [`Remote Setup-1: Checklist`](tool-installation.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
-| Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` and `esp32-test-firmware` are not in Git at first |
+| Your projects are in Git | `lnxdev-cli project state`, task `Target Project: State` | A commit for each project. `hello` and `esp32-test-firmware` are not in Git at first |
 
 What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
 

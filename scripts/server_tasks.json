@@ -54,7 +54,7 @@
         {
             "id": "project",
             "type": "promptString",
-            "description": "Project: its folder in ~/workspace/target_projects",
+            "description": "Target Project: its folder in ~/workspace/target_projects",
             "default": "hello"
         }
     ],
@@ -74,30 +74,44 @@
             "args": ["config", "--check", "--install"],
             "problemMatcher": []
         },
+        // Run and Debug starts these first. They use no board. "--no-publish": it must not wait for an answer.
         {
-            // Before Run and Debug on the virtual board
-            "label": "Project: Build hello",
+            "label": "Build: BD-Sim_1",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["use", "hello", "make", "-C", "${userHome}/workspace/target_projects/hello"],
             "problemMatcher": []
         },
         {
-            "label": "Remote Setup Option: GitHub Host Token",
+            "label": "Build: BD-Sim_ESP32",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "CI-ESP32-002", "--no-publish"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build: BD-ESP32",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "CI-ESP32-001", "--no-publish"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Remote Setup Option A: GitHub Host HTTPS-Token",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh", "host"],
             "problemMatcher": []
         },
         {
-            "label": "Remote Setup Option: GitHub Target Token",
+            "label": "Remote Setup Option B: GitHub Target HTTPS-Token",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh", "target", "${userHome}/workspace/target_projects/${input:project}"],
             "problemMatcher": []
         },
         {
-            "label": "Remote Setup Option: GitHub SSH Key",
+            "label": "Remote Setup Option B: GitHub Target SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/target_projects/${input:project}"],
@@ -178,35 +192,35 @@
             "problemMatcher": []
         },
         {
-            "label": "Project: State",
+            "label": "Target Project: State",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "state"],
             "problemMatcher": []
         },
         {
-            "label": "Project: Create Git",
+            "label": "Target Project: Create Git",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "init", "${input:project}"],
             "problemMatcher": []
         },
         {
-            "label": "Project: Clone from GitHub",
+            "label": "Target Project: Clone from GitHub",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "clone", "${input:address}"],
             "problemMatcher": []
         },
         {
-            "label": "Project: Source Changes",
+            "label": "Target Project: Source Changes",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "changes", "--project", "${input:project}"],
             "problemMatcher": []
         },
         {
-            "label": "Project: Changes in a Build",
+            "label": "Target Project: Changes in a Build",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "changes", "${input:build}"],
@@ -234,14 +248,14 @@
             "problemMatcher": []
         },
         {
-            "label": "Patch: List",
+            "label": "Target Patch: List",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "list"],
             "problemMatcher": []
         },
         {
-            "label": "Patch: Approve",
+            "label": "Target Patch: Approve",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "approve", "${input:patch}"],

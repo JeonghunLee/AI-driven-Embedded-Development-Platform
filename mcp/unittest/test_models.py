@@ -128,6 +128,26 @@ def test_check_tells_whether_the_graphics_card_calculates(monkeypatch, ollama, c
     assert "127.0.0.1" not in str(saved)  # the page is public
 
 
+def test_check_prints_rows_before_the_model_answers(monkeypatch, ollama, capsys, tmp_path):
+    chat = models.chat
+
+    def answer(*args):
+        assert capsys.readouterr().out.splitlines() == [
+            f"{'Ollama:':20}Version 1.0, on another computer, or on Windows with the server in WSL",
+            f"{'Installed models:':20}other:7b, qwen3.5:4b",
+            f"{'Model:':20}qwen3.5:4b",
+        ]
+        return chat(*args)
+
+    monkeypatch.setattr(models, "chat", answer)
+    monkeypatch.setattr(models, "ollama_version", lambda config: "Version 1.0")
+    monkeypatch.setattr(models, "runs_here", lambda url: False)
+    monkeypatch.setattr(models, "gpu_memory_gb", lambda: None)
+    monkeypatch.setattr(models, "check_file", lambda: tmp_path / "gpu_check.json")
+    assert run(monkeypatch, "--check") == 0
+    assert "50 tokens per second" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("answer, code", [("y", 0), ("n", 1), (None, 1)])
 def test_fix_asks_and_removes_one_cause_after_the_other(monkeypatch, ollama, capsys, tmp_path, answer, code):
     """First Linux does not find the driver, then the graphics card hangs, then all is well."""
@@ -174,6 +194,22 @@ def test_fix_asks_and_removes_one_cause_after_the_other(monkeypatch, ollama, cap
     restart = ["sudo", "systemctl", "restart", "ollama"]
     assert done == [["sudo", "ldconfig"], restart, ["sudo", "mkdir", "-p", str(file.parent)], ["sudo", "tee", str(file)], ["sudo", "systemctl", "daemon-reload"], restart]
     assert file.read_text() == "[Service]\nEnvironment=OLLAMA_LLM_LIBRARY=cuda_v12\n" and "YES" in output
+
+
+@pytest.mark.parametrize("timestamp", ["@1798521527\n", ""])
+def test_log_of_ollama_only_searches_around_its_start(monkeypatch, timestamp):
+    commands = []
+
+    def run_command(command, **_):
+        commands.append(command)
+        return SimpleNamespace(stdout=timestamp if command[0] == "systemctl" else "inference compute\n")
+
+    monkeypatch.setattr(models.subprocess, "run", run_command)
+    assert models._log_of_ollama() == ("inference compute\n" if timestamp else "")
+    assert commands[0] == ["systemctl", "show", "ollama", "--property=ActiveEnterTimestamp", "--value", "--timestamp=unix"]
+    assert commands[1:] == ([
+        ["journalctl", "--unit", "ollama", "--since", "@1798521522", "--until", "@1798521587", "--no-pager", "--output", "cat", "--grep", "inference compute", "--lines", "1"],
+    ] if timestamp else [])
 
 
 def test_cuda_of_ollama_is_read_from_its_log(tmp_path):

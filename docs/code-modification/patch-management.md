@@ -53,7 +53,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
-In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Patch: List` and `Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Target Patch: List` and `Target Patch: Approve`.
 
 ## Options
 
@@ -409,7 +409,7 @@ The name has the commit:
 The name says **that** something was changed. The record says **what**.
 
 !!! tip "Git source: what if the source is not in Git yet?"
-    Run the task `Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli-commands.md#lnxdev-cli-project). It stays on this server.
+    Run the task `Target Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli-commands.md#lnxdev-cli-project). It stays on this server.
 
 #### Look at the Changes
 

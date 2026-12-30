@@ -83,7 +83,7 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
     | Extension | ID | Use instead |
     |---|---|---|
     | Serial Monitor | `ms-vscode.vscode-serial-monitor` | [`lnxdev-cli use`](tools/device-locks.md#use-from-a-terminal), or the UART log in `result/` |
-    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `CI-ESP32-001` and `CD-ESP32-001`, then `Board: BD-ESP32` |
+    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `Build: BD-ESP32`, then `CD-ESP32-001` and `Board: BD-ESP32` |
     | Cortex-Debug | `marus25.cortex-debug` | The entries in [The Menu](#the-menu): they reserve the board |
 
 None of these is necessary, and the installation does not offer them. Install only what you use, **in VS Code Remote (Linux server)**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
@@ -119,8 +119,8 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 |---|---|---|
 | **`Test: This File`** | Runs the open file of `mcp/pytest/test_cases`, and stops at your breakpoints | None, `mock` |
 | **`Board: BD-Sim_1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
-| **`Board: BD-Sim_ESP32`** | Starts the test firmware of the ESP32, in C, on the virtual ESP32 | None |
-| **`Board: BD-ESP32`** | Restarts the real ESP32, and debugs the firmware that is on it | ESP32 with JTAG |
+| **`Board: BD-Sim_ESP32`** | Builds the test firmware and starts it on the virtual ESP32 | None |
+| **`Board: BD-ESP32`** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
 
 They are in `~/workspace/.vscode/launch.json`. An update of the server replaces this file until you change it yourself.
 
@@ -151,11 +151,10 @@ Try it with the virtual board first:
 
 | Step | What you do | You see |
 |---|---|---|
-| 1 | Run the pipeline `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32-test-firmware/build-sim/esp32_test.elf` |
-| 2 | **First** set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c` | A red point |
-| 3 | Select `Board: BD-Sim_ESP32`, and press ++f5++ | It stops in `tick` after a second |
-| 4 | Add `tick_count` in **Watch**, and press ++f5++ a few times | The number grows by one each time |
-| 5 | Press ++shift+f5++ | The board is free again |
+| 1 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c` | A red point |
+| 2 | Select `Board: BD-Sim_ESP32`, and press ++f5++ | VS Code builds the firmware. The virtual ESP32 starts and stops in `tick` |
+| 3 | Add `tick_count` in **Watch**, and press ++f5++ a few times | The number grows by one each time |
+| 4 | Press ++shift+f5++ | The board is free again |
 
 ### What You See When It Stops
 
@@ -173,19 +172,21 @@ Try it with the virtual board first:
 !!! warning "Debug session: the board is yours while you debug"
     AI agents and GitHub issues **wait** until you press ++shift+f5++. `lnxdev-cli status` shows `debug in VS Code` for them. If you close VS Code, or if it crashes, the board becomes free by itself, and the firmware goes on.
 
-**For the real ESP32**, its flash and the ELF file must be the same build, or the lines are wrong:
+**For the real ESP32**, the firmware in its flash and the ELF file must come from the same build. Repeat the first step after you change the firmware.
 
 | Step | What you do |
 |---|---|
-| 1 | Ask the AI agent to run `CI-ESP32-001` and `CD-ESP32-001`, or do it with the task `CLI: Run` |
+| 1 | Run the task `Build: BD-ESP32`. Then use `CLI: Run` with `CD-ESP32-001` to write that build to flash |
 | 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 has only **two** for code in its flash |
-| 3 | Select `Board: BD-ESP32`, and press ++f5++. The board restarts |
+| 3 | Select `Board: BD-ESP32`, and press ++f5++. VS Code builds the firmware before the board restarts |
 
 | You see | Cause | What to do |
 |---|---|---|
 | `Remote communication error` | Somebody has the board: an agent, an issue, or **your own session that still runs** | Press ++shift+f5++, then ++f5++. If it comes again, `CLI: Status` shows who has the board |
+| The same with an ESP32, each time | Until v0.30.0, the GDB of the ESP32 stopped `lnxdev-cli debug` with its own Python settings | Update the server; it replaces `launch.json` |
 | Call Stack, Variables, and Watch are empty | The firmware runs | Set a breakpoint, or press ++f6++ |
-| The breakpoint is grey | The ELF file is missing, or belongs to other source | Build it again |
+| The breakpoint is grey | The ELF file may be missing or may come from other source | Check that the build passed and that the source matches the ELF file |
+| `unrecognized arguments: --fixture-mode` | `Test: This File` runs the file that is open, and this is not a test | Open a file of `mcp/pytest/test_cases` first, and click into it |
 | `Cannot insert hardware breakpoint` | More than two breakpoints on the ESP32 | Remove one |
 | `openocd-esp32 is not installed` | ESP-IDF is missing | `Remote Setup-2: Install Missing Tools` |
 
@@ -204,7 +205,7 @@ Both run it as `mock`, so no board is touched.
 
 <br/>
 
-Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and the board:
+Copy an entry in `~/workspace/.vscode/launch.json` and change the project and the board. Add a task in `~/workspace/.vscode/tasks.json` that builds your ELF file. Use its label in `preLaunchTask`.
 
 ```json
 {
@@ -213,10 +214,11 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
     "request": "launch",
     "program": "${workspaceFolder}/target_projects/my-board/build/app.elf",
     "cwd": "${workspaceFolder}/target_projects/my-board",
+    "preLaunchTask": "Build: BD-A",
     "targetArchitecture": "arm",
     "MIMode": "gdb",
     "miDebuggerPath": "/usr/bin/gdb-multiarch",
-    "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-A",
+    "miDebuggerServerAddress": "| env -u PYTHONHOME -u PYTHONPATH ${userHome}/.local/bin/lnxdev-cli debug BD-A",
     "setupCommands": [{ "text": "set remotetimeout 20" }],
     "postRemoteConnectCommands": [{ "text": "monitor reset halt" }]
 }
@@ -239,6 +241,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
 | Line | Meaning |
 |---|---|
 | `program` | The ELF file, built with debug information (`-g`) |
+| `preLaunchTask` | The task that builds the ELF file before GDB starts |
 | `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
 | **`lnxdev-cli debug BD-A`** | The board of [`target_boards.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
 | `monitor reset halt` | Restarts the board and stops it at the beginning |
