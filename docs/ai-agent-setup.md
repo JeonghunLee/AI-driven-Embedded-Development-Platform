@@ -242,14 +242,14 @@ There are four roles. The Local LLM has its own; you give an AI agent one of the
 
 | Role | Who | Work | Project |
 |---|---|---|---|
-| **Local LLM** | Ollama, on the server | Analyzes logs, and summarizes the results of repeated tests | None: it gets its jobs from the others |
+| **Local LLM** | Ollama, on the server | Finds the errors in logs and in the output of tests, and summarizes the results of repeated tests. [What it can do depends on the size of the model](tools/local-llm.md#role) | None: it gets its jobs from the others |
 | **Analyst** | Claude Code or Codex | Finds the root cause of a failure, and writes it down as a [`BUG_ID`](code-modification/bug-management.md) | Reads the source and the results |
 | **Development Agent** | Claude Code or Codex | Implements the tests and the target board, and makes the [patch](code-modification/patch-management.md) | A project in `target_projects/` or the source of this server, on a work branch |
 | **Review Agent** | Claude Code or Codex | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing | Reads the branch of the Development Agent |
 
 ```mermaid
 flowchart LR
-    LLM["LOCAL LLM <br/> analyzes logs, <br/> summarizes repeated tests"] -->|what has failed, <br/> and how often| ANA["ANALYST <br/> root cause"]
+    LLM["LOCAL LLM <br/> finds the errors, <br/> summarizes repeated tests"] -->|what has failed, <br/> and how often| ANA["ANALYST <br/> root cause"]
     ANA -->|BUG_ID| DEV["DEVELOPMENT AGENT <br/> tests, target board, <br/> patches"]
     DEV -->|PATCH_ID, <br/> on a branch| REV["REVIEW AGENT <br/> code, defects, <br/> documents"]
     REV -->|findings| DEV

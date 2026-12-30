@@ -92,6 +92,34 @@ flowchart LR
 | Commit, push, and write pull requests | Decide when to commit, check the diff, and merge |
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
 
+#### Role
+
+<br/>
+
+**The Local LLM finds the errors and reports them. It does not decide.**
+
+| | Local LLM |
+|---|---|
+| **Gets** | Logs, the output of failed tests, and the results of repeated tests |
+| **Finds** | The errors: which test or step, in which file and line, and the message |
+| **Reports** | A short list to the AI agent, and how often each error came |
+| **Does not** | Name the root cause, change the source, approve a patch, or decide about hardware |
+
+!!! note "Tests run by themselves"
+    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed**.
+
+**How much you can give it depends on the size of the model**, and this on the memory of the graphics card:
+
+| Model | Graphics card | Its role | Leave to the AI agent |
+|---|---|---|---|
+| **Small**, up to 2b | 4 GB | Find the lines with errors in one short log | Summaries, commit messages, and drafts |
+| **Medium**, 4b | **6 GB**, 8 GB | Also: list the errors of several tests, summarize repeated tests, write commit messages | Drafts of code and tests, except very simple ones |
+| **Large**, 9b to 14b | 12 GB, 16 GB | Also: first drafts of documentation and simple tests | Everything with more than one file |
+| **Very large**, 27b and more | 24 GB and more | Also: larger drafts, and a first guess at the cause | The root cause, the patch, and the review |
+
+!!! warning "Only 6 GB was tried"
+    The row **Medium** is what `qwen3.5:4b` does on the server of this project. The others are a recommendation. Try your model first with `lnxdev-cli model --try`, see [Which Model](#which-model). **The server does not change the role by itself**: you decide what the agents hand over.
+
 !!! info "Four roles"
     The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
 
