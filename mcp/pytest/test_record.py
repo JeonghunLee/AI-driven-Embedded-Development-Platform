@@ -21,6 +21,7 @@ from typing import Any
 
 ENDS = 300  # so many lines from the beginning and from the end are kept of each list; a test of a night would fill the memory
 SHORT, FEW, ROW = 160, 8, 32  # characters of a value, entries of a list, and bytes in a line
+DEEP = 4  # lists inside each other; one that contains itself has no end
 JOINED = 0.05  # seconds: what comes sooner belongs to the same line
 PRIVATE = re.compile(r"serial|mac\b|ssid|bssid|address_of|password|token|secret|host", re.IGNORECASE)  # names of values that are never shown
 TEXT = re.compile(rb"[\t\r\n\x20-\x7e]+")
@@ -135,15 +136,15 @@ def dialog(name: str, run: Callable[..., str]) -> Callable[..., str]:
     return ask
 
 
-def show(value: Any, name: str = "") -> str:
+def show(value: Any, name: str = "", depth: int = 0) -> str:
     """Show a value in a few characters, and nothing that tells who or where somebody is. It never fails, because the test goes on."""
     try:
-        return _show(value, name)
-    except Exception:  # such as a list that contains itself
+        return _show(value, name, depth + 1)
+    except Exception:  # such as a value that another thread changes
         return type(value).__name__
 
 
-def _show(value: Any, name: str) -> str:
+def _show(value: Any, name: str, depth: int) -> str:
     if PRIVATE.search(name) and isinstance(value, str | bytes):
         return "<private>"
     if isinstance(value, enum.Enum):
@@ -158,14 +159,16 @@ def _show(value: Any, name: str) -> str:
         return value.name
     if isinstance(value, str):
         return repr(value if len(value) <= SHORT else value[:SHORT] + "...")
+    if depth > DEEP:
+        return "..."
     if isinstance(value, dict):
-        shown = [f"{key}: {show(entry, str(key))}" for key, entry in list(value.items())[:FEW]]
+        shown = [f"{key}: {show(entry, str(key), depth)}" for key, entry in list(value.items())[:FEW]]
         return "{" + ", ".join(shown + (["..."] if len(value) > FEW else [])) + "}"
     if isinstance(value, list | tuple | set | frozenset):
-        shown = [show(entry) for entry in list(value)[: FEW if len(value) <= FEW else 3]]
+        shown = [show(entry, "", depth) for entry in list(value)[: FEW if len(value) <= FEW else 3]]
         return f"[{', '.join(shown)}]" if len(value) <= FEW else f"{len(value)} entries [{', '.join(shown)}, ...]"
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return f"{type(value).__name__}({', '.join(f'{entry.name}={show(getattr(value, entry.name), entry.name)}' for entry in dataclasses.fields(value)[:FEW])})"
+        return f"{type(value).__name__}({', '.join(f'{entry.name}={show(getattr(value, entry.name), entry.name, depth)}' for entry in dataclasses.fields(value)[:FEW])})"
     return type(value).__name__
 
 
