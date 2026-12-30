@@ -1,0 +1,13 @@
+{
+  "run_id": "20261231-024722-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "started": "2026-12-31T02:47:23+09:00",
+  "step": "build.CI-ESP32-002.environment",
+  "status": "passed",
+  "seconds": 6.1,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-ESP32-002.environment.log"
+}

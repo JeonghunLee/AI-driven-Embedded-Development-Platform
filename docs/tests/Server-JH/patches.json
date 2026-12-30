@@ -284,22 +284,22 @@
     },
     {
       "patch_id": "PT-UART-008",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-006",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "4dc944e",
       "failed_run": "20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261231-024722-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 205,
-      "date": "2026-12-31 02:42",
+      "date": "2026-12-31 02:48",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 193)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "The echo leaves out the last byte of every read",
@@ -310,14 +310,17 @@
       "summary": "Send all bytes that were read, so that the last one of each piece comes back.",
       "failed_commit": "4fe65d0a0f272f5aa420715d7d9a34e92d655c3a",
       "failed_branch": "practice/echo-without-end",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "4dc944e46ec03a47daeaf59d052f1c6bb2cd0f8b",
+      "verified_branch": "fix/pt-uart-008",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-008",
         "practice/echo-without-end"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-008.diff"
     },
     {
