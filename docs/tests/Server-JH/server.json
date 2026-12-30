@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.34.0",
-  "updated": "2026-12-31 03:10",
+  "version": "v0.35.0",
+  "updated": "2026-12-31 03:27",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.34.0"
+      "v0.35.0"
     ],
     [
       "Tests from GitHub issues",
