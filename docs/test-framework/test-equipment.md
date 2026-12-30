@@ -296,7 +296,9 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 |---|---|---|---|
 | **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028`, `030` | Nothing: leave all inputs open | **Yes** |
 | **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins | **Yes** |
-| **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | No |
+| **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | `CT-DIGILENT-005`, `007`, `008`, `009`, and `013` passed with an Analog Discovery 2 on 2026-12-30; the others have not been tried |
+
+`allow_outputs` lets the tests put a voltage on the pins. It is in `[equipment.digilent]` of `mcp/configs/test_equipments.digilent.toml`.
 
 #### Power Supply of the Digilent
 

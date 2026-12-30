@@ -3,6 +3,7 @@
 It is apart from digilent.py, which only measures. The caller checks allow_outputs and input_only_pins before.
 """
 
+import sys
 from ctypes import byref, c_double, c_int, c_ubyte
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -12,11 +13,16 @@ from sub_mcp.equipment.digilent import Digilent
 IDLE_HIGH_IMPEDANCE = 3  # DwfDigitalOutIdleZet
 
 
-def _release(scope: Digilent) -> None:
+def _release(scope: Digilent, measuring_failed: bool) -> None:
     """Let go of all pins, whatever happened before."""
-    for function in ("FDwfDigitalSpiReset", "FDwfDigitalI2cReset", "FDwfDigitalOutReset"):
-        scope._call(function, scope._handle)
-    scope._call("FDwfDigitalOutConfigure", scope._handle, c_int(0))
+    failed = []
+    for function, *values in (("FDwfDigitalSpiReset",), ("FDwfDigitalI2cReset",), ("FDwfDigitalOutReset",), ("FDwfDigitalOutConfigure", c_int(0))):
+        try:
+            scope._call(function, scope._handle, *values)
+        except ToolError as error:
+            failed.append(error)
+    if failed and not measuring_failed:
+        raise failed[0]
 
 
 def spi(scope: Digilent, clock: int, mosi: int, miso: int, select: int, data: bytes, hertz: float) -> bytes:
@@ -37,7 +43,7 @@ def spi(scope: Digilent, clock: int, mosi: int, miso: int, select: int, data: by
         call("FDwfDigitalSpiWriteRead", handle, c_int(1), c_int(8), sent, c_int(len(data)), received, c_int(len(data)))
         return bytes(received)
     finally:
-        _release(scope)
+        _release(scope, sys.exc_info()[0] is not None)
 
 
 def i2c(scope: Digilent, scl: int, sda: int, address: int, data: bytes, read: int, hertz: float) -> bytes:
@@ -63,4 +69,4 @@ def i2c(scope: Digilent, scl: int, sda: int, address: int, data: bytes, read: in
             raise ToolError(f"The device at {address:#04x} has not acknowledged byte {refused.value}. Check the address and the wires.")
         return bytes(received[:read])
     finally:
-        _release(scope)
+        _release(scope, sys.exc_info()[0] is not None)
