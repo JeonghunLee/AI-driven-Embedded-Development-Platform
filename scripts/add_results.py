@@ -41,7 +41,6 @@ EARLIER_ISSUES = {  # before results had the number of their issue
     "20261226-085004-board-test": 9, "20261226-085144-board-test": 10, "20261226-130508-board-test": 11,
     "20261226-131434-board-test": 12, "20261226-133004-board-test": 13, "20261226-141330-board-test": 14,
 }  # fmt: skip
-SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
 # All lists have the same order, and the newest row is the first one: Date with the issue, BOARD_ID, the other IDs, Mode, Result, how many runs, Server with DB Branch, Log with JSON.
 ISSUE_DATE = "Date, Total Time, GitHub Issue"  # the first column of all results that an issue has asked for
@@ -82,11 +81,6 @@ def when(data: dict, address: str = "") -> str:
     """Return the first cell of a row: the date, as a link to the result, how long the job took, and the GitHub issue, if one has asked for it."""
     date = f"[{date_of(data)}]({address or data['server'] + '/' + data['run_id'] + '.md'})"
     return "<br/>".join(filter(None, (date, run_time(data), issue_link(data))))
-
-
-def test_of(data: dict) -> tuple[str, str]:
-    """Results with the same test and the same board can be compared."""
-    return data.get("test_id") or data["pipeline"], data["board"]
 
 
 def kind_of(data: dict) -> str:
@@ -748,7 +742,7 @@ def with_lists(lines: list[str]) -> list[str]:
     return found
 
 
-PARTS_OF_SUMMARY = ("Steps of the Last Run", "Other Logs", "Other Results")
+PARTS_OF_SUMMARY = ("Steps of the Last Run", "Other Logs")
 
 
 def below_summary(lines: list[str]) -> list[str]:
@@ -776,8 +770,20 @@ def linked_ids(line: str) -> str:
     return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../{CI_CD_PAGES[match[3]]}) |", line)
 
 
+def files_only_once(lines: list[str]) -> list[str]:
+    """Remove the column "Log, JSON" from the table CI / CD: the same links are in the table of the steps. Pages of today do not have it."""
+    found, inside = [], False
+    for line in lines:
+        if line.startswith("#"):
+            inside = line == "## CI / CD"
+        elif inside and line.startswith("| CI_ID / CD_ID |") and not line.endswith("| Log, JSON |"):
+            inside = False
+        found.append(line.rstrip()[:-1].rpartition("|")[0] + "|" if inside and line.startswith("|") else line)
+    return found
+
+
 def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
-    """Every result page links to the list of all results and to the other results of the same test.
+    """Every result page links to the list of all results.
 
     The files on the db branches stay as they are, so this also works for older results.
     """
@@ -789,8 +795,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         back = f"Go Back to all [{title}](../{file}) or to the [Execution Results Index](../index.md)"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
-        lines = tables_first(one_column(with_files(in_order_of_today(titles_of_today(lines, data, page), data), data)))
-        same = [other for other in results if test_of(other) == test_of(data)]
+        lines = tables_first(files_only_once(one_column(with_files(in_order_of_today(titles_of_today(lines, data, page), data), data))))
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         lines = [f"| PIPELINE_ID | {pipeline_link(data['pipeline'])} |" if line == f"| PIPELINE_ID | {data['pipeline']} |" else line for line in lines]
         board = f"| **BOARD_ID** | {data.get('target_board', data['board'])} |"
@@ -802,15 +807,8 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         server = known.get(data["server"])
         lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
-        lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
+        lines[1:1] = ["", back]
         lines = with_requests(lines, data.get("requests", []))
-        lines += ["", "### Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
-        lines += ["| Date, Total Time | Result | Failed runs | DB Branch | Log, JSON |", "|---|---|---|---|---|"]
-        for other in same[:SAME]:
-            statistics, date = other["statistics"], date_of(other)
-            link = "<br/>".join(filter(None, (f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)", run_time(other), issue_link(other))))
-            result = "failed" if statistics["failed_runs"] else "passed"
-            lines.append(f"| {link} | **{result}** | {statistics['failed_runs']} of {statistics['runs']} | {branch_link(other, '../')} | {job_cells(other, other.get('tests') if kind_of(other) == 'test' else None, '../')} |")
         text = make_boxes("\n".join(below_summary(lines)).rstrip())
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
