@@ -652,7 +652,7 @@ class PatchesConfig:
     approval: str = "ask"  # "ask": the user approves each patch; "auto": an agent applies its own patches
     apply: str = "source"  # or "yocto": add the patch as a file to a recipe
     branch: bool = True  # a new branch for each patch
-    commit: bool = False
+    commit: bool = True  # the step after the approval
     push: bool = False
 
 

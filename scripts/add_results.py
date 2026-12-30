@@ -1138,11 +1138,13 @@ def _line(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def commit_link(commit: str, repository: str, branch: str = "", public: bool = False) -> str:
+def commit_link(commit: str, repository: str, branch: str = "", public: bool = False, not_pushed: list[str] | tuple = ()) -> str:
     """Return the short form of a commit and its branch, with a link if everybody can open the repository. A "+" means changes that were not committed."""
     if not re.fullmatch(r"[0-9a-f]{7,40}\+?", commit):
         return "-"
     number, more = commit.rstrip("+"), " with changes" if commit.endswith("+") else ""
+    if repository and number in not_pushed:  # its link would lead nowhere
+        repository, more = "", f"{more} (not pushed yet)"
     return (f"[`{number[:7]}`]({repository}/commit/{number})" if repository else f"`{number[:7]}`") + more + (f" in {branch_of(branch, repository if public else '')}" if branch else "")
 
 
@@ -1232,7 +1234,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()}
         steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix"))
         branch = patch.get("db_branch", "-")
-        name, bug, state = f"**[{patch['patch_id']}]({page})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
+        name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**"
         run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
         files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]) if run else "-"
         place = [_text(patch["mode"]), branch_link(patch), files]
@@ -1248,8 +1250,8 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
 
         project_address = patch.get("repository", "")
         project_address = project_address if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", project_address) else ""
-        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address, *branch_in("failed_branch"))
-        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address, *branch_in("verified_branch"))
+        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address, *branch_in("failed_branch"), patch.get("not_pushed", []))
+        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address, *branch_in("verified_branch"), patch.get("not_pushed", []))
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"

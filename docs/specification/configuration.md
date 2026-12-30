@@ -108,8 +108,8 @@ How a patch gets into the source of the target board, see [Patch Management](../
 | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
 | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
 | `branch` | `true` | A new branch for each patch |
-| `commit` | `false` | Commit the change |
-| `push` | `false` | Push the branch. Needs `commit = true` |
+| `commit` | `true` | Commit the change when it is applied. `false`: you commit it yourself |
+| `push` | `false` | Option: also push the branch. Needs `commit = true` |
 
 ### `[monitor]`
 

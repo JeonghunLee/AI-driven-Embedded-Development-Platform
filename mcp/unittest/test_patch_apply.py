@@ -55,7 +55,15 @@ def project(tmp_path, monkeypatch):
     return Project(tmp_path)
 
 
-def test_a_new_branch_without_a_commit_is_the_default(project):
+def test_a_new_branch_with_a_commit_is_the_default(project):
+    name = project.patch()
+    done = server.apply_patch(name, AGENT)
+    assert (done.branch, done.commit, done.pushed) == ("fix/pt-uart-001", project.git("rev-parse", "--short", "HEAD"), False)
+    assert project.git("log", "--format=%s").splitlines() == ["fix: Wait", "first"] and project.git("branch", "--show-current") == done.branch
+
+
+def test_a_new_branch_without_a_commit(project):
+    project.set("commit = false")
     name = project.patch()
     done = server.apply_patch(name, AGENT)
     assert (done.branch, done.files, done.commit, done.pushed) == ("fix/pt-uart-001", ["src/uart.c"], "", False)
@@ -131,7 +139,7 @@ def test_not_while_another_agent_or_a_pipeline_works_there(project, monkeypatch)
     assert project.source() == "old\n"
 
 
-@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "push = true", "merge = true", 'approval = "no"'])
+@pytest.mark.parametrize("text", ['apply = "git"', "branch = 1", 'commit = "yes"', "commit = false\npush = true", "merge = true", 'approval = "no"'])
 def test_wrong_settings(project, text):
     project.set(text)
     with pytest.raises(ToolError, match=r"\[patches\]"):

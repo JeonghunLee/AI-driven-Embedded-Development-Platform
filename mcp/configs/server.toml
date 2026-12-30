@@ -48,8 +48,8 @@ output_dir = "{result}/*/drafts"  # * is a board, or NoBoard
 approval = "ask"        # you approve each one: lnxdev-cli patch approve <PATCH_ID>. "auto": agents apply patches without asking
 apply = "source"        # change the source. "yocto": only add the patch as a file to a recipe, and name it in SRC_URI
 branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
-commit = false          # true: commit the change
-push = false            # true: also push the branch; needs commit = true
+commit = true           # an approved patch is committed when it is applied; false: you commit it yourself
+push = false            # option, true: also push the branch, so that the results have a link to the commit; needs commit = true
 
 # How often the Monitor MCP checks the server, and when a run counts as stalled. All in seconds. Changes apply to the next check.
 [monitor]

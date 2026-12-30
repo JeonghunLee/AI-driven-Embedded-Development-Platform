@@ -760,6 +760,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     (results.path / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "a" * 40, "branch": "work/uart", "not_committed": []}))
     monkeypatch.setattr(db_branch, "public_repository", lambda project: "https://github.com/owner/firmware")
     monkeypatch.setattr(db_branch, "public_branches", lambda project: {"main", "work/uart"})
+    monkeypatch.setattr(db_branch, "is_pushed", lambda project, address, commit: True)
     monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
     patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
     patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
@@ -778,11 +779,11 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     of_issue, local, table, recent, commits = re.split(r"^## (?:Local|State|Recent|Commits)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
-    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | BG-UART-001 |" in of_issue
+    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Mode | DB Branch |" in table and "| Date | PATCH_ID |" in table and f"[JSON](server-a/{results.path.name}" in of_issue  # of the job that has failed
-    assert " | **[PT-UART-001](server-a/patches/PT-UART-001.md)** | **proposed** | 0 / 1, verified | BG-UART-001" in table and each.startswith("# PT-UART-001 Patch Result\n")
+    assert " | **[PT-UART-001](server-a/patches/PT-UART-001.md)** | **proposed** | 0 / 1, verified | [BG-UART-001](server-a/patches/PT-UART-001-bug.log)" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
@@ -798,7 +799,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
     commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
     assert f"| {steps} | {commit}<br/>With the patch: - | mock |" in of_issue and "| Repository, Branch, Commit | Mode |" in of_issue
-    assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {steps} |" in commits
+    assert f"| {named} | {commit}<br/>With the patch: -{file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "\nlnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details
@@ -823,7 +824,7 @@ def test_patches_of_the_same_bug_are_counted(monkeypatch):
     assert sorted(page for page in pages if page.endswith(".md")) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
     each = "".join(text for page, text in pages.items() if page.endswith(".md"))
     assert each.count("**Do not apply it:**") == 1 and each.count("### On the Server") == 3 and each.count("patch approve") == 1  # only the proposed one
-    assert table.count("| 1 / 2, verified | BG-A-001 |") == 2 and "| 0 / 1, verified | BG-B-001 |" in table and "| **approved** | 0 / 1, verified | BG-A-001 |" in table
+    assert table.count("| 1 / 2, verified | [BG-A-001](a/patches/PT-A-00") == 2 and "| 0 / 1, verified | [BG-B-001](a/patches/PT-B-001-bug.log) |" in table and "| **approved** | 0 / 1, verified | [BG-A-001](b/patches/PT-A-001-bug.log) |" in table
 
 
 def test_only_a_public_repository_is_named(tmp_path, monkeypatch):
@@ -860,6 +861,7 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert commit_link("a" * 40, address, "fix/x").endswith(") in fix/x")
     assert commit_link("a" * 40, address, "fix/x", True).endswith(f") in [fix/x]({address}/tree/fix/x)")
     assert " in " not in commit_link("a" * 40, address) and commit_link("", address, "fix/x", True) == "-"
+    assert commit_link("a" * 40, address, "fix/x", False, ["a" * 40]) == "`aaaaaaa` (not pushed yet) in fix/x"
     other = tmp_path / "other"
     other.mkdir()
     git("init", "--quiet", "--initial-branch", "work/uart", folder=other)
@@ -868,6 +870,28 @@ def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
     assert public_branches(tmp_path) == set()
     git("remote", "add", "origin", str(other), folder=tmp_path)
     assert public_branches(tmp_path) == {"work/uart"}
+
+
+@pytest.mark.parametrize(("answer", "pushed"), [(None, True), (404, False), (429, True)])
+def test_a_commit_that_is_not_on_github(tmp_path, monkeypatch, answer, pushed):
+    from pipeline_runner import bugs
+
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        if answer:
+            raise bugs.urllib.error.HTTPError(request.full_url, answer, "", None, None)
+        return nullcontext()
+
+    monkeypatch.setattr(bugs.urllib.request, "urlopen", urlopen)
+    git("init", "--quiet", folder=tmp_path)
+    assert bugs.is_pushed(tmp_path, "https://github.com/owner/a", "c" * 40) == pushed
+    assert asked == [f"https://github.com/owner/a/commit/{'c' * 40}"]
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--allow-empty", "-m", "one", folder=tmp_path)
+    commit = git("rev-parse", "HEAD", folder=tmp_path).strip()
+    git("update-ref", "refs/remotes/origin/main", commit, folder=tmp_path)
+    assert bugs.is_pushed(tmp_path, "https://github.com/owner/a", commit) and len(asked) == 1  # Git knows it already
 
 
 def test_the_commit_of_a_job(tmp_path):
