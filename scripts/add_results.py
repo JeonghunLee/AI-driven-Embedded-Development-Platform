@@ -1137,12 +1137,17 @@ def _line(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def commit_link(commit: str, repository: str) -> str:
-    """Return the short form of a commit, with a link if everybody can open the repository. A "+" means changes that were not committed."""
+def commit_link(commit: str, repository: str, branch: str = "", public: bool = False) -> str:
+    """Return the short form of a commit and its branch, with a link if everybody can open the repository. A "+" means changes that were not committed."""
     if not re.fullmatch(r"[0-9a-f]{7,40}\+?", commit):
         return "-"
     number, more = commit.rstrip("+"), " with changes" if commit.endswith("+") else ""
-    return (f"[`{number[:7]}`]({repository}/commit/{number})" if repository else f"`{number[:7]}`") + more
+    return (f"[`{number[:7]}`]({repository}/commit/{number})" if repository else f"`{number[:7]}`") + more + (f" in {branch_of(branch, repository if public else '')}" if branch else "")
+
+
+def branch_of(branch: str, repository: str) -> str:
+    """Return a branch of the source, with a link if the repository has it, and everybody can open it."""
+    return f"[{branch}]({repository}/tree/{branch})" if repository and re.fullmatch(r"[\w./-]+", branch) else _text(branch)
 
 
 def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
@@ -1201,10 +1206,15 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
         tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
         rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
+        def branch_in(key: str) -> tuple[str, bool]:
+            """Without Git, or without a branch, nothing is shown."""
+            name = patch.get(key, "")
+            return name, name in patch.get("public_branches", [])
+
         project_address = patch.get("repository", "")
         project_address = project_address if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", project_address) else ""
-        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address)
-        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address)
+        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), project_address, *branch_in("failed_branch"))
+        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), project_address, *branch_in("verified_branch"))
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if re.fullmatch(r"patches/PT-[A-Z0-9]+-\d{3}\.diff", patch.get("file", "")) else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
@@ -1238,7 +1248,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         **place_parts(local, known, servers, "Patches"),
         "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
-        "commit-table": _table("| PATCH_ID | Repository, Commit | BUG_ID | Content |", commits),
+        "commit-table": _table("| PATCH_ID | Repository, Branch, Commit | BUG_ID | Content |", commits),
         "patch-details": "\n".join(details),
     }
 

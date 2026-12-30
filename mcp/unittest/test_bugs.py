@@ -257,6 +257,7 @@ def test_only_the_user_approves_unless_the_settings_say_auto(records, tmp_path, 
         assert terminal(answer, "approve", patch.patch_id).returncode == 1 and records.patch(patch.patch_id).state == "proposed"
     listed = subprocess.run([*command, "list"], capture_output=True, text=True, timeout=30).stdout
     assert f"{patch.patch_id}  proposed" in listed and 'approval = "ask"' in listed
+    assert "  Branch:" not in subprocess.run([*command, "show", patch.patch_id], capture_output=True, text=True, timeout=30).stdout  # its job has no source in Git
     done = terminal("y", "approve", patch.patch_id)
     assert done.returncode == 0 and "+new" in done.stdout, done.stderr
     assert "approved, written by the user in a terminal" in records.patch(patch.patch_id).history[-1]

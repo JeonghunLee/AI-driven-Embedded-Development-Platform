@@ -23,11 +23,14 @@ from sub_mcp.patch.source_changes import as_text, source_changes
 USER = "the user in a terminal"
 
 
-def describe(patch: Patch) -> str:
-    """Return what a person needs to decide."""
+def describe(patch: Patch, commit: str = "", branch: str = "") -> str:
+    """Return what a person needs to decide. commit and branch are those with the bug."""
     tests = ", ".join(f"{test['test_id']} {test['before']}" for test in patch.tests)
     return "\n".join([
         f"{patch.patch_id} for {patch.bug_id}: {patch.state}",
+        f"  Project:    {patch.project or '-'}",
+        *([f"  Branch:     {branch}"] if branch else []),
+        *([f"  Commit:     {commit[:12]}"] if commit else []),
         f"  Bug:        {patch.bug}",
         f"  Test:       {tests}",
         f"  Root cause: {patch.root_cause}",
@@ -45,7 +48,7 @@ def approve(records: Records, name: str) -> str:
         raise ToolError(f"{name} is {patch.state}, so there is nothing to approve.")
     if not sys.stdin.isatty():
         raise ToolError("Only a person can approve a patch, in a terminal. An AI agent shows the patch to the user and waits.")
-    print(describe(patch))
+    print(describe(patch, *records.source_of(patch)))
     print(f"\nThe AI agent may then change the source. Approve {name}? [y/n] ", end="", flush=True)
     if sys.stdin.readline().strip().lower() not in ("y", "yes"):  # only Enter approves nothing
         raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-cli patch reject")
@@ -83,7 +86,8 @@ def main() -> int:
                 print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {patch.project + ": " if patch.project else ""}{patch.summary}")
             print(f'{len(patches) or "No"} patches. approval = "{load_patches_config().approval}" in [patches] of server.toml.')
         elif arguments.action == "show":
-            print(describe(records.patch(arguments.patch_id)))
+            patch = records.patch(arguments.patch_id)
+            print(describe(patch, *records.source_of(patch)))
         elif arguments.action == "approve":
             print(approve(records, arguments.patch_id))
         else:

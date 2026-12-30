@@ -21,7 +21,7 @@
     | Column | Meaning |
     |---|---|
     | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
-    | **Repository, Commit** | Where the source is on GitHub, and two of its commits: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. The **patch file** is the same change as its commit, and is there before the approval too |
+    | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects |
     | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
 
@@ -103,7 +103,7 @@
     ```
 
 !!! danger "This page can be public"
-    The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the name of the project, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
+    The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
 ## Explanations
 
@@ -120,7 +120,7 @@
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
-    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits: with the bug, and with the correction |
+    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits with their branches: with the bug, and with the correction |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |

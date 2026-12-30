@@ -757,8 +757,9 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     (results.path / "report.json").write_text(json.dumps(report))
     bug = Records(records).report_bug("UART loses a byte", results.path.name, [], "It does | not wait at 10.0.0.1.\nReally.", ["src/uart.c:42"], "", 12, "claude")
     Records(records).propose_patch(bug.bug_id, "Wait for the end", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+secret_line\n", "claude")
-    (results.path / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "a" * 40, "not_committed": []}))
+    (results.path / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "a" * 40, "branch": "work/uart", "not_committed": []}))
     monkeypatch.setattr(db_branch, "public_repository", lambda project: "https://github.com/owner/firmware")
+    monkeypatch.setattr(db_branch, "public_branches", lambda project: {"main", "work/uart"})
     monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
     patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
     patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
@@ -786,7 +787,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
     file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
-    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "With the bug: `aaaaaaa`"
+    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
     content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
     assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {content} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
@@ -835,15 +836,35 @@ def test_only_a_public_repository_is_named(tmp_path, monkeypatch):
     assert len(asked) == 3
 
 
+def test_a_branch_has_a_link_only_if_it_exists(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import commit_link
+
+    from pipeline_runner.bugs import public_branches
+
+    address = "https://github.com/owner/firmware"
+    assert commit_link("a" * 40, address, "fix/x").endswith(") in fix/x")
+    assert commit_link("a" * 40, address, "fix/x", True).endswith(f") in [fix/x]({address}/tree/fix/x)")
+    assert " in " not in commit_link("a" * 40, address) and commit_link("", address, "fix/x", True) == "-"
+    other = tmp_path / "other"
+    other.mkdir()
+    git("init", "--quiet", "--initial-branch", "work/uart", folder=other)
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--allow-empty", "-m", "one", folder=other)
+    git("init", "--quiet", folder=tmp_path)
+    assert public_branches(tmp_path) == set()
+    git("remote", "add", "origin", str(other), folder=tmp_path)
+    assert public_branches(tmp_path) == {"work/uart"}
+
+
 def test_the_commit_of_a_job(tmp_path):
-    from pipeline_runner.bugs import commit_of_run
+    from pipeline_runner.bugs import source_of_run
 
     folder = tmp_path / "BD-A" / "20260115-100000-PL-A"
     folder.mkdir(parents=True)
     (folder / "report.json").write_text("{}")
-    assert commit_of_run(tmp_path, folder.name) == commit_of_run(tmp_path, "") == ""
-    (folder / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "b" * 40, "not_committed": [{"path": "x"}]}))
-    assert commit_of_run(tmp_path, folder.name) == "b" * 40 + "+"
+    assert source_of_run(tmp_path, folder.name) == source_of_run(tmp_path, "") == ("", "")
+    (folder / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "b" * 40, "branch": "main", "not_committed": [{"path": "x"}]}))
+    assert source_of_run(tmp_path, folder.name) == ("b" * 40 + "+", "main")
 
 
 def test_each_server_describes_itself(remote, tmp_path, monkeypatch, capsys):
