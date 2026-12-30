@@ -197,13 +197,13 @@ printf 'Authorization: Bearer %s' "$(cat ~/.config/lnxdev-mcp/github-token-host)
 ```
 
 !!! info "`gh` login: it is right that the server is not logged in"
-    The server works with its [tokens](github-docker-setup.md#github-token) and without `gh`. The Target Token of a project is tried when you [register it](github-docker-setup.md#target-project-token-or-key).
+    The server works with its [tokens](github-docker-setup.md#github-token) and without `gh`. The Target Token of a project is tried when you [register it](github-docker-setup.md#register-the-target-token-or-key).
 
 | You see | Cause | What to do |
 |---|---|---|
 | `gh: command not found`, on your PC | It is not installed | [cli.github.com](https://cli.github.com/) |
 | `401` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
-| `403` or `404` | The token is not for this repository, or a permission is missing | [Create the Host Token](github-docker-setup.md#host-token) again |
+| `403` or `404` | The token is not for this repository, or a permission is missing | [Create the Host Token](github-docker-setup.md#register-the-host-token) again |
 
 ## Check VS Code
 

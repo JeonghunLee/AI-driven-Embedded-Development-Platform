@@ -129,7 +129,7 @@ flowchart LR
 #### Server to GitHub
 
 !!! info "Target project Git: it is an optional setting"
-    For the Git of your **target project**, only if the **server itself** pushes it. Register a token or a key for this project: [Target Project: Token or Key](github-docker-setup.md#target-project-token-or-key).
+    For the Git of your **target project**, only if the **server itself** pushes it. Register a token or a key for this project: [Target Project: Token or Key](github-docker-setup.md#register-the-target-token-or-key).
 
 ??? note "Without a token or key on the server: share the GitHub SSH key of your PC"
     It works only while you are connected, and reaches every repository of your GitHub account.

@@ -239,7 +239,7 @@ Which command needs settings before you use it, and where they are saved. All fi
 | **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../ai-agent-setup.md#connect-an-agent) |
 | `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board and its instruments. You choose the board with `-b` | `target_boards.toml`, `test_equipments.<name>.toml` |
 | **`lnxdev-cli run <PIPELINE_ID>`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
-| **`lnxdev-mcp-issues`** | **Yes**: the repository, a [token](../github-docker-setup.md#github-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token-host`, `crontab -e` |
+| **`lnxdev-mcp-issues`** | **Yes**: the repository, a [Host Token](../github-docker-setup.md#register-the-host-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token-host`, `crontab -e` |
 | `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token-host` |
 | `lnxdev-pytest` | No | - |
 | `lnxdev-cli patch` | Yes, `[patches]` | `server.toml` |
@@ -247,7 +247,7 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli thermal` | No, everything is in its options | - |
 | **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
 | **`lnxdev-cli docker`** | No. `use` changes which image builds a project | The line `# projects:` in the Dockerfile |
-| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [token](../github-docker-setup.md#github-token) | `server.toml`, the file `github-token-host` |
+| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [Host Token](../github-docker-setup.md#register-the-host-token) | `server.toml`, the file `github-token-host` |
 | `lnxdev-cli project` | No. It asks for your name and e-mail address once | The Git repository of this project |
 | `lnxdev-cli model` | `[local_llm]` | `server.toml` |
 | `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |
@@ -261,7 +261,7 @@ The files are in these folders:
 |---|---|---|
 | **`~/workspace/mcp/configs/`** | `target_boards.toml`, `server.toml`, `test_equipments.<name>.toml` | No, internal details. Make a backup |
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | [`github-token-host`](../github-docker-setup.md#github-token), [`github-token-target-<repository>`](../github-docker-setup.md#target-project-token-or-key), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+| **`~/.config/lnxdev-mcp/`** | [`github-token-host`](../github-docker-setup.md#register-the-host-token), [`github-token-target-<repository>`](../github-docker-setup.md#register-the-target-token-or-key), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
 
 !!! tip "Command settings: an update keeps your settings"
     The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).

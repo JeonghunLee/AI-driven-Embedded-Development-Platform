@@ -225,7 +225,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
-| **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
+| **Tests from GitHub issues** | The GitHub MCP, a [Host Token](github-docker-setup.md#register-the-host-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
 | Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
 
 ## Install from the Repository
@@ -319,7 +319,7 @@ Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
-| **GitHub token**, `~/.config/lnxdev-mcp/github-token-host` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
+| **Host Token**, `~/.config/lnxdev-mcp/github-token-host` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
 | **Docker Hub token**, `~/.docker/config.json`, and the images | **Still there** | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
 | ESP32 tools and cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |

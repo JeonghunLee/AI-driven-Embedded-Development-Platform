@@ -1265,7 +1265,7 @@ flowchart LR
 |---|---|---|---|
 | **`git`** | Your PC (Host), by the AI agent or you | Your own token or SSH key | **`git push`** of your source |
 | **`gh`** | Your PC (Host), by the AI agent. You can use the website | Your own, once with the browser | **Actions**: has the CI passed? And **issues** |
-| **GitHub MCP** | Linux server, also at night | [Host Token](../github-docker-setup.md#host-token) | **Issues** only |
+| **GitHub MCP** | Linux server, also at night | [Host Token](../github-docker-setup.md#register-the-host-token) | **Issues** only |
 
 `git push` needs no `gh`, see [Commit and Push](../github-docker-setup.md#commit-and-push).
 
@@ -1283,7 +1283,7 @@ An issue that starts a test goes through the program `lnxdev-mcp-issues` to the 
 | Step | Command |
 |---|---|
 | **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
-| 2. Save a token, if tests start from issues | See [Host Token](../github-docker-setup.md#host-token) |
+| 2. Save a token, if tests start from issues | See [Host Token](../github-docker-setup.md#register-the-host-token) |
 | 3. Connect an agent | On your PC, with one of the commands below |
 
 === "Claude Code"
@@ -1300,7 +1300,7 @@ An issue that starts a test goes through the program `lnxdev-mcp-issues` to the 
 
 `dev-server` is the [name of your server](../linux-server-setup.md#the-name-dev-server). What the parts mean is in [AI Agent Setup](../ai-agent-setup.md#what-the-entry-means).
 
-Without a [token](../github-docker-setup.md#github-token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
+Without a [Host Token](../github-docker-setup.md#register-the-host-token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 
 ??? question "GitHub MCP: why it does not push"
     A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. On the server, `git` pushes only the test results to the [DB Branch](../tests/index.md#server-and-db-branch), and what the local LLM gets with `delegate_work`.
