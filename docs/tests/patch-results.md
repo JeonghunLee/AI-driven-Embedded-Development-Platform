@@ -103,7 +103,7 @@
     | **Bug** | What is wrong, and the whole log of the first test that has failed |
     | **Analysis** | Why it is wrong, and the places in the source |
     | **Fix** | What the patch changes, the change itself, and the result of the test after it |
-    | **Git** | Repository, branch, commit, push, merge, pull request, and `FAIL` or `PASS`: with the bug, and with the patch. **JSON** has the same for programs |
+    | **Git** | State, current step, and next step with who does it, such as `merge (you)`. Then repository, branch, commit, push, merge, pull request, and `FAIL` or `PASS`: with the bug, and with the patch. **JSON** has the same for programs |
 
     The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
 
