@@ -86,7 +86,7 @@ def _open(config: IssuesConfig, records: Records, patch: Patch) -> int:
 def _opened(config: IssuesConfig, title: str) -> int | None:
     """Return the issue with this title, also one of an earlier start that was interrupted: a patch never gets two."""
     owner = config.repository.partition("/")[0].casefold()
-    answer = github.call("list_issues", config.repository, state="OPEN", fields=["number", "title", "user"], perPage=100)
+    answer = github.call("list_issues", config.repository, fields=["number", "title", "user"], perPage=100)  # also a closed one
     return next((int(issue["number"]) for issue in answer["issues"] if issue.get("title") == title and str((issue.get("user") or {}).get("login", "")).casefold() == owner), None)
 
 
@@ -106,11 +106,11 @@ def _show(config: IssuesConfig, records: Records) -> None:
             continue
         states = {patch.state for patch in patches}
         try:
-            for patch in news:
+            _labels(config, number, next(label for state, label in LABELS.items() if state in states))
+            for patch in news:  # after the labels, and kept one by one: no comment comes twice
                 if patch.approved_in == "terminal" or (patch.state == "rejected" and not patch.approved_in):
                     github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{IN_TERMINAL[_progress(patch)]}\n")
-            _labels(config, number, next(label for state, label in LABELS.items() if state in states))
-            records.told({patch.patch_id: _progress(patch) for patch in news})
+                records.told({patch.patch_id: _progress(patch)})
         except UNREACHED as exc:
             print(f"#{number}: GitHub was not reached: {exc}", file=sys.stderr, flush=True)
 

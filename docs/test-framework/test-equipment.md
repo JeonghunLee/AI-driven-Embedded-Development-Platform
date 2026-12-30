@@ -49,7 +49,7 @@ flowchart LR
 | Equipment | Measures or controls | Tests | `mock` | `hil` |
 |---|---|---|---|---|
 | **[FTDI](#ftdi)** | SPI, I2C, JTAG, GPIO, and UART with one adapter | `CT-FTDI-*` | **Yes** | **Yes** |
-| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 16 of 30 passed on a real one; the other 14 need wires |
+| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 21 of 30 passed on a real one; the other 9 need more wires |
 | **[Saleae](#saleae)** | Logic analyzer: many signals for a long time, and their protocols | `CT-SALEAE-*` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
@@ -275,7 +275,7 @@ The two packages are the same for each model. The links lead to the pages of Dig
 
 | Model | Analog inputs | Digital | [Power supply](#power-supply-of-the-digilent) | Here |
 |---|---|---|---|---|
-| **[Analog Discovery 2](https://digilent.com/reference/test-and-measurement/analog-discovery-2/specifications)** | 2 | 16 pins | `V+` and `V-` | **Used**, 16 of 30 tests passed |
+| **[Analog Discovery 2](https://digilent.com/reference/test-and-measurement/analog-discovery-2/specifications)** | 2 | 16 pins | `V+` and `V-` | **Used**, 21 of 30 tests passed |
 | [Analog Discovery 3](https://digilent.com/reference/test-and-measurement/analog-discovery-3/specifications) | 2, up to 125 MS/s | 16 pins | `V+` and `V-` | Not tried |
 | [Analog Discovery Studio](https://digilent.com/reference/test-and-measurement/analog-discovery-studio/specifications) | 2 | 16 pins | `V+` and `V-`, and fixed ones | Not tried |
 | [Analog Discovery Pro ADP2230](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-2230/reference-manual) | 2, 50 MHz, up to 125 MS/s | 16 pins | Two that you can set | Not tried |

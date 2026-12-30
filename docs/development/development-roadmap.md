@@ -61,7 +61,7 @@ Implemented, but not proven with real hardware or a real account yet:
 |---|---|
 | Console, SSH, and network of a board | A board with Linux |
 | `CT-NETWORK-002` | The same, and the permission of `tcpdump` |
-| The 14 tests of the Analog Discovery 2 [with wires](../test-framework/test-equipment.md#wires) | Wires, and the permission to switch the outputs on |
+| The other 9 tests of the Analog Discovery 2 [with wires](../test-framework/test-equipment.md#wires) | Wires, and the permission to switch the outputs on |
 | Saleae, power supply, multimeter, and thermal camera | The instruments |
 | cyclictest, `CT-PROFILE-CYCLICTEST-001` | The [permission](../test-framework/profilers.md#cyclictest) for real-time programs |
 | Events of the kernel with LTTng | The kernel modules of LTTng, which WSL does not have |

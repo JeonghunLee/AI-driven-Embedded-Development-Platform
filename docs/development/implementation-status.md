@@ -81,7 +81,7 @@
 | ESP32-S3: JTAG through its own USB port, `303a:1001` | Works | **Real**: flash, reset, registers, a breakpoint, `CT-JTAG-002` to `004`. After a restart of the chip its USB port is gone for a moment, so WSL needs `usbipd attach` again |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
-| **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
+| **Analog Discovery 2** | Works | **Real**: 21 of 30 tests: those that only measure, those that drive its digital pins, and with wires `005`, `007` to `009`, and `013`. The other 9 with wires only with `mock` |
 | Cortex-M with a debug probe | Works | `mock`. The crash dump only on the virtual board |
 | Board with Linux: console, SSH, network | Works | Virtual |
 | Saleae, power supply, multimeter | Works | `mock` |

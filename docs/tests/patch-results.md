@@ -16,7 +16,7 @@
 
     `approved (Issue)`, `approved (Local)`, and `approved (automatic)` say where, see [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
-    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. The tables have the link to the commit; *not pushed yet* means that GitHub does not have it.
+    **Is an approved patch in Git already?** Yes, as soon as the server has applied it, after your approval: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. The tables have the link to the commit; *not pushed yet* means that GitHub does not have it.
 
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |

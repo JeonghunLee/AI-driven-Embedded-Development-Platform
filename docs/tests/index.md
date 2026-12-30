@@ -223,7 +223,7 @@ The results are not on `main`, for these reasons:
 
 | Behavior | Detail |
 |---|---|
-| The site | With `site` in `[db_branch]`, it is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
+| The site | With `site` in `[db_branch]`, it is built again after every published result, from the latest release and all DB Branches; this needs one or two minutes |
 | Comment in an issue | Waits until the page can be opened, and then links to it |
 | GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<RUN_ID>` as always |
 

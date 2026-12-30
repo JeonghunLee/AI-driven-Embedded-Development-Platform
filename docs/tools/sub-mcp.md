@@ -684,7 +684,7 @@ sudo apt install --no-install-recommends ./digilent.adept.runtime_*.deb ./digile
     The task `Remote Setup-2: Install Missing Tools` creates the folders by itself.
 
 !!! success "Analog Discovery 2: checked with real hardware"
-    Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device, and the 9 that drive its digital pins. Those with [wires](../test-framework/test-equipment.md#wires) were not tried.
+    Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: 21 of 30 tests passed on the real device: those that only measure, those that drive its digital pins, and with [wires](../test-framework/test-equipment.md#wires) `005`, `007` to `009`, and `013`. The other 9 with wires were not tried.
 
 Then ask the AI agent to test it:
 
@@ -837,7 +837,7 @@ The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board-inspection.md#the
     The Analog Discovery 2 measures from -25 V to +25 V. Connect the grounds first, and never connect it to mains voltage.
 
 !!! note "Real device tests: what was tested with real devices"
-    The tests of the server use a simulated Digilent device and a simulated power supply. The board tests that only measure, and the 9 that drive its digital pins, also passed on a real Analog Discovery 2; those with wires were not tried. A real power supply was not tested yet.
+    The tests of the server use a simulated Digilent device and a simulated power supply. 21 of the 30 board tests also passed on a real Analog Discovery 2; the other 9 need more wires and were not tried. A real power supply was not tested yet.
 
 ### Patch MCP
 
