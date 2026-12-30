@@ -1,0 +1,10 @@
+diff --git a/main/main.c b/main/main.c
+--- a/main/main.c
++++ b/main/main.c
+@@ -56,7 +56,6 @@ void __attribute__((noinline)) tick(void)
+ {
+     tick_count = tick_count + 1;
+-    if (tick_count % 2 == 0) tick_count = tick_count + 1;
+     printf("tick %lu\n", (unsigned long)tick_count);
+     fflush(stdout);
+ }

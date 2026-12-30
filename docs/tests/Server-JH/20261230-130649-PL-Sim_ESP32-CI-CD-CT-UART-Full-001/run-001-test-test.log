@@ -1,0 +1,45 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+__________________________________ test_echo ___________________________________
+
+request = <FixtureRequest for <Function test_echo>>
+uart = <test_interfaces.uart.mock.virtual_board_uart.VirtualBoardUART object at 0x72626735f080>
+ct_result = CTResultRecorder(metrics={'bytes': 1252, 'wrong_bytes': 193}, statistics={'board': 'virtual ESP32'}, sub_tests=[{'name': 'Pattern all values', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-002",
+        category="communication",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="Send patterns to the target board through its UART and get the same back",
+    )
+    def test_echo(request: pytest.FixtureRequest, uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        wrong, begin = 0, time.monotonic()
+        for name, data in PATTERNS.items():
+            answer = b""
+            for start in range(0, len(data), CHUNK):
+                part = data[start : start + CHUNK]
+                uart.write(part)
+                answer += uart.read(len(part))
+            different = [place for place, (sent, got) in enumerate(zip(data, answer)) if sent != got]
+            wrong += len(different) + len(data) - len(answer)
+            ct_result.metrics.update({"bytes": sum(map(len, PATTERNS.values())), "wrong_bytes": wrong})
+            with ct_result.sub_test(f"Pattern {name}"):
+>               assert len(answer) == len(data), f"{len(answer)} of {len(data)} bytes came back"
+E               AssertionError: 252 of 256 bytes came back
+E               assert 252 == 256
+E                +  where 252 = len(<bytes>)
+E                +  and   256 = len(<bytes>)
+
+../../mcp/pytest/test_cases/test_board_uart.py:38: AssertionError
+FAIL CT-UART-002 MOCK
+  bytes 1252
+  wrong_bytes 193
+  board virtual ESP32
+PASS CT-UART-003 MOCK
+  period_ms 1000.0
+  jitter_ms 24.4
+  board virtual ESP32
+=========================== short test summary info ============================
+FAILED ../../mcp/pytest/test_cases/test_board_uart.py::test_echo - AssertionE...
+1 failed, 1 passed in 17.74s

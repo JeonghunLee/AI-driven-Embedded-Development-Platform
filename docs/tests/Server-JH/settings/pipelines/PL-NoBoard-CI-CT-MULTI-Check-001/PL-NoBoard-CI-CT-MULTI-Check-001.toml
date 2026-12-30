@@ -1,0 +1,4 @@
+# Settings of the pipeline "PL-NoBoard-CI-CT-MULTI-Check-001". Its steps are in PL-NoBoard-CI-CT-MULTI-Check-001.sh.
+device = "NoBoard"
+directory = "{mcp}/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src"
+timeout_seconds = 300

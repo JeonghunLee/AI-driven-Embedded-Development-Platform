@@ -24,7 +24,12 @@
       "references": [
         "main/main.c:287"
       ],
-      "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes."
+      "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes.",
+      "failed_commit": "a22730c5a787ccd96fe7754e1180daff1569498c",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-001.diff"
     },
     {
       "patch_id": "PT-UART-002",
@@ -49,7 +54,12 @@
       "references": [
         "main/main.c:287"
       ],
-      "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes."
+      "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes.",
+      "failed_commit": "a22730c5a787ccd96fe7754e1180daff1569498c",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-002.diff"
     },
     {
       "patch_id": "PT-UART-003",
@@ -74,7 +84,12 @@
       "references": [
         "main/main.c:288"
       ],
-      "summary": "Remove the 7-bit mask so the UART echo preserves every input byte."
+      "summary": "Remove the 7-bit mask so the UART echo preserves every input byte.",
+      "failed_commit": "1e2c09c1700cf2a3fdad8429ba7e481d21b14550",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-003.diff"
     },
     {
       "patch_id": "PT-UART-004",
@@ -99,7 +114,12 @@
       "references": [
         "main/main.c:290"
       ],
-      "summary": "Write the full UART read buffer and count so each echo returns all received bytes."
+      "summary": "Write the full UART read buffer and count so each echo returns all received bytes.",
+      "failed_commit": "4efec8404f8be25ac14b2e0a654627de22ae6922",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-004.diff"
     },
     {
       "patch_id": "PT-UART-005",
@@ -124,7 +144,12 @@
       "references": [
         "main/main.c:330"
       ],
-      "summary": "Set the tick loop delay to 1000 ms so tick output matches the once per second timing test."
+      "summary": "Set the tick loop delay to 1000 ms so tick output matches the once per second timing test.",
+      "failed_commit": "b718f52d20ede4911a69d179c36e51dc68a9efd8",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-005.diff"
     },
     {
       "patch_id": "PT-UART-006",
@@ -149,7 +174,12 @@
       "references": [
         "main/main.c:59"
       ],
-      "summary": "Remove the extra even-value increment so each tick advances the counter exactly once."
+      "summary": "Remove the extra even-value increment so each tick advances the counter exactly once.",
+      "failed_commit": "0a60e0b2e4275e81aa1b7ec765f74a9fe3379c5b",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-006.diff"
     },
     {
       "patch_id": "PT-UART-007",
@@ -174,7 +204,12 @@
       "references": [
         "main/main.c:59"
       ],
-      "summary": "Count each tick only once, so that the numbers have no gaps."
+      "summary": "Count each tick only once, so that the numbers have no gaps.",
+      "failed_commit": "0a60e0b2e4275e81aa1b7ec765f74a9fe3379c5b",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-007.diff"
     },
     {
       "patch_id": "PT-UART-008",
@@ -199,7 +234,12 @@
       "references": [
         "main/main.c:285-287"
       ],
-      "summary": "Send all bytes that were read, so that the last one of each piece comes back."
+      "summary": "Send all bytes that were read, so that the last one of each piece comes back.",
+      "failed_commit": "4fe65d0a0f272f5aa420715d7d9a34e92d655c3a",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-008.diff"
     },
     {
       "patch_id": "PT-UART-009",
@@ -224,7 +264,12 @@
       "references": [
         "main/main.c:59-60"
       ],
-      "summary": "Print every tick again, so that no number is missing."
+      "summary": "Print every tick again, so that no number is missing.",
+      "failed_commit": "12e11efa1904959b65b831b3adee2171ed2b5939",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-009.diff"
     },
     {
       "patch_id": "PT-UART-010",
@@ -249,7 +294,12 @@
       "references": [
         "main/main.c:289"
       ],
-      "summary": "Send the bytes as they were received, also carriage returns."
+      "summary": "Send the bytes as they were received, also carriage returns.",
+      "failed_commit": "a42190316dfa2694af2ed19e7109417ad62757d6",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-010.diff"
     },
     {
       "patch_id": "PT-UART-011",
@@ -274,7 +324,42 @@
       "references": [
         "main/main.c:287-289"
       ],
-      "summary": "Send every byte that was received, also 0xff."
+      "summary": "Send every byte that was received, also 0xff.",
+      "failed_commit": "23ed4ba6b6a04e375c49143d5a19cace0c12f1a2",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-011.diff"
+    },
+    {
+      "patch_id": "PT-UART-012",
+      "state": "proposed",
+      "bug_id": "BG-UART-010",
+      "issue": 200,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-003",
+          "description": "The target board sends its tick once a second, and none is missing",
+          "before": "failed in 1 of 1 runs (period_ms = 920.7, jitter_ms = 793.6)",
+          "after": ""
+        }
+      ],
+      "bug": "The time between two ticks is alternately 0.6 and 1.4 seconds",
+      "root_cause": "app_main waits 1400 ms after an odd tick and 600 ms after an even one. The five measured periods are 602.8, 1396.4, 604.7, 1393.9, and 605.9 ms: the same two values in turn, with a jitter of 793.6 ms where 250 ms are allowed. No tick is missing, so the counter and the UART are right. BG-UART-004 has the same place, but there every period was 100 ms too long.",
+      "references": [
+        "main/main.c:327-331"
+      ],
+      "summary": "Wait 1000 ms after every tick, so that all periods are the same.",
+      "failed_commit": "9115ede389025c6c4eb5eed6bdf385261a749999",
+      "verified_commit": "",
+      "project": "esp32",
+      "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
+      "file": "patches/PT-UART-012.diff"
     }
   ]
 }

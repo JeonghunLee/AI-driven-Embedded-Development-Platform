@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Sim_ESP32-CI-CD-CT-UART-Full-001". Its steps are in PL-Sim_ESP32-CI-CD-CT-UART-Full-001.sh, and its IDs in ../ci_cd_ids.toml.
+device = "BD-Sim_ESP32"
+timeout_seconds = 1800

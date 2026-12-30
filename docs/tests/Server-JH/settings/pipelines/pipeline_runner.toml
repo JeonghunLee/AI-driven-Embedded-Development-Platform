@@ -1,0 +1,22 @@
+# Settings for all pipelines. The TOML file of a pipeline can set them again for itself.
+
+# Where the commands run
+directory = "{project}"
+
+# Where the programs are. A pipeline can add its own folders, which are searched before these.
+# Cross compilers are not here: target_tools/<project>.toml has those of each project.
+tools = ["{mcp}/tools", "{programs}"]
+
+# Where to report after the last run. The result folder and the Main MCP always get the result.
+# "local-llm": the local LLM adds a summary of the errors and warnings to report.md
+# "html", "docx": also report.html or report.docx, for people without this server; needs "lnxdev-cli report install" once
+# "db-branch": the report goes to GitHub, on the branch in [db_branch] of server.toml
+report = []
+
+# Time limit of a run
+timeout_seconds = 3600
+
+# Run interval: seconds between two runs when a pipeline is repeated, 0 to 600. 0 starts the next run at once.
+# Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, sec_run_interval
+# of an AI agent, and the label "interval:5" of a GitHub issue come first. sec_pause_in_run and msec_pause_in_run are something else: --pause and --pause-ms of a step, inside a run.
+sec_run_interval = 0
