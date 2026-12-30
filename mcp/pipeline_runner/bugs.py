@@ -13,13 +13,14 @@ import re
 import subprocess
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -476,6 +477,30 @@ def is_pushed(project: Path, address: str, commit: str) -> bool:
         return exc.code != 404
     except OSError:
         return True
+
+
+def merge_of(project: Path, address: str, commit: str, token: str = "") -> dict:
+    """Return into which branch a commit was merged ("" if into none), and its pull request (None without one). {} if GitHub does not tell it."""
+    command = ["git", "-C", str(project), "ls-remote", "--symref", "origin", "HEAD"]
+    headers = {"Accept": "application/vnd.github+json"} | ({"Authorization": f"Bearer {token}"} if token else {})
+
+    def ask(path: str) -> Any:
+        url = f"{address.replace('https://github.com/', 'https://api.github.com/repos/')}/{path}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10) as response:
+            return json.loads(response.read())
+
+    try:
+        text = subprocess.run(command, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30).stdout
+        if not (main := re.search(r"^ref: refs/heads/(\S+)\s+HEAD$", text, re.MULTILINE)):
+            return {}
+        pulls = sorted(ask(f"commits/{commit}/pulls"), key=lambda pull: bool(pull["merged_at"]))
+        pull = {"number": int(pulls[-1]["number"]), "state": "merged" if pulls[-1]["merged_at"] else str(pulls[-1]["state"])} if pulls else None
+        if pull and pull["state"] == "merged":
+            return {"merge": str(pulls[-1]["base"]["ref"]), "pull_request": pull}
+        is_in = ask(f"compare/{urllib.parse.quote(main[1])}...{commit}")["status"] in ("behind", "identical")
+        return {"merge": main[1] if is_in else "", "pull_request": pull}
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return {}
 
 
 def _same(source: str, commit: str) -> bool:

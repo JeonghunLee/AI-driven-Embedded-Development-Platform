@@ -22,7 +22,7 @@
     | Table | Which patches | Listed twice |
     |---|---|---|
     | **[GitHub Issue](#github-issue)** | A test of a GitHub issue has found the bug | No, never in Recent |
-    | **[Continuous Patches](#continuous-patches)** | Both kinds, because it shows the state today | Yes: the newest result of each patch |
+    | **[Continuous Patches](#continuous-patches)** | Both kinds, because it counts all patches of a repository | Only as a number |
     | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
 
 ## Patches and Commits
@@ -45,13 +45,22 @@
 
 <br/>
 
-All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it; the **BUG_ID** leads to the log of the bug too.
+The tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
 
 | Log | What it has |
 |---|---|
-| **Bug** | What is wrong, the job that has failed, and the result of the test before the patch |
+| **Bug** | What is wrong, the job that has failed, **repository, branch, commit, and whether it is pushed**, the result of the test before the patch, and the **whole log of the first run that has failed**. It stays, also when the patch is verified |
 | **Analysis** | Why it is wrong, and the places in the source |
-| **Fix** | What the patch changes, its commit, the result of the test after the patch, and the change itself |
+| **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed and merged**, the result of the test after the patch, and the change itself |
+
+**Log, JSON**, the last column, tells whether the patch has helped: the same test with each of the two commits.
+
+| Line | Commit | Result |
+|---|---|---|
+| **With the bug** | The one in which the test has found the bug | **FAIL** |
+| **With the patch** | The one with the correction | **PASS**, or `-` until the patch is verified |
+
+**JSON** has where the patch is in Git: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
 ??? info "Logs of a Patch: what is only on the server"
     The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
@@ -76,14 +85,19 @@ All tables have the column **Patch Information**: Bug → Analysis → Fix. Sele
 ??? info "About these patches"
     The bug was found in a job on the server itself, without an issue.
 
-    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each patch, with its Patch Count.
+    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each repository, with its counts.
 
 ### Continuous Patches
 
-??? info "Continuous Patches: state and Patch Count"
-    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the page of the patch, and the other tables have the logs.
+??? info "Continuous Patches: Patch Count of each repository"
+    Simple statistics: one row for each repository, also with the patches of GitHub issues.
 
-    **Patch Count** tells how often this bug was patched: `1 / 3, verified` means that its `BUG_ID` has had 3 patches, and 1 of them was verified by its test.
+    | Column | Meaning |
+    |---|---|
+    | **Patch Count** | How many of all patches are verified: `9 / 12, verified` means that this repository has had 12 patches, and 9 of them have passed their test |
+    | **Bugs** | How many of its bugs are fixed: `9 / 10, fixed`. A bug can need several patches, so this number can be lower than that of the patches |
+    | **proposed**, **approved**, **rejected** | How many patches are in this state now |
+    | **Latest** | The newest patch, and its state |
 
 <!-- continuous-table -->
 
@@ -105,7 +119,7 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
 | **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, and fix, repository, branch, and commits |
 | **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
 | **Change** | The change itself, only if the project is public on GitHub |
-| **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch has none |
+| **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch says that it must not be applied |
 
 ??? info "Before and after: which jobs"
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
@@ -142,7 +156,7 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
     | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, and the fix have |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its logs, and how often its bug was patched |
+    | **[Continuous Patches](#continuous-patches)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |
     | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
     | **[Page of a Patch](#page-of-a-patch)** | Its logs, its tests before and after, and **how to apply it** |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
