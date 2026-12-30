@@ -27,8 +27,8 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-130353](docs/tests/Server-JH/settings-history/20261230-130353) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261230-085054](docs/tests/Server-JH/settings-history/20261230-085054) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-162006](docs/tests/Server-JH/settings-history/20261230-162006) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-130353](docs/tests/Server-JH/settings-history/20261230-130353) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 

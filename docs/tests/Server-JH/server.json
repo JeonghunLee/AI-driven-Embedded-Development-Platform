@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.28.0",
-  "updated": "2026-12-30 15:07",
+  "version": "v0.29.0",
+  "updated": "2026-12-30 16:20",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.28.0"
+      "v0.29.0"
     ],
     [
       "Tests from GitHub issues",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "3.3.116",
+      "-",
       "Installed"
     ],
     [
@@ -613,9 +613,15 @@
     ],
     [
       "Code Modification",
-      "approval",
+      "approval_issue",
       "ask",
-      "ask: a person approves each patch; auto: AI agents apply their patches without asking"
+      "Patches of a GitHub issue. ask: the owner approves each one there; auto: AI agents apply them without asking"
+    ],
+    [
+      "Code Modification",
+      "approval_local",
+      "ask",
+      "All other patches. ask: a person approves each one on the server; auto: AI agents apply them without asking"
     ],
     [
       "Code Modification",
@@ -632,13 +638,13 @@
     [
       "Code Modification",
       "commit",
-      "off",
+      "on",
       "Whether the patch is committed at once"
     ],
     [
       "Code Modification",
       "push",
-      "off",
+      "on",
       "Whether the branch is pushed at once"
     ],
     [

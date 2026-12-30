@@ -10,6 +10,7 @@
       "commit": "",
       "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -29,7 +30,7 @@
       "failed_branch": "practice/echo-as-text",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-as-text"
@@ -46,6 +47,7 @@
       "commit": "",
       "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -65,7 +67,7 @@
       "failed_branch": "practice/echo-as-text",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-as-text"
@@ -82,6 +84,7 @@
       "commit": "",
       "failed_run": "20261230-130758-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -101,7 +104,7 @@
       "failed_branch": "practice/echo-ascii",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-ascii"
@@ -118,6 +121,7 @@
       "commit": "",
       "failed_run": "20261230-130846-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -137,7 +141,7 @@
       "failed_branch": "practice/echo-small-buffer",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-small-buffer"
@@ -154,6 +158,7 @@
       "commit": "",
       "failed_run": "20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -173,7 +178,7 @@
       "failed_branch": "practice/tick-period",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/tick-period"
@@ -190,6 +195,7 @@
       "commit": "",
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -209,7 +215,7 @@
       "failed_branch": "practice/tick-count-twice",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/tick-count-twice"
@@ -226,6 +232,7 @@
       "commit": "",
       "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -245,7 +252,7 @@
       "failed_branch": "practice/tick-count-twice",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/tick-count-twice"
@@ -262,6 +269,7 @@
       "commit": "",
       "failed_run": "20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -281,7 +289,7 @@
       "failed_branch": "practice/echo-without-end",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-without-end"
@@ -298,6 +306,7 @@
       "commit": "",
       "failed_run": "20261230-131106-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -317,7 +326,7 @@
       "failed_branch": "practice/tick-missing",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/tick-missing"
@@ -334,6 +343,7 @@
       "commit": "",
       "failed_run": "20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -353,7 +363,7 @@
       "failed_branch": "practice/echo-line-ends",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-line-ends"
@@ -370,6 +380,7 @@
       "commit": "",
       "failed_run": "20261230-131457-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -389,7 +400,7 @@
       "failed_branch": "practice/echo-idle-line",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/echo-idle-line"
@@ -406,6 +417,7 @@
       "commit": "",
       "failed_run": "20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "verified_run": "",
+      "approved_in": "",
       "date": "2026-12-30",
       "tests": [
         {
@@ -425,7 +437,7 @@
       "failed_branch": "practice/tick-uneven",
       "verified_commit": "",
       "verified_branch": "",
-      "project": "esp32",
+      "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
         "practice/tick-uneven"
