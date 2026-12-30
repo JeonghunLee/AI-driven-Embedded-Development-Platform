@@ -184,11 +184,18 @@ def test_an_answer_in_the_issue_comes_before_the_one_in_the_terminal(github, mon
         approve(github.records, name)
 
 
-def test_a_refusal_in_a_terminal_is_told_in_the_issue(github):
+def test_a_refusal_in_a_terminal_is_told_in_the_issue(github, monkeypatch):
     name = github.patch(1, 7)
     approval.decide(CONFIG, no_test)
     github.records.update_patch(name, "rejected", "Internal reason", "", "", "user")
+    call = approval.github.call
+    with monkeypatch.context() as broken:
+        broken.setattr(approval.github, "call", lambda tool, *args, **values: call(tool, *args, **values) if tool != "issue_write" else no_test(""))
+        approval.decide(CONFIG, no_test)
+    assert len(github.comments) == 1  # the label has failed, so the comment comes with the next start, and only once
     approval.decide(CONFIG, no_test)
+    approval.decide(CONFIG, no_test)
+    assert len(github.comments) == 2
     assert "patch:rejected" in github.labels and github.comments[-1].startswith("# Rejected") and "Internal" not in github.comments[-1]
 
 
