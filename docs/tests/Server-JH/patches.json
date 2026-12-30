@@ -40,21 +40,21 @@
     },
     {
       "patch_id": "PT-UART-002",
-      "state": "proposed",
+      "state": "verified",
       "bug_id": "BG-UART-001",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "8010ad8",
       "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
-      "approved_in": "",
-      "date": "2026-12-30 13:06",
+      "verified_run": "20261230-194646-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "approved_in": "terminal",
+      "date": "2026-12-30 19:47",
       "tests": [
         {
           "test_id": "CT-UART-002",
           "description": "Send patterns to the target board through its UART and get the same back",
           "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 256)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (bytes = 1252, wrong_bytes = 0)"
         }
       ],
       "bug": "UART echo truncates binary data at NUL",
@@ -65,14 +65,17 @@
       "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes.",
       "failed_commit": "a22730c5a787ccd96fe7754e1180daff1569498c",
       "failed_branch": "practice/echo-as-text",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "8010ad8e07a6770a8bab877e19ae6d888904fa17",
+      "verified_branch": "fix/pt-uart-002",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-002",
         "practice/echo-as-text"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-002.diff"
     },
     {
