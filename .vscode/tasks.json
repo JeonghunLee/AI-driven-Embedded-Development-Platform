@@ -9,6 +9,12 @@
             "id": "server",
             "type": "promptString",
             "description": "Linux development server: user@IP, or a host from ~/.ssh/config. For WSL on this PC: user@127.0.0.1"
+        },
+        {
+            "id": "testServer",
+            "type": "promptString",
+            "description": "Server that runs the unit tests: Enter for dev-server, or user@IP",
+            "default": "dev-server"
         }
     ],
     "tasks": [
@@ -58,9 +64,12 @@
             "problemMatcher": []
         },
         {
-            "label": "Test: Pytest",
-            "type": "shell",
-            "command": ".venv/bin/python -m pytest",
+            "label": "Test: Unit Tests on Server",
+            "type": "process",
+            "command": "python3",
+            "args": ["scripts/run_unittests.py", "${input:testServer}"],
+            "windows": { "command": "python" },
+            "options": { "cwd": "${workspaceFolder}" },
             "group": { "kind": "test", "isDefault": true },
             "problemMatcher": []
         },

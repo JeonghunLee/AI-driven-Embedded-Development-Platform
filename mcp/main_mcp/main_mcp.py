@@ -818,7 +818,7 @@ def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> i
         raise SystemExit(f"{command[0]} was not found.")
     locks = LockManager(lambda _: None)
     try:
-        when_free(lambda: locks.acquire(name, "terminal", purpose[:200], 86400), wait)
+        when_free(lambda: locks.acquire(name, "terminal", purpose[:200], 30 * 86400), wait)  # it ends with the command, also with a long test
     except DeviceBusy as exc:
         print(describe_busy(exc, wait, {name, *hardware_of(name)}), file=sys.stderr)
         return 2

@@ -432,7 +432,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 
     ```bash
     # mcp/pipeline_runner/PL-A-CD-CT-MULTI-Smoke-001/PL-A-CD-CT-MULTI-Smoke-001.sh, with the board in PL-A-CD-CT-MULTI-Smoke-001.toml
-    step flash
+    step flash --cd CD-HELLO-001
     step boot --power cycle --expect "login:" --timeout 60
     step memory --uart "cat /proc/meminfo" --min MemAvailable=100000
     step link --ssh "ethtool eth0" --expect "Link detected: yes" --timeout 10

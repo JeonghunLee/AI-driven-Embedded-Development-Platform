@@ -102,6 +102,7 @@ def test_a_bench_reserves_all_its_instruments(write):
     "text, reason",
     [
         (BD_A + '[target.NoBoard]\nequipments = ["test_equipments.ft2232.toml"]\n', "Leave it only where it is connected"),
+        ('[target.BD-A]\nserial = "/dev/a"\npower = { supply = "psu-1", max_current = 0.5 }\n[target.NoBoard]\nequipments = ["test_equipments.power_supply.toml"]\n', "Leave it only where it is connected"),
         ('[target.NoBoard]\nserial = "/dev/a"\n', "it is no board"),
         ('[target.NoBoard]\nequipments = ["test_equipments.mock.toml"]\n', "no real instrument"),
         ('[target.BD-A]\nserial = "/dev/a"\nequipments = ["test_equipments.mock.toml"]\n', "only for a virtual board"),

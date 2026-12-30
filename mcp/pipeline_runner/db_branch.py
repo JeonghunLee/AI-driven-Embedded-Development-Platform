@@ -32,7 +32,7 @@ from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_fil
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table, which_run
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.server_info import describe_server
-from pipeline_runner.test_results import files_of, summary_table
+from pipeline_runner.test_results import _cell, files_of, summary_table
 from sub_mcp.boards.devices import tested_hardware
 from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.local_llm import ai_log
@@ -477,7 +477,8 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", log
     lines += ["", f"## {word} Details"] if tests else []
     for name, test in tests.items():
         own = [(title.removeprefix(f"{name}: "), link) for title, link in captures if title.startswith(f"{name}: ")]
-        facts = [("Description", test["description"]), ("Category", test["category"]), ("Fixture ID", test["fixture_id"])]
+        texts = (("Description", "description"), ("Category", "category"), ("Fixture ID", "fixture_id"))
+        facts = [(title, _cell(test[key] or "")) for title, key in texts]
         facts += [("Sources", test.get("sources"))]  # links to designs and data of others
         facts += [("Fixture mode", test["mode"]), ("Result", "FAIL" if test["failed"] else "PASS" if test["passed"] else "SKIP")]
         if steps or test.get("json"):

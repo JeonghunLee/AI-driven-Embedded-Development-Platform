@@ -69,7 +69,7 @@ In `~/workspace/mcp/configs/server.toml`. A missing line uses the default, and a
 <!-- --8<-- [start:monitor-settings] -->
 | Key | Default | Allowed | Meaning |
 |---|---|---|---|
-| `check_seconds` | `10` | 1 to 60 | Between two checks of cables, tools, and runs |
+| `check_seconds` | `10` | 1 to 60 | Between two checks of tools and runs |
 | `llm_seconds` | `60` | 10 to 3600 | Between two checks of the local LLM |
 | `output_seconds` | `10` | 1 to 600 | How often a step reports when it has last printed something |
 | **`stalled_seconds`** | `1800` | 60 to 86400 | So long in one step is `stalled`, when the usual time is not known: fewer than 5 earlier runs |
@@ -88,7 +88,7 @@ In `~/workspace/mcp/configs/server.toml`. A missing line uses the default, and a
 
 ```toml
 [monitor]
-stalled_seconds = 600   # for short tests: tell me after 10 minutes, not 30
+stalled_seconds = 600   # for new tests, with fewer than 5 earlier runs: tell me after 10 minutes, not 30
 ```
 
 ??? example "Screen: a serial port was missing for 10 seconds"

@@ -281,7 +281,7 @@ def problems() -> list[str]:
     for path in sorted(pages):
         for number, line in enumerate(read(path).split("\n"), 1):
             where = f"{path.relative_to(ROOT).as_posix()}:{number}:"
-            for name in re.findall(r"(?<!share/)(?<!config/)(?<!#)\blnxdev-[a-z][a-z_-]*[a-z]", line):
+            for name in re.findall(r"(?<!share/)(?<!config/)(?<!cache/)(?<!#)\blnxdev-[a-z][a-z_-]*[a-z]", line):
                 if name not in commands and not name.startswith("lnxdev-sub_mcp"):
                     found.append(f"{where} the command {name} does not exist")
             found += [f"{where} write {new} instead of {word}" for word, new in OLD_WORDS.items() if word in line]

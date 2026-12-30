@@ -219,6 +219,8 @@ def main() -> int:
             lines.append(f"hot_spots {len(spots)}")
             lines += [f"  {spot.highest:.2f} at x={spot.x} y={spot.y}, {spot.pixels} pixels{describe(view, spot.x, spot.y)}" for spot in spots[:10]]
         if arguments.svg:
+            if arguments.svg.resolve() in [path.resolve() for path in (arguments.image, arguments.before, arguments.board) if path]:
+                raise ValueError(f"--svg would overwrite {arguments.svg}")
             arguments.svg.parent.mkdir(parents=True, exist_ok=True)
             places = [(area.name, area.x, area.y, area.width, area.height) for area in areas]
             arguments.svg.write_text(heat_map(f"{arguments.image.stem}, highest {highest:.1f} °C", image.rows, places), encoding="utf-8")

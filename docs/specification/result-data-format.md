@@ -53,7 +53,7 @@ From the whole job down to one test:
 <br/>
 
 !!! info "Job reports: stopped jobs and older results"
-    A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
+    A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. If the first run is stopped, the job has no `report.json` or `report.md`. Results until v0.15.0 have no total time.
 
 `result/<BOARD_ID>/<RUN_ID>/report.json`:
 

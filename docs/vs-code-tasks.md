@@ -133,12 +133,51 @@ Run them in any window, also on Windows. They need the packages of `requirements
 
 <br/>
 
-Run them on Linux or WSL, after `Host Setup: Install venv on this`:
+For everybody who changes the source of this server, in the window of your PC (**VS Code Host**):
 
-| Task | What it does |
+| Task | Runs on | What it does |
+|---|---|---|
+| **`Test: Unit Tests on Server`** | Windows or Linux | Tests this source on the server, many tests at the same time. It asks for the server; ++enter++ takes `dev-server` |
+| `Firmware: Build Examples` | Linux or WSL | Builds `hello.elf` and `crash.elf` in `target_projects/hello` |
+
+### Unit Tests on Server
+
+**It needs no AI agent.** Start the task, and read the end of its output:
+
+```mermaid
+flowchart LR
+    subgraph PC["Your PC: VS Code Host"]
+        A["Task <br/> Test: Unit Tests on Server"]
+    end
+    subgraph SERVER["Linux server"]
+        B["pytest: many tests <br/> at the same time"]
+        C{"Failed?"}
+        D["Local LLM <br/> names the errors"]
+    end
+    E["Result in the <br/> terminal of VS Code"]
+    A -->|"the files as they are now, <br/> through SSH"| B --> C
+    C -->|"no"| E
+    C -->|"yes"| D --> E
+    classDef pc fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef run fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class A,E pc
+    class B,C run
+    class D focus
+    style PC fill:#1c7ed611,stroke:#1c7ed6
+    style SERVER fill:#2f9e4411,stroke:#2f9e44
+```
+
+The picture shows the way of one start: the PC only sends the source and shows the result, and the server does the work.
+
+| Question | Answer |
 |---|---|
-| `Test: Pytest` | Tests the source of this server |
-| `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `target_projects/hello` |
+| **Which source** | The files as they are now, also those that you have not committed, but none that Git ignores |
+| **How many at once** | As many as the server has CPU cores, less two |
+| **Where** | In `~/.cache/lnxdev-mcp/unittest` on the server. The installed server and the workspace do not change, and no real board is used |
+| **The first time** | It installs the Python packages of the tests, which takes longer |
+| **After a failure** | The local LLM lists each failed test with its line and its error. This can be wrong: the output of pytest is above it. Without `[local_llm]`, only pytest answers |
+| **Only some tests** | In a terminal: `python scripts/run_unittests.py dev-server mcp/unittest/test_thermal.py` |
 
 !!! success "Next"
     [VS Code Debugging](vs-code-debugging.md): stop a test or a board at a line of its source.

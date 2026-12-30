@@ -8,6 +8,7 @@ import select
 import socket
 import subprocess
 import tempfile
+import threading
 import time
 from collections import Counter
 from collections.abc import Iterator
@@ -102,6 +103,7 @@ class QemuTarget:
             machine = ["-machine", "mps2-an385", "-kernel", str(firmware)]
         self._uart_socket, uart = socket.socketpair()
         self._qmp, qmp = socket.socketpair()
+        self._qmp_lock = threading.Lock()
         # QEMU aborts when the firmware locks up. Writing its core dump can take 10 seconds, and a
         # limit of 1 is the only one that also stops dumps piped to a crash handler (see core(5)).
         no_core_dump = [] if resource.getrlimit(resource.RLIMIT_CORE)[1] == 0 else ["prlimit", "--core=1"]
@@ -246,20 +248,21 @@ class QemuTarget:
         self._execute("query-status")
 
     def _execute(self, command: str, arguments: dict | None = None, until_event: str | None = None) -> Any:
-        request = {"execute": command, "arguments": arguments or {}}
-        try:
-            self._qmp.sendall(json.dumps(request).encode() + b"\n")
-        except OSError:
-            raise self._failure() from None
-        result, returned, event_seen = None, False, until_event is None
-        while not (returned and event_seen):
-            message = self._receive()
-            if "error" in message:
-                raise ToolError(f"QEMU rejected {command}: {message['error'].get('desc')}")
-            if "return" in message:
-                result, returned = message["return"], True
-            event_seen = event_seen or message.get("event") == until_event
-        return result
+        with self._qmp_lock:  # the console wakes QEMU while another call reads a register
+            request = {"execute": command, "arguments": arguments or {}}
+            try:
+                self._qmp.sendall(json.dumps(request).encode() + b"\n")
+            except OSError:
+                raise self._failure() from None
+            result, returned, event_seen = None, False, until_event is None
+            while not (returned and event_seen):
+                message = self._receive()
+                if "error" in message:
+                    raise ToolError(f"QEMU rejected {command}: {message['error'].get('desc')}")
+                if "return" in message:
+                    result, returned = message["return"], True
+                event_seen = event_seen or message.get("event") == until_event
+            return result
 
     def _receive(self) -> dict:
         try:

@@ -418,6 +418,21 @@ def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
     assert output == "#7: test:passed\n" and "2 of 2 runs passed" in comment
 
 
+def test_runs_that_have_ended_are_not_called_interrupted(run, tmp_path, monkeypatch):
+    run([])
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
+    monkeypatch.setattr(issues, "change_labels", lambda *_: None)
+
+    def stopped(pipeline, job, reports, number):
+        raise SystemExit(job.path.name)
+
+    monkeypatch.setattr(issues, "publish_result", stopped)
+    with pytest.raises(SystemExit) as end:
+        issues.start(issues.load_issues_config(), 7, {"PIPELINE_ID:good", "repeat:1"})
+    _, edits, [comment] = run(["PIPELINE_ID:good"], state="test:running")
+    assert edits == [["PIPELINE_ID:good", "test:passed"]] and "1 of 1 runs passed" in comment and end.value.code in comment
+
+
 def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     from sub_mcp.boards.devices import lock_name
 
