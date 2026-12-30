@@ -1173,7 +1173,10 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), repository)
         with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), repository)
         project = _text(patch.get("project", "")) or "-"
-        commits.append(_line([_text(patch["date"]), name, _text(patch.get("summary", "")) or "Only on the server", f"[{project}]({repository})" if repository else project, with_bug, with_patch, state]))
+        address = f"[{repository.removeprefix('https://github.com/')}]({repository})" if repository else "-"
+        places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
+        content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
+        commits.append(_line([name, places, bug, content or "Only on the server"]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
         if type(patch["issue"]) is int and patch["issue"]:
             of_issues.append(_line([date, name, state, bug, found, *ends, *place]))
@@ -1184,7 +1187,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
             ("GitHub Issue", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
-            ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
+            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
         details += [f"### {title}", "", "Go Back to all [Patch Results](#continuous-patches)", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
@@ -1201,7 +1204,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         **place_parts(local, known, servers, "Patches"),
         "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
-        "commit-table": _table("| Date | PATCH_ID | Patch | Project | Commit with the bug | Commit with the patch | State |", commits),
+        "commit-table": _table("| PATCH_ID | Repository, Commit | BUG_ID | Content |", commits),
         "patch-details": "\n".join(details),
     }
 

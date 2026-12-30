@@ -781,8 +781,9 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
     assert "secret_line" not in git("log", "--all", "-p", folder=remote)
-    link = f"| Wait for the end | [firmware](https://github.com/owner/firmware) | [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) | - | **proposed** |"
-    assert (link if details else "| Only on the server | - | `aaaaaaa` | - | **proposed** |") in commits
+    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "With the bug: `aaaaaaa`"
+    content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
+    assert f"| {named} | {commit}<br/>With the patch: - | BG-UART-001 | {content} |" in commits
 
 
 def test_only_a_public_repository_is_named(tmp_path, monkeypatch):

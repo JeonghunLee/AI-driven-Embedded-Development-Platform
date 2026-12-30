@@ -17,17 +17,17 @@
 
 <br/>
 
-<!-- commit-table -->
-
 ??? info "Patches and Commits: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **Patch** | Its name: what it changes |
-    | **Project** | The source of the target board, one folder in `target_projects/` |
-    | **Commit with the bug** | The commit that was built when the test has failed. "with changes": something was not committed yet |
-    | **Commit with the patch** | The commit that has the correction |
+    | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
+    | **Repository, Commit** | Where the source is on GitHub, and two of its commits: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet |
+    | **BUG_ID** | The bug that the patch corrects |
+    | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
 
-    A commit has a **link only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+    The repository and the links to the commits are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+
+<!-- commit-table -->
 
 ## GitHub Issue
 
@@ -110,7 +110,7 @@
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
-    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, and its two commits: with the bug, and with the correction |
+    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits: with the bug, and with the correction |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
