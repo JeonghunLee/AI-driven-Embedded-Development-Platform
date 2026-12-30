@@ -25,7 +25,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_projects, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
-from pipeline_runner.bugs import Records, is_pushed, public_branches, public_patches, public_repository, source_of_run
+from pipeline_runner.bugs import Records, is_pushed, merge_of, public_branches, public_patches, public_repository, source_of_run
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
@@ -200,6 +200,7 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
     target.mkdir(parents=True, exist_ok=True)
     public, addresses, branches = public_patches(patches, settings.publish_details), {}, {}
     pushed: dict[tuple[str, str], bool] = {}
+    merged: dict[tuple[str, str], dict] = {}
     for patch, entry in zip(patches, public, strict=True):
         for name, run_id in (("failed", patch.failed_run), ("verified", patch.verified_run)):
             entry[f"{name}_commit"], branch = source_of_run(results, run_id)
@@ -220,6 +221,13 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
                         pushed[address, commit] = is_pushed(load_projects().find(patch.project), address, commit)
                     if not pushed[address, commit]:
                         entry["not_pushed"].append(commit)
+                if fixed := (entry["commit"] or entry["verified_commit"]).rstrip("+"):
+                    if (address, fixed) not in merged:
+                        token = ""
+                        with suppress(ToolError):
+                            token = read_token()
+                        merged[address, fixed] = merge_of(load_projects().find(patch.project), address, fixed, token) if pushed[address, fixed] else {"merge": "", "pull_request": None}
+                    entry |= merged[address, fixed]
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
                 entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
     shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more

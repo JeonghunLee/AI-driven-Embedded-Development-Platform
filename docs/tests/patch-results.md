@@ -45,13 +45,13 @@
 
 <br/>
 
-All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
+The tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
 
 | Log | What it has |
 |---|---|
 | **Bug** | What is wrong, the job that has failed, **repository, branch, commit, and whether it is pushed**, the result of the test before the patch, and the **whole log of the failed test**. It stays, also when the patch is verified |
 | **Analysis** | Why it is wrong, and the places in the source |
-| **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed**, the result of the test after the patch, and the change itself |
+| **Fix** | What the patch changes, **repository, branch, commit, and whether it is pushed and merged**, the result of the test after the patch, and the change itself |
 
 **Log, JSON**, the last column, tells whether the patch has helped: the same test with each of the two commits.
 
@@ -59,6 +59,8 @@ All tables have the column **Patch Information**: Bug → Analysis → Fix. Sele
 |---|---|---|
 | **With the bug** | The one in which the test has found the bug | **FAIL** |
 | **With the patch** | The one with the correction | **PASS**, or `-` until the patch is verified |
+
+**JSON** has where the patch is in Git: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
 ??? info "Logs of a Patch: what is only on the server"
     The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
@@ -149,7 +151,7 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
     | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, and the fix have |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its logs, and how often its bug was patched |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, and how often its bug was patched |
     | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
     | **[Page of a Patch](#page-of-a-patch)** | Its logs, its tests before and after, and **how to apply it** |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
