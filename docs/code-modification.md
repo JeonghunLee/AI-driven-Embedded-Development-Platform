@@ -20,7 +20,7 @@ flowchart LR
     V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
     D --> Y{"MERGE <br/> only you"}
     Y -->|yes| J["SERVER joins it <br/> with the branch <br/> of the bug"]
-    J -->|"CI, CD, CT <br/> of the joined source"| G["MERGED <br/> and pushed"]
+    J -->|"CI, CD, CT, then <br/> the whole pipeline"| G["MERGED <br/> and pushed"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px

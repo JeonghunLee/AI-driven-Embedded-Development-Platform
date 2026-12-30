@@ -19,7 +19,7 @@
 
     | Way | What you do | Is it tested again? |
     |---|---|---|
-    | **VS Code Task** `Target Patch: Merge` | Choose the project, then `y` or `n` for each patch | **Yes**, and only pushed if it passes |
+    | **VS Code Task** `Target Patch: Merge` | Choose the project, then `y` or `n` for each patch | **Yes**, also with the whole pipeline of the board, and only pushed if all pass |
     | **GitHub issue** | Add the label `patch:merge` | **Yes**, the same |
     | **Pull request** | Open the link `merge or pull request` in the table, and merge it on GitHub | Not before the merge, only what your repository checks itself. **After it**, start `Target Patch: Merge`: the server notices the merge, and tests it after your `y` |
     | **VS Code**, or `git merge` | [Merge it by hand](../code-modification/patch-management.md#merge-a-patch), such as after a conflict | The same: after the merge, before you push |
