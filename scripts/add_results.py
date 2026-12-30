@@ -122,15 +122,22 @@ def design_link(hw_id: str, folder: str = "") -> str:
 
 
 def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
-    """Link a board to its connections and settings, on the page of its server."""
+    """Link a board to its connections and settings, on the page of its server. Several boards are below each other."""
     board, server = data.get("target_board", data["board"]), known.get(data["server"])
     if board in ("none", "imitated (mock)", "NoBoard", NOT_BUILT) or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
         names = [test["hw_ids"] for name, test in data.get("tests", {}).items() if name.startswith("DV-") and test.get("hw_ids")]
         if links := {design_link(hw_id, folder) for hw_ids in names for hw_id in hw_ids} - {""}:
-            return ", ".join(sorted(links))
+            return "<br/>".join(sorted(links))
         if any(HW_ID.fullmatch(hw_id) for hw_ids in names for hw_id in hw_ids):
             return NOT_BUILT
-    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "", "NoBoard", NOT_BUILT) and "[" not in board else board
+    if not server or board in ("none", "-", "", "imitated (mock)", "NoBoard", NOT_BUILT) or "[" in board:
+        return board
+    return "<br/>".join(f"[{name}]({folder}{server}/server.md#{board_anchor(name)})" for name in board.split(", "))
+
+
+def board_anchor(board: str) -> str:
+    """Return the address of a board on the page of its server. The name can have "(virtual)" behind it."""
+    return board.partition(" ")[0].lower()
 
 
 def pipeline_link(name: str) -> str:
@@ -158,7 +165,7 @@ def link_ids(line: str, folder: str, boards: str | set[str] = "", tests: dict[st
         if kind == "PL":
             return pipeline_link(name)
         address = {
-            "CI": f"{folder}../{CI_CD_PAGES['CI']}", "CD": f"{folder}../{CI_CD_PAGES['CD']}", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
+            "CI": f"{folder}../{CI_CD_PAGES['CI']}", "CD": f"{folder}../{CI_CD_PAGES['CD']}", "HW": f"{folder}{HW_PAGE}", "BD": f"{boards}#{board_anchor(name)}" if boards and isinstance(boards, str) else f"#{board_anchor(name)}" if name in boards else "",
         }.get(kind) or (tests or {}).get(name)  # fmt: skip
         return f"[{name}]({address})" if address else name
 
@@ -314,28 +321,28 @@ def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
     return files_cell(f"[{len(files)} Logs]({job}.md#{place})" if files else "-", f"[JSON]({job}.json)")
 
 
-def plain(cell: str) -> str:
-    """Return the text of a cell without its links."""
-    return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+def result_count(passed: int, runs: int) -> str:
+    """Return the column Result of one job: passed or failed, and the passed runs of all runs. One run that has failed is enough for "failed"."""
+    return f"**{'passed' if passed == runs else 'failed'}**<br/>{passed} / {runs}"
 
 
-def result_count(passed: int, runs: int, latest: str = "") -> str:
-    """Return the column Result: passed or failed, and the passed runs of all runs. For one job, one run that has failed is enough for "failed"; statistics give the latest result."""
-    return f"**{latest or ('passed' if passed == runs else 'failed')}**<br/>{passed} / {runs}"
+def result_and_count(passed: int, runs: int, latest: str) -> str:
+    """Return the column Result of statistics: the result of the newest job, and below it the passed runs of all runs."""
+    return f"**{latest}**<br/>{passed} / {runs} passed"
 
 
-def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
-    """Return a table Continuous: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
+def statistics_table(columns: str, count: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
+    """Return a table Statistics: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. The board, the ID, and the DB Branch are links.
 
     A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs have passed, how many there were, and the latest result.
     """
     if not rows:
         return "There are no results yet."
     lines = [
-        f"| {date_of(data)} | {plain(board)} | **{name}** | {mode} | {result_count(good, runs, latest)} | {branch_link(data)} |"
+        f"| {date_of(data)} | {board} | **{name}** | {mode} | {result_and_count(good, runs, latest)} | {branch_link(data)} |"
         for data, board, name, mode, good, runs, latest in newest_first(rows, lambda row: row[0])
     ]
-    return _table(f"| Date | BOARD_ID | {columns} | Mode | Result | DB Branch |", lines)
+    return _table(f"| Date | BOARD_ID | {columns} | Mode | Result<br/>({count}) | DB Branch |", lines)
 
 
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
@@ -360,7 +367,7 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         (data, board, f"[{re.sub(r'[|<>`]', ' ', name)}]({address})", mode, good, runs, "passed" if passed else "failed")
         for (name, mode, board, _), (data, passed, address, good, runs) in sorted(found.items(), key=lambda entry: entry[0])
     ]
-    return statistics_table("CT_ID" if kind == "test" else "PIPELINE_ID", rows)
+    return statistics_table(*(("CT_ID", "Test Count") if kind == "test" else ("PIPELINE_ID", "Pipeline Count")), rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -462,7 +469,7 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
         (data, board, f"[{name}]({data['server']}/{data['run_id']}.md)", mode, good, runs, latest)
         for (_, name, board, mode, _), (data, latest, good, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
-    return statistics_table("CI_ID or CD_ID", rows)
+    return statistics_table("CI_ID or CD_ID", "CI/CD Count", rows)
 
 
 def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -560,11 +567,11 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
     if not state:
         return "There are no results yet."
     rows = [
-        f"| {date_of(newest[key])} | {plain(places[key])} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
-        f"| {result_count(passes[key], counts[key], 'passed' if all(all(tests.values()) for tests in kinds.values()) else 'failed')} | {branch_link(newest[key])} |"
+        f"| {date_of(newest[key])} | {places[key]} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
+        f"| {result_and_count(passes[key], counts[key], 'passed' if all(all(tests.values()) for tests in kinds.values()) else 'failed')} | {branch_link(newest[key])} |"
         for key, kinds in newest_first(sorted(state.items(), key=lambda entry: entry[0]), lambda entry: newest[entry[0]])
     ]
-    return _table(f"| Date | BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Result | DB Branch |", rows)
+    return _table(f"| Date | BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Result<br/>(Check Count) | DB Branch |", rows)
 
 
 def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -828,7 +835,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             if place is not None:
                 lines.insert(place, f"| GitHub Issue | {issue} |")
         server = known.get(data["server"])
-        lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
+        lines = link_tables(lines, "../", f"../{server}/server.md" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [results of the same test](#compare-results-of-the-same-test)"]
         lines = with_requests(lines, data.get("requests", []))
@@ -959,7 +966,40 @@ def setting_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> li
     return lines or ["", "None."]
 
 
-def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = ()) -> list[str]:
+def project_folders(settings: Path) -> dict[str, str]:
+    """Return the folder in target_projects of each board. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
+    folders = {}
+    try:
+        boards = tomllib.loads((settings / "target_boards.toml").read_text(encoding="utf-8")).get("target", {})
+        builds = tomllib.loads(Path("mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
+        for board, data in boards.items():
+            names = [builds[ci_id].get("directory", "{target_projects}/hello").removeprefix("{target_projects}/") for ci_id in data.get("ci_ids", []) if ci_id in builds]
+            if names := [name for name in dict.fromkeys(names) if re.fullmatch(r"[\w.-]+", name)]:
+                folders[board] = "<br/>".join(f"**{name}**<br/>`~/workspace/target_projects/{name}`" for name in names)
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass  # an older server has not published it
+    return folders
+
+
+WORKSPACE_BOX = """\
+??? info "Workspace: where is what on the server"
+    The **workspace** is the folder `~/workspace` on this server: `~` is the home folder of the user who installed it.
+    The column **Project folder, Path** is the source of the firmware of a board. A `-` means that the board has no project there.
+
+    | Folder | Path on the server | What is in it |
+    | --- | --- | --- |
+    | **target_projects** | `~/workspace/target_projects/<PROJECT>` | The source of the boards, one folder for each project. Several boards can use the same one |
+    | **target_tools** | `~/workspace/target_tools` | Tools that the boards need on the server, and cross compilers without Docker |
+    | **target_dockers** | `~/workspace/target_dockers` | Dockerfiles for the builds |
+    | **target_reference** | `~/workspace/target_reference` | Designs of other companies, only to read |
+    | **mcp/configs** | `~/workspace/mcp/configs/target_boards.toml` | The settings of the boards: this table comes from there |
+    | **mcp/pipeline_runner** | `~/workspace/mcp/pipeline_runner` | The pipelines, and `ci_cd_ids.toml`: there a `CI_ID` names its project folder |
+    | **mcp/pytest** | `~/workspace/mcp/pytest` | The tests of the boards |
+    | **mcp/tools** | `~/workspace/mcp/tools` | Programs of the server itself, such as KiCad libraries |
+    | **result** | `~/workspace/result/<BOARD_ID>` | The results, and the builds that are kept: one folder for each board |"""
+
+
+def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = (), folders: dict[str, str] | None = None) -> list[str]:
     """Return one table with every connection of each board. It has the settings already, except for the designs in a board.
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
@@ -968,13 +1008,15 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|"]
+    lines = ["", "| BOARD_ID | Project folder, Path | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
     for name in names:
+        place = f'<span id="{board_anchor(name)}"></span>' if re.fullmatch(r"[\w.-]+", name) else ""  # only once: links lead to it
         for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
-            lines.append(_row([f"**{name}**", "Virtual" if through == "QEMU" else "Real", interface, through, settings, state]))
+            lines.append(f"| {place}**{_row([name])[2:-2]}** | {(folders or {}).get(name, '-')} {_row(['Virtual' if through == 'QEMU' else 'Real', interface, through, settings, state])}")
+            place = ""
     for name, what, *_, state in instruments:
         product = what.rpartition(" on ")[2]
-        lines.append(f"{_row([f'**{product}**'])[:-1]}| Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
+        lines.append(f"{_row([f'**{product}**'])[:-1]}| - | Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
     designs = [_row([f"**{part.removeprefix(BOARD)}**", value]) for part, name, value, _ in rows if part.startswith(BOARD) and name == "hw_ids"]
     return lines + (["", "| BOARD_ID | HW_ID |", "|---|---|", *designs] if designs else [])
 
@@ -1014,7 +1056,7 @@ def _names(rows: list[list[str]], column: int) -> str:
 
 def _boards(server: str, data: dict) -> str:
     """Return the boards of a server for a list, each with a link to its settings."""
-    return link_ids(f"|{_names(data['interfaces'], 1)}", "", f"{server}/server.md#setup-target-board")[1:]
+    return link_ids(f"|{_names(data['interfaces'], 1)}", "", f"{server}/server.md")[1:]
 
 
 def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
@@ -1028,7 +1070,7 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
 
 
 def brief(table: str, jobs: list[dict] | None = None) -> list[str]:
-    """Return how many jobs have passed, and the first rows of a table Continuous. Its last column, the DB Branch, is the same for a whole server."""
+    """Return how many jobs have passed, and the first rows of a table Statistics. Its last column, the DB Branch, is the same for a whole server."""
     lines = [line.rpartition("|")[0].rpartition("|")[0] + "|" for line in table.split("\n") if line.startswith("|")]
     head, rows = lines[:2], lines[2:]
     if not rows:
@@ -1052,7 +1094,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
         ("Pipeline Results", "pipeline-results.md", brief(continuous_table(pipelines, "pipeline", known), pipelines)),
         (CI_CD_TITLE, CI_CD_PAGE, brief(ci_cd_state(built, known), built)),
         ("CT Results", "ct-results.md", brief(continuous_table(tests, "test", known), tests)),
-        ("Patch Results", PATCH_PAGE, brief(patch_parts(mine, own, known, {})["continuous-table"]) if mine else []),
+        ("Patch Results", PATCH_PAGE, brief(patch_parts([(name, patch | {"issue": None}) for name, patch in mine], own, known, {})["continuous-table"]) if mine else []),  # those of issues too
         ("Hardware Results", HW_PAGE, brief(hw_state(hardware, known, boards), hardware)),
     ]
     lines = []
@@ -1064,7 +1106,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     return lines
 
 
-def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = (), branch: str = "") -> str:
+def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = (), branch: str = "", folders: dict[str, str] | None = None) -> str:
     """Return the page of one server: its results, then what it is."""
     lines = [f"# {data['server']}", "", "Go Back to [All Servers](../all-servers.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
@@ -1076,7 +1118,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
     for title, key, columns in SERVER_TABLES:
         settings = data.get("settings", [])  # from version 0.9.0
         if key == "boards":
-            lines += ["", f"## {title}", *board_tables(settings, data["interfaces"], data["equipment"])]
+            lines += ["", f"## {title}", "", *WORKSPACE_BOX.splitlines(), *board_tables(settings, data["interfaces"], data["equipment"], folders)]
             continue
         rows = data[key]
         if key == "software":
@@ -1115,7 +1157,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
         cells = [str(len(own)), date_of(own[0]) if own else "-"]
         stored.append(f"| **{name}** | {'<br/>'.join(f'[{branch}]({url}/tree/{branch})' if url else branch for branch in branches) or '-'} |")
         try:
-            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""))
+            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings"))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             rows.append(_row([name, *cells]))
         else:
@@ -1281,6 +1323,15 @@ def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[
     return rows
 
 
+def patch_statistics(sources: dict[tuple[str, str], list[tuple[dict, str]]], empty: str) -> str:
+    """Return how many patches there are in each state, and a row for each repository."""
+    states = [patch["state"] for own in sources.values() for patch, _ in own]
+    if not states:
+        return empty
+    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
+    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
+
+
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     return patch_tables_and_pages(patches, results, known, servers)[0]
@@ -1289,10 +1340,10 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
 def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> tuple[dict[str, str], dict[str, str]]:
     """Return the tables, and the page and the logs of each patch by their paths in docs/tests, such as Server-A/patches/PT-UART-001.md."""
     if not patches:
-        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet."), {}
+        return dict.fromkeys(("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
     of_issues, local, recent, pages = [], [], [], {}
-    sources: dict[tuple[str, str], list[tuple[dict, str]]] = {}  # the patches of each repository, the newest first
+    sources: dict[bool, dict[tuple[str, str], list[tuple[dict, str]]]] = {True: {}, False: {}}  # of issues or not: the patches of each repository, the newest first
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
@@ -1338,7 +1389,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
-        sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
+        sources[type(patch["issue"]) is int and bool(patch["issue"])].setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
         source = "<br/>".join(filter(None, (address.strip("-"), *(text.replace(" in ", " ", 1) for text in (with_bug, with_patch) if text != "-"))))
         two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
         if type(patch["issue"]) is int and patch["issue"]:
@@ -1359,13 +1410,12 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    states = [patch["state"] for _, patch in patches]
-    count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
     columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit / Branch | Mode | DB Branch |"
     return {
+        "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources)),
+        "continuous-table": patch_statistics(sources[False], "There are no results yet."),
         "recent-table": recent_table(f"| {columns}", recent),
     }, pages
 

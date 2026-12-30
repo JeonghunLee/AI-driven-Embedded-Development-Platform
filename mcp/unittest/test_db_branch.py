@@ -284,8 +284,8 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md)** | mock | **passed**<br/>1 / 1 | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
-    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md)** | mock | **failed**<br/>0 / 1 | [db_result_0" in issues  # each has its own statistics
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md)** | mock | **passed**<br/>1 / 1 passed | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md)** | mock | **failed**<br/>0 / 1 passed | [db_result_0" in issues  # each has its own statistics
     assert f"| NoBoard | [PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md) |" in recent
     assert "| [db_result_00](all-servers.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -301,7 +301,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
     assert "**1 jobs**" not in first and "**2 jobs**: 1 passed, 1 failed." in first and "    All jobs, with their logs: [Pipeline Results](../pipeline-results.md)" in first
-    assert f" | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](../server-a/{names[1]}.md)** | mock | **failed**<br/>1 / 2 |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
+    assert f" | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](../server-a/{names[1]}.md)** | mock | **failed**<br/>1 / 2 passed |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
@@ -333,11 +333,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | - | mock | **passed**<br/>1 / 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({first})** | - | **passed**<br/>1 / 1 | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
-    assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed**<br/>1 / 1 |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
+    assert f"| - | **[CI-APP-001]({first})** | - | **passed**<br/>1 / 1 passed | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
+    assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed**<br/>1 / 1 passed |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
     assert f"| - | [CI-APP-001]({first}) | - | - | - | **passed**<br/>1 / 1 | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert f"**[CI-APP-001](../{second})** | - | **passed**<br/>2 / 2 |" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
+    assert f"**[CI-APP-001](../{second})** | - | **passed**<br/>2 / 2 passed |" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID [CI-APP-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) | build 1234567 |" in text and "PIPELINE_ID" not in text
@@ -360,7 +360,7 @@ def test_ci_cd_inside_a_pipeline(monkeypatch):
     assert f"| MOCK | [CI-A-001]({page}.md) | [CD-A-001]({page}.md) | [PL-A]({page}.md) | mock | **failed**<br/>1 / 2 |" in inside and "[2 Logs]" in inside
     assert "| - | [CI-A-001](s/20260101-100000-CI-A-001.md) | - | - | - | **passed**<br/>1 / 1 |" in own
     state = ci_cd_state(jobs, {})
-    assert f"**[CI-A-001]({page}.md)** | - | **passed**<br/>3 / 3 |" in state and f"**[CD-A-001]({page}.md)** | mock | **failed**<br/>1 / 2 |" in state
+    assert f"**[CI-A-001]({page}.md)** | - | **passed**<br/>3 / 3 passed |" in state and f"**[CD-A-001]({page}.md)** | mock | **failed**<br/>1 / 2 passed |" in state
 
 
 def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
@@ -378,15 +378,15 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
     assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [CT-A-001](s/20260101-100000-t.md#ct-a-001)<br/>[CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | mock | **passed**<br/>5 / 5 |" in row and row.endswith("| [db_result_00](all-servers.md#manage-servers) | [JSON](s/20260101-100000-t.json) |")
     [row] = result_rows([inside], "pipeline", {})
     assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed**<br/>0 / 5 |" in row
-    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed**<br/>0 / 5 | [db_result_00](all-servers.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
+    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed**<br/>0 / 5 passed | [db_result_00](all-servers.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed**<br/>14 / 15 | [db_result_00](all-servers.md#manage-servers) |" in table
+    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed**<br/>14 / 15 passed | [db_result_00](all-servers.md#manage-servers) |" in table
     other = continuous_table([result(2, 9, 1) | {"board": "BD-B"}, inside], "test", {})
-    assert "| BD-B | **[CT-A-001](" in other and "| **failed**<br/>9 / 10 |" in other and "| **passed**<br/>5 / 5 |" in other  # each board has its own statistics
+    assert "| BD-B | **[CT-A-001](" in other and "| **failed**<br/>9 / 10 passed |" in other and "| **passed**<br/>5 / 5 passed |" in other  # each board has its own statistics
     assert "CT-A-002" not in table
     named = result(3, 1, 0)  # the links to the designs of others are only in the page of the result
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
-    assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | mock | **passed**<br/>6 / 6 |" in continuous_table([named, inside], "test", {})
+    assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | mock | **passed**<br/>6 / 6 passed |" in continuous_table([named, inside], "test", {})
     [row] = result_rows([named | {"statistics": {"runs": 1, "failed_runs": 0}, "test_id": "CT-A-*"}], "test", {})
     assert row.startswith("| [2026-01-03 10:00](s/20260103-100000-t.md) | MOCK | [CT-A-*](s/20260103-100000-t.md) | - |")
 
@@ -399,11 +399,23 @@ def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
     adapter = ["ft2232", "Adapter on ESP-Prog", "board-a", "0403:6010", "-", "Connected"]
     lines = board_tables([], [["USB-UART", "board-a", "ft2232", "115200 baud", "Connected"]], [sniffer, adapter])
     assert lines[3:] == [
-        "| **board-a** | Real | USB-UART | ft2232 | 115200 baud | Connected |",
-        "| **ESP32-S3-DevKitC-1** | Real | Used as an instrument | [wifi-sniffer](#setup-equipment) | - | Connected |",
+        '| <span id="board-a"></span>**board-a** | - | Real | USB-UART | ft2232 | 115200 baud | Connected |',
+        "| **ESP32-S3-DevKitC-1** | - | Real | Used as an instrument | [wifi-sniffer](#setup-equipment) | - | Connected |",
     ]
     lines = board_tables([], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
-    assert lines[3:] == ["| **board-s3** | Real | Used as an instrument | wifi-sniffer | - | Connected |"]  # registered as a board, so it is there only once
+    assert lines[3:] == ['| <span id="board-s3"></span>**board-s3** | - | Real | Used as an instrument | wifi-sniffer | - | Connected |']  # registered as a board, so it is there only once
+
+
+def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    monkeypatch.chdir(Path(__file__).parents[2])
+    from add_results import board_tables, project_folders
+
+    assert project_folders(tmp_path) == {}  # an older server has not published its settings
+    (tmp_path / "target_boards.toml").write_text('[target.BD-A]\nci_ids = ["CI-ESP32-001", "CI-ESP32-002"]\n[target.BD-B]\nci_ids = ["CI-HELLO-001"]\n[target.BD-C]\nci_ids = []\n')
+    folders = project_folders(tmp_path)
+    assert folders == {"BD-A": "**esp32**<br/>`~/workspace/target_projects/esp32`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
+    assert f'| <span id="bd-a"></span>**BD-A** | {folders["BD-A"]} | Virtual | GDB | QEMU | - | - |' in board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
 
 
 def test_a_board_that_only_measures():
@@ -612,16 +624,16 @@ def test_every_id_in_a_table_is_a_link(monkeypatch):
     from add_results import link_ids, link_tables
 
     def link(line):
-        return link_ids(line, "../", "server.md#boards", {"CT-UART-001": "#ct-uart-001"})
+        return link_ids(line, "../", "server.md", {"CT-UART-001": "#ct-uart-001"})
 
     assert link("| CT_ID | CT-UART-001, CT-UART-009 |") == "| CT_ID | [CT-UART-001](#ct-uart-001), CT-UART-009 |"  # only what has a result here
-    assert link("| BOARD_ID | BD-ESP32, connected to ft2232 |") == "| BOARD_ID | [BD-ESP32](server.md#boards), connected to ft2232 |"
+    assert link("| BOARD_ID | BD-ESP32, connected to ft2232 |") == "| BOARD_ID | [BD-ESP32](server.md#bd-esp32), connected to ft2232 |"
     assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/ci-cd-ct.md#continuous-deployment-cd) | on the board: [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci)@6a48ae7 |"
     for same in ("| RUN_ID | 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
         assert link(same) == same  # a longer name, a link, code, a group, or no table
-    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#boards) | BD-ESP32.cfg |"  # a name with a dot, and a file
+    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#bd-lab.v2) | BD-ESP32.cfg |"  # a name with a dot, and a file
     page = ["| CI-A-001 |", "````text", "| CI-A-001 |", "```", "| CI-A-001 |", "````", "| BD-A | BD-B |"]
-    assert link_tables(page, "../", {"BD-A"}, {}) == ["| [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) |", *page[1:6], "| [BD-A](#setup-target-board) | BD-B |"]
+    assert link_tables(page, "../", {"BD-A"}, {}) == ["| [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) |", *page[1:6], "| [BD-A](#bd-a) | BD-B |"]
 
 
 def test_each_part_leads_to_its_list(monkeypatch):
@@ -777,15 +789,15 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
     for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
+        (tmp_path / name).write_text("<!-- issue-continuous-table -->\n## Issue\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / "docs/tests/patch-results.md").read_text()
-    of_issue, local, table, recent = re.split(r"^## (?:Local|State|Recent)$", page, flags=re.MULTILINE)
+    table, of_issue, local, state, recent = re.split(r"^## (?:Issue|Local|State|Recent)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
-    assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
+    assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in state and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
     assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
@@ -838,6 +850,9 @@ def test_patches_and_bugs_of_a_repository_are_counted(monkeypatch):
     assert sorted(page for page in pages if page.endswith(".md")) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
     each = "".join(text for page, text in pages.items() if page.endswith(".md"))
     assert each.count("**Do not apply it:**") == 1 and each.count("### On the Server") == 3 and each.count("patch approve") == 1  # only the proposed one
+    with_issue = [(server, patch | {"patch_id": name, "bug_id": bug, "state": state, "issue": 7 if server == "b" else None}) for server, name, bug, state in entries]
+    parts = patch_parts(with_issue, [], {}, {})  # each patch counts only once: with those of the issues, or with the local ones
+    assert "**Patches: 3**" in parts["continuous-table"] and "**Patches: 1**, 0 proposed, 1 approved" in parts["issue-continuous-table"]
     assert "| **1 / 3**<br/>verified | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
 
 
@@ -1181,17 +1196,17 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     ]
     parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-PCB-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
     second, module, alone, first = parts["continuous-table"].splitlines()[2:6]
-    assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed<br/>1 / 1 | - | - | **passed**<br/>1 / 1 |")
-    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed<br/>1 / 1 | **failed**<br/>0 / 1 | - | - | - | **failed**<br/>1 / 3 | [db_result_00](all-servers.md#manage-servers) |")
-    assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed<br/>1 / 1 | **passed**<br/>1 / 1 |")
-    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed<br/>1 / 1 | **passed**<br/>1 / 1 |")  # a board has several designs
+    assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed<br/>1 / 1 | - | - | **passed**<br/>1 / 1 passed |")
+    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed<br/>1 / 1 | **failed**<br/>0 / 1 | - | - | - | **failed**<br/>1 / 3 passed | [db_result_00](all-servers.md#manage-servers) |")
+    assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed<br/>1 / 1 | **passed**<br/>1 / 1 passed |")
+    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed<br/>1 / 1 | **passed**<br/>1 / 1 passed |")  # a board has several designs
     assert len(parts["recent-table"].splitlines()) == 7 and "| **failed**<br/>0 / 2 |" in parts["recent-table"]
     assert "| board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed**<br/>1 / 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
     (tmp_path / "mcp" / "pipeline_runner").mkdir(parents=True)
     (tmp_path / "mcp" / "pipeline_runner" / "hw_ids.toml").write_text('[HW-APP-001]\nboard = "BD-APP"\n')  # an EVM: built by somebody else
     parts = hw_parts(jobs, {}, {})
-    assert "| BD-APP (only its design) | **[HW-APP-001](" in parts["continuous-table"]
+    assert "| [BD-APP](../hardware/overview.md#hw_id-versions-of-a-design) (only its design) | **[HW-APP-001](" in parts["continuous-table"]
 
 
 def test_ct_results_have_no_checks_of_a_design(monkeypatch):
@@ -1211,7 +1226,7 @@ def test_ct_results_have_no_checks_of_a_design(monkeypatch):
     assert "DV-" not in "".join(ct.values()) and [day for day in range(1, 7) if f"2026010{day}-100000-t" in ct["recent-table"]] == [4, 5, 6]
     assert ct["recent-table"].count("| **passed**<br/>1 / 1 |") == 2 and "| **failed**<br/>0 / 1 |" in ct["recent-table"]  # only the DV_ID had failed
     assert [number for number in range(1, 6) if f"[DV-SIM-00{number}]" in hw["recent-table"]] == [1, 2, 3, 4, 5]
-    assert "**failed**<br/>1 / 5" in hw["continuous-table"]
+    assert "**failed**<br/>1 / 5 passed" in hw["continuous-table"]
 
 
 def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):

@@ -12,7 +12,7 @@
     | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Local |
     | **[Local](#local-cicd-result)** | It was started on the server itself | No, never in GitHub Issue |
 
-    Both have the same two tables, and count only their own jobs. **Continuous** is the statistics: how often each `CI_ID` and `CD_ID` has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Continuous.
+    Both have the same two tables, and count only their own jobs. **Statistics** tells how often each `CI_ID` and `CD_ID` has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Statistics.
 
     A `CI_ID` or `CD_ID` that ran **inside a pipeline** is here too, with its `PIPELINE_ID`. Select this to see the whole job, which is also in the [Pipeline Results](pipeline-results.md).
 
@@ -25,7 +25,7 @@
 
     Select the **number** to open the issue with the request and the answer, or the **CI_ID** or **CD_ID** to see the result.
 
-### GitHub Continuous CI/CD
+### GitHub CI/CD Statistics
 
 !!! note "Statistics, so without the PIPELINE_ID"
     One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
@@ -43,9 +43,9 @@
 ??? info "About these jobs"
     An AI agent has started them, for example with `run_pipeline("CI-HELLO-001")`. They are published when `pipeline_runner.toml` has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
 
-    **Continuous** counts how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
+    **Statistics** tells how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
-### Continuous CI/CD
+### CI/CD Statistics
 
 !!! note "Statistics, so without the PIPELINE_ID"
     One row counts all runs together, those of different pipelines and those started alone. The `PIPELINE_ID` of each run is in the table **Recent**.
@@ -76,7 +76,8 @@
     | **Build**, on the page of a result | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
     | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
     | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one. `-` for a `CI_ID`, because it needs no board |
-    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Continuous:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. One run that has failed is enough for `failed` |
+    | **Result (CI/CD Count)** | In the statistics: the result of the newest job, and below it how many of all runs have passed. `failed, 4 / 5 passed`: it has failed now, and passed 4 times of 5 |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
@@ -85,7 +86,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local CI/CD Result](#local-cicd-result)** | Started by a person or an AI agent, directly on the server |
-    | **[GitHub Continuous CI/CD](#github-continuous-cicd)**, **[Continuous CI/CD](#continuous-cicd)** | **Statistics**: how often each `CI_ID` and `CD_ID` has run, and its latest result. One for GitHub issues, one for local jobs |
+    | **[GitHub CI/CD Statistics](#github-cicd-statistics)**, **[CI/CD Statistics](#cicd-statistics)** | How often each `CI_ID` and `CD_ID` has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent CI/CD](#recent-cicd)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"
