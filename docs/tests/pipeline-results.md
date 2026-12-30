@@ -47,7 +47,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of the local jobs: one row for each pipeline on each board, mode, and server. Look at **Latest** and **Execution Count**. The ID leads to the newest result, and the other tables have the logs.
+    The statistics of the local jobs: one row for each pipeline on each board, mode, and server. Look at **Result**. The ID leads to the newest result, and the other tables have the logs.
 
 ### Recent Pipelines
 
@@ -71,9 +71,7 @@
     | **CI, CD, CT** | Build the software, put it on the board, and test it |
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
-    | **Latest** | `passed` or `failed` in the newest job |
-    | **Execution Count** | How many of all runs have passed: `8 / 9, pass` means that it has run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
-    | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Continuous:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
@@ -111,4 +109,4 @@
     |---|---|
     | **The first failed step shows where the cause is** | In the source, in the connection to the board, or in the firmware. After it, there is nothing useful to test any more |
     | **One failed run counts** | 1 of 10 is a real problem that happens only sometimes |
-    | **A high Execution Count makes a result trustworthy** | Passing once can be luck; passing 100 times is not |
+    | **A high count in Result makes it trustworthy** | Passing once can be luck; passing 100 times is not |

@@ -242,15 +242,15 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
 def _add_ai_logs(folder: Path, settings: DbBranchConfig) -> None:
     """Add what the local LLM was asked about the logs of a job, and its answers. An entry never changes, so only new ones are written.
 
-    An analysis and work on the source are not added. One that somebody has removed from the log of the server is removed here too. Those older than the log stay.
+    An analysis and work on the source are not added. One that somebody has removed from the log of the server is removed here too, and each one of an AI agent. Those of the local LLM that are older than the log stay.
     """
     target = folder / FOLDER / settings.server / ai_log.FOLDER
     try:
         entries = ai_log.entries(MOST_AI_LOGS)
         oldest, entries = min((entry["id"] for entry in entries), default=""), [entry for entry in entries if ai_log.result_of(entry)]
         known = {entry["id"] for entry in entries}
-        for saved in target.glob("*.json") if oldest else ():
-            if saved.stem >= oldest and saved.stem not in known:
+        for saved in target.glob("*.json"):
+            if f"-{ai_log.LOCAL_LLM}-" not in saved.stem or oldest and saved.stem >= oldest and saved.stem not in known:
                 saved.with_suffix(".log").unlink(missing_ok=True)
                 saved.unlink()
         for entry in entries:
@@ -640,14 +640,14 @@ def _overview(folder: Path, server: str) -> str:
             test_id = data.get("test_id") or "-"
             pipeline = data["pipeline"] if data["pipeline"] != test_id else "-"  # a single test has no pipeline
             row = f"| [{data['run_id']}]({FOLDER}/{data['server']}/{data['run_id']}.md) | {data['server']} | {test_id} | {pipeline} "
-            row += f"| {data['board']} | **{passed}** | {data['statistics']['failed_runs']} of {data['statistics']['runs']} |"
+            row += f"| {data['board']} | **{passed}**<br/>{data['statistics']['runs'] - data['statistics']['failed_runs']} / {data['statistics']['runs']} |"
             reports.append((data["run_id"], row))
         except (OSError, ValueError, KeyError, TypeError):
             continue  # a file that somebody has changed
     reports.sort(reverse=True)
     lines = [f"# Test Results of {server}", "", f"This branch belongs to {server}: only this server writes here. Do not merge, edit, or delete this branch.", ""]
     lines += [*_settings_list(folder, server), "## Results", ""]
-    lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
+    lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result |", "|---|---|---|---|---|---|"]
     lines += [row for _, row in reports[:MOST_ROWS]]
     if len(reports) > MOST_ROWS:
         lines += ["", f"The latest {MOST_ROWS} of {len(reports)} reports. All are in `{FOLDER}`."]

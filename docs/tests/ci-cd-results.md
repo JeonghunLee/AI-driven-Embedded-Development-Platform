@@ -53,7 +53,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of the local jobs: one row for each `CI_ID` and `CD_ID` on each board, mode, and server, also when a pipeline has run it. Look at **Latest** and **Execution Count**. The ID leads to the newest result, which names the build, and the other tables have the logs.
+    The statistics of the local jobs: one row for each `CI_ID` and `CD_ID` on each board, mode, and server, also when a pipeline has run it. Look at **Result**. The ID leads to the newest result, which names the build, and the other tables have the logs.
 
 ### Recent CI/CD
 
@@ -76,9 +76,7 @@
     | **Build**, on the page of a result | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
     | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
     | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one. `-` for a `CI_ID`, because it needs no board |
-    | **Latest** | `passed` or `failed` in the newest job |
-    | **Execution Count** | How many of all runs have passed: `8 / 9, pass` means that it has run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
-    | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
+    | **Result** | `passed` or `failed`, and how many of all runs have passed, such as `4 / 5`. **One job:** one run that has failed is enough for `failed`. **Continuous:** the result of the newest job, and the count of all jobs, so `passed, 4 / 5` means that it passes now, and has failed once before. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
