@@ -1,0 +1,25 @@
+CT-DIGILENT-007, hil: PASS after 0.572 s, ended 2026-12-30 21:06:05
+What it checks: Measure DC, AC RMS, and true RMS of a known signal with the voltmeter
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS DC
+PASS AC RMS
+PASS True RMS
+
+--- Values ---
+dc_v = 0.4996492372712511
+ac_rms_v = 0.7064918141714582
+true_rms_v = 0.8653207750869161
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (598.6 ms)
+    0.600 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1, offset=0.5) (22.8 ms)
+    0.623 s  HILWaveFormsController.capture_scope(samples=8000) -> ScopeCapture(sample_rate=1e+06, channels=[8000 entries [1.49552, 1.49552, 1.49552, ...], 8000 entries [-0.00260024, 0.00112136, 0.00112136, ...]]) (531.5 ms)
+    1.171 s  step: PASS DC
+    1.171 s  step: PASS AC RMS
+    1.171 s  step: PASS True RMS
+    1.172 s  HILWaveFormsController.disconnect() (20.2 ms)

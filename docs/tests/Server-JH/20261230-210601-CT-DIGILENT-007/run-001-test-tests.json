@@ -1,0 +1,47 @@
+{
+  "run_id": "20261230-210601-CT-DIGILENT-007",
+  "server": "Server-JH",
+  "started": "2026-12-30T21:06:03+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.7,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-007": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.572,
+      "values": {
+        "dc_v": [
+          0.4996492372712511,
+          0.4996492372712511,
+          0.4996492372712511
+        ],
+        "ac_rms_v": [
+          0.7064918141714582,
+          0.7064918141714582,
+          0.7064918141714582
+        ],
+        "true_rms_v": [
+          0.8653207750869161,
+          0.8653207750869161,
+          0.8653207750869161
+        ]
+      },
+      "description": "Measure DC, AC RMS, and true RMS of a known signal with the voltmeter",
+      "category": "functional",
+      "fixture_id": "FIXTURE-027",
+      "picture": "The known signal for the voltmeter: a sine wave of 1 V that is moved up by 0.5 V. So its middle must be at 0.5 V, not at 0 V.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

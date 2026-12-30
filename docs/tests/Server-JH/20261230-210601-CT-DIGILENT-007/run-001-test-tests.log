@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-007 HIL
+  dc_v 0.4996492372712511
+  ac_rms_v 0.7064918141714582
+  true_rms_v 0.8653207750869161
+  wiring W1 to 1+, GND to 1-
+1 passed in 1.39s

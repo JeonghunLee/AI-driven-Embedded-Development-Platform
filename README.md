@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result |
 |---|---|---|---|---|---|
+| [20261230-210601-CT-DIGILENT-007](docs/tests/Server-JH/20261230-210601-CT-DIGILENT-007.md) | Server-JH | CT-DIGILENT-007 | - | HIL digilent | **passed**<br/>1 / 1 |
 | [20261230-210556-CT-DIGILENT-005](docs/tests/Server-JH/20261230-210556-CT-DIGILENT-005.md) | Server-JH | CT-DIGILENT-005 | - | HIL digilent | **passed**<br/>1 / 1 |
 | [20261230-194646-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-194646-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
 | [20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-132113-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed**<br/>0 / 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055533-CT-THERMAL-all](docs/tests/Server-JH/20261230-055533-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed**<br/>1 / 1 |
 | [20261230-055533-CT-SPI-all](docs/tests/Server-JH/20261230-055533-CT-SPI-all.md) | Server-JH | CT-SPI-* | - | MOCK | **passed**<br/>1 / 1 |
 | [20261230-055533-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-055533-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed**<br/>1 / 1 |
-| [20261230-055533-CT-SNIFFER-all](docs/tests/Server-JH/20261230-055533-CT-SNIFFER-all.md) | Server-JH | CT-SNIFFER-* | - | MOCK | **passed**<br/>1 / 1 |
 
-The latest 100 of 626 reports. All are in `docs/tests`.
+The latest 100 of 627 reports. All are in `docs/tests`.
