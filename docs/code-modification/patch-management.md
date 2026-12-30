@@ -453,4 +453,4 @@ The patches of all projects are in one place, next to the projects:
 ```
 
 !!! success "Next"
-    All patches with their commits and tests: [Patch Results](../tests/patch-results.md). An example with ten practice bugs: [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware).
+    All patches with their commits and tests: [Patch Results](../tests/patch-results.md). An example with ten practice bugs: [esp32](https://github.com/JeonghunLee/esp32).
