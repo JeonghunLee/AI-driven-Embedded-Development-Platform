@@ -157,7 +157,7 @@ Where results are published, and the name of this server, see [Results](../tests
 | `server` | Required | Your own name for this server. Everybody can see it |
 | `former_names` | `[]` | [Names that it had before](../tests/all-servers.md) |
 | `site` | `""` | Address of the site with the results |
-| `publish_details` | `false` | Also publish logs, error lines, and the summary |
+| `publish_details` | `false` | Also publish logs, error lines, the summary, and for each [patch](../tests/patch-results.md) its analysis, its project, and the address of the project if it is public on GitHub |
 | `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
 
 ## Pipeline Config: `pipeline_runner/`

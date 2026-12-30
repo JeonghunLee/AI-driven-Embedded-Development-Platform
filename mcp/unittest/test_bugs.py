@@ -201,6 +201,9 @@ def test_only_real_jobs_and_names(records, tmp_path):
         report(records, job(tmp_path, "second", 1, CT_UART_001=(0, 1)))
     with pytest.raises(ToolError, match="unified diff"):
         records.propose_patch(bug.bug_id, "x", "change it", "claude")
+    with pytest.raises(ToolError, match="git cannot read this diff: .*corrupt patch"):  # the numbers in @@ promise more lines
+        records.propose_patch(bug.bug_id, "x", DIFF.replace("-1 +1", "-1,7 +1,7"), "claude")
+    assert not records.patches()
 
 
 def test_the_answer_to_an_issue_names_only_the_id(records, tmp_path, monkeypatch):

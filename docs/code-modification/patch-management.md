@@ -211,6 +211,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 |---|---|
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
+| **There is a patch** | The bug is open and has no other patch that waits, and **Git can read the change**. A change that is cut off is refused before you approve it |
 | **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
@@ -338,7 +339,7 @@ result/<BOARD_ID>/
 ```
 
 !!! danger "Source files: they never go to GitHub"
-    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`.
+    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`. [Patch Results](../tests/patch-results.md) also links the repository and its commits, but only when the project is **public on GitHub** already.
 
 ??? question "Source lock: why is there none?"
     The source is only changed with [patches](#options), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
@@ -379,4 +380,4 @@ The patches of all projects are in one place, next to the projects:
 ```
 
 !!! success "Next"
-    All patches and their tests: [Patch Results](../tests/patch-results.md).
+    All patches with their commits and tests: [Patch Results](../tests/patch-results.md). An example with ten practice bugs: [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware).

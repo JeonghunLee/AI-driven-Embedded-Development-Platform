@@ -126,7 +126,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
     |---|---|---|
     | Run, count, write the comment and the label | The program `lnxdev-mcp-issues`, without AI | Yes |
     | If a run has failed: group the failures into a short summary in the full report on the server | The [Local LLM](local-llm.md) | Yes, if it is [set up](local-llm.md) |
-    | Find the cause, and propose a fix | An AI agent. It reads the report and the logs of the failed runs through SSH | No, you ask it, for example *"Analyze the issues with test:failed"* |
+    | Find the cause, and propose a fix | An AI agent. It reads the report and the logs of the failed runs through SSH, and records a `BUG_ID` and a `PATCH_ID` with the number of the issue. Both are then in [Patch Results](../tests/patch-results.md#github-issue) | No, you ask it, for example *"Analyze the issues with test:failed"* |
 
 !!! warning "Issue details: can be internal"
     By default, comments contain only counts. `publish_details = true` also posts error lines and the summary. It hides the home directory, account name, IP and MAC addresses, but not other internal details.
