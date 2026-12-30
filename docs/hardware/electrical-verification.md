@@ -33,7 +33,7 @@ The tests work with `mock`, so you can prepare them before the instrument is the
 |---|---|---|---|---|
 | **Is the voltage right, and how much current flows?** | [Power supply](../test-framework/test-equipment.md#power-supply) | `CT-BENCH-001` | `measure_voltage`, `measure_current` | No |
 | **One exact value** | [Multimeter](../test-framework/test-equipment.md#multimeter) | `CT-BENCH-005` | `measure_value` | No |
-| Does the voltage fall when the load starts? | [Digilent](../test-framework/test-equipment.md#digilent) oscilloscope | `CT-BENCH-004` | `capture_waveform` | Only the instrument, without a board |
+| Does the voltage fall when the load starts? | Saleae with analog inputs, or the [Digilent](../test-framework/test-equipment.md#digilent) oscilloscope | `CT-BENCH-004` with the Saleae | `capture_waveform` | Only the instrument, without a board |
 
 | You see | Look at |
 |---|---|

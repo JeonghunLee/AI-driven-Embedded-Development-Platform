@@ -30,7 +30,7 @@ flowchart LR
 
 | Field | CT Request | PL Request | CI/CD Request | Default |
 |---|---|---|---|---|
-| **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
+| **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both: then the `CI_ID` whose build the `CD_ID` uses | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
 | Fixture Mode | `mock` or `hil` | Fixed by the pipeline | - | `mock` |
 | **BOARD_ID** | The board of the test, or `NoBoard` | Its own board, or another one from its `boards` | - | `NoBoard`; for a pipeline `Board of the pipeline`. The issue then has the label `BOARD_ID:<value>` |

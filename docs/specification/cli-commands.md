@@ -138,7 +138,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | **`--approved`** | The user has approved this run on real hardware | Not approved |
 | **`--publish`**, `--no-publish` | Send the result to the DB Branch, which can be public, or do not ask for it | Asks at the end, if a person started it in a terminal; else not sent |
 
-Tests have no `--continuous`, `--board`, `--worktree`, and `--test-id`. Their `--fixture-mode` is `mock` by default.
+Tests have no `--continuous`, `--worktree`, and `--test-id`. Their `--fixture-mode` is `mock` by default.
 
 ### lnxdev-cli use
 

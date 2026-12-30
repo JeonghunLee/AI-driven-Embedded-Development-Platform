@@ -167,7 +167,7 @@ flowchart TB
     style ON fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 
-Green: `CI_ID`, `CD_ID`, and `CT_ID` run on their own. Violet: a pipeline contains the same three as its steps. Blue: the board with its designs. The same as a list:
+Green: `CI_ID`, `CD_ID`, and `CT_ID` run on their own. Violet: a pipeline contains them as its steps, all three or only some. Blue: the board with its designs. The same as a list:
 
 ```text
 RUN_ID
@@ -196,7 +196,7 @@ RUN_ID
 | `20260115-110000-HW-PCB-FILTER-001` | `BD-Filter`, `HW-PCB-FILTER-001`, and all its checks: `DV-ERC-001`, `DV-DRC-001`, `DV-SIM-001`, ... |
 
 !!! note "The folders are sorted by board"
-    On the disk, the folder of a `RUN_ID` is in the folder of its board or design: `result/<BOARD_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
+    On the disk, the folder of a `RUN_ID` is in the folder of its board, `result/<BOARD_ID>/<RUN_ID>/`, or of its design, `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
 
 | You want to | You need |
 |---|---|
@@ -257,7 +257,7 @@ flowchart LR
 !!! info "When the board is in use"
     | Started by | What happens |
     |---|---|
-    | `delegate_work`, `collect_logs` | Wait in the line of the board |
+    | `delegate_work`, `collect_logs` | Wait in the [queue of the Main MCP](tools/queue-management.md#queue-of-the-main-mcp) |
     | `lnxdev-cli run` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
     | A GitHub issue | See [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 
@@ -287,18 +287,18 @@ PIPELINE_ID  PL-ESP32-CI-CD-CT-MULTI-Debug-001
 A pipeline has several IDs. All of them are kept below its one `RUN_ID`:
 
 ```text
-RUN_ID  20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
+RUN_ID  20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001
 ├── report.json                              PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
 ├── run-001-report.json                      first repetition: each step with its CI_ID or CD_ID, and the build on the board
 ├── run-001-build-CI-ESP32-001.build.log     output of a step of CI
 ├── run-001-build-CI-ESP32-001.build.json    result of this step
 ├── run-001-deploy-CD-ESP32-001.flash.log    output of CD
-├── run-001-test-CT-UART-001.log             what this CT_ID has written
-├── run-001-test-CT-UART-001.json            result of this CT_ID
+├── run-001-test-CT-UART-002.log             what this CT_ID has written
+├── run-001-test-CT-UART-002.json            result of this CT_ID
 ├── run-001-log-uart.log                     what the board has printed
 ├── run-001-log-docker.log                   each container: image, command, result, and time
 ├── run-002-report.json                      second repetition
-└── run-002-test-CT-UART-001.json
+└── run-002-test-CT-UART-002.json
 ```
 
 | Recorded ID | Where | Answers |
@@ -350,7 +350,7 @@ The name says on which board it runs, what it does, and what for:
 PL-<board>-<stages>-<kind>-<purpose>-<NNN>
 
 PL-ESP32-CI-CD-CT-MULTI-Full-001      builds, flashes, and tests the ESP32, with several kinds of tests
-PL-ESP32-CT-ESP32-Crash-001           only tests, all of the group CT-ESP32-*
+PL-ESP32-CT-ESP32-Crash-001           only tests: a crash and a hang on purpose
 PL-Filter-DV-MULTI-Design-001         checks the design of a circuit board
 ```
 
@@ -389,7 +389,7 @@ The name of a test starts with its kind:
 |---|---|---|
 | ISSUE_ID | PIPELINE_ID, CI_ID, CD_ID, CT_ID, HW_ID, BUG_ID, PATCH_ID | An issue asks for a pipeline, for a test of a board (`CT`), for CI and CD, for the checks of a design (`HW_ID`, with its `DV-*` tests), or to test a bug or a patch again |
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
-| CD_ID | BOARD_ID | Each `CD_ID` names its board |
+| CD_ID | BOARD_ID | `cd_ids` of the board, or `board` of the `CD_ID` |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
 | **HW_ID** | **BOARD_ID** | `hw_ids` in `target_boards.toml`: the designs in this board, each with its version. For a board that is not built yet, or that you do not have, `board` in `hw_ids.toml` names it |
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |

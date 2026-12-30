@@ -12,5 +12,5 @@ description: "How to add the source of a target board to target_projects: one fo
 Rules:
 
 - Look at `hello` (Makefile) or `esp32` (ESP-IDF) for the form. What a build makes belongs into `.gitignore`.
-- Before a change, `lock_device("<PROJECT>", purpose="<why>")`. Build with `lnxdev-cli use <PROJECT> make`, never with `make` alone.
+- Before a change, `lock_device("<PROJECT>", purpose="<why>")`. Build with `build_project`; in a terminal, without your own lock, with `lnxdev-cli use <PROJECT> make`, never with `make` alone.
 - Never edit `patch/` by hand.

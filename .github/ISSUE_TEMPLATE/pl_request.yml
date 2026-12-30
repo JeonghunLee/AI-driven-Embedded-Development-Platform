@@ -124,23 +124,23 @@ body:
         | PL-ESP32-CT-MULTI-Check-001 | Checks in less than a minute whether the real ESP32 is healthy: its firmware runs, USB-UART and USB-JTAG work, and the firmware goes on afterwards | **BD-ESP32** (real) | CT-JTAG-001, CT-JTAG-002, CT-JTAG-004 |
         | PL-ESP32-CT-MULTI-Profile-001 | Measures memory, tasks, and functions of the real ESP32, from the outside to the inside | **BD-ESP32** (real) | CT-ESP32-001, CT-ESP32-005, CT-JTAG-PROFILE-001 |
         | PL-ESP32-CT-MULTI-Radio-001 | Checks the Wi-Fi of the real ESP32 with a second board, an ESP32-S3 with wifisniffer (Copyright (c) JeonghunLee, Apache-2.0) | **BD-ESP32** (real) | CT-SNIFFER-001, CT-ESP32-002, CT-SNIFFER-002, CT-SNIFFER-003 |
-        | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 | Builds, flashes, and tests the firmware on a real ESP32-S3 through its USB-UART, without a debug probe | **BD-ESP32_S3** (real) | CI-ESP32S3-001, CD-ESP32S3-001, CT-UART-002, CT-UART-003, CT-ESP32-001, CT-ESP32-002, CT-ESP32-005, CT-ESP32-006, CT-ESP32-007, CT-ESP32-008, CT-ESP32-003, CT-ESP32-004 |
+        | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 | Builds, flashes, and tests the firmware on a real ESP32-S3, without a debug probe of its own | **BD-ESP32_S3** (real) | CI-ESP32S3-001, CD-ESP32S3-001, CT-UART-002, CT-UART-003, CT-ESP32-001, CT-ESP32-002, CT-ESP32-005, CT-ESP32-006, CT-ESP32-007, CT-ESP32-008, CT-ESP32-003, CT-ESP32-004 |
         | PL-ESP32_S3_Custom-DV-MULTI-Design-001 | The way to an own board with an ESP32-S3: it starts with the board of Espressif, the ESP32-S3-DevKitC-1 v1.1 (2 layers, 48 parts), takes the USB-UART chip and its USB port out, and checks the rest from the circuit to the files for the factory | NoBoard | DV-DRC-012, DV-ERC-003, DV-DRC-013, DV-SIM-012, DV-DRC-014 |
         | PL-FPGA-DV-RTL-Logic-001 | Simulates an FPGA from the inside to the outside: first one part alone, then its connection, then all together | NoBoard | DV-RTL-001, DV-RTL-002, DV-RTL-003, DV-RTL-004, DV-RTL-005 |
         | PL-Filter-DV-MULTI-Design-001 | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | NoBoard | DV-ERC-001, DV-DRC-002, DV-DRC-001, DV-SIM-003, DV-SIM-002, DV-SIM-005, DV-SIM-006, DV-DRC-005, DV-DRC-004 |
         | PL-NoBoard-CI-CT-MULTI-Check-001 | Builds a small C library, a ring buffer as for a UART, and checks it with the tools of Linux: size, unit test, memory errors, thread errors, and coverage | NoBoard | - |
         | PL-NoBoard-CI-CT-MULTI-Profile-001 | Measures the program of `PL-NoBoard-CI-CT-MULTI-Check-001` with four profilers, one after another | NoBoard | - |
-        | PL-NoBoard-CI-Size-001 | Builds the example firmware and fails when it needs more memory than allowed | NoBoard | - |
+        | PL-NoBoard-CI-Size-001 | Builds the example firmware and fails when its code (`.text`) is larger than 2000 bytes | NoBoard | - |
         | PL-NoBoard-CT-MULTI-Mock-001 | Runs many CT_IDs in a fixed order, without hardware: the connections, then the instruments, then the board | NoBoard | CT-UART-*, CT-JTAG-*, CT-NETWORK-*, CT-USB-*, CT-FTDI-*, CT-DIGILENT-*, CT-SALEAE-*, CT-ESP32-*, CT-BENCH-* |
         | PL-NoBoard-CT-MULTI-Network-001 | Measures the network inside the server with iperf3, and shows its slow services | NoBoard | CT-PROFILE-SYSTEMD-001, CT-PROFILE-IPERF3-001, CT-PROFILE-IPERF3-002 |
         | PL-NoBoard-CT-THERMAL-Check-001 | Checks the temperatures of a circuit board, with images of an imitated camera | NoBoard | CT-THERMAL-001, CT-THERMAL-002, CT-THERMAL-003, CT-THERMAL-004, CT-THERMAL-005 |
         | PL-Server-Check-001 | Looks at the server and changes nothing: which programs are installed, and whether the Main MCP answers | NoBoard | - |
-        | PL-Sim_1-CI-CD-CT-GDB-Crash-001 | Runs a firmware that crashes on purpose on the virtual board, and finds with GDB where it is and which address was wrong | **BD-Sim_1** (real) | - |
-        | PL-Sim_1-CI-CD-CT-MULTI-Hello-001 | Builds the example firmware, flashes it onto the virtual board `BD-Sim_1`, and tests it (CI / CD / CT) | **BD-Sim_1** (real) | CT-UART-001 |
-        | PL-Sim_1-CI-CD-CT-UART-Stress-001 | Sends short and long texts to the virtual board, also after a pause, and waits for the echo | **BD-Sim_1** (real) | - |
-        | PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | **BD-Sim_ESP32** (real) | CI-ESP32-002 |
-        | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | **BD-Sim_ESP32** (real) | CI-ESP32-002, CD-ESP32-002, CT-UART-002, CT-UART-003 |
-        | PL-Sim_Linux-CD-CT-UART-Boot-001 | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | **BD-Sim_Linux** (real) | - |
+        | PL-Sim_1-CI-CD-CT-GDB-Crash-001 | Runs a firmware that crashes on purpose on the virtual board, and finds with GDB where it is and which address was wrong | BD-Sim_1 (virtual) | - |
+        | PL-Sim_1-CI-CD-CT-MULTI-Hello-001 | Builds the example firmware, flashes it onto the virtual board `BD-Sim_1`, and tests it (CI / CD / CT) | BD-Sim_1 (virtual) | CT-UART-001 |
+        | PL-Sim_1-CI-CD-CT-UART-Stress-001 | Sends short and long texts to the virtual board, also after a pause, and waits for the echo | BD-Sim_1 (virtual) | - |
+        | PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | BD-Sim_ESP32 (virtual) | CI-ESP32-002 |
+        | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | BD-Sim_ESP32 (virtual) | CI-ESP32-002, CD-ESP32-002, CT-UART-002, CT-UART-003 |
+        | PL-Sim_Linux-CD-CT-UART-Boot-001 | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | BD-Sim_Linux (virtual) | - |
 
   - type: input
     id: request_ref

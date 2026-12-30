@@ -10,7 +10,7 @@
 |---|---|---|
 | **[CI](#continuous-integration-ci)** | [`CI_ID`](../id-structure.md#all-ids) | Not needed |
 | **[CD](#continuous-deployment-cd)** | [`CD_ID`](../id-structure.md#all-ids) | Virtual or real |
-| **[CT](#continuous-testing-ct)** | [`CT_ID`](../id-structure.md#all-ids) | Virtual or real |
+| **[CT](#continuous-testing-ct)** | [`CT_ID`](../id-structure.md#all-ids) | Virtual, real, or none (`NoBoard`) |
 
 !!! info "The same in all three pictures"
     | In the picture | Meaning |
@@ -197,7 +197,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Request** | An agent asks with `run_pipeline`, an issue with its label, and you with the command. A real board needs your approval |
-    | **Reserve the board** | The run asks the Main MCP for it by itself, so nobody else uses the board until the end of CT |
+    | **Reserve the board** | An issue, a command, and `delegate_work` do it by themselves. Before `run_pipeline`, the agent calls `lock_device`. Nobody else uses the board until the end of CT |
     | **Deploy and flash** | *Deploy* copies files to a board with Linux; *flash* writes firmware into the memory of the board |
     | Board starts | A text on the UART shows it |
 
@@ -223,9 +223,9 @@ A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 | CD_ID | What it does | Build of | Board |
 |---|---|---|---|
 | `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
-| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | **BD-Sim_ESP32** (real) |
+| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim_ESP32 (virtual) |
 | `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-JTAG | CI-ESP32S3-001 | **BD-ESP32_S3** (real) |
-| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | **BD-Sim_1** (real) |
+| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim_1 (virtual) |
 
 <!-- /ids:CD_ID -->
 
@@ -247,7 +247,7 @@ steps = ["boot --expect tick"]
 | `description` | For lists and forms | Empty |
 | `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `target_boards.toml` |
 
-| The AI agent calls | Brings onto the board |
+| The AI agent calls, after `lock_device` | Brings onto the board |
 |---|---|
 | `run_pipeline("CD-HELLO-001")` | The newest build that has passed |
 | `run_pipeline("CD-HELLO-001@6a48ae7")` | The build of this commit |

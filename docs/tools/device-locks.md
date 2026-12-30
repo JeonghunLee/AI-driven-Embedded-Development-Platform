@@ -359,7 +359,7 @@ flowchart LR
 | Work | Who locks | If the device is in use | Release |
 |---|---|---|---|
 | **`delegate_work`** | The Sub Agent | It waits in line for up to one hour; the report says for whom | After the last run |
-| `run_test` | The test itself | It ends at once. A repeated test lets others go first between two runs | After each run |
+| `run_test` | The test itself | It waits in the queue. A repeated test lets others go first between two runs | After each run |
 | `lnxdev-mcp-issues` | The test or pipeline itself | It waits in line for up to 10 minutes, then the issue is tried again at the next start | After the last run |
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
@@ -405,7 +405,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Files with entries** | `target_boards.toml`, `...ft2232.toml`, `...digilent.toml` | `target_boards.toml`, `...power_supply.toml` | `target_boards.toml` |
 
 !!! info "The names are examples"
-    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, and `_` between words, such as `BD-ESP32_S3`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
 
 #### Where the Settings Are
 

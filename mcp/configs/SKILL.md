@@ -73,7 +73,7 @@ description = "Example target board"
 serial = "/dev/ttyUSB0"
 baudrate = 115200
 openocd = "BD-A.cfg"
-equipments = ["test_equipments.ft2232.toml:ft2232", "test_equipments.ft2232.toml:psu-1"]
+equipments = ["test_equipments.ft2232.toml:ft2232", "test_equipments.power_supply.toml:psu-1"]
 ssh = "root@board.example"
 console = "linux"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
@@ -172,7 +172,7 @@ add_channels = ["IF-EQ-SUPPLY-PSU-1"]
 
 - **JTAG and UART of a board are never in `add_channels`.** They are channels of the board.
 
-- `usb_id` is `vendor:product`, as `lsusb` shows it. Only if several instruments have the same one, add `serial_number`.
+- `usb_id` is `vendor:product`, as `lsusb` shows it. Only if several instruments have the same one, add `serial_number`, or `usb_port` when they have none.
 - **`allow_outputs` stays away.** With `true`, tests drive pins and supplies. Only the user decides this, after a look at
   the wiring.
 - `input_only_pins` are pins that the board drives. Two outputs on one pin can be damaged.
@@ -208,6 +208,7 @@ a comment in the file.
 [db_branch]
 repository = "owner/name"
 server = "server-a"
+site = "https://owner.github.io/name"   # only with a site: build it again after each result
 ```
 
 Cross compilers are not in this file: `~/workspace/target_tools/<PROJECT>.toml` has a name and a path for each that the

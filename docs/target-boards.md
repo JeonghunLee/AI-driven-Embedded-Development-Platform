@@ -74,7 +74,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32_S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32_S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | Left port: USB-UART, also for [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe). Right port: JTAG, or the frames of the sniffer |
 | **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim_ESP32` | QEMU |
 | **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
 | **Cortex-M3** | Virtual | A small example: `BD-Sim_1` | QEMU |
@@ -103,7 +103,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
 
 <br/>
 
-For **known steps that repeat**. The Main MCP reserves the board once, and then the steps run without it and without any AI in between.
+For **known steps that repeat**. The board is reserved once, by the Main MCP or before `run_pipeline` with `lock_device`, and then the steps run without it and without any AI in between.
 
 ```mermaid
 ---
@@ -116,7 +116,7 @@ flowchart LR
     A1["1. AI AGENT <br/> run_pipeline <br/> PL-Sim_1-CI-CD-CT-MULTI-Hello-001"]
     M1["2. MAIN MCP <br/> channels of the board <br/> phase: busy <br/> status: busy"]
     subgraph Run["PIPELINE RUNNER: no AI, no MCP in between"]
-        CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> SSH, GDB"]
+        CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> GDB, profiler"]
     end
     M2["6. MAIN MCP <br/> channels of the board <br/> phase: idle <br/> status: idle"]
     A2["7. REPORT <br/> errors, warnings, <br/> failure rate"]
@@ -145,7 +145,7 @@ flowchart LR
 | **2** | Only one run can have the board. Another agent sees who uses it and when the run usually ends |
 | **3, 4** | Only for a new build. With `continuous`, the same build is only tested again |
 | 5 | The UART comes first, because it also works when the network does not. `get_job_status` shows the current run and step |
-| 6 | The board is also released when the pipeline fails or is stopped |
+| 6 | The board is also released when the pipeline fails or is stopped. A lock from `lock_device` stays until `unlock_device` |
 | **7** | The agent reads one report and analyzes only what failed |
 
 ## Main MCP to Sub MCP
@@ -190,7 +190,7 @@ flowchart LR
 | **1, 2** | The agent reserves the board for its own work. While it has the board, no pipeline can start on it |
 | 3 | The **Target Board MCP** reads the boot log and returns it as its response |
 | **4** | The difference to a pipeline: the agent looks at the answer and chooses the next job |
-| 5 | The **Debug MCP** reads the registers and the stack of the same board. It explains only a Cortex-M; for an ESP32, use `run_gdb` instead |
+| 5 | The **Debug MCP** reads the registers and the stack of the same board. It explains only a Cortex-M. An ESP32 prints its own report on the UART; with a debug probe, `run_gdb` also works |
 | 6, 7 | The process of the board ends, and the board is free again. This also happens at the time limit or when the connection closes |
 
 !!! info "One process for each board"

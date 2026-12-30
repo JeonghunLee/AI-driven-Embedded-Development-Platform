@@ -64,8 +64,8 @@ The same job, a test of the UART that is repeated 10 times, as each page describ
 | Page | What it says about this job |
 |---|---|
 | **Configuration** | `[target.BD-ESP32]` in `target_boards.toml` says at which port the board is |
-| **CLI Commands** | `lnxdev-cli status` |
-| **GitHub Issue Forms** | The labels `CT_ID:CT-UART-002`, `mode:hil`, and `repeat:10`, and `test:start` from GitHub for the owner, otherwise from a maintainer |
+| **CLI Commands** | `lnxdev-cli run CT-UART-002 -b BD-ESP32 -m hil -n 10` |
+| **GitHub Issue Forms** | The labels `CT_ID:CT-UART-002`, `BOARD_ID:BD-ESP32`, `mode:hil`, and `repeat:10`, and `test:start` from GitHub for the owner, otherwise from a maintainer |
 | **Result Data Format** | `result/BD-ESP32/<RUN_ID>/report.json`, with `run-001-*` to `run-010-*` |
 
 !!! warning "These names are fixed"

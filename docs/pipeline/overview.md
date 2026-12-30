@@ -42,7 +42,7 @@ flowchart LR
 !!! info "Who asks: always through the Main MCP"
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
-    | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")` |
+    | **AI Agent** | Through SSH, with an MCP tool | `lock_device("BD-ESP32", ...)`, then `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")`. `delegate_work` locks the board itself |
     | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) | Labels `PIPELINE_ID:PL-ESP32-CI-CD-CT-MULTI-Debug-001` and `test:start` |
     | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 
@@ -82,7 +82,7 @@ A `PIPELINE_ID` contains what you want:
 The script of a pipeline names them instead of the single commands:
 
 ```bash
-# PL-my-board/PL-my-board.sh, with device = "BD-ESP32" in PL-my-board.toml
+# PL-ESP32-CI-CD-CT-MULTI-Check-001.sh, with device = "BD-ESP32" in its .toml
 step build --ci CI-ESP32-001
 step flash --cd CD-ESP32-001
 step test  --test "CT-UART-*,CT-JTAG-*"

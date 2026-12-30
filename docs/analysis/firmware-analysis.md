@@ -115,7 +115,7 @@ assert capture.decode_uart(0, uart.baudrate) == b"UART-OK"
 ```
 
 !!! note "Step 2 on a real board"
-    `FIXTURE-031` works only with `mock` until now. On a real board, connect TX of the board to a pin of the instrument, and record it with [`capture_logic`](../tools/sub-mcp.md#equipment-mcp) of the Equipment MCP: its inputs never drive the board.
+    `FIXTURE-031` works only with `mock` until now. On a real board, connect TX of the board to a pin of the instrument, and lock the instrument, and record it with [`capture_logic`](../tools/sub-mcp.md#equipment-mcp) of the Equipment MCP: its inputs never drive the board.
 
 ### In a Pipeline
 
@@ -137,7 +137,7 @@ For your own combination, write a fixture: [Structure of a Fixture](../test-fram
     Run the failed test again with the same `CD_ID` and commit. A failure that comes only sometimes needs many runs: `run_test("CT-UART-003", fixture_mode="hil", board="BD-ESP32", repeat=100)`.
 
 !!! danger "These steps change the board"
-    A flash, a reset, and a stop with GDB need the approval of the user on a real board. The virtual boards do not.
+    A flash, a reset, a stop with GDB, and a test with `hil` need the approval of the user on a real board. The virtual boards do not.
 
 !!! success "Next"
     Write down what you have found: [Bug Management](../code-modification/bug-management.md).

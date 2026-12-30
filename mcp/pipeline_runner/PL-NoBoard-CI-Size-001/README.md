@@ -1,6 +1,6 @@
 # PL-NoBoard-CI-Size-001
 
-Builds the example firmware and fails when it needs more memory than allowed. **An example with only CI.**
+Builds the example firmware and fails when its code (`.text`) is larger than 2000 bytes. **An example with only CI.**
 
 It needs `binutils-arm-none-eabi`. For your project, change the name of the ELF file and the limits.
 
@@ -17,6 +17,6 @@ Board: `NoBoard`. One after another; a step that fails ends the run.
 | Step | What it does | ID |
 |---|---|---|
 | `build` | Builds the firmware | - |
-| `size` | Fails if it is larger than allowed | - |
+| `size` | Fails if `.text` is larger than 2000 bytes | - |
 | `symbols` | The start of the firmware is there | - |
 | `sections` | The parts of the file, for the log | - |
