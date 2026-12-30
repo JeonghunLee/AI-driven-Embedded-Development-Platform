@@ -811,7 +811,7 @@ Embedded Target / Test Equipment
 | MDIO | Ethernet PHY of the board: number, link, and speed | No, only `mock` |
 | FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interfaces.html#ftdi-extension-fifo-cpld-and-fpga)**: a CPLD or an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
 | SCPI | Power supply and multimeter | No |
-| Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
+| Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, 21 of 30 tests; the other 9 need more wires, and ran only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |
 <!-- --8<-- [end:interfaces] -->
 
