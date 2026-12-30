@@ -95,7 +95,7 @@
     ```
 
 !!! danger "This page can be public"
-    The **change itself is never sent**. The title of the bug, the analysis, the places in the source, and the fix are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
+    The **change itself is never sent**. The title of the bug, the analysis, the places in the source, the fix, the name of the project, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
 ## Explanations
 

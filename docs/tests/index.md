@@ -16,7 +16,7 @@
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by `PIPELINE_ID` |
 | **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID` |
 | **[CT Results](ct-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID`. No `DV_ID`: these are in the Hardware Results |
-| **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis, by `PATCH_ID` |
+| **[Patch Results](patch-results.md)** | Patches of the target source, with their commits, the test that has found the bug, and the analysis, by `PATCH_ID` |
 | **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID`, with every `DV_ID` |
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
@@ -44,7 +44,7 @@ Every result has the same parts in the same order: the page of a result on this 
 |---|---|---|
 | **1** | **Environment** | Where it has run, see below |
 | **2** | **Summary** | `PASS` or `FAIL`, the failure rate, the IDs, the `RUN_ID`, the execution date, and the **total time** of all runs with their pauses |
-| 3 | Steps, Run Logs, Compare Results of the Same Test | Below the summary: each step with its time and the total, the logs of no step, and each run of the same test on the same board, with its GitHub issue |
+| 3 | Run Steps, Run Logs, Compare Results of the Same Test | Below the summary. **Run Steps**: each step with its time and the total, of the last run when there were several. **Run Logs**: the logs of the whole run, such as the UART, the kernel, Docker, and the Local LLM. Then each run of the same test on the same board, with its GitHub issue |
 | 4 | CI/CD Results (All) | Each `CI_ID` and `CD_ID` with its build |
 | 5 | CT Results (All) or DV Results (All) | Each `CT_ID` or `DV_ID` with its result and time |
 | 6 | Details, Captures | The values and the pictures |
