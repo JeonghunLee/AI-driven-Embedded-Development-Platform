@@ -976,6 +976,16 @@ def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
     return ci_ids, cd_ids, bad
 
 
+def sources_of_board(board: str) -> list[Path]:
+    """The folders of the sources that are built for a board: those of its CD_IDs first, then those of its ci_ids."""
+    entry = load_config().devices.get(board)
+    if entry is None:
+        return []
+    ci_ids, cd_ids, _ = load_ids()
+    names = [*(cd.ci_id for cd in cd_ids.values() if cd.board == board), *entry.ci_ids]
+    return list(dict.fromkeys(ci_ids[name].directory for name in names if name in ci_ids))
+
+
 def load_hw_ids() -> dict[str, dict]:
     """Return every HW_ID with its description, board, changes, based_on, and tests."""
     path, data = _read_config()

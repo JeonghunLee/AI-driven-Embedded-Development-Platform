@@ -89,8 +89,9 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
-| `Target Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |
-| `Target Patch: Approve` | Approves one without a GitHub issue, then applies and tests it; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
+| `Target Patch: List All` | Shows every [patch](code-modification/patch-management.md) of all projects, below its project and boards | `lnxdev-cli patch list --all` | - |
+| `Target Patch: List Target` | Shows the patches of one project, which you choose by its number | `lnxdev-cli patch list --target` | The number of the project, in the terminal |
+| `Target Patch: Approve` | Shows each patch of a project that waits, and asks `y/n`; then applies and tests the approved ones. Only you do this, and you need no `PATCH_ID` | `lnxdev-cli patch approve` | The number of the project if several wait, then `y` or `n` |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
 

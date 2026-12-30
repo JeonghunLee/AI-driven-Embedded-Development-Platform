@@ -40,12 +40,6 @@
             "default": "CI-HELLO-001"
         },
         {
-            "id": "patch",
-            "type": "promptString",
-            "description": "PATCH_ID, see Patch: List",
-            "default": "PT-UART-001"
-        },
-        {
             "id": "repeat",
             "type": "promptString",
             "description": "Number of runs",
@@ -255,17 +249,24 @@
             "problemMatcher": []
         },
         {
-            "label": "Target Patch: List",
+            "label": "Target Patch: List All",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["patch", "list"],
+            "args": ["patch", "list", "--all"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Target Patch: List Target",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "list", "--target"],
             "problemMatcher": []
         },
         {
             "label": "Target Patch: Approve",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["patch", "approve", "${input:patch}"],
+            "args": ["patch", "approve"],
             "problemMatcher": []
         }
     ]

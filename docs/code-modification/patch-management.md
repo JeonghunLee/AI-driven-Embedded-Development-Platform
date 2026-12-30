@@ -53,7 +53,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
-In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Target Patch: List` and `Target Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, and `Target Patch: Approve`.
 
 ## Options
 
@@ -165,9 +165,13 @@ The server looks at the issues every 10 minutes, or at once with `lnxdev-cli iss
 <br/>
 
 ```bash
-lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
+lnxdev-cli patch list                           # proposed and approved patches of all projects
+lnxdev-cli patch list --all                     # every patch, also the verified and rejected ones
+lnxdev-cli patch list --target                  # choose the project, then all of its patches
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
-lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; then the server applies and tests it
+lnxdev-cli patch approve                        # choose the project; it shows each patch that waits, and asks [y/n]
+lnxdev-cli patch approve BD-ESP32               # the same for a board, or for the name of a project
+lnxdev-cli patch approve PT-UART-001            # only this one; then the server applies and tests it
 lnxdev-cli patch approve PT-UART-001 PT-UART-002  # asks about all of them first, and then does one after another
 lnxdev-cli patch apply PT-UART-001              # an approved patch again, such as after an interruption
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch

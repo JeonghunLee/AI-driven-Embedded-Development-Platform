@@ -1,6 +1,10 @@
 """Decide about the patches that AI agents propose: lnxdev-cli patch
 
+    lnxdev-cli patch approve                            # choose the project, then y or n for each patch that waits
+    lnxdev-cli patch approve BD-ESP32                   # the same for the project of this board, or for the name of a project
     lnxdev-cli patch list                               # the patches that wait for you
+    lnxdev-cli patch list --all                         # every patch of every project
+    lnxdev-cli patch list --target                      # choose the project, then all of its patches; or: patch list BD-ESP32
     lnxdev-cli patch show    PT-UART-001                # the bug, its cause, and the change
     lnxdev-cli patch approve PT-UART-001                # shows the change and asks; then the server applies and tests it
     lnxdev-cli patch approve PT-UART-001 PT-UART-002    # asks about all of them first
@@ -14,13 +18,14 @@ An AI agent cannot approve its own patch, unless [patches] of server.toml has "a
 """
 
 import argparse
+import re
 import signal
 import sys
 from contextlib import suppress
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_patches_config
+from main_mcp.config import is_board, load_config, load_patches_config, sources_of_board
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records, open_records
 from pipeline_runner.patch_run import describe as describe_steps, follow
@@ -48,6 +53,60 @@ def describe(patch: Patch, commit: str = "", branch: str = "") -> str:
         "",
         patch.diff.rstrip(),
     ])  # fmt: skip
+
+
+def boards_of(project: str) -> list[str]:
+    """The boards that the source of a project is built for."""
+    return [name for name, entry in load_config().devices.items() if is_board(entry) and project in [folder.name for folder in sources_of_board(name)]]
+
+
+def patches_of(records: Records, name: str) -> list[Patch]:
+    """The patches of a PATCH_ID, a project, or the projects of a board, in every state."""
+    if re.fullmatch(r"PT-[A-Z0-9_]+-\d{3}", name):
+        return [records.patch(name)]
+    patches, devices = records.patches(), load_config().devices
+    projects = [folder.name for folder in sources_of_board(name)] if name in devices else [name]
+    if name not in devices and name not in [patch.project for patch in patches]:
+        raise ToolError(f"{name} is no PATCH_ID, no project with patches, and no board. Projects: {', '.join(sorted({patch.project for patch in patches if patch.project})) or 'none'}.")
+    return [patch for patch in patches if patch.project in projects]
+
+
+def waits(patches: list[Patch]) -> str:
+    count = sum(patch.state == "proposed" for patch in patches)
+    return f"{count or 'no'} patch{'es' if count > 1 else ''} wait{'' if count > 1 else 's'} for you"
+
+
+def by_project(patches: list[Patch]) -> dict[str, list[Patch]]:
+    groups: dict[str, list[Patch]] = {}
+    for patch in patches:
+        groups.setdefault(patch.project, []).append(patch)
+    return groups
+
+
+def choose(patches: list[Patch]) -> list[Patch]:
+    """Let the user choose a project by its number, and return its patches. Nobody has to know a PATCH_ID."""
+    groups = list(by_project(patches).items())
+    if len(groups) < 2:
+        return patches
+    if not sys.stdin.isatty():
+        raise ToolError("Give the project or the board: lnxdev-cli patch list shows them.")
+    print("Which target project?\n")
+    for number, (project, own) in enumerate(groups, 1):
+        print(f"  {number}  {project or 'without a project':<24} {', '.join(boards_of(project)) or 'NoBoard':<40} {waits(own)}")
+    print("\nNumber: ", end="", flush=True)
+    answer = sys.stdin.readline().strip()
+    if answer not in [str(number) for number in range(1, len(groups) + 1)]:
+        raise ToolError("Nothing is chosen, so nothing is done.")
+    return groups[int(answer) - 1][1]
+
+
+def show_list(patches: list[Patch]) -> None:
+    """Print the patches below their project and its boards."""
+    for project, own in by_project(patches).items():
+        print(f"{project or 'without a project'} ({', '.join(boards_of(project)) or 'NoBoard'}): {waits(own)}")
+        for patch in own:
+            print(f"  {patch.patch_id}  {patch.state:<9} {patch.bug_id}  {f'issue #{patch.issue}' if patch.issue else 'local':<11} {patch.summary}")
+        print()
 
 
 def approve(records: Records, name: str) -> str:
@@ -107,11 +166,17 @@ def main() -> int:
     show_command()
     parser = argparse.ArgumentParser(prog=program("lnxdev-patch"), description="Decide about the patches that AI agents propose.")
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("list", help="the patches that wait for you or for their test").add_argument("--all", action="store_true", help="also the verified and rejected ones")
+    command = actions.add_parser("list", help="the patches that wait for you or for their test")
+    command.add_argument("names", metavar="NAME", nargs="*", help="only those of this project or BOARD_ID, in every state (default: all projects)")
+    command.add_argument("--all", action="store_true", help="every patch of every project, also the verified and rejected ones")
+    command.add_argument("--target", action="store_true", help="choose a project by its number, and show all of its patches")
     for action, text in (("show", "the bug, its cause, and the change"), ("approve", "show the change and ask, then apply and test it; needs a terminal"), ("apply", "apply and test an approved patch again"), ("reject", "refuse it; it stays in the records")):
         command = actions.add_parser(action, help=text)
         if action in ("approve", "apply"):
-            command.add_argument("patch_ids", metavar="PATCH_ID", nargs="+")
+            if action == "approve":
+                command.add_argument("patch_ids", metavar="NAME", nargs="*", help="PATCH_ID, or a project or BOARD_ID for all of its patches that wait (default: choose the project)")
+            else:
+                command.add_argument("patch_ids", metavar="PATCH_ID", nargs="+")
             command.add_argument("--publish", action=argparse.BooleanOptionalAction, default=True, help="send the result to the DB Branch, which can be public (default: send it)")
         else:
             command.add_argument("patch_id", metavar="PATCH_ID")
@@ -130,17 +195,32 @@ def main() -> int:
             return 0
         records = open_records()
         if arguments.action == "list":
-            patches = [patch for patch in records.patches() if arguments.all or patch.state in ("proposed", "approved")]
-            for patch in patches:
-                print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {f"issue #{patch.issue}" if patch.issue else "local":<11} {patch.project + ": " if patch.project else ""}{patch.summary}")
+            patches = [patch for name in arguments.names for patch in patches_of(records, name)] if arguments.names else records.patches()
+            if arguments.target:
+                patches = choose(patches)
+            elif not arguments.all and not arguments.names:
+                patches = [patch for patch in patches if patch.state in ("proposed", "approved")]
+            show_list(patches)
             config = load_patches_config()
             print(f'{len(patches) or "No"} patches. In [patches] of server.toml: approval_issue = "{config.approval_issue}", approval_local = "{config.approval_local}".')
         elif arguments.action == "show":
             patch = records.patch(arguments.patch_id)
             print(describe(patch, *records.source_of(patch)))
         elif arguments.action == "approve":
-            approved = approve_all(records, arguments.patch_ids)
-            missing = len({*arguments.patch_ids}) > len(approved)
+            if not sys.stdin.isatty():
+                raise ToolError("Only a person can approve a patch, in a terminal. An AI agent shows the patch to the user and waits.")
+            chosen = [name for name in arguments.patch_ids if name.startswith("PT-")]  # named one by one: each must be approved
+            groups = [patches_of(records, name) for name in arguments.patch_ids if name not in chosen]
+            if not arguments.patch_ids:
+                groups = [choose([patch for patch in records.patches() if patch.state == "proposed"])]
+            names = [patch.patch_id for group in groups for patch in group if patch.state == "proposed"]
+            for project, own in by_project([patch for group in groups for patch in group]).items():
+                print(f"{project or 'without a project'}: {waits(own)}. y approves one, n lets it wait.\n")
+            if not chosen and not names:
+                print("No patch waits for you.")
+                return 0
+            approved = approve_all(records, [*chosen, *names])
+            missing = not {*chosen} <= {*approved}
             return start_command(lambda: apply_all(records, approved, arguments.publish)) or int(missing)
         elif arguments.action == "apply":
             return start_command(lambda: apply_all(records, arguments.patch_ids, arguments.publish))
