@@ -248,7 +248,7 @@ mcp/pipeline_runner/
     `PL-ESP32-CI-CD-CT-MULTI-Debug-001` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-CI-CD-CT-MULTI-Full-001`, and those with Check, Profile, Crash, and Radio, **passed** on 2026-12-27, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Pipeline example: copy and rename its folder and files"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
+    Copy the folder of the pipeline that is closest to yours, and give the folder, the `.toml`, and the `.sh` the new name. Then write the `README.md` for it. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
 
 These pipelines are ready; the installation adds them:
 
@@ -403,7 +403,7 @@ step board     --test "CT-ESP32-001" --mode hil
 !!! note "USB-UART: the runner keeps it open for `device`"
     The runner keeps the USB-UART of `device` open, for `--expect` and for the log. For a step with `lnxdev-pytest`, it closes the USB-UART first and opens it again afterwards. So `--expect` and CT_IDs work in the same pipeline.
     Write `lnxdev-pytest` directly in the step. Hidden in a function that `bash -c` calls, the runner does not recognize it and keeps the USB-UART.
-    What the board prints during such a step is only in the log of the tests, and a later `--expect` does not see it.
+    What the board prints during such a step is in the log of the tests, and after the step also in `run-001-log-uart.log`. A later `--expect` does not see it.
     Another program that opens the USB-UART, such as `esptool`, fails in a pipeline with `device`. Leave out `device` there, and reserve the adapter with `uses = ["ft2232"]`.
 
 ### Pause in Run and Run Interval
@@ -795,12 +795,14 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Behavior | Detail |
 |---|---|
 | Background | `run_pipeline` returns at once, so the agent can work on something else |
-| **Stop** | `stop_pipeline` ends build and test commands at once, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. A lock from `lock_device` stays, so release it with `unlock_device`. Stop `lnxdev-cli run` with ++ctrl+c++ |
+| **Stop** | `stop_pipeline` ends a build at once and gives the tests up to 20 seconds to clean up, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. A lock from `lock_device` stays, so release it with `unlock_device`. Stop `lnxdev-cli run` with ++ctrl+c++ |
 | Progress | For repeated runs, the status shows for example `run-037 of 100, 2 failed, test.boot` |
 | Expected end | `get_job_status` and `lnxdev-cli status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
 | Order | Steps run one after another; different pipelines on different devices run at the same time |
-| Failure | All later steps are skipped, and the `check` steps run |
+| Failure | All later steps are skipped, and the `check` steps run if a deploy or test step had begun |
 | `skipped` | The step did not run, for example because the command is not installed on the board, or all of its tests were skipped because a program is missing; `failure` has the reason |
+| `<CT_ID> failed, but the command ... has ended without an error` | The step **has failed**: the result of the test counts, not only the exit code. It is lost in a pipe, such as `pytest ... \| tee log`: write `set -o pipefail;` in front of it |
+| `diagnose.result` | The run **has failed**, because its result could not be saved, such as with a full disk |
 | `nothing-tested` | The run **has failed**, because every one of its tests was skipped. Else a missing program would look like a board without a mistake |
 | Instruments | A run locks them itself; the agent locks only the board |
 | `issues` | Lines of the logs that look like errors or warnings, errors first |

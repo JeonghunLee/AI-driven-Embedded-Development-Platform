@@ -18,7 +18,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
 | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
 | **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
-| Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option: GitHub SSH Key` |
+| Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option: GitHub Host Token`, `Remote Setup Option: GitHub Target Token`, `Remote Setup Option: GitHub SSH Key` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
 **You need VS Code Remote (Linux server) only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
@@ -64,6 +64,8 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 |---|---|---|---|
 | **`Remote Setup-1: Checklist`** | Shows [what is installed and what is missing](tool-installation.md#the-checklist) | `lnxdev-cli config --check` | - |
 | `Remote Setup-2: Install Missing Tools` | The same, and installs what you choose | `lnxdev-cli config --check --install` | - |
+| `Remote Setup Option: GitHub Host Token` | Tries and saves the [token of this platform](github-docker-setup.md#register-the-host-token), for issues and results | `setup_github_token.sh host` | Token |
+| `Remote Setup Option: GitHub Target Token` | Tries and saves the [token of a target project](github-docker-setup.md#register-the-target-token-or-key), for its push | `setup_github_token.sh target <folder>` | Project (`hello`), token |
 | `Remote Setup Option: GitHub SSH Key` | Only for a project of your own: [a key for its Git](linux-server-setup.md) | `setup_github_ssh.sh <folder>` | Project (`hello`) |
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` | - |
 | `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` | - |
@@ -80,7 +82,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
 | `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
-| `Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`) |
+| `Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`), for an older build `CI_ID@<commit>` |
 | `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |

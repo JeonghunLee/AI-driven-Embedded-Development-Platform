@@ -85,7 +85,7 @@ A `PIPELINE_ID` contains what you want:
     | `--ci CI-ESP32-001` | All steps of this `CI_ID`, then the build is kept |
     | `--cd CD-ESP32-001` | The build of **this run**; without CI in the script, the newest one that has passed |
     | `--test "..."` | One `CT_ID` or `DV_ID`, several with commas, or a group with `*` |
-    | `--mode hil` | Tests with the real board. Default: `mock`, or what `--fixture-mode` says |
+    | `--mode hil` | Tests with the real board. Default: `mock`, or what `--fixture-mode` says. If the two differ, the step fails |
 
 !!! note "Pipeline: one ID alone needs no pipeline"
     A pipeline connects at least two steps. One ID runs by itself, also many times:

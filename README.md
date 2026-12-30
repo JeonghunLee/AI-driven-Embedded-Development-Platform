@@ -248,7 +248,7 @@ The AI agents are **remote**. The local LLM, the Main MCP, and the Sub MCPs run 
 
 The agents speak only **STDIO**. Every connection starts its own server `lnxdev-agent_mcp` with all tools. It registers with the Main MCP through a local Unix socket what it uses. A remote agent reaches it through **SSH**: it runs `ssh`, which starts the server and carries its STDIO. SSH also does the login and the encryption, so the server opens no other port. There is no HTTP transport.
 
-AI agents never connect to a Sub MCP directly.
+The GitHub MCP is the only Sub MCP that AI agents connect to directly, because it needs no board.
 <!-- --8<-- [end:agents-connect] -->
 
 <!-- --8<-- [start:one-agent] -->

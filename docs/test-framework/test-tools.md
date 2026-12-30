@@ -186,7 +186,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | About | Details |
 |---|---|
 | **How** | `step late --with ftrace ./app` |
-| **Report shows** | How often each program got a processor, and the number of each interrupt |
+| **Report shows** | The total, and the programs and interrupts that came most often |
 | Use it when | A program is late only sometimes, and you want to know what ran instead |
 | More | [Profilers: ftrace](profilers.md#ftrace) |
 
@@ -248,7 +248,7 @@ Checks each access to memory while the program runs. It is a part of `valgrind`.
 |---|---|
 | **How** | `step memory --with memcheck ./app` |
 | **Report shows** | Invalid accesses, uninitialized values, and leaks |
-| **The step fails for** | **Each memory error**, even if the program ends without a message |
+| **The step fails for** | **Each memory error**, also memory that is definitely lost, even if the program ends without a message |
 | Checked with | `CT-TOOL-MEMCHECK-001`: a leak made on purpose is found |
 
 !!! example "Screen: memcheck finds two mistakes"
@@ -347,7 +347,7 @@ Records the USB transfers. It belongs to the Linux kernel.
 | About | Details |
 |---|---|
 | **How** | `step usb --with usbmon ./app` |
-| **Report shows** | Transfers of each USB device |
+| **Report shows** | Transfers of each USB device. The recording is `run-001-profiling-<step>.usb.pcap`, for Wireshark |
 | State | Not tried with a real device yet. **Not possible in WSL** |
 
 #### Wireshark

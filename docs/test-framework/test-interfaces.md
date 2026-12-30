@@ -4,7 +4,7 @@
 
 !!! abstract "Test Interfaces"
     The connection to the **target board**: a test sends data through it and reads the answer.
-    The same test works with an imitated board (`mock`) and a real one (`hil`). [Fixtures](fixtures.md) connect it.
+    The same test works with an imitated board (`mock`) and a real one (`hil`), if it has both: some have only `mock`. [Fixtures](fixtures.md) connect it.
 
 ```mermaid
 flowchart LR
@@ -55,7 +55,7 @@ Each kind of connection to a board, also those that are not ready yet:
 | **[USB-UART](#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
 | **[USB-JTAG](#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../development/serial-gdb-crash.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
 | **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../development/serial-gdb-crash.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
-| **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
+| **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux. The settings for one are in `mcp/configs/examples/BD-Linux/` |
 | **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
 | **[SPI, I2C, GPIO](#ftdi)** | Chips and pins of the board | `CT-SPI-001`, `CT-I2C-001`, `CT-GPIO-001` | **Yes** | Ready, but **not tried**: needs an FTDI adapter that is wired to them. Also the steps [`--spi` and `--i2c`](../tools/pipeline-runner.md#send-on-spi-and-i2c), not tried either |

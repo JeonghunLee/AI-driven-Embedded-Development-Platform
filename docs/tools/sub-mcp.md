@@ -268,7 +268,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 |---|---|
 | `idle` | Free |
 | **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
-| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
+| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because Linux is still setting its permissions |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 <!-- --8<-- [end:phases] -->
 

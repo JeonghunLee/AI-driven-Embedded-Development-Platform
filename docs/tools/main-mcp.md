@@ -489,7 +489,7 @@ flowchart LR
 | **Who uses it** | **Yes**: the pipeline with its `RUN_ID`, repetition, and step, or the agent that has reserved the board or the instrument |
 | **Who waits, and for how long** | **Yes**, for boards and instruments |
 | **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](monitor.md#monitor-mcp) also checks it all the time and writes down when it was missing |
-| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again |
+| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again. A request that was interrupted is done once more if that is safe, else it ends with an error |
 | **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `used` too |
 | **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](monitor.md#monitor-mcp) |
 

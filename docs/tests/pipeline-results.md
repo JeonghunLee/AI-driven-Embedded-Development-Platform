@@ -14,7 +14,7 @@
 
     Both have the same two tables, and count only their own jobs. **Statistics** tells how often each pipeline has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Statistics.
 
-    The tests of a pipeline are also in the [CT Results](ct-results.md), one by one.
+    The tests of a pipeline are also in the [CT Results](ct-results.md), and its `DV_ID`s in the [Hardware Results](hardware-results.md), one by one.
 
 ## GitHub Issue
 
@@ -85,7 +85,7 @@
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
 ??? info "One page has everything of a pipeline"
-    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI/CD Results (All)** and **CT Results (All)** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](ct-results.md):
+    The result page of a pipeline has the parts that it has run, always in the order CI, CD, CT. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI/CD Results (All)** and **CT Results (All)** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](ct-results.md):
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|

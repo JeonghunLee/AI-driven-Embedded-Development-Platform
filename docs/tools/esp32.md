@@ -102,7 +102,7 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32_S3-CI-CD-CT-MULTI-F
 | Setting in `target_boards.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
 | Flash and reset | USB-JTAG | USB-UART |
 | Checked after writing | OpenOCD compares the flash | The chip gives the checksum of each file |
-| Registers, GDB, profiler | **Yes** | No |
+| Registers, GDB, profiler | **Yes** | Only through its JTAG port, with `openocd` |
 | Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
 
 !!! warning "From the sniffer to JTAG: UART first"
@@ -326,7 +326,7 @@ Between pins of the ESP32 itself, for I2C: `GPIO 25` to `GPIO 26` (data), and `G
     After a debug session, a hanging ESP32 stays silent for ever. A reset by OpenOCD does not help, so these tests restart the board with the reset line of its adapter first.
 
 !!! danger "Board firmware: the first flash deletes it"
-    It cannot be restored afterwards. So flash a board only when its firmware is not needed any more.
+    Without a copy of the whole flash, it cannot be restored afterwards. So flash a board only when its firmware is not needed any more.
 
 !!! note "USB-JTAG and USB-UART: both at the same time"
     The FT2232H has two channels: **USB-JTAG** on channel A and the **USB-UART** on channel B. So a test can stop the processor and read the log in the same run.

@@ -72,7 +72,7 @@ From the whole job down to one test:
 | **`total_seconds`** | Number | The total time of the job, from `started` to `ended`, with the pauses between the runs |
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
 | `sec_run_interval` | Number | Pause between two runs |
-| `failed_runs` | List | Numbers of the runs that failed |
+| `failed_runs` | List | Names of the runs that failed, such as `run-003` |
 | `tests` | Table | For each `CT_ID` or `DV_ID`, and each other test in a JUnit file, by its class and name, such as `uart.echo`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
 
 ### Report of a Run
@@ -183,7 +183,7 @@ slowest_stop_ms = 114.7
     | **Passed or failed, how long, which values?** | `.json`, and `report.json` for all repetitions |
     | **Why, and in which order?** | `.log`: each action with its time, and what the board has printed |
 
-    The server deletes no results by itself, so a run can still be analyzed later: `get_job_log` finds it by its `RUN_ID`.
+    With `result_dir`, the server deletes no results by itself, so a run can still be analyzed later: `get_job_log` finds it by its `RUN_ID`.
 
 A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT Results (All)**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 

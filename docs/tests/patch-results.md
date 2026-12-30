@@ -32,7 +32,7 @@
 ??? info "About these jobs"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
-    To see whether a bug is still there, or whether a patch helps, run its test again with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
+    To see whether a bug is still there, or whether a patch helps, run its test again, in the same mode and with the present source of the server, with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
 
     Select the **number** to open the issue, or the **PATCH_ID** to see the patch.
 

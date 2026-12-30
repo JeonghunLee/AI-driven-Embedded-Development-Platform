@@ -182,7 +182,7 @@ flowchart LR
 
 | | UART log | UART commands | SSH |
 |---|---|---|---|
-| Needs | Only the serial line | A login on the serial console | A finished boot and a working network |
+| Needs | Only the serial line | A login on the serial console | A finished boot, a working network, and a login by SSH key |
 | Works when | **Always**, also during the boot and a panic | The network is down, but Linux runs | Linux and Ethernet run |
 | Amount of data | Small | Small, because the line is slow | Large files and long recordings |
 | Best for | Why does it not boot? Why did it crash? | What is the state while there is no network? | How fast and how healthy is the system? |
@@ -403,7 +403,7 @@ These are the pipelines to start with. Add your own for each purpose:
 
 #### One After Another on a Board
 
-A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/queue-management.md#who-gets-a-device).
+A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if it is `busy` or `new`, it waits in line; if it is `missing`, it stops with an error. Details: [Who Gets a Device](tools/queue-management.md#who-gets-a-device).
 
 | Step | What happens |
 |---|---|

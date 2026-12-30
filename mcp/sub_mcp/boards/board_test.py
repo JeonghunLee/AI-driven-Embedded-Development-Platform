@@ -111,10 +111,11 @@ class _Job:
         while True:
             while not (report := pipeline_runs.report(self.run_id, 60)).finished:
                 pass
-            if report.stopped or self._end.is_set():
+            if not report.stopped:
+                self._reports.append(report)  # it was finished before the stop, so it counts
+            if report.stopped or self._end.is_set() and len(self._reports) < self._repeat:
                 self._stopped = "Stopped. A run that was not finished is not counted."
                 return
-            self._reports.append(report)
             if len(self._reports) == self._repeat:
                 return
             if self._end.wait(self._interval):

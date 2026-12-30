@@ -162,7 +162,7 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 | Profiling MCP | `get_kernel_state` | Memory, load, heat, network errors, disk, and USB from `/proc` and `/sys` | Only for a board |
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
-| Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
+| Profiling MCP | `get_memory_usage` | Linux processes that use the most memory; `limit`: `10`, at most `100` | No |
 | Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID. With the channels of a pipeline and a CD_ID (a CI_ID has none), who uses it now (`busy`), and an `error` if something is missing now | No |
 | Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
@@ -179,7 +179,7 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 | Local LLM MCP | `delegate_work` | Run a pipeline, summarize its logs, commit, and push | No, it locks the device itself |
 | Local LLM MCP | `get_delegated_work` | Result of the delegated work | No |
 | Local LLM MCP | `collect_logs` | Collect and check UART logs and files from `/proc` and `/sys` | No, except for the log so far |
-| Local LLM MCP | `get_local_llm_jobs` | The open and finished jobs of your account | No |
+| Local LLM MCP | `get_local_llm_jobs` | The open and finished jobs of your account; `limit`: `20`, at most `100` | No |
 | Local LLM MCP | `get_local_llm_report` | Report of one job: who, when, request, and results | No |
 
 ### Options of the Tools

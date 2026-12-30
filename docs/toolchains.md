@@ -57,7 +57,7 @@ flowchart LR
 | Toolchain | Command |
 |---|---|
 | Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Remote Setup-2: Install Missing Tools`, see [Tool Installation](tool-installation.md) |
-| [ESP32](tools/esp32.md#tools) | **With Docker: nothing**, the first build gets the image. Without Docker: `lnxdev-cli install esp-idf`, no `sudo` |
+| [ESP32](tools/esp32.md#tools) | **With Docker: nothing for the build**, the first one gets the image. `lnxdev-cli install esp-idf` then installs only the tools to flash and debug. Without Docker: `lnxdev-cli install esp-idf`, no `sudo` |
 
 ## Add Your Own
 

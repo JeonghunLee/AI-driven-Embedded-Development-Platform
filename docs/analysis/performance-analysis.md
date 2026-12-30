@@ -36,7 +36,7 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 | **Which program or task?** | [pidstat](../test-framework/profilers.md#pidstat), [iostat](../test-framework/profilers.md#iostat) for the disk | [FreeRTOS](../test-framework/profilers.md#freertos) |
 | **Which function?** | [perf](../test-framework/profilers.md#perf), [uftrace](../test-framework/profilers.md#uftrace) | [profile_firmware](../test-framework/profilers.md#profile_firmware) |
 | **Is it too late only sometimes?** | [cyclictest](../test-framework/profilers.md#cyclictest), then [ftrace](../test-framework/profilers.md#ftrace) | An instrument, see [Hardware Analysis](hardware-analysis.md) |
-| Who needs the memory? | [massif](../test-framework/profilers.md#massif) | `CT-ESP32-001` |
+| Who needs the memory? | On the whole server: `get_memory_usage`. In one program: [massif](../test-framework/profilers.md#massif) | `CT-ESP32-001` |
 | Is the disk slow? | [fio](../test-framework/profilers.md#fio) | - |
 | Is the network slow? | [Network Analysis](network-analysis.md) | [Network Analysis](network-analysis.md) |
 

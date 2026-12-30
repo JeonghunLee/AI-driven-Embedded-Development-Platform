@@ -65,6 +65,17 @@ step circuit bash -c 'ct DV-ERC-001 SKIP'
     assert steps(report) == [("test.circuit", "skipped"), ("test.layout", "passed")]
 
 
+def test_a_failed_test_counts_also_without_an_exit_code(pipeline):
+    """Such as pytest in a pipe: the exit code is that of the last command."""
+    script = """
+step first true
+step uart bash -c 'echo "{\\"test_id\\": \\"CT-UART-001\\", \\"status\\": \\"FAIL\\"}" > "$RUN_PREFIX-test-CT-UART-001.json"; false | cat'
+"""
+    [report] = run(pipeline(script), 1)["runs"]
+    assert steps(report) == [("test.first", "passed"), ("test.uart", "failed")] and not report["passed"]
+    assert report["steps"][1]["failure"] == "CT-UART-001 failed, but the command of this step has ended without an error."
+
+
 def test_order_loops_and_environment(pipeline, tmp_path):
     script = """
 step build.app sh -c 'echo built > out'

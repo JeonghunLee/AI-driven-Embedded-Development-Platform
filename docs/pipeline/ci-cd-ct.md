@@ -197,7 +197,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Request** | An agent asks with `run_pipeline`, an issue with its label, and you with the command. A real board needs your approval |
-    | **Reserve the board** | An issue, a command, and `delegate_work` do it by themselves. Before `run_pipeline`, the agent calls `lock_device`. Nobody else uses the board until the end of CT |
+    | **Reserve the board** | An issue, a command, and `delegate_work` do it by themselves. Before `run_pipeline`, the agent calls `lock_device`. Nobody else uses the board until the end of the run: that of CT, or that of CD if it runs alone |
     | **Deploy and flash** | *Deploy* copies files to a board with Linux; *flash* writes firmware into the memory of the board |
     | Board starts | A text on the UART shows it |
 
@@ -349,7 +349,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label. A command is possible, but [comes last](../tools/device-locks.md#commands-come-last) |
-    | **Again** | While the build stays the same, only CT runs: `delegate_work` with `repeat` and `continuous` |
+    | **Again** | While the build stays the same, only CT runs: `delegate_work` with `repeat` and `continuous`. If another firmware is on the board, CD runs again |
     | **Look for the cause** | Automatically, in this order, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
     | Report | How often each test failed, with the errors and warnings |
 

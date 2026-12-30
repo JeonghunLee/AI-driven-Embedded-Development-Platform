@@ -40,7 +40,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   ├── SKILL.md                 # skill for AI agents: how to make these files
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
-│   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
+│   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs, pipeline_runner.toml the settings for all pipelines
 │   │   ├── SKILL.md                 # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/               # one pipeline: PL-<name>.toml, PL-<name>.sh, README.md
 │   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit
@@ -215,6 +215,7 @@ They are only in the repository, in `scripts/`.
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
+| `setup_github_token.sh` | Registers the [Host Token or a Target Token](github-docker-setup.md#github-token): tries it, then saves it |
 | `draw_timing.py` | Draws the timing diagrams in `docs/imgs/` |
 | `rename_settings.py` | Changes the settings of a server before version 0.26.0, such as `devices.toml`, into `target_boards.toml` and `test_equipments.<name>.toml`. The installation runs it by itself, and keeps the old files |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |

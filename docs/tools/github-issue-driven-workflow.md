@@ -331,7 +331,7 @@ To run a request again, add `test:start`. The earlier result label is then remov
     | `test:repeat` | `test:start` |
     | `needs-agent` | `test:failed` |
 
-Only the ten fixed ones:
+Only the thirteen fixed ones:
 
 | Labels | Who creates them |
 |---|---|

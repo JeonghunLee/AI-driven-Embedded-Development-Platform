@@ -39,7 +39,7 @@ flowchart LR
 | State of a patch | Meaning |
 |---|---|
 | **proposed** | Waits for your approval |
-| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails, it stays in this state, and its history says why |
+| **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails or cannot start, the patch stays approved, and its history says why. Start it again with `lnxdev-cli patch apply <PATCH_ID>` |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
@@ -108,7 +108,7 @@ meta-app/recipes-app/hello/
     └── PT-UART-001.patch         # new
 ```
 
-The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise.
+The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise. The patch file begins with the summary, the IDs, and `Upstream-Status: Pending`.
 
 !!! note "Patch paths: paths start in the recipe source folder"
     Yocto applies it in the source folder of the recipe (`S`). So the paths in the diff start there, such as `a/src/uart.c`.
@@ -151,7 +151,7 @@ Without your approval, no patch gets into the source, unless you have chosen `au
 | 4 | Server | Checks who has added the label and when, and records your answer |
 | 5 | Server | [Applies and tests the patch](#what-happens-after-your-approval), and writes the result into the issue |
 
-The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`.
+The server looks at the issues every 10 minutes, or at once with `lnxdev-cli issues`. If the board is in use, it tries again later.
 
 !!! warning "A label that does not count"
     | Label | What the server does |
