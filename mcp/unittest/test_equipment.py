@@ -17,6 +17,7 @@ import pytest
 
 from conftest import RUN_WITH_ALL_CHANNELS
 from main_mcp.config import ToolError, _parse_step, load_config
+from sub_mcp.equipment import digilent_bus
 from sub_mcp.equipment.capture_files import important_part
 from sub_mcp.equipment.digilent import describe
 from test_bench import SALEAE
@@ -381,3 +382,20 @@ def test_only_the_important_part_is_drawn():
         assert len(found) == 200 and place in found and found.stop <= 2000
     assert part([index / 2000 for index in range(2000)]) == range(2000)  # a slow change
     assert len(part([0.0, 1.0] * 8, frequencies=(1.0,))) == 16  # not more than there is
+
+
+@pytest.mark.parametrize("broken, message", [("FDwfDigitalSpiWriteRead", "WriteRead"), ("FDwfDigitalI2cReset", "I2cReset")])
+def test_pins_are_released_after_an_error(broken, message):
+    called = []
+
+    class Unplugged:
+        _handle = None
+
+        def _call(self, function, *arguments):
+            called.append(function)
+            if function in (broken, "FDwfDigitalI2cReset"):
+                raise ToolError(function)
+
+    with pytest.raises(ToolError, match=message):
+        digilent_bus.spi(Unplugged(), 0, 1, 2, 3, b"a", 1e6)
+    assert called[-4:] == ["FDwfDigitalSpiReset", "FDwfDigitalI2cReset", "FDwfDigitalOutReset", "FDwfDigitalOutConfigure"]
