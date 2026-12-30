@@ -777,15 +777,15 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
     for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
+        (tmp_path / name).write_text("<!-- issue-continuous-table -->\n## Issue\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / "docs/tests/patch-results.md").read_text()
-    of_issue, local, table, recent = re.split(r"^## (?:Local|State|Recent)$", page, flags=re.MULTILINE)
+    table, of_issue, local, state, recent = re.split(r"^## (?:Issue|Local|State|Recent)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
-    assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
+    assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in state and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
     assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
@@ -838,6 +838,9 @@ def test_patches_and_bugs_of_a_repository_are_counted(monkeypatch):
     assert sorted(page for page in pages if page.endswith(".md")) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
     each = "".join(text for page, text in pages.items() if page.endswith(".md"))
     assert each.count("**Do not apply it:**") == 1 and each.count("### On the Server") == 3 and each.count("patch approve") == 1  # only the proposed one
+    with_issue = [(server, patch | {"patch_id": name, "bug_id": bug, "state": state, "issue": 7 if server == "b" else None}) for server, name, bug, state in entries]
+    parts = patch_parts(with_issue, [], {}, {})  # each patch counts only once: with those of the issues, or with the local ones
+    assert "**Patches: 3**" in parts["continuous-table"] and "**Patches: 1**, 0 proposed, 1 approved" in parts["issue-continuous-table"]
     assert "| **1 / 3**<br/>verified | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
 
 

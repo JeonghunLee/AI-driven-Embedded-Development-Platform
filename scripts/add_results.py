@@ -325,7 +325,7 @@ def result_count(passed: int, runs: int, latest: str = "") -> str:
 
 
 def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, int, str]]) -> str:
-    """Return a table Continuous: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
+    """Return a table Statistics: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
 
     A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs have passed, how many there were, and the latest result.
     """
@@ -1028,7 +1028,7 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
 
 
 def brief(table: str, jobs: list[dict] | None = None) -> list[str]:
-    """Return how many jobs have passed, and the first rows of a table Continuous. Its last column, the DB Branch, is the same for a whole server."""
+    """Return how many jobs have passed, and the first rows of a table Statistics. Its last column, the DB Branch, is the same for a whole server."""
     lines = [line.rpartition("|")[0].rpartition("|")[0] + "|" for line in table.split("\n") if line.startswith("|")]
     head, rows = lines[:2], lines[2:]
     if not rows:
@@ -1274,6 +1274,15 @@ def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[
     return rows
 
 
+def patch_statistics(sources: dict[tuple[str, str], list[tuple[dict, str]]], empty: str) -> str:
+    """Return how many patches there are in each state, and a row for each repository."""
+    states = [patch["state"] for own in sources.values() for patch, _ in own]
+    if not states:
+        return empty
+    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
+    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
+
+
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     return patch_tables_and_pages(patches, results, known, servers)[0]
@@ -1282,10 +1291,10 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
 def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> tuple[dict[str, str], dict[str, str]]:
     """Return the tables, and the page and the logs of each patch by their paths in docs/tests, such as Server-A/patches/PT-UART-001.md."""
     if not patches:
-        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet."), {}
+        return dict.fromkeys(("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
     of_issues, local, recent, pages = [], [], [], {}
-    sources: dict[tuple[str, str], list[tuple[dict, str]]] = {}  # the patches of each repository, the newest first
+    sources: dict[bool, dict[tuple[str, str], list[tuple[dict, str]]]] = {True: {}, False: {}}  # of issues or not: the patches of each repository, the newest first
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
@@ -1331,7 +1340,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         project = _text(patch.get("project", "")) or "-"
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
-        sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
+        sources[type(patch["issue"]) is int and bool(patch["issue"])].setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
         source = "<br/>".join(filter(None, (address.strip("-"), *(text.replace(" in ", " ", 1) for text in (with_bug, with_patch) if text != "-"))))
         two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
         if type(patch["issue"]) is int and patch["issue"]:
@@ -1352,13 +1361,12 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    states = [patch["state"] for _, patch in patches]
-    count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
     columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit / Branch | Mode | DB Branch |"
     return {
+        "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources)),
+        "continuous-table": patch_statistics(sources[False], "There are no results yet."),
         "recent-table": recent_table(f"| {columns}", recent),
     }, pages
 
