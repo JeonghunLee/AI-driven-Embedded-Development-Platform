@@ -6,6 +6,18 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
+!!! info "State of a patch: proposed → approved → verified, or rejected"
+    | State | What it means | Who sets it | Next step |
+    |---|---|---|---|
+    | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
+    | **2. approved** | The change is allowed: it is applied, committed, and tested | **Only you**, with `lnxdev-cli patch approve` | The test of the bug runs again |
+    | **3. verified** | The test of the bug passes now, at least as often as it ran before | AI agent, only with a job that has passed | Finished |
+    | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
+
+    With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
+
+    **Is an approved patch in Git already?** Not by the approval itself: `apply_patch` does it afterwards, as [`commit` and `push`](../code-modification/patch-management.md) of `[patches]` say. Both are off by default; then the commit and the push are made separately. **Repository, Branch, Commit** shows the commit as soon as it is there.
+
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |
     |---|---|---|
@@ -20,14 +32,29 @@
 ??? info "Patches and Commits: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
+    | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
     | **Repository, Branch, Commit** | Where the source is on GitHub, and two of its commits, each with its branch: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. A branch is only shown if the source is in Git and was on one, and has a link if it is on GitHub. The **patch file** is the same change as its commit, and is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects |
-    | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
+    | **Patch Information** | Three [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 
 <!-- commit-table -->
+
+## Logs of a Patch
+
+<br/>
+
+All tables have the column **Patch Information**: Bug → Analysis → Fix. Select a **log** to read it.
+
+| Log | What it has |
+|---|---|
+| **Bug** | What is wrong, the job that has failed, and the result of the test before the patch |
+| **Analysis** | Why it is wrong, and the places in the source |
+| **Fix** | What the patch changes, its commit, the result of the test after the patch, and the change itself |
+
+??? info "Logs of a Patch: what is only on the server"
+    The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
 
 ## GitHub Issue
 
@@ -40,7 +67,7 @@
 
     To see whether a bug is still there, or whether a patch helps, run its test again with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
 
-    Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
+    Select the **number** to open the issue, or the **PATCH_ID** to see the patch.
 
 ## Local Patch Result
 
@@ -49,12 +76,12 @@
 ??? info "About these patches"
     The bug was found in a job on the server itself, without an issue.
 
-    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each patch, with its analysis.
+    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each patch, with its Patch Count.
 
 ### Continuous Patches
 
 ??? info "Continuous Patches: state and Patch Count"
-    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the patch below, and the other tables have the logs.
+    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the page of the patch, and the other tables have the logs.
 
     **Patch Count** tells how often this bug was patched: `1 / 3, verified` means that its `BUG_ID` has had 3 patches, and 1 of them was verified by its test.
 
@@ -67,22 +94,21 @@
 ??? info "About this table"
     The latest 30, the newest first.
 
-## Each Patch
+## Page of a Patch
 
 <br/>
 
-??? info "Before and after"
+Select a **PATCH_ID** in a table: each patch has a page of its own.
+
+| Part | What it shows |
+|---|---|
+| **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, and fix, repository, branch, and commits |
+| **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
+| **Change** | The change itself, only if the project is public on GitHub |
+| **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch has none |
+
+??? info "Before and after: which jobs"
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
-
-??? info "How to apply a patch: two ways"
-    | Way | For whom |
-    |---|---|
-    | **On the server** | You approve it, and the AI agent applies and tests it. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
-    | **In your own copy** | Everyone, if the project is public on GitHub: get the source with the bug, and apply the patch file |
-
-    The box **how to apply it** below each patch has the commands for this patch. A rejected one has none.
-
-<!-- patch-details -->
 
 ## Where They Are Kept
 
@@ -109,23 +135,16 @@
 
 <br/>
 
-??? info "States"
-    | State | Meaning |
-    |---|---|
-    | **proposed** | Waits for the approval of the user |
-    | **approved** | The source is being changed |
-    | **verified** | The tests of the bug pass now, at least as often as they ran before |
-    | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again |
-
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
     | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits with their branches: with the bug, and with the correction |
+    | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, and the fix have |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |
-    | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
-    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, the analysis, and **how to apply it** |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its logs, and how often its bug was patched |
+    | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
+    | **[Page of a Patch](#page-of-a-patch)** | Its logs, its tests before and after, and **how to apply it** |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
 
 ??? info "DB Branch and server"
