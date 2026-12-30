@@ -249,10 +249,59 @@
             "problemMatcher": []
         },
         {
+            "label": "Results: Show Log",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["log"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Remote: Kernel Log",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["kernel"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Remote: Kernel State",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["kernel", "--state"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Equipment: Measure",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["measure"],
+            "problemMatcher": []
+        },
+        {
             "label": "Equipment: Allow Outputs",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["outputs"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Target Bug: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["bug"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Target Bug: Record",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["bug", "add"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Target Patch: Propose",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "propose"],
             "problemMatcher": []
         },
         {

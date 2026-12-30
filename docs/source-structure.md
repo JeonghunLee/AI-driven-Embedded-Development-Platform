@@ -127,7 +127,8 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `script.py`, `step.py` | Run the script of a pipeline, and its command `step` |
 | | `bugs.py` | The records of each BUG_ID and PATCH_ID |
 | | `patch_apply.py` | Applies an approved patch to the source of the target board, or adds it to a recipe of Yocto |
-| | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
+| | `bug_cli.py` | `lnxdev-cli bug`: the user shows and records bugs |
+| | `patch_cli.py` | `lnxdev-cli patch`: the user shows, proposes, approves, merges, and rejects patches |
 | | `patch_approval.py` | Asks the owner about a patch in its GitHub issue, and reads the answer: the labels `patch:approved` and `patch:rejected` |
 | | `patch_run.py` | What follows an approval, without an AI agent: apply, commit, build (CI), flash (CD), test (CT), and record |
 | | `patch_merge.py` | What follows the yes to a merge: join, build, flash, test, and only then push |
@@ -172,6 +173,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/patch/` | `source_changes.py` | The Patch MCP: records which commit, patches, and other changes are in a build. Its bugs and patches are in `pipeline_runner/bugs.py` |
 | `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |
 | | `install_tools.py` | `lnxdev-cli install`: the ESP32 tools, the PCB tools, and the reference boards |
+| | `job_log.py`, `kernel.py` | `lnxdev-cli log` and `lnxdev-cli kernel`: a person reads the stored logs of a job, and the kernel |
 | | `project.py` | `lnxdev-cli project`: puts the source of the target board into Git |
 | | `service.py` | `lnxdev-cli server`: state, restart, and log of the Main MCP |
 | | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
@@ -186,6 +188,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `scpi.py` | Controls power supplies, and reads multimeters |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
 | | `outputs.py` | `lnxdev-cli outputs`: a person allows the outputs of an instrument, or switches them off |
+| | `measure.py` | `lnxdev-cli measure`: a person measures with an instrument |
 | | `digilent_bus.py` | Sends on SPI and I2C with a Digilent device, only with `allow_outputs = true` |
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |

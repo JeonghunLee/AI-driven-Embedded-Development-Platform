@@ -33,14 +33,22 @@ class Applied:
     warnings: list[str] = field(default_factory=list)
 
 
-def git(project: Path, *arguments: str, text: str | None = None, environment: dict[str, str] | None = None) -> str:
+def git(project: Path, *arguments: str, text: str | None = None, environment: dict[str, str] | None = None, raw: bool = False) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(environment or {})})
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        done = subprocess.run(
+            ["git", "-C", str(project), *arguments],
+            input=(text or "").encode() if raw else text or "",
+            capture_output=True, encoding=None if raw else "utf-8", errors=None if raw else "replace",
+            timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(environment or {})},
+        )
+        if done.returncode:
+            error = done.stderr or done.stdout
+            if raw:
+                error = error.decode(errors="replace")
+            raise ToolError(f"git {arguments[0]} has failed: {error.strip()[-1000:]}")
+        return done.stdout.decode() if raw else done.stdout.strip()
+    except (OSError, UnicodeError, subprocess.TimeoutExpired) as exc:
         raise ToolError(f"git {arguments[0]} did not work: {exc}") from None
-    if done.returncode:
-        raise ToolError(f"git {arguments[0]} has failed: {(done.stderr or done.stdout).strip()[-1000:]}")
-    return done.stdout.strip()
 
 
 def login_of(project: Path) -> dict[str, str] | None:

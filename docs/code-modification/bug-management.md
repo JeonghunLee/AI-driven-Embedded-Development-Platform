@@ -63,6 +63,23 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 !!! example "Bug prompt: ask whether the bug is known"
     CT-UART-003 has failed in the last job. Look whether the bug is known. If not, find the cause and report it. Change nothing.
 
+## Record a Bug Yourself
+
+<br/>
+
+??? tip "VS Code Task: Target Bug: Record"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Bug: Record`** |
+    | **What it does** | Records a bug of the target source after a failed test, without an AI agent |
+    | **It asks for** | The number of the failed job, a title, the root cause, the place such as `src/uart.c:42`, then `y` |
+    | **Then you see** | The new `BUG_ID` |
+    | In a terminal | `lnxdev-cli bug add` |
+
+It shows the first error of each failed test, and the open bugs that have the same test, so that no bug is recorded twice. If you do not know the cause yet, look into the log first with the Task `Results: Show Log`.
+
+Then change the source, and [propose your change](patch-management.md#propose-your-own-change).
+
 ## States
 
 <br/>

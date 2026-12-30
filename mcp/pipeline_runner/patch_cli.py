@@ -11,6 +11,7 @@
     lnxdev-cli patch approve PT-UART-001 PT-UART-002    # asks about all of them first
     lnxdev-cli patch apply   PT-UART-001                # apply and test an approved patch again, such as after an interruption
     lnxdev-cli patch reject  PT-UART-001 "Too slow"
+    lnxdev-cli patch propose BG-UART-001                 # record the change in the project of this bug
     lnxdev-cli patch changes                            # what is changed in the source now
     lnxdev-cli patch changes CI-HELLO-001 --since 6a48ae7   # what is in the newest build, and new after an earlier one
 
@@ -20,16 +21,23 @@ An AI agent never merges a patch, and cannot approve its own one, unless [patche
 
 import argparse
 import re
+import shutil
 import signal
 import sys
-from collections.abc import Callable
-from contextlib import suppress
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import is_board, load_config, load_patches_config, sources_of_board
+from main_mcp.locks import DeviceBusy
 from main_mcp.process_name import program, show_command
-from pipeline_runner.bugs import Patch, Records, open_records
+from pipeline_runner.bug_cli import bug_line, choose_number, confirm, detail
+from pipeline_runner.bugs import Bug, Patch, Records, open_records
+from pipeline_runner.patch_apply import git
+from pipeline_runner.patch_approval import automatic
 from pipeline_runner.patch_merge import can_merge, describe_merge, merge, merged_by_hand, needs_test
 from pipeline_runner.patch_run import describe as describe_steps, follow
 from pipeline_runner.pipeline_cli import start_command
@@ -204,6 +212,118 @@ def apply_all(records: Records, names: list[str], publish: bool) -> int:
     return 1 if failed else 0
 
 
+def bug_for_patch(records: Records, bug_id: str | None) -> Bug:
+    """Find the named bug or let the user choose one that can take a patch."""
+    waiting = {patch.bug_id: patch.patch_id for patch in records.patches() if patch.state in ("proposed", "approved")}
+    if bug_id:
+        bug = records.bug(bug_id)
+        if bug.state != "open":
+            raise ToolError(f"{bug_id} is closed.")
+        if bug_id in waiting:
+            raise ToolError(f"{waiting[bug_id]} for {bug_id} is still waiting. Verify or reject it first.")
+        return bug
+    bugs = [bug for bug in records.bugs() if bug.state == "open" and bug.bug_id not in waiting]
+    return bugs[choose_number("Which bug?", [bug_line(records, bug) for bug in bugs])]
+
+
+@contextmanager
+def reserve_proposal(project: Path) -> Iterator[None]:
+    """Reserve the project until the proposal and any stash are done."""
+    from main_mcp.server import locks, project_name, reserve_project
+
+    name = project_name(project)
+    try:
+        reserve_project(name, "user", "propose a patch", WAIT_SECONDS)
+    except DeviceBusy as exc:
+        raise ToolError(str(exc)) from None
+    try:
+        yield
+    finally:
+        locks.release(name)
+
+
+def untracked_files(project: Path) -> list[str]:
+    """List the untracked files that Git can stash."""
+    return git(project, "ls-files", "--others", "--exclude-standard", "-z", raw=True).split("\0")[:-1]
+
+
+def proposal_diff(project: Path, untracked: list[str]) -> str:
+    """Read the changes against HEAD using a temporary index for new files."""
+    options = ("diff", "--binary", "--no-ext-diff", "--no-textconv", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/", "HEAD", "--")
+    if not untracked:
+        return git(project, *options, raw=True)
+    index = Path(git(project, "rev-parse", "--path-format=absolute", "--git-path", "index"))
+    with TemporaryDirectory(prefix="lnxdev-index-") as folder:
+        temporary = Path(folder) / "index"
+        if index.is_file():
+            shutil.copyfile(index, temporary)
+        environment = {"GIT_INDEX_FILE": str(temporary)}
+        git(project, "--literal-pathspecs", "add", "--intent-to-add", "--", *untracked, environment=environment)
+        return git(project, *options, environment=environment, raw=True)
+
+
+def proposal_files(project: Path, diff: str) -> list[str]:
+    """Show the line counts and return the paths in the diff."""
+    counts = git(project, "apply", "--numstat", "-z", "-", text=diff, raw=True)
+    files = []
+    for row in counts.split("\0")[:-1]:
+        added, removed, path = row.split("\t", 2)
+        files.append(path)
+        lines = "binary" if added == "-" else f"{added} added, {removed} removed"
+        print(f"  {path!r}: {lines}")
+    return files
+
+
+def stash_proposal(project: Path, patch: Patch, files: list[str], untracked: list[str], diff: str) -> None:
+    """Put aside the files in the stored diff if they still have the same change."""
+    try:
+        if not confirm("The project still has this change. Put it aside, so that the server can apply the patch after your approval?"):
+            print("Put aside the project changes before the server applies the patch.")
+            return
+        if proposal_diff(project, untracked) != diff:
+            raise ToolError("The project changed while you were answering.")
+        before = git(project, "stash", "list", "-1", "--format=%H")
+        # A path that used to be a file can also match untracked files now below it.
+        excluded = [f":(top,literal,exclude){path}" for path in untracked_files(project) if path not in files]
+        paths = [f":(top,literal){path}" for path in files]
+        git(project, "stash", "push", "--include-untracked", "-m", patch.patch_id, "--", *paths, *excluded)
+        if git(project, "stash", "list", "-1", "--format=%H") == before:
+            raise ToolError("Git did not create a stash.")
+    except (ToolError, OSError) as exc:
+        raise ToolError(
+            f"{patch.patch_id} is stored. Could not put the change aside: {exc}\n"
+            "Check git status and git stash list, then put aside any remaining changes before the server applies the patch."
+        ) from None
+    print("Get the change back in the project with git stash pop --index.")
+
+
+def propose(records: Records, bug_id: str | None, message: str | None) -> None:
+    """Record the project's change after the user has reviewed it."""
+    bug = bug_for_patch(records, bug_id)
+    project = records.project_of(bug)
+    with reserve_proposal(project):
+        if Path(git(project, "rev-parse", "--show-toplevel")).resolve() != project.resolve():
+            raise ToolError(f"{project} is not a Git repository of its own.")
+        untracked = [path for path in untracked_files(project) if confirm(f"Include untracked file {path!r}?")]
+        diff = proposal_diff(project, untracked)
+        if not diff:
+            print(f"Nothing is changed in {project.name}. Only a change that is not committed yet can be proposed.")
+            return
+        print(f"Changes in {project.name} for {bug.bug_id}:")
+        files = proposal_files(project, diff)
+        summary = detail(message, "Summary", "--summary")
+        print(f"\n{bug.bug_id}: {summary}")
+        if not confirm("Store this patch?"):
+            return
+        if proposal_diff(project, untracked) != diff:
+            raise ToolError("The project changed while you were answering. Review the change again.")
+        patch = records.propose_patch(bug.bug_id, summary, diff, "user", automatic(bug.issue))
+        print(f"{patch.patch_id} is {patch.state}.")
+        stash_proposal(project, patch, files, untracked, diff)
+        action = "apply" if patch.state == "approved" else "approve"
+        print(f"Next, run lnxdev-cli patch {action} {patch.patch_id}.")
+
+
 def main() -> int:
     show_command()
     parser = argparse.ArgumentParser(prog=program("lnxdev-patch"), description="Decide about the patches that AI agents propose.")
@@ -224,6 +344,9 @@ def main() -> int:
             command.add_argument("patch_id", metavar="PATCH_ID")
         if action == "reject":
             command.add_argument("reason", help="why, so that nobody proposes it again")
+    command = actions.add_parser("propose", help="record the change for a bug in a terminal (default: choose the bug)")
+    command.add_argument("bug_id", metavar="BUG_ID", nargs="?", help="the bug that the change fixes (default: choose an open bug without a waiting patch)")
+    command.add_argument("-m", "--summary", help="one line about the change (default: ask)")
     command = actions.add_parser("changes", help="which commit, patches, and other changes are in a build, or in the source now")
     command.add_argument("build", nargs="?", default="", metavar="CI_ID[@BUILD]", help="a kept build; without @BUILD the newest one (default: the source as it is now)")
     command.add_argument("-s", "--since", default="", metavar="BUILD", help="also the commits and files after this earlier build or commit (default: not listed)")
@@ -231,6 +354,10 @@ def main() -> int:
     command.add_argument("-d", "--diff", action="store_true", help="also print the change that is not committed (default: only the files)")
     arguments = parser.parse_args()
     try:
+        if arguments.action == "propose" and not sys.stdin.isatty():
+            if not arguments.bug_id:
+                raise ToolError("BUG_ID is missing. Give it in a terminal to propose a patch.")
+            raise ToolError("Proposing a patch needs a terminal.")
         if arguments.action == "changes":
             ci_id, _, build = arguments.build.partition("@")
             print(as_text(source_changes(ci_id, build or None, arguments.since, arguments.diff, arguments.project)))
@@ -283,10 +410,12 @@ def main() -> int:
             return start_command(lambda: merge_all(records, confirmed, arguments.publish)) or int(not set(chosen) <= {name for name, _ in confirmed})
         elif arguments.action == "apply":
             return start_command(lambda: apply_all(records, arguments.patch_ids, arguments.publish))
+        elif arguments.action == "propose":
+            propose(records, arguments.bug_id, arguments.summary)
         else:
             records.update_patch(arguments.patch_id, "rejected", arguments.reason, "", "", USER)
             print(f"{arguments.patch_id} is rejected.")
-    except ToolError as exc:
+    except (ToolError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1
     return 0
