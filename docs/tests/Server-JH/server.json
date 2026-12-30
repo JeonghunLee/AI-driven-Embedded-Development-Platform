@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.26.0 + 8 commits (b5c880bb)",
-  "updated": "2026-12-30 08:51",
+  "version": "v0.27.1",
+  "updated": "2026-12-30 10:59",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 876 GiB free"
+      "1007 GiB, 875 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.26.0 + 8 commits (b5c880bb)"
+      "v0.27.1"
     ],
     [
       "Tests from GitHub issues",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [

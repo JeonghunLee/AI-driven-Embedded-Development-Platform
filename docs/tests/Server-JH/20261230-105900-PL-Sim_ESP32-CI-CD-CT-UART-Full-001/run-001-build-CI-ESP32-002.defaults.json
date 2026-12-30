@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "started": "2026-12-30T10:59:16+09:00",
+  "step": "build.CI-ESP32-002.defaults",
+  "status": "passed",
+  "seconds": 2.7,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-ESP32-002.defaults.log"
+}

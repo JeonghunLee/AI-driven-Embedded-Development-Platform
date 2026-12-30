@@ -1,0 +1,202 @@
+{
+  "run_id": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim_ESP32",
+  "target_board": "BD-Sim_ESP32 (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.27.1",
+    "**BOARD_ID**": "BD-Sim_ESP32 (virtual)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "IF-MO-UART-Sim_ESP32",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {
+    "CI-ESP32-002": "a22730c",
+    "CD-ESP32-002": "CI-ESP32-002@a22730c"
+  },
+  "ci_cd": {
+    "CI-ESP32-002": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 25.9,
+      "build": "a22730c",
+      "description": "Firmware of the virtual ESP32"
+    },
+    "CD-ESP32-002": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.5,
+      "build": "CI-ESP32-002@a22730c",
+      "description": "Firmware onto the virtual ESP32"
+    }
+  },
+  "started": "2026-12-30T10:59:00+09:00",
+  "ended": "2026-12-30T10:59:38+09:00",
+  "total_seconds": 37.4,
+  "last_run_seconds": 37.4,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 1,
+    "failure_percent": 100.0,
+    "lowest_percent": 20.7,
+    "highest_percent": 100,
+    "failures_by_step": {
+      "test.test": 1
+    }
+  },
+  "failed_steps": [
+    "test.test"
+  ],
+  "last_run": [
+    {
+      "step": "build.CI-ESP32-002.environment",
+      "status": "passed",
+      "seconds": 15.0,
+      "values": {},
+      "started": "2026-12-30T10:59:01+09:00",
+      "log": "run-001-build-CI-ESP32-002.environment.log",
+      "json": "run-001-build-CI-ESP32-002.environment.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.defaults",
+      "status": "passed",
+      "seconds": 2.7,
+      "values": {},
+      "started": "2026-12-30T10:59:16+09:00",
+      "log": "run-001-build-CI-ESP32-002.defaults.log",
+      "json": "run-001-build-CI-ESP32-002.defaults.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.build",
+      "status": "passed",
+      "seconds": 8.2,
+      "values": {},
+      "started": "2026-12-30T10:59:18+09:00",
+      "log": "run-001-build-CI-ESP32-002.build.log",
+      "json": "run-001-build-CI-ESP32-002.build.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.keep",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-30T10:59:27+09:00",
+      "log": "run-001-build-CI-ESP32-002.keep.log",
+      "json": "run-001-build-CI-ESP32-002.keep.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32-002.flash",
+      "status": "passed",
+      "seconds": 0.2,
+      "values": {},
+      "started": "2026-12-30T10:59:27+09:00",
+      "log": "run-001-deploy-CD-ESP32-002.flash.log",
+      "json": "run-001-deploy-CD-ESP32-002.flash.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32-002.boot",
+      "status": "passed",
+      "seconds": 0.3,
+      "values": {},
+      "started": "2026-12-30T10:59:27+09:00",
+      "log": "run-001-deploy-CD-ESP32-002.boot.log",
+      "json": "run-001-deploy-CD-ESP32-002.boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.test",
+      "status": "failed",
+      "seconds": 10.4,
+      "values": {},
+      "started": "2026-12-30T10:59:27+09:00",
+      "log": "run-001-test-test.log",
+      "json": "run-001-test-test.json",
+      "tests": [
+        "CT-UART-002",
+        "CT-UART-003"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-UART-002": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 3.064,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-UART-002.log",
+      "json": "run-001-test-CT-UART-002.json"
+    },
+    "CT-UART-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.499,
+      "values": {
+        "period_ms": [
+          999.7,
+          999.7,
+          999.7
+        ],
+        "jitter_ms": [
+          27.4,
+          27.4,
+          27.4
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-UART-003.log",
+      "json": "run-001-test-CT-UART-003.json"
+    }
+  }
+}

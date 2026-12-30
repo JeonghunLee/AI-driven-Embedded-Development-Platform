@@ -1,0 +1,39 @@
+[74425.441986] info: docker0: port 1(veth7ebe397) entered blocking state
+[74425.442009] info: docker0: port 1(veth7ebe397) entered disabled state
+[74425.442019] info: veth7ebe397: entered allmulticast mode
+[74425.442523] info: veth7ebe397: entered promiscuous mode
+[74425.473315] info: eth0: renamed from veth183750c
+[74425.494075] info: docker0: port 1(veth7ebe397) entered blocking state
+[74425.494080] info: docker0: port 1(veth7ebe397) entered forwarding state
+[74439.498794] info: docker0: port 1(veth7ebe397) entered disabled state
+[74439.499671] info: veth183750c: renamed from eth0
+[74439.624630] info: docker0: port 1(veth7ebe397) entered disabled state
+[74439.625009] info: veth7ebe397 (unregistering): left allmulticast mode
+[74439.625013] info: veth7ebe397 (unregistering): left promiscuous mode
+[74439.625016] info: docker0: port 1(veth7ebe397) entered disabled state
+[74440.377557] info: docker0: port 1(veth6a2bf90) entered blocking state
+[74440.377562] info: docker0: port 1(veth6a2bf90) entered disabled state
+[74440.377569] info: veth6a2bf90: entered allmulticast mode
+[74440.377689] info: veth6a2bf90: entered promiscuous mode
+[74440.395251] info: docker0: port 1(veth6a2bf90) entered blocking state
+[74440.395291] info: docker0: port 1(veth6a2bf90) entered forwarding state
+[74440.402592] info: eth0: renamed from vetha4a6ee6
+[74442.290175] info: docker0: port 1(veth6a2bf90) entered disabled state
+[74442.290258] info: vetha4a6ee6: renamed from eth0
+[74442.400508] info: docker0: port 1(veth6a2bf90) entered disabled state
+[74442.401024] info: veth6a2bf90 (unregistering): left allmulticast mode
+[74442.401028] info: veth6a2bf90 (unregistering): left promiscuous mode
+[74442.401031] info: docker0: port 1(veth6a2bf90) entered disabled state
+[74442.959974] info: docker0: port 1(veth04dffc9) entered blocking state
+[74442.959978] info: docker0: port 1(veth04dffc9) entered disabled state
+[74442.959985] info: veth04dffc9: entered allmulticast mode
+[74442.960070] info: veth04dffc9: entered promiscuous mode
+[74442.978970] info: docker0: port 1(veth04dffc9) entered blocking state
+[74442.979007] info: docker0: port 1(veth04dffc9) entered forwarding state
+[74442.988794] info: eth0: renamed from veth34efbe4
+[74450.551966] info: docker0: port 1(veth04dffc9) entered disabled state
+[74450.552648] info: veth34efbe4: renamed from eth0
+[74450.644175] info: docker0: port 1(veth04dffc9) entered disabled state
+[74450.644371] info: veth04dffc9 (unregistering): left allmulticast mode
+[74450.644374] info: veth04dffc9 (unregistering): left promiscuous mode
+[74450.644377] info: docker0: port 1(veth04dffc9) entered disabled state
