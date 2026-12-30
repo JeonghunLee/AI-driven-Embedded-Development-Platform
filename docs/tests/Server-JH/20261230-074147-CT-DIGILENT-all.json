@@ -7,7 +7,7 @@
   "fixture_mode": "hil",
   "board": "HIL digilent",
   "target_board": "NoBoard",
-  "equipment": "digilent",
+  "equipment": "none",
   "hw_ids": [],
   "source": "not in Git yet",
   "environment": {

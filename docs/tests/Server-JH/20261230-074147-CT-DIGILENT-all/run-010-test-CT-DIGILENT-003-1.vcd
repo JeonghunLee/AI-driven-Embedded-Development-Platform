@@ -1,0 +1,38 @@
+$timescale 1 ns $end
+$scope module capture $end
+$var wire 1 ! DIO_0 $end
+$var wire 1 " DIO_1 $end
+$var wire 1 # DIO_2 $end
+$var wire 1 $ DIO_3 $end
+$var wire 1 % DIO_4 $end
+$var wire 1 & DIO_5 $end
+$var wire 1 ' DIO_6 $end
+$var wire 1 ( DIO_7 $end
+$var wire 1 ) DIO_8 $end
+$var wire 1 * DIO_9 $end
+$var wire 1 + DIO_10 $end
+$var wire 1 , DIO_11 $end
+$var wire 1 - DIO_12 $end
+$var wire 1 . DIO_13 $end
+$var wire 1 / DIO_14 $end
+$var wire 1 0 DIO_15 $end
+$upscope $end
+$enddefinitions $end
+#0
+0!
+0"
+0#
+0$
+0%
+0&
+0'
+0(
+0)
+0*
+0+
+0,
+0-
+0.
+0/
+00
+#4096000
