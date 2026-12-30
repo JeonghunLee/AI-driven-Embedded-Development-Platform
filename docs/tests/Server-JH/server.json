@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.34.0",
-  "updated": "2026-12-31 02:49",
+  "updated": "2026-12-31 03:10",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 866 GiB free"
+      "1007 GiB, 867 GiB free"
     ],
     [
       "GPU",
