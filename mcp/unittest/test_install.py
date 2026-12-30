@@ -42,6 +42,11 @@ def install(tmp_path):
     return run, home
 
 
+def pipelines_of(home):
+    command = [home / ".local/bin/lnxdev-cli", "list"]
+    return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
+
+
 def test_install_and_update(install):
     run, home = install
     first = run("me@server", "--no-service")
@@ -62,8 +67,7 @@ def test_install_and_update(install):
     assert (workspace / "mcp/configs/examples/BD-ESP32/target_boards.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/ring.c").is_file()
 
     def pipelines():
-        command = [home / ".local/bin/lnxdev-cli", "list"]
-        return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
+        return pipelines_of(home)
 
     assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
@@ -125,11 +129,27 @@ def test_install_and_update(install):
     assert f"in {workspace}/target_projects/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
 
-    # Somebody deletes the workspace: only the link to its settings is left, and the installation makes new ones.
+
+def test_install_after_the_workspace_was_deleted(install):
+    """Only the link to its settings is left, and the installation makes new ones.
+
+    The first one is in a terminal: there, one task does all, and it asks which tools to install. Without one, for example for an AI agent, nothing waits for an answer.
+    """
+    run, home = install
+    workspace = home / "workspace"
+    keyboard, terminal = os.openpty()
+    try:
+        os.write(keyboard, b"0\n")
+        first = run("me@server", "--no-service", stdin=terminal)
+    finally:
+        os.close(keyboard)
+        os.close(terminal)
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert "What shall be installed?" in first.stdout and "Nothing" in first.stdout.rpartition("What shall be installed?")[2]
     shutil.rmtree(workspace)
     again = run("me@server", "--no-service")
-    assert again.returncode == 0, again.stdout + again.stderr
-    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
+    assert again.returncode == 0 and "What shall be installed?" not in again.stdout, again.stdout + again.stderr
+    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines_of(home)
     link = home / ".config/lnxdev-mcp/target_boards.toml"
     link.unlink()
     link.symlink_to(home / "elsewhere.toml")
@@ -156,19 +176,3 @@ def test_agents_find_the_skills(name, path):
         text = (root / folder / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
         assert text.split("---\n")[1] == head and f"`{path}`" in text
     assert f"| `{name}`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
-
-
-def test_the_tools_are_part_of_the_installation(install):
-    """In a terminal, one task does all: it asks which tools to install. Without one, for example for an AI agent, nothing waits for an answer."""
-    run, _ = install
-    keyboard, terminal = os.openpty()
-    try:
-        os.write(keyboard, b"0\n")
-        done = run("me@server", "--no-service", stdin=terminal)
-    finally:
-        os.close(keyboard)
-        os.close(terminal)
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert "What shall be installed?" in done.stdout and "Nothing" in done.stdout.rpartition("What shall be installed?")[2]
-    silent = run("me@server", "--no-service")
-    assert silent.returncode == 0 and "What shall be installed?" not in silent.stdout

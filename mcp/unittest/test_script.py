@@ -124,7 +124,7 @@ def test_continuous_builds_once(pipeline, tmp_path):
 
 def test_time_limit_and_interrupt(pipeline, tmp_path):
     result = run(pipeline("step one true\nsleep 60", "timeout_seconds = 1"), 1)
-    assert "1 seconds" in result["runs"][0]["steps"][-1]["failure"]
+    assert "1 seconds" in only_step(result)["failure"]
 
     process = subprocess.Popen(pipeline("step one sh -c 'touch started; sleep 60; touch late'"), stdout=subprocess.PIPE)
     while not (tmp_path / "project" / "started").exists():
@@ -299,7 +299,7 @@ def test_memcheck(pipeline, tmp_path):
     )
     script = "step build gcc -g bad.c -o bad\nstep memory --with memcheck ./bad"
     [report] = run(pipeline(script), 1)["runs"]
-    step = report["steps"][-1]
+    step = only_step({"runs": [report]})
     assert step["failure"] == "memcheck found memory errors: Invalid write of size 1"
     assert step["profile"][-1].startswith("ERROR SUMMARY: 1 errors")
     [report] = run(pipeline("step memory --with memcheck true"), 0)["runs"]
@@ -318,7 +318,8 @@ def compiled(tmp_path, code, *options):
 
 
 def only_step(reports):
-    return reports["runs"][0]["steps"][-1]
+    """Return the last step without the diagnosis, which a warning of the kernel from another test can add."""
+    return [step for step in reports["runs"][0]["steps"] if step["stage"] != "diagnose"][-1]
 
 
 @pytest.mark.skipif(not shutil.which("valgrind") or not shutil.which("gcc"), reason="valgrind and gcc are needed")

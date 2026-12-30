@@ -4,7 +4,7 @@
 -e .[pytest]
 
 # Test
-pytest-xdist>=3.8,<4  # -n 3 --dist loadfile runs the test files side by side
+pytest-xdist>=3.8,<4  # -n 4 runs the tests side by side
 
 # Documentation
 mkdocs>=1.6,<2
