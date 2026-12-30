@@ -27,7 +27,7 @@ equipments = ["test_equipments.ft2232.toml"]
 ci_ids = ["CI-ESP32-001"]
 cd_ids = ["CD-ESP32-001"]
 channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
-# private: serial
+# private: serial on 0403:6010
 
 [target.BD-ESP32_S3]
 description = "ESP32-S3-DevKitC-1"

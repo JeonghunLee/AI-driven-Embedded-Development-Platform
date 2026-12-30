@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.35.0",
-  "updated": "2026-12-31 03:27",
+  "version": "v0.36.0",
+  "updated": "2026-12-31 04:40",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 867 GiB free"
+      "1007 GiB, 866 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.35.0"
+      "v0.36.0"
     ],
     [
       "Tests from GitHub issues",
@@ -455,14 +455,14 @@
       "BD-ESP32",
       "ft2232",
       "115200 baud",
-      "Connected"
+      "Not connected"
     ],
     [
       "USB-JTAG or SWD",
       "BD-ESP32",
       "ft2232",
       "OpenOCD",
-      "Connected"
+      "Not connected"
     ],
     [
       "USB-UART",
@@ -509,7 +509,7 @@
       "BD-ESP32",
       "0403:6010",
       "A: jtag, B: uart",
-      "Connected"
+      "Not connected"
     ],
     [
       "mock",
@@ -1055,109 +1055,109 @@
       "CT-FTDI-001",
       "Check each MPSSE channel with the loopback inside the chip",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-002",
       "Check that the MPSSE engine of each channel answers invalid commands",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-003",
       "Loop back transfers around the USB packet limits",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-004",
       "Loop back fixed and random bit patterns",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-005",
       "Loop back 1 to 8 single bits",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-006",
       "Measure the MPSSE shift clock from the transfer time",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-007",
       "Loop back data from 10 kHz to the 30 MHz maximum clock",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-008",
       "Measure the loopback throughput at the maximum clock",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-009",
       "Measure the round trip time of one byte",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-010",
       "Use channels A and B at the same time with different data",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-011",
       "Open and close each channel 10 times",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-012",
       "Drive the free GPIO pins of each MPSSE channel and read them back",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-013",
       "Transfer SPI data at four clocks with the loopback inside the chip",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-014",
       "Check the I2C lines and scan the bus for devices",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-015",
       "Shift JTAG data through the TAP states with the loopback inside the chip",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-016",
       "Send UART data from TXD to RXD at five baud rates",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-017",
       "Keep SPI open on one channel while the other one sends UART data: neither changes the data of the other",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-FTDI-018",
       "Switch a pin on one channel, as if it enabled a chip, and scan the I2C bus on the other one each time",
       "Yes",
-      "Off: it drives pins, and allow_outputs is false"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-GATEWAY-001",
@@ -1181,7 +1181,7 @@
       "CT-JTAG-001",
       "Read the chip number of the target board 10 times through JTAG",
       "Yes",
-      "Yes"
+      "No: ft2232 is not connected"
     ],
     [
       "CT-JTAG-002",
@@ -1650,7 +1650,7 @@
     [
       "CD-ESP32-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "No"
     ],
     [
@@ -1710,37 +1710,37 @@
     [
       "PL-ESP32-CI-CD-CT-MULTI-Debug-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "No"
     ],
     [
       "PL-ESP32-CI-CD-CT-MULTI-Full-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "Yes"
     ],
     [
       "PL-ESP32-CT-ESP32-Crash-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "Yes"
     ],
     [
       "PL-ESP32-CT-MULTI-Check-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "Yes"
     ],
     [
       "PL-ESP32-CT-MULTI-Profile-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "Yes"
     ],
     [
       "PL-ESP32-CT-MULTI-Radio-001",
       "BD-ESP32",
-      "Yes, after approval",
+      "No: ft2232 is not connected",
       "Yes"
     ],
     [
@@ -1845,5 +1845,10 @@
       "Yes",
       "No"
     ]
-  ]
+  ],
+  "repositories": {
+    "esp32-test-firmware": "https://github.com/JeonghunLee/esp32-test-firmware",
+    "hello": "No public repository",
+    "linux-arm64": "No public repository"
+  }
 }

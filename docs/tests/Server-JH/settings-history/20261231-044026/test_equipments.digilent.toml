@@ -4,7 +4,6 @@
 description = "Analog Discovery 2"
 digilent = "auto"
 usb_id = "0403:6014"
-# private: allow_outputs
 
 [equipment.digilent.board_changes]
 add_channels = ["IF-EQ-SCOPE-DIGILENT-1-{usb}", "IF-EQ-SCOPE-DIGILENT-2-{usb}", "IF-EQ-WAVE-DIGILENT-1-{usb}", "IF-EQ-WAVE-DIGILENT-2-{usb}", "IF-EQ-LOGIC-DIGILENT-{usb}", "IF-EQ-PATTERN-DIGILENT-{usb}", "IF-EQ-GPIO-DIGILENT-{usb}", "IF-EQ-UART-DIGILENT-{usb}", "IF-EQ-SPI-DIGILENT-{usb}", "IF-EQ-I2C-DIGILENT-{usb}", "IF-EQ-SUPPLY-DIGILENT-1-{usb}", "IF-EQ-SUPPLY-DIGILENT-2-{usb}"]

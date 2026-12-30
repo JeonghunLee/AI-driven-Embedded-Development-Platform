@@ -12,6 +12,7 @@
       "verified_run": "",
       "approved_in": "",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 13:06",
       "tests": [
         {
@@ -50,6 +51,7 @@
       "verified_run": "20261230-194646-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 19:47",
       "tests": [
         {
@@ -91,6 +93,7 @@
       "verified_run": "20261231-024233-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 201,
+      "jobs": {},
       "date": "2026-12-31 02:43",
       "tests": [
         {
@@ -132,6 +135,7 @@
       "verified_run": "20261231-024351-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 202,
+      "jobs": {},
       "date": "2026-12-31 02:44",
       "tests": [
         {
@@ -173,6 +177,7 @@
       "verified_run": "20261231-024501-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 203,
+      "jobs": {},
       "date": "2026-12-31 02:45",
       "tests": [
         {
@@ -214,6 +219,7 @@
       "verified_run": "",
       "approved_in": "",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 13:13",
       "tests": [
         {
@@ -252,6 +258,7 @@
       "verified_run": "20261231-024610-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 204,
+      "jobs": {},
       "date": "2026-12-31 02:46",
       "tests": [
         {
@@ -293,6 +300,7 @@
       "verified_run": "20261231-024722-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 205,
+      "jobs": {},
       "date": "2026-12-31 02:48",
       "tests": [
         {
@@ -334,6 +342,7 @@
       "verified_run": "20261231-024836-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 206,
+      "jobs": {},
       "date": "2026-12-31 02:49",
       "tests": [
         {
@@ -375,6 +384,7 @@
       "verified_run": "20261230-222009-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "issue",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 22:20",
       "tests": [
         {
@@ -416,6 +426,7 @@
       "verified_run": "20261230-221014-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "issue",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 22:11",
       "tests": [
         {
@@ -457,6 +468,7 @@
       "verified_run": "20261230-221121-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "issue",
       "shown_in": null,
+      "jobs": {},
       "date": "2026-12-30 22:11",
       "tests": [
         {
