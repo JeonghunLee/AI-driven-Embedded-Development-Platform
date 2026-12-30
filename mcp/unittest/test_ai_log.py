@@ -108,10 +108,13 @@ def test_from_the_branch_to_the_page(server, tmp_path):
     job = {"run_id": JOB["id"], "server": "Server-A", "last_run": []}
     add_results.add_requests([job, other := {"run_id": "20260101-110000-CT-A-001", "server": "Server-A"}], [saved])
     assert job["requests"] == [saved] and "requests" not in other
-    assert add_results.job_cells(job).endswith(f"[JSON](Server-A/{JOB['id']}.json)<br/>[AI Log](Server-A/{JOB['id']}.md#ai-logs)")
-    row = add_results.ai_rows([saved | {"what": "![x](https://example.com/a.png) <b>|`y`"}], "../")[0]
-    assert "| Local LLM | small | codex |" in row and f"[Log](../Server-A/ai-logs/{entry['id']}.log)" in row
-    assert "![x](" not in row and "<b>" not in row and "`y`" not in row  # text of a request is never a picture or a link
+    log = f"[Log](../Server-A/ai-logs/{entry['id']}.log)"
+    read = saved | {"source": "~/workspace/result/BD-A/20260101-110000-CT-A-001/run-002-log-uart.log, lines 1-9"}
+    page = ["# x", "", "### Other Logs", "", "| Of | Run | Log |", "|---|---|---|", "| uart | run-002 | [Log](a.log) |", "", "## CT"]
+    assert add_results.with_requests(page, [read]) == [*page[:7], f"| Local LLM, uart | run-002 | {log} |", *page[7:]]
+    assert add_results.with_requests(["# x"], [saved])[-1] == f"| Local LLM | - | {log} |" and add_results.with_requests(page, []) == page
+    [row] = add_results.ai_rows([saved | {"source": "/run-001-![x](a)`b`.log"}])
+    assert "![x](" not in row and "`b`" not in row  # the name of a file is never a picture or a link
 
 
 def test_only_the_logs_of_a_job_are_published(server, tmp_path):

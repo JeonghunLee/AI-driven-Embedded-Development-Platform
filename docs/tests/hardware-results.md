@@ -73,7 +73,7 @@
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `target_boards.toml`. They count for every design in the board |
     | **Execution Count** | How many runs of all tests of this design have passed: `8 / 9, pass` means that they have run 9 times, and passed 8 times. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
-    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test. `AI Log` is what the Local LLM was asked about these logs, and its answer |
+    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |
 
 ??? info "What each section shows"
