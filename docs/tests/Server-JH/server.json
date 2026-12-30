@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.37.0",
-  "updated": "2026-12-31 05:22",
+  "version": "v0.38.0",
+  "updated": "2026-12-31 06:24",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 866 GiB free"
+      "1007 GiB, 867 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.37.0"
+      "v0.38.0"
     ],
     [
       "Tests from GitHub issues",
