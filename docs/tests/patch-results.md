@@ -32,7 +32,7 @@
 ??? info "Patches and Commits: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID** | The patch, with a link to [its own page](#page-of-a-patch) |
+    | **PATCH_ID** | The patch, with a link to [its own page](#explanations) |
     | **Repository** | Where the source is on GitHub |
     | **With the bug** | The commit that was built when the test has failed, and its branch. "with changes": something was not committed yet |
     | **With the patch** | The commit that has the correction, and its branch. "not pushed yet": GitHub does not have this commit, so it has no link |
@@ -59,7 +59,7 @@ The tables have the column **Patch Information**: Bug → Analysis → Fix → G
 
 **Repository, Commit** has the commit with the bug, and below it the one with the patch, as soon as there is one.
 
-The [page of the patch](#page-of-a-patch) has the logs of the tests, **`FAIL Log`** with the bug and **`PASS Log`** with the patch.
+The [page of the patch](#explanations) has the logs of the tests, **`FAIL Log`** with the bug and **`PASS Log`** with the patch.
 
 **JSON**, next to the log **Git**, has the same for programs: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
 
@@ -109,43 +109,6 @@ The [page of the patch](#page-of-a-patch) has the logs of the tests, **`FAIL Log
 ??? info "About this table"
     The latest 30, the newest first.
 
-## Page of a Patch
-
-<br/>
-
-Select a **PATCH_ID** in a table: each patch has a page of its own.
-
-| Part | What it shows |
-|---|---|
-| **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, fix, and Git, repository, branch, and commits, and the logs of the tests |
-| **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
-| **Change** | The change itself, only if the project is public on GitHub |
-| **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch says that it must not be applied |
-
-??? info "Before and after: which jobs"
-    The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
-
-## Where They Are Kept
-
-<br/>
-
-| Place | Has | For |
-|---|---|---|
-| **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
-| **Server**, `target_projects/patch/<PROJECT>/` | `<PATCH_ID>.md` with the bug, the tests, and the analysis, and `<PATCH_ID>.diff` with the change | The same, with every detail |
-| **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
-| **This page** | A summary. The change itself only if the project is public on GitHub | Everyone, also without the project |
-
-??? info "When this page is updated"
-    With each result that is sent with `--publish`, or at once with:
-
-    ```bash
-    lnxdev-cli config --server --publish
-    ```
-
-!!! danger "This page can be public"
-    The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
-
 ## Explanations
 
 <br/>
@@ -159,8 +122,35 @@ Select a **PATCH_ID** in a table: each patch has a page of its own.
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |
     | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
-    | **[Page of a Patch](#page-of-a-patch)** | Its logs, its tests before and after, and **how to apply it** |
-    | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
+
+??? info "Page of a patch: what it shows"
+    Select a **PATCH_ID** in a table: each patch has a page of its own.
+
+    | Part | What it shows |
+    |---|---|
+    | **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, fix, and Git, repository, branch, and commits, and the logs of the tests |
+    | **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
+    | **Change** | The change itself, only if the project is public on GitHub |
+    | **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch says that it must not be applied |
+
+    The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
+
+??? info "Where patches are kept"
+    | Place | Has | For |
+    |---|---|---|
+    | **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
+    | **Server**, `target_projects/patch/<PROJECT>/` | `<PATCH_ID>.md` with the bug, the tests, and the analysis, and `<PATCH_ID>.diff` with the change | The same, with every detail |
+    | **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
+    | **This page** | A summary. The change itself only if the project is public on GitHub | Everyone, also without the project |
+
+    **This page is updated** with each result that is sent with `--publish`, or at once with:
+
+    ```bash
+    lnxdev-cli config --server --publish
+    ```
+
+??? danger "This page can be public"
+    The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
 ??? info "DB Branch and server"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
