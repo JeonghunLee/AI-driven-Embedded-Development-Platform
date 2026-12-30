@@ -25,7 +25,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_projects, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
-from pipeline_runner.bugs import Records, commit_of_run, public_patches, public_repository
+from pipeline_runner.bugs import Records, public_branches, public_patches, public_repository, source_of_run
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
@@ -198,14 +198,20 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
         return
     target = folder / FOLDER / settings.server
     target.mkdir(parents=True, exist_ok=True)
-    public, addresses = public_patches(patches, settings.publish_details), {}
+    public, addresses, branches = public_patches(patches, settings.publish_details), {}, {}
     for patch, entry in zip(patches, public, strict=True):
-        entry["failed_commit"], entry["verified_commit"] = (commit_of_run(results, run_id) for run_id in (patch.failed_run, patch.verified_run))
+        for name, run_id in (("failed", patch.failed_run), ("verified", patch.verified_run)):
+            entry[f"{name}_commit"], branch = source_of_run(results, run_id)
+            if settings.publish_details:
+                entry[f"{name}_branch"] = redact(branch)
         if settings.publish_details and patch.project:
             if patch.project not in addresses:
                 with suppress(ToolError):  # the project can be gone
-                    addresses[patch.project] = public_repository(load_projects().find(patch.project))
+                    place = load_projects().find(patch.project)
+                    if address := public_repository(place):
+                        addresses[patch.project], branches[patch.project] = address, public_branches(place)
             entry |= {"project": redact(patch.project), "repository": addresses.get(patch.project, "")}
+            entry["public_branches"] = sorted({entry["failed_branch"], entry["verified_branch"]} & branches.get(patch.project, set()))  # only these get a link
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
                 entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
     shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more

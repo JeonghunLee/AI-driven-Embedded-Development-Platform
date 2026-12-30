@@ -94,6 +94,10 @@ class Records:
         self._projects = projects or Projects(None, None)
         self._pages = self._projects.patches
 
+    def source_of(self, patch: Patch) -> tuple[str, str]:
+        """Return the commit with the bug, and its branch."""
+        return source_of_run(self._results, patch.failed_run)
+
     def report_bug(
         self, title: str, run_id: str, test_ids: list[str], root_cause: str, references: list[str],
         commit: str, issue: int | None, agent: str, project: str = "",
@@ -423,15 +427,15 @@ def _check_diff(diff: str) -> None:
         raise ToolError(f"git cannot read this diff: {reason[0] if reason else 'unknown reason'}. The two numbers in each line @@ must be the lines that follow. Give at least 3 lines of context before and after the change, as git diff prints them.")
 
 
-def commit_of_run(results: Path, run_id: str) -> str:
-    """Return the commit that a job has built, with "+" behind it if there were changes that were not committed. "" without a build of its own."""
+def source_of_run(results: Path, run_id: str) -> tuple[str, str]:
+    """Return the commit that a job has built, and its branch. A "+" behind the commit means changes that were not committed. "" without a build of its own."""
     folder = find_job(results, run_id) if run_id else None
     for path in sorted(folder.glob("run-*-source-*.json")) if folder else ():
         with suppress(OSError, ValueError, KeyError, TypeError):
             data = json.loads(path.read_text(encoding="utf-8"))
             if COMMIT.fullmatch(data["commit"]):
-                return data["commit"] + ("+" if data["not_committed"] else "")
-    return ""
+                return data["commit"] + ("+" if data["not_committed"] else ""), str(data.get("branch", ""))
+    return "", ""
 
 
 def public_repository(project: Path) -> str:
@@ -446,6 +450,16 @@ def public_repository(project: Path) -> str:
             return address
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+def public_branches(project: Path) -> set[str]:
+    """Return the branches that the public repository of a project really has now."""
+    command = ["git", "-C", str(project), "ls-remote", "--heads", "origin"]
+    try:
+        done = subprocess.run(command, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {line.partition("refs/heads/")[2] for line in done.stdout.splitlines() if "refs/heads/" in line}
 
 
 def _same(source: str, commit: str) -> bool:

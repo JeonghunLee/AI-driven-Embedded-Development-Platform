@@ -253,10 +253,12 @@ def test_only_the_user_approves_unless_the_settings_say_auto(records, tmp_path, 
         server.update_patch(patch.patch_id, "approved", agent)
     refused = subprocess.run([*command, "approve", patch.patch_id], input="yes\n", capture_output=True, text=True, timeout=30)
     assert refused.returncode == 1 and "Only a person" in refused.stderr
-    assert terminal("no", "approve", patch.patch_id).returncode == 1 and records.patch(patch.patch_id).state == "proposed"
+    for answer in ("n", "", "no", "ya"):  # only Enter approves nothing
+        assert terminal(answer, "approve", patch.patch_id).returncode == 1 and records.patch(patch.patch_id).state == "proposed"
     listed = subprocess.run([*command, "list"], capture_output=True, text=True, timeout=30).stdout
     assert f"{patch.patch_id}  proposed" in listed and 'approval = "ask"' in listed
-    done = terminal("yes", "approve", patch.patch_id)
+    assert "  Branch:" not in subprocess.run([*command, "show", patch.patch_id], capture_output=True, text=True, timeout=30).stdout  # its job has no source in Git
+    done = terminal("y", "approve", patch.patch_id)
     assert done.returncode == 0 and "+new" in done.stdout, done.stderr
     assert "approved, written by the user in a terminal" in records.patch(patch.patch_id).history[-1]
     assert terminal("yes", "approve", patch.patch_id).returncode == 1  # already done
