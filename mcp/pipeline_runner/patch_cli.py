@@ -46,8 +46,8 @@ def approve(records: Records, name: str) -> str:
     if not sys.stdin.isatty():
         raise ToolError("Only a person can approve a patch, in a terminal. An AI agent shows the patch to the user and waits.")
     print(describe(patch))
-    print("\nThe AI agent may then change the source. Type yes to approve: ", end="", flush=True)
-    if sys.stdin.readline().strip().lower() != "yes":
+    print(f"\nThe AI agent may then change the source. Approve {name}? [y/n] ", end="", flush=True)
+    if sys.stdin.readline().strip().lower() not in ("y", "yes"):  # only Enter approves nothing
         raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-cli patch reject")
     if records.patch(name).diff != patch.diff:
         raise ToolError(f"{name} has changed meanwhile. Look at it again.")

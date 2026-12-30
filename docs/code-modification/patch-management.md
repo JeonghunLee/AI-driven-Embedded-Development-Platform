@@ -130,7 +130,7 @@ Without your approval, no patch gets into the source, unless you have chosen `au
 ```bash
 lnxdev-cli patch list                           # proposed and approved patches. --all: also verified and rejected ones
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
-lnxdev-cli patch approve PT-UART-001            # shows it again, and asks: type yes
+lnxdev-cli patch approve PT-UART-001            # shows it again, and asks [y/n]; only Enter does not approve
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
 ```
 
