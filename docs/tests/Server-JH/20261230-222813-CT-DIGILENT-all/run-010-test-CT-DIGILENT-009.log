@@ -1,0 +1,20 @@
+CT-DIGILENT-009, mock: PASS after 0.016 s, ended 2026-12-30 22:28:48
+What it checks: Start the oscilloscope capture on a rising edge at 0.5 V
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Rising edge
+
+--- Values ---
+trigger_v = 0.49799999999999944
+slope_v = 0.2170835284102708
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.start_wave(frequency=1000, amplitude=1) (0.0 ms)
+    0.001 s  MockWaveFormsController.capture_scope(trigger_level=0.5) -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.081503, -0.0712382, -0.0689705, ...], 8192 entries [-0.081503, -0.0712382, -0.0689705, ...]]) (3.0 ms)
+    0.016 s  step: PASS Rising edge
+    0.017 s  MockWaveFormsController.disconnect() (0.0 ms)

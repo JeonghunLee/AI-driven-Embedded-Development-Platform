@@ -1,0 +1,18 @@
+CT-DIGILENT-003, mock: PASS after 0.008 s, ended 2026-12-30 22:28:47
+What it checks: Capture the 16 digital inputs with the logic analyzer
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS Digital inputs
+
+--- Values ---
+samples = 4096
+sample_rate = 1000000.0
+last_word = 0x0000
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.capture_logic(samples=4096) -> LogicCapture(sample_rate=1e+06, words=4096 entries [0, 0, 0, ...]) (1.5 ms)
+    0.008 s  step: PASS Digital inputs
+    0.009 s  MockWaveFormsController.disconnect() (0.0 ms)

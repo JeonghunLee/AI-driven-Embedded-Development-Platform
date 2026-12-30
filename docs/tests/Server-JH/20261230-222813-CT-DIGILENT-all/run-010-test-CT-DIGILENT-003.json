@@ -1,0 +1,32 @@
+{
+  "run_id": "20261230-222813-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-003",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.008,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T22:28:47+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "samples": 4096,
+    "sample_rate": 1000000.0
+  },
+  "statistics": {
+    "last_word": "0x0000"
+  },
+  "sub_tests": [
+    {
+      "name": "Digital inputs",
+      "status": "PASS",
+      "capture": "run-010-test-CT-DIGILENT-003-1.svg",
+      "waveform": "run-010-test-CT-DIGILENT-003-1.vcd"
+    }
+  ],
+  "log": "run-010-test-CT-DIGILENT-003.log"
+}

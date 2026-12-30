@@ -1,0 +1,41 @@
+CT-DIGILENT-001, mock: PASS after 1.007 s, ended 2026-12-30 22:28:48
+What it checks: Read the USB supply and temperature of the Digilent device
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS USB voltage
+PASS Temperature
+
+--- Values ---
+usb_voltage = 5.0
+usb_current = 0.3
+temperature = 35.0
+device = Analog Discovery 2 (Mock)
+samples = 20
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.0 ms)
+    0.051 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.102 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.152 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.202 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.253 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.303 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.353 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.2 ms)
+    0.404 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.454 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.504 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.555 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.605 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.655 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.705 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.756 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.806 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.856 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.907 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    0.957 s  MockWaveFormsController.monitor() -> {usb_voltage: 5, usb_current: 0.3, temperature: 35} (0.1 ms)
+    1.008 s  step: PASS USB voltage
+    1.008 s  step: PASS Temperature
+    1.008 s  MockWaveFormsController.disconnect() (0.0 ms)

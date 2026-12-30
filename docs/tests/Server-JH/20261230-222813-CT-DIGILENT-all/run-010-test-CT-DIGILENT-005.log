@@ -1,0 +1,20 @@
+CT-DIGILENT-005, mock: PASS after 0.018 s, ended 2026-12-30 22:28:48
+What it checks: Generate a sine wave on W1 and measure it on oscilloscope channel 1
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Sine wave
+
+--- Values ---
+frequency_hz = 1000.0
+amplitude_v = 1.0019901304280685
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.start_wave(frequency=1000, amplitude=1) (0.0 ms)
+    0.001 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.00828314, 0.010566, ...], 8192 entries [-0.002, 0.00828314, 0.010566, ...]]) (2.4 ms)
+    0.018 s  step: PASS Sine wave
+    0.019 s  MockWaveFormsController.disconnect() (0.0 ms)

@@ -1,0 +1,22 @@
+CT-DIGILENT-008, mock: PASS after 0.192 s, ended 2026-12-30 22:28:48
+What it checks: Check the level and distortion of a sine wave with the spectrum analyzer
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Level at 1 kHz
+PASS Distortion
+
+--- Values ---
+level_v = 1.0000289013772399
+distortion = 0.00033276936776900065
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.start_wave(frequency=1000, amplitude=1) (0.0 ms)
+    0.001 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.00828314, 0.010566, ...], 8192 entries [-0.002, 0.00828314, 0.010566, ...]]) (2.5 ms)
+    0.166 s  step: PASS Level at 1 kHz
+    0.192 s  step: PASS Distortion
+    0.193 s  MockWaveFormsController.disconnect() (0.0 ms)
