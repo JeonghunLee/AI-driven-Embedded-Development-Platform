@@ -60,6 +60,18 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 ??? question "Commands: why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
+#### Without an AI Agent
+
+**Planned** for v0.37.0. What only an MCP tool can do today, a person then does with a command or a VS Code Task:
+
+| Command | What it does | VS Code Task |
+|---|---|---|
+| **`lnxdev-cli log [RUN_ID] [FILE]`** | Shows the stored files of a job, and searches in them with `--search` | `Results: Show Log` |
+| **`lnxdev-cli kernel [BOARD]`** | Kernel messages of the server or of a board with Linux; `--state` shows `/proc` and `/sys` | `Board: Kernel Log` |
+| **`lnxdev-cli measure [NAME] [WHAT]`** | Measures voltage, current, a waveform, or digital signals. It drives no pin | `Equipment: Measure` |
+| **`lnxdev-cli bug [list, show, add]`** | Records a failed test as a `BUG_ID`: it asks for the job, the cause, and the place | `Target Bug: Record`, `Target Bug: List` |
+| **`lnxdev-cli patch propose [BUG_ID]`** | Records your own change of the project as a `PATCH_ID` | `Target Patch: Propose` |
+
 #### If Something Is in Use
 
 The command ends with the exit code `2`, and tells who has it:
