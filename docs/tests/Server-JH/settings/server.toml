@@ -29,7 +29,15 @@ apply = "source"
 branch = true
 commit = true
 push = true
-# private: approval
+# private: approval_issue
+# private: approval_local
+
+[monitor]
+check_seconds = 10
+llm_seconds = 60
+output_seconds = 10
+stalled_seconds = 1800
+shortest_stalled_seconds = 60
 
 [github]
 toolsets = ["issues"]
