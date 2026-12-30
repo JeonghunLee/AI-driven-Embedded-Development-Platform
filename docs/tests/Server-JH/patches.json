@@ -325,22 +325,22 @@
     },
     {
       "patch_id": "PT-UART-009",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-007",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "90c4d06",
       "failed_run": "20261230-131106-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261231-024836-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 206,
-      "date": "2026-12-31 02:42",
+      "date": "2026-12-31 02:49",
       "tests": [
         {
           "test_id": "CT-UART-003",
           "description": "The target board sends its tick once a second, and none is missing",
           "before": "failed in 1 of 1 runs (period_ms = 1402.5, jitter_ms = 1023.4)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (period_ms = 1000, jitter_ms = 22.3)"
         }
       ],
       "bug": "Every fourth tick is counted but not printed",
@@ -351,14 +351,17 @@
       "summary": "Print every tick again, so that no number is missing.",
       "failed_commit": "12e11efa1904959b65b831b3adee2171ed2b5939",
       "failed_branch": "practice/tick-missing",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "90c4d06f027e6c07413b3745de1988faa020de40",
+      "verified_branch": "fix/pt-uart-009",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-009",
         "practice/tick-missing"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-009.diff"
     },
     {

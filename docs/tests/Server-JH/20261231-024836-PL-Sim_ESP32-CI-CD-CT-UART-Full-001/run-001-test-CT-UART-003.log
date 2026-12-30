@@ -1,0 +1,30 @@
+CT-UART-003, mock: PASS after 5.325 s, ended 2026-12-31 02:49:13
+What it checks: The target board sends its tick once a second, and none is missing
+Board: BD-Sim_ESP32
+Interfaces: USB-UART
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+PASS One second between two ticks
+
+--- Values ---
+period_ms = 1000.0
+jitter_ms = 22.3
+board = virtual ESP32
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  VirtualBoardUART.connect() (0.1 ms)
+    0.001 s  VirtualBoardUART.ticks(6) -> [[2, 131433], [3, 131434], [4, 131435], [5, 131436], [6, 131437], [7, 131438]] (5324.6 ms)
+    5.325 s  step: PASS Every tick arrives
+    5.325 s  step: PASS No tick is missing
+    5.325 s  step: PASS One second between two ticks
+    5.326 s  VirtualBoardUART.disconnect() (0.0 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.325 s  RX  tick 2
+    1.318 s  RX  tick 3
+    2.334 s  RX  tick 4
+    3.335 s  RX  tick 5
+    4.328 s  RX  tick 6
+    5.325 s  RX  tick 7

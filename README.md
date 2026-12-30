@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result |
 |---|---|---|---|---|---|
+| [20261231-024836-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261231-024836-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
 | [20261231-024722-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261231-024722-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
 | [20261231-024610-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261231-024610-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
 | [20261231-024501-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261231-024501-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **passed**<br/>1 / 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-072700-CT-DIGILENT-all](docs/tests/Server-JH/20261230-072700-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed**<br/>20 / 20 |
 | [20261230-072659-PL-ESP32-Full](docs/tests/Server-JH/20261230-072659-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed**<br/>1 / 1 |
 | [20261230-055639-CT-JTAG-all](docs/tests/Server-JH/20261230-055639-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
-| [20261230-055638-CT-UART-all](docs/tests/Server-JH/20261230-055638-CT-UART-all.md) | Server-JH | CT-UART-* | - | HIL BD-ESP32 | **passed**<br/>10 / 10 |
 
-The latest 100 of 641 reports. All are in `docs/tests`.
+The latest 100 of 642 reports. All are in `docs/tests`.
