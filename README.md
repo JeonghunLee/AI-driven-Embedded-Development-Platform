@@ -1016,17 +1016,18 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 ## License
 
 <!-- --8<-- [start:license] -->
-**Copyright © 2026 Jeonghun Lee.** This project is free software under the **[GNU General Public License v3.0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE)** (`GPL-3.0-only`): the server, its commands, its pipelines and tests, and this documentation.
+**Copyright © 2026 Jeonghun Lee.** This project is free software under the **[GNU General Public License v3.0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE)** (`GPL-3.0-only`): the server, its commands, its pipelines and tests, and this documentation. The examples below are an exception and are under MIT-0.
 
 | You may | Condition |
 | :--- | :--- |
 | **Use it**, also in a company and for commercial products | None |
 | **Change it** for yourself or inside your company | None: you do not have to publish your changes |
 | **Pass it on**, changed or not, also for money | With the **complete source**, under the **same license**, with the copyright notice and the text of the license. Say what you have changed |
-| Put parts of it into your own program, and pass that on | Your program then needs the GPL-3.0 as well |
+| Put parts of it into your own program, and pass that on | Your program then needs the GPL-3.0 as well, except the examples below |
 
 | Not covered by this license | License |
 | :--- | :--- |
+| **Examples:** `target_projects/hello/`, `target_projects/esp32-test-firmware/`, `mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/`, `mcp/pytest/test_tools/fpga/*.v`, `mcp/pytest/test_tools/program/board_client.c` | [MIT-0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE-EXAMPLES): copy them into your firmware or design, without a condition |
 | **Your firmware and programs** that this server builds, flashes, and tests | **Yours.** They stay separate programs, so the GPL-3.0 does not apply to them |
 | Tests and pipelines that you write yourself | Yours as long as you keep them. If you pass them on together with this project, they need a license that fits the GPL-3.0 |
 | The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), a separate project of the same author | [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE) |

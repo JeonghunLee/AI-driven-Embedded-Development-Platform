@@ -93,7 +93,8 @@ AI-driven-Embedded-Development-Platform/
 ├── requirements.txt                 # Python packages for development
 ├── requirements-apt.txt             # packages of Ubuntu
 ├── requirements-pcb.txt             # Python packages of the PCB tools
-└── LICENSE                          # GPL-3.0
+├── LICENSE                          # GPL-3.0
+└── LICENSE-EXAMPLES                 # MIT-0 for the examples
 ```
 
 ## Server Modules
