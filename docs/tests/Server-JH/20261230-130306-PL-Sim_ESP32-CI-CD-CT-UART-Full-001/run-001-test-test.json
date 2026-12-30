@@ -1,0 +1,113 @@
+{
+  "run_id": "20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "server": "Server-JH",
+  "started": "2026-12-30T13:03:39+09:00",
+  "step": "test.test",
+  "status": "failed",
+  "seconds": 10.6,
+  "values": {},
+  "tests": {
+    "CT-UART-002": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 3.052,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          243,
+          243,
+          243
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.571,
+      "values": {
+        "period_ms": [
+          1001.4,
+          1001.4,
+          1001.4
+        ],
+        "jitter_ms": [
+          25.6,
+          25.6,
+          25.6
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "Exit code 1.",
+  "issues": [
+    {
+      "level": "error",
+      "line": 2,
+      "count": 1,
+      "text": "=================================== FAILURES ==================================="
+    },
+    {
+      "level": "error",
+      "line": 28,
+      "count": 1,
+      "text": ">               assert len(answer) == len(data), f\"{len(answer)} of {len(data)} bytes came back\""
+    },
+    {
+      "level": "error",
+      "line": 29,
+      "count": 1,
+      "text": "E               AssertionError: 255 of 256 bytes came back"
+    },
+    {
+      "level": "error",
+      "line": 30,
+      "count": 1,
+      "text": "E               assert 255 == 256"
+    },
+    {
+      "level": "error",
+      "line": 34,
+      "count": 1,
+      "text": "../../mcp/pytest/test_cases/test_board_uart.py:38: AssertionError"
+    },
+    {
+      "level": "error",
+      "line": 44,
+      "count": 1,
+      "text": "FAILED ../../mcp/pytest/test_cases/test_board_uart.py::test_echo - AssertionE..."
+    },
+    {
+      "level": "error",
+      "line": 45,
+      "count": 1,
+      "text": "1 failed, 1 passed in 8.84s"
+    }
+  ],
+  "log": "run-001-test-test.log"
+}

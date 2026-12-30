@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.27.1",
-  "updated": "2026-12-30 10:59",
+  "updated": "2026-12-30 13:03",
   "system": [
     [
       "OS",
@@ -379,8 +379,60 @@
   ],
   "local_llm": [
     [
+      "Ollama",
+      "Version 0.40.26, on this server"
+    ],
+    [
+      "Installed models",
+      "qwen2.5:3b, qwen3.5:4b"
+    ],
+    [
+      "Model",
+      "qwen3.5:4b"
+    ],
+    [
+      "Speed",
+      "59 tokens per second"
+    ],
+    [
+      "Time to load",
+      "0 s"
+    ],
+    [
+      "Context",
+      "8192 tokens"
+    ],
+    [
+      "Graphics card",
+      "NVIDIA GeForce RTX 2060, 6 GB"
+    ],
+    [
+      "NVIDIA driver",
+      "621.47"
+    ],
+    [
+      "CUDA of the driver",
+      "13.5, the newest that it can run"
+    ],
+    [
+      "CUDA in Ollama",
+      "12, 13: it brings its own, so no CUDA Toolkit is needed"
+    ],
+    [
+      "CUDA in use",
+      "12"
+    ],
+    [
+      "Compute capability",
+      "7.5, the generation of the graphics card"
+    ],
+    [
       "Uses the GPU",
-      "Not checked yet: lnxdev-cli model --check"
+      "YES, all of the model is in the graphics card"
+    ],
+    [
+      "Checked",
+      "2026-12-30 11:05"
     ]
   ],
   "interfaces": [
@@ -478,7 +530,7 @@
     [
       "Tests From GitHub Issues",
       "pipelines",
-      "PL-Server-Check-001, PL-Sim_1-CI-CD-CT-MULTI-Hello-001, PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001, CI-HELLO-001, CD-HELLO-001, CI-C-001, CI-ESP32-001, CD-ESP32-001, CI-ESP32-002, CD-ESP32-002, PL-ESP32-CI-CD-CT-MULTI-Full-001, PL-ESP32-CT-MULTI-Check-001, PL-ESP32-CT-MULTI-Profile-001, PL-ESP32-CT-ESP32-Crash-001, PL-ESP32-CT-MULTI-Radio-001, PL-ESP32_S3-CI-CD-CT-MULTI-Full-001",
+      "PL-Server-Check-001, PL-Sim_1-CI-CD-CT-MULTI-Hello-001, PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001, PL-Sim_ESP32-CI-CD-CT-UART-Full-001, CI-HELLO-001, CD-HELLO-001, CI-C-001, CI-ESP32-001, CD-ESP32-001, CI-ESP32-002, CD-ESP32-002, PL-ESP32-CI-CD-CT-MULTI-Full-001, PL-ESP32-CT-MULTI-Check-001, PL-ESP32-CT-MULTI-Profile-001, PL-ESP32-CT-ESP32-Crash-001, PL-ESP32-CT-MULTI-Radio-001, PL-ESP32_S3-CI-CD-CT-MULTI-Full-001",
       "The only pipelines that an issue can start, besides PL-Filter-DV-MULTI-Design-001, PL-AM62A7_Custom-DV-MULTI-Design-001, PL-ESP32_S3_Custom-DV-MULTI-Design-001, and PL-FPGA-DV-RTL-Logic-001, which only read files"
     ],
     [
@@ -1779,7 +1831,7 @@
       "PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "BD-Sim_ESP32",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "PL-Sim_Linux-CD-CT-UART-Boot-001",

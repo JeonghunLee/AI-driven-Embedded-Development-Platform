@@ -36,7 +36,7 @@ toolsets = ["issues"]
 
 [issues]
 repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
-pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32", "CI-HELLO-001", "CD-HELLO-001", "CI-C-001", "CI-ESP32-001", "CD-ESP32-001", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-Full", "PL-ESP32-Check", "PL-ESP32-Profile", "PL-ESP32-Crash", "PL-ESP32-Radio"]
+pipelines = ["PL-Server-Check-001", "PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001", "CI-HELLO-001", "CD-HELLO-001", "CI-C-001", "CI-ESP32-001", "CD-ESP32-001", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-CI-CD-CT-MULTI-Full-001", "PL-ESP32-CT-MULTI-Check-001", "PL-ESP32-CT-MULTI-Profile-001", "PL-ESP32-CT-ESP32-Crash-001", "PL-ESP32-CT-MULTI-Radio-001", "PL-ESP32_S3-CI-CD-CT-MULTI-Full-001"]
 repeat = 1
 most_repeats = 100
 # private: hil

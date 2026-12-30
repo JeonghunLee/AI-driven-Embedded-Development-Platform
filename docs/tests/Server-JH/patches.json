@@ -1,0 +1,130 @@
+{
+  "server": "Server-JH",
+  "patches": [
+    {
+      "patch_id": "PT-UART-001",
+      "state": "proposed",
+      "bug_id": "BG-UART-001",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 256)",
+          "after": ""
+        }
+      ],
+      "bug": "UART echo truncates binary data at NUL",
+      "root_cause": "The echo path passes binary UART input to strnlen, so the first 0x00 in the 0x00–0x3f chunk produces a transmit length of zero and all 64 bytes are dropped. The log proves this: the first 64-byte write (00–3f) is followed by a read of 0 bytes, while the next three 64-byte writes (40–7f, 80–bf, c0–ff) each return 64 bytes, totaling the observed 192 of 256 bytes. The 256 wrong_bytes metric is consistent with 64 missing bytes counted as wrong plus 64 absent bytes; build source is commit a22730c5a787ccd96fe7754e1180daff1569498c.",
+      "references": [
+        "main/main.c:287"
+      ],
+      "summary": "Transmit the UART read count directly so binary echo preserves embedded NUL bytes."
+    },
+    {
+      "patch_id": "PT-UART-002",
+      "state": "proposed",
+      "bug_id": "BG-UART-002",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-125122-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 128)",
+          "after": ""
+        }
+      ],
+      "bug": "UART echo clears the high bit of received bytes",
+      "root_cause": "The echo loop masks every received byte with 0x7f before transmitting it, so bytes 0x80–0xff are echoed as 0x00–0x7f. In the failing run the 00–7f chunks echo correctly and the 80–ff chunks repeat 00–7f; this accounts for exactly 128 differing bytes and wrong_bytes=128 while all 1252 bytes were read back. CT-UART-003 passed with period_ms=1001.1 and jitter_ms=27.2, so the independent tick behavior is not implicated. The existing open CT-UART-002 bug is the distinct embedded-NUL/strnlen truncation cause and does not explain this run.",
+      "references": [
+        "main/main.c:287-288"
+      ],
+      "summary": "Remove the 7-bit mask so the echo preserves all received byte values."
+    },
+    {
+      "patch_id": "PT-UART-003",
+      "state": "proposed",
+      "bug_id": "BG-UART-003",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-125019-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 193)",
+          "after": ""
+        }
+      ],
+      "bug": "UART echo drops the last byte of each read",
+      "root_cause": "The echo path transmits one byte fewer than uart_read_bytes returned (count - 1), dropping the last byte of each received chunk. In CT-UART-002 the board receives four 64-byte chunks (00–3f, 40–7f, 80–bf, c0–ff), but each corresponding read returns 63 bytes; the combined response is 252 of 256 bytes and wrong_bytes is 193. This differs from the existing NUL/strnlen bug: the first chunk returns 63 bytes rather than zero, and all four chunk tails are lost. CT-UART-003 passes with period_ms 1000.5 and jitter_ms 21.3, isolating the failure to echo data handling. The tested source commit is 34444c48fc33fe02a66ccc7fbed443aa30ac50d6.",
+      "references": [
+        "main/main.c:288"
+      ],
+      "summary": "Transmit the full UART read count so the echo preserves the final byte of every chunk."
+    },
+    {
+      "patch_id": "PT-UART-004",
+      "state": "proposed",
+      "bug_id": "BG-UART-004",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-125214-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 224)",
+          "after": ""
+        }
+      ],
+      "bug": "UART echo truncates each read to 32 bytes",
+      "root_cause": "The echo task reads up to 64 UART bytes into data, but caps every response at 32 bytes with uint8_t reply[32] and size = min(count, sizeof(reply)) before uart_write_bytes. The log proves this independently of embedded NULs: all four 64-byte chunks (00–3f, 40–7f, 80–bf, c0–ff) each return exactly their first 32 bytes, for 128 of 256 bytes total; the UART log also shows only those 32-byte halves echoed. The resulting concatenation contains the 0x00–0x1f, 0x40–0x5f, 0x80–0x9f, and 0xc0–0xdf ranges, giving 96 mismatches in the returned prefix plus 128 missing bytes = wrong_bytes 224. CT-UART-003 passes (period_ms 1001.4, jitter_ms 26.6). This differs from BG-UART-001, where strnlen discarded the chunk beginning with NUL.",
+      "references": [
+        "main/main.c:287-290"
+      ],
+      "summary": "Match the reply buffer to the 64-byte UART read buffer so each read can be echoed in full."
+    },
+    {
+      "patch_id": "PT-UART-005",
+      "state": "proposed",
+      "bug_id": "BG-UART-005",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-125510-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-003",
+          "description": "The target board sends its tick once a second, and none is missing",
+          "before": "failed in 1 of 1 runs (period_ms = 1400.3, jitter_ms = 1009.3)",
+          "after": ""
+        }
+      ],
+      "bug": "Tick task intentionally skips every fourth UART tick",
+      "root_cause": "tick() increments tick_count, then returns without printing whenever tick_count is divisible by four. The failed UART sequence is 2, 3, 5, 6, 7, 9, showing missing 4 and 8; their gaps produce the measured 1400.3 ms average period and 1009.3 ms jitter instead of one-second consecutive ticks.",
+      "references": [
+        "main/main.c:48"
+      ],
+      "summary": "Print every incremented tick so the UART counter remains consecutive and one-second periodic."
+    }
+  ]
+}

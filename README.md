@@ -27,13 +27,14 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-085054](docs/tests/Server-JH/settings-history/20261230-085054) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261230-074141](docs/tests/Server-JH/settings-history/20261230-074141) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-130353](docs/tests/Server-JH/settings-history/20261230-130353) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-085054](docs/tests/Server-JH/settings-history/20261230-085054) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001](docs/tests/Server-JH/20261230-105900-PL-Sim_ESP32-CI-CD-CT-UART-Full-001.md) | Server-JH | - | PL-Sim_ESP32-CI-CD-CT-UART-Full-001 | MOCK BD-Sim_ESP32 | **failed** | 1 of 1 |
 | [20261230-085059-CT-TOOL-LTRACE-001](docs/tests/Server-JH/20261230-085059-CT-TOOL-LTRACE-001.md) | Server-JH | CT-TOOL-LTRACE-001 | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001](docs/tests/Server-JH/20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001.md) | Server-JH | - | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 | HIL BD-ESP32_S3 | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055526-CT-FIFO-all](docs/tests/Server-JH/20261230-055526-CT-FIFO-all.md) | Server-JH | CT-FIFO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-ESP32-all](docs/tests/Server-JH/20261230-055526-CT-ESP32-all.md) | Server-JH | CT-ESP32-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-DIGILENT-all](docs/tests/Server-JH/20261230-055526-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | MOCK | **passed** | 0 of 1 |
-| [20261230-055526-CT-BRIDGE-all](docs/tests/Server-JH/20261230-055526-CT-BRIDGE-all.md) | Server-JH | CT-BRIDGE-* | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 612 reports. All are in `docs/tests`.
+The latest 100 of 613 reports. All are in `docs/tests`.
