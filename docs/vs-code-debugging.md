@@ -151,8 +151,8 @@ Try it with the virtual board first:
 
 | Step | What you do | You see |
 |---|---|---|
-| 1 | Run the pipeline `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32/build-sim/esp32_test.elf` |
-| 2 | **First** set a breakpoint in the function `tick` of `target_projects/esp32/main/main.c` | A red point |
+| 1 | Run the pipeline `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32-test-firmware/build-sim/esp32_test.elf` |
+| 2 | **First** set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c` | A red point |
 | 3 | Select `Board: BD-Sim_ESP32`, and press ++f5++ | It stops in `tick` after a second |
 | 4 | Add `tick_count` in **Watch**, and press ++f5++ a few times | The number grows by one each time |
 | 5 | Press ++shift+f5++ | The board is free again |
@@ -178,7 +178,7 @@ Try it with the virtual board first:
 | Step | What you do |
 |---|---|
 | 1 | Ask the AI agent to run `CI-ESP32-001` and `CD-ESP32-001`, or do it with the task `CLI: Run` |
-| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32/main/main.c`. The ESP32 has only **two** for code in its flash |
+| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 has only **two** for code in its flash |
 | 3 | Select `Board: BD-ESP32`, and press ++f5++. The board restarts |
 
 | You see | Cause | What to do |

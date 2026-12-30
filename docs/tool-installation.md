@@ -154,7 +154,7 @@ Boards in the settings
 | `Connected` | It is in the settings, and Linux sees it | Nothing |
 | `No hardware needed` | A virtual board | Nothing |
 | `Found` | The folder of a [cross compiler](toolchains.md) that `target_tools/<PROJECT>.toml` names is there | Nothing |
-| `Not installed` | The project `esp32` is there, but not its tools, or another compiler that belongs into `target_tools` | Nothing, if you do not build this project. Otherwise install it, such as with `lnxdev-cli install esp-idf` |
+| `Not installed` | The project `esp32-test-firmware` is there, but not its tools, or another compiler that belongs into `target_tools` | Nothing, if you do not build this project. Otherwise install it, such as with `lnxdev-cli install esp-idf` |
 | **`Not connected`** | It is in the settings, but Linux does not see it | Check cable and power. In WSL, attach it again with `usbipd` |
 | **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-cli config --write` |
 | **`Wrong`** | A pipeline or an ID has a mistake, or the folder of a cross compiler does not exist | Correct the file that is named in the line |

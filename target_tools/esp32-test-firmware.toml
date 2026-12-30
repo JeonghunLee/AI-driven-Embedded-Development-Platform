@@ -1,0 +1,2 @@
+# Cross compilers of the project target_projects/esp32-test-firmware: a name, and the folder with its programs.
+esp-idf = "esp-idf-tools/bin"   # in target_tools; made by: lnxdev-cli install esp-idf

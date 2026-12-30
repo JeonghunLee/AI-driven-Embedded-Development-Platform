@@ -1,7 +1,7 @@
 # PL-ESP32-CI-CD-CT-MULTI-Debug-001
 
 Builds the test firmware with ESP-IDF, writes it to a real ESP32 through JTAG, and tests its UART and a breakpoint.
-The firmware is the project `~/workspace/target_projects/esp32`; the pipelines `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` build the same one.
+The firmware is the project `~/workspace/target_projects/esp32-test-firmware`; the pipelines `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` build the same one.
 
 **It deletes the firmware on the board.** Ask the user before every run.
 

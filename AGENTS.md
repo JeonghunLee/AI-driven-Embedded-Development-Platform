@@ -189,7 +189,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 ├── target_projects/           # the projects for the target boards
 │   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
-│   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+│   ├── esp32-test-firmware/   # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 │   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim_Linux; only if you install them
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list

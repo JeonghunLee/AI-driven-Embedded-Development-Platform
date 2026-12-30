@@ -1,5 +1,5 @@
 # Settings of the pipeline "PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001". Its steps are in PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001.sh.
 device = "BD-Sim_ESP32"
-directory = "{target_projects}/esp32"   # the same firmware as on the real board
+directory = "{target_projects}/esp32-test-firmware"   # the same firmware as on the real board
 firmware = "build-sim/esp32_test.elf"
 timeout_seconds = 900

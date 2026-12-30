@@ -47,6 +47,23 @@ def pipelines_of(home):
     return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
 
 
+def test_the_old_name_of_a_project(install):
+    """Until v0.28.0, the project esp32-test-firmware was called esp32, unlike its repository."""
+    run, home = install
+    projects, patch = home / "workspace/target_projects", home / "workspace/result/BD-X/patches/PT-UART-001/patch.json"
+    for path, text in ((projects / "esp32/main/own.c", "own"), (projects / "esp32/build-sim/CMakeCache.txt", "old path"), (projects / "patch/esp32/PT-UART-001.md", "page"),
+                       (projects / "patch/PATCHES.md", "| esp32 | [PT-UART-001](esp32/PT-UART-001.md) |\n"), (home / "workspace/target_tools/esp32.toml", "own"), (patch, '{\n  "patch_id": "PT-UART-001",\n  "project": "esp32"\n}\n')):  # fmt: skip
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    done = run("me@server", "--no-service")
+    assert done.returncode == 0 and "is now target_projects/esp32-test-firmware" in done.stdout, done.stdout + done.stderr
+    new = projects / "esp32-test-firmware"
+    assert (new / "main/own.c").read_text() == "own" and not (new / "build-sim").exists() and not (projects / "esp32").exists()
+    assert (projects / "patch/esp32-test-firmware/PT-UART-001.md").is_file() and (home / "workspace/target_tools/esp32-test-firmware.toml").read_text() == "own"
+    assert (projects / "patch/PATCHES.md").read_text() == "| esp32-test-firmware | [PT-UART-001](esp32-test-firmware/PT-UART-001.md) |\n"
+    assert '"project": "esp32-test-firmware"' in patch.read_text()
+
+
 def test_install_and_update(install):
     run, home = install
     first = run("me@server", "--no-service")
@@ -57,8 +74,8 @@ def test_install_and_update(install):
         "SKILL.md", "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
     assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "target_projects" / "hello" / "hello.s").exists()
-    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"SKILL.md", "hello.toml", "esp32.toml"}
-    assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
+    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"SKILL.md", "hello.toml", "esp32-test-firmware.toml"}
+    assert (workspace / "target_projects/esp32-test-firmware/main/main.c").is_file() and (workspace / "target_projects/esp32-test-firmware/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
         "SKILL.md", "supported_list.txt", "target_boards.toml", "BD-ESP32.cfg", "BD-ESP32_S3.cfg", "server.toml", "examples",
         *(f"test_equipments.{name}.toml" for name in ("cp210x", "digilent", "ft2232", "ft232h", "ft4232", "mock", "multimeter", "power_supply", "saleae", "wifi_sniffer")),

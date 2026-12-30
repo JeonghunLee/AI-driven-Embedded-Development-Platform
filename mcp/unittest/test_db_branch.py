@@ -414,7 +414,7 @@ def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
     assert project_folders(tmp_path) == {}  # an older server has not published its settings
     (tmp_path / "target_boards.toml").write_text('[target.BD-A]\nci_ids = ["CI-ESP32-001", "CI-ESP32-002"]\n[target.BD-B]\nci_ids = ["CI-HELLO-001"]\n[target.BD-C]\nci_ids = []\n')
     folders = project_folders(tmp_path)
-    assert folders == {"BD-A": "**esp32**<br/>`~/workspace/target_projects/esp32`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
+    assert folders == {"BD-A": "**esp32-test-firmware**<br/>`~/workspace/target_projects/esp32-test-firmware`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
     assert f'| <span id="bd-a"></span>**BD-A** | {folders["BD-A"]} | Virtual | GDB | QEMU | - | - |' in board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
 
 

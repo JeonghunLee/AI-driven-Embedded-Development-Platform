@@ -281,7 +281,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 | The script | On the server |
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
-| Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
+| Creates the workspace | With the example firmware `hello` and `esp32-test-firmware` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
 | Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
 | Creates `target_boards.toml` and `server.toml` | Only if there is no `target_boards.toml`; `~/.config/lnxdev-mcp/target_boards.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
@@ -325,10 +325,10 @@ Take from the old one what you need:
 | ESP32 tools and cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
 | **Program for GitHub issues**, `mcp/tools/github-mcp-server` | Missing: `issues.log` names it, and no issue is answered | `~/.local/bin/lnxdev-github-mcp install` |
 | Your Dockerfiles in `target_dockers` | Only `target.esp32`, `target.arm`, and `host.tools` | Copy those of your own projects |
-| Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
+| Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32-test-firmware.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `target_boards.toml` and `test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
-| `result/`, and your sources in `target_projects/` | Empty, and the examples `hello` and `esp32` | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
+| `result/`, and your sources in `target_projects/` | Empty, and the examples `hello` and `esp32-test-firmware` | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
 
 !!! success "Next"
     [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).

@@ -4,7 +4,6 @@ Each server has its own branch, so any browser shows the results of all servers 
 repository can be public: numbers and names of steps are published, but text from logs only with publish_details.
 """
 
-import base64
 import json
 import os
 import re
@@ -27,7 +26,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_projects, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, is_pushed, merge_of, public_branches, public_patches, public_repository, source_of_run
-from pipeline_runner.github import read_token
+from pipeline_runner.github import git_login, read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table, which_run
@@ -229,7 +228,7 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
                     if (address, fixed) not in merged:
                         token = ""
                         with suppress(ToolError):
-                            token = read_token()
+                            token = read_token(address)
                         merged[address, fixed] = merge_of(load_projects().find(patch.project), address, fixed, token) if pushed[address, fixed] else {"merge": "", "pull_request": None}
                     entry |= merged[address, fixed]
             if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
@@ -543,13 +542,7 @@ def _git(folder: Path, *arguments: str) -> subprocess.CompletedProcess:
         "PATH": os.environ.get("PATH", os.defpath), "HOME": str(folder), "LC_ALL": "C",
         "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",
     }  # fmt: skip
-    if token := read_token():
-        login = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-        environment |= {
-            "GIT_CONFIG_COUNT": "1",
-            "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
-            "GIT_CONFIG_VALUE_0": f"Authorization: Basic {login}",
-        }
+    environment |= git_login()
     command = ["git", "-c", "user.name=lnxdev-mcp", "-c", "user.email=lnxdev-mcp@localhost", *arguments]
     try:
         return subprocess.run(command, cwd=folder, env=environment, capture_output=True, text=True, timeout=GIT_SECONDS)

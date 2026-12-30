@@ -77,12 +77,12 @@ gcc-riscv = "gcc-riscv-13/bin"         # in target_tools: without a / in front
     | When is it used? | For every build in the folder of this project, by a pipeline or a `CI_ID`. Other projects do not see it |
     | Must a compiler in `target_tools/` be named as well? | **Yes.** Nothing there is found without the file |
     | Two compilers with the same program? | The first line is used |
-    | Who makes the file? | `lnxdev-cli project clone` makes it for a new project, with examples. The installation has those of `hello` and `esp32` |
+    | Who makes the file? | `lnxdev-cli project clone` makes it for a new project, with examples. The installation has those of `hello` and `esp32-test-firmware` |
 
 | Where is the compiler? | Line in the file | Example |
 |---|---|---|
 | **Outside**, such as an SDK of a manufacturer or of Yocto in `/opt` | The whole path. Leave the compiler where it is | `my-board.toml` above |
-| **In `target_tools/`** | The path without a `/` in front | `esp32.toml`: `esp-idf = "esp-idf-tools/bin"` |
+| **In `target_tools/`** | The path without a `/` in front | `esp32-test-firmware.toml`: `esp-idf = "esp-idf-tools/bin"` |
 | Package of Ubuntu | `/usr/bin` | `hello.toml`: `arm-none-eabi = "/usr/bin"` |
 
 !!! warning "`~/.bashrc`: do not add it there"
@@ -162,7 +162,7 @@ The first two lines name the image, and **the projects that are built in it**:
 
 ```dockerfile
 # image: jeonghunlee/esp32-build:6.1.1
-# projects: esp32, wifisniffer
+# projects: esp32-test-firmware, wifisniffer
 FROM espressif/idf:v6.1.1
 ```
 

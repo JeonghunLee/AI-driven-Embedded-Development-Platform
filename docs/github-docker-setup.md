@@ -113,7 +113,7 @@ gh run list --workflow CI --branch fix/uart-timeout             # has the CI pas
 |---|---|---|
 | **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
 | **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
-| The server, only as an [option](workspace-structure.md#server-to-github) | The source of your board | An SSH key |
+| The server, only with `push = true` in [`[patches]`](code-modification/patch-management.md#options) | The source of your board: branches with patches | Its [own token](#token-of-a-project), for a project with `https://`. With `git@`, an [SSH key](workspace-structure.md#server-to-github) |
 
 ### gh
 
@@ -147,9 +147,26 @@ Only for the server. Nobody types it for a commit or a push.
 
 ```bash
 file=~/.config/lnxdev-mcp/github-token
-install -m 600 /dev/null "$file"
-read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
+read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
 ```
+
+#### Token of a Project
+
+Only if the server also pushes the source of a board, such as the branches with [patches](code-modification/patch-management.md#options). Each project gets **a token of its own**, so each one reaches only one repository:
+
+| File in `~/.config/lnxdev-mcp/` | For | Permissions |
+|---|---|---|
+| `github-token` | This server: issues and results | Contents and Issues, as above |
+| **`github-token-<repository>`**, such as `github-token-esp32-test-firmware` | The push of this project | Only this repository, **Contents: Read and write** |
+
+Create it in the same way, and save it in its own file:
+
+```bash
+file=~/.config/lnxdev-mcp/github-token-esp32-test-firmware
+read -rsp "Token: " token && install -m 600 /dev/null "$file" && printf '%s\n' "$token" > "$file"; unset token
+```
+
+Without this file, the server tries `github-token`.
 
 ### GitHub Issues
 

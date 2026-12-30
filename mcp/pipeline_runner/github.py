@@ -6,10 +6,12 @@ mcp/tools. This file starts it with only the tools that [github] in server.toml 
 
 import argparse
 import asyncio
+import base64
 import hashlib
 import json
 import os
 import platform
+import re
 import sys
 import tarfile
 import tempfile
@@ -59,11 +61,18 @@ def unpack(data: bytes, checksum: str, folder: Path, name: str = NAME, member: s
     return folder / name
 
 
-def read_token() -> str:
-    """Return the token from the environment or from the file, or "" without one."""
-    if token := os.environ.get(TOKEN, "").strip():
-        return token
+def read_token(address: str = "") -> str:
+    """Return the token from the environment or from the file, or "" without one.
+
+    With the address of a project, its own token comes first, such as github-token-esp32-test-firmware: so the token of the
+    server needs no access to the project, and that of the project none to the issues.
+    """
     path = TOKEN_FILE.expanduser()
+    name = address.rstrip("/").rpartition("/")[2].removesuffix(".git")
+    if re.fullmatch(r"[\w.-]+", name) and (own := path.with_name(f"{path.name}-{name}")).exists():
+        path = own
+    elif token := os.environ.get(TOKEN, "").strip():
+        return token
     try:
         if path.stat().st_mode & 0o077:
             raise ToolError(f"Other accounts can read the GitHub token. Run: chmod 600 {path}")
@@ -72,6 +81,14 @@ def read_token() -> str:
         return ""
     except OSError as exc:
         raise ToolError(f"Cannot read {path}: {exc.strerror}") from exc
+
+
+def git_login(address: str = "") -> dict[str, str]:
+    """Return the environment with which git signs in to GitHub through HTTPS. There, other accounts cannot see the token."""
+    if not (token := read_token(address)):
+        return {}
+    login = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader", "GIT_CONFIG_VALUE_0": f"Authorization: Basic {login}"}
 
 
 def server(toolsets: list[str]) -> tuple[list[str], dict[str, str]]:

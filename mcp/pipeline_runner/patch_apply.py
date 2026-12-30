@@ -4,8 +4,10 @@ apply = "source" changes the files of the project. apply = "yocto" changes no so
 and names it in SRC_URI of the recipe, and Yocto applies it when it builds. This repository of the server is never changed.
 """
 
+import os
 import re
 import subprocess
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import PatchesConfig
 from pipeline_runner.bugs import Patch
+from pipeline_runner.github import git_login
 
 RECIPE = re.compile(r"(?!/|-)[\w.+/%-]+\.(?:bb|bbappend)", re.ASCII)
 GIT_SECONDS = 60
@@ -30,14 +33,27 @@ class Applied:
     warnings: list[str] = field(default_factory=list)
 
 
-def git(project: Path, *arguments: str, text: str | None = None) -> str:
+def git(project: Path, *arguments: str, text: str | None = None, environment: dict[str, str] | None = None) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS)
+        done = subprocess.run(["git", "-C", str(project), *arguments], input=text or "", capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(environment or {})})
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ToolError(f"git {arguments[0]} did not work: {exc}") from None
     if done.returncode:
         raise ToolError(f"git {arguments[0]} has failed: {(done.stderr or done.stdout).strip()[-1000:]}")
     return done.stdout.strip()
+
+
+def push(project: Path, branch: str) -> None:
+    """Push a branch. An address of GitHub with https:// uses the token of the project, or that of the server, every other one the SSH key of the project."""
+    address = ""
+    with suppress(ToolError):  # without a remote, the push says so itself
+        address = git(project, "remote", "get-url", "--push", "origin")
+    try:
+        git(project, "push", "--set-upstream", "origin", branch, environment=git_login(address) if address.startswith("https://github.com/") else None)
+    except ToolError as exc:
+        if any(sign in str(exc) for sign in ("403", "Authentication failed", "could not read Username", "Permission")):
+            raise ToolError(f"{exc} The server needs a GitHub token for this repository, with Contents: Read and write, in ~/.config/lnxdev-mcp/github-token-<repository>.") from None
+        raise
 
 
 def _check_recipe(project: Path, recipe: str, patch: Patch) -> Path:
@@ -102,7 +118,7 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
             git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")
             done.commit = git(project, "rev-parse", "--short", "HEAD")
             if config.push:
-                git(project, "push", "--set-upstream", "origin", branch)
+                push(project, branch)
                 done.pushed = True
         except ToolError as exc:
             done.warnings.append(str(exc))  # the change itself is there

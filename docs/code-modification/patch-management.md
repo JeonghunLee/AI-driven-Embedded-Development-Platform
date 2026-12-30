@@ -208,7 +208,12 @@ flowchart LR
     | Stays approved | It does not try again by itself. An AI agent analyzes it, or you start `lnxdev-cli patch apply` |
 
 !!! warning "Push: the server needs its own access to the project"
-    With `push = true`, run the VS Code Task **`Remote Setup Option: GitHub SSH Key`** once for each project. Without it, everything else works, and the branch stays on the server.
+    Everything else works without it: then the branch stays on the server.
+
+    | `git remote -v` of the project | What the server needs |
+    |---|---|
+    | **`https://github.com/…`** | A [token for this project](../github-docker-setup.md#token-of-a-project) |
+    | `git@github.com:…` | A [key for this project](../workspace-structure.md#server-to-github) |
 
 An AI agent is still needed to find the cause of a bug, to write the patch, and for a recipe of [Yocto](#yocto).
 

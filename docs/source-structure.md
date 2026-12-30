@@ -65,8 +65,8 @@ AI-driven-Embedded-Development-Platform/
 │   └── unittest/                    # tests of the MCPs themselves; not installed on the server
 ├── target_projects/                 # as on the server, which gets a copy
 │   ├── hello/                       # small firmware for the virtual board: hello.s, Makefile
-│   └── esp32/                       # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
-├── target_tools/                    # hello.toml, esp32.toml: the paths of their cross compilers; the compilers are only on the server
+│   └── esp32-test-firmware/         # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+├── target_tools/                    # hello.toml, esp32-test-firmware.toml: the paths of their cross compilers; the compilers are only on the server
 ├── target_dockers/                  # Dockerfile.target.esp32.6.1.1, Dockerfile.target.arm.1.0, and Dockerfile.host.tools.1.0: each builds several projects
 ├── target_reference/                # reference information for target boards: here only README.md and SKILL.md; the designs are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation

@@ -1,5 +1,5 @@
 # Settings of the pipeline "PL-ESP32-CI-CD-CT-MULTI-Debug-001". Its steps are in PL-ESP32-CI-CD-CT-MULTI-Debug-001.sh.
 device = "BD-ESP32"
-directory = "{target_projects}/esp32"
+directory = "{target_projects}/esp32-test-firmware"
 firmware = "build-board/esp32_test.elf"
 timeout_seconds = 900

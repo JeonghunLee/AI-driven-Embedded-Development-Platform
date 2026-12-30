@@ -227,7 +227,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
     | **CT**, `mock` | No device: it gets a simulated `IF-MO-*` | Nothing real |
 
 !!! example "Builds: three builds of one source run at once"
-    `CI-ESP32-001`, `CI-ESP32-002`, and `CI-ESP32S3-001` are all in the source `esp32`, but each one is for another target board and has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id): `build-board`, `build-sim`, and `build-s3`. So they run **at the same time**. While they run, no agent and no patch can reserve or change this source.
+    `CI-ESP32-001`, `CI-ESP32-002`, and `CI-ESP32S3-001` are all in the source `esp32-test-firmware`, but each one is for another target board and has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id): `build-board`, `build-sim`, and `build-s3`. So they run **at the same time**. While they run, no agent and no patch can reserve or change this source.
 <!-- --8<-- [end:ci-cd-no-channel] -->
 
 **One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
