@@ -206,13 +206,13 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 **Channel of a Sub MCP: a resource that only one job can use at a time.** What each kind means:
 
 <!-- --8<-- [start:channel-kinds] -->
-| Channel | The resource | Sub MCP | HIL or MOCK |
-|---|---|---|---|
-| **UART** | The serial port of a board: its log and its commands | Target Board | HIL, and MOCK with a virtual board |
-| **JTAG** | The debug connection of a board: flash, GDB, registers | Target Board | HIL |
-| **MAC** | The network connection to a board, for SSH | Target Board | HIL |
-| **USB** | A whole instrument, such as an oscilloscope or the Wi-Fi sniffer | Equipment | HIL |
-| **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` |
+| Channel | The resource | Sub MCP | HIL or MOCK | Used by |
+|---|---|---|---|---|
+| **UART** | The serial port of a board: its log and its commands | Target Board | HIL, and MOCK with a virtual board | `CD_ID`, `CT_ID` |
+| **JTAG** | The debug connection of a board: flash, GDB, registers | Target Board | HIL | `CD_ID`, `CT_ID` |
+| **MAC** | The network connection to a board, for SSH | Target Board | HIL | `CD_ID`, `CT_ID` |
+| **USB** | A whole instrument, such as an oscilloscope or the Wi-Fi sniffer | Equipment | HIL | `CT_ID` |
+| **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` | `CT_ID` |
 <!-- --8<-- [end:channel-kinds] -->
 
 <!-- --8<-- [start:ci-cd-no-channel] -->

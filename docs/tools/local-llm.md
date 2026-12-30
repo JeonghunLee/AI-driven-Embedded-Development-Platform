@@ -22,6 +22,7 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"]
+    MON["MONITOR MCP <br/> checks every run <br/> every 10 seconds"]
     MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of the server"]
     subgraph Link["Local LLM MCP"]
         RQ["REQUEST QUEUE <br/> FIFO or Priority"]
@@ -35,6 +36,7 @@ flowchart LR
     AGENT -->|request| SSH["SSH <br/> to the server"] -->|STDIO| MAIN
     AGENT a1@<-->|response, status| SSH
     SSH a2@<--> MAIN
+    MON -->|"a run hangs: <br/> why?"| MAIN
     MAIN -->|request| RQ --> LLM
     %% Drawn from left to right for the layout, with only the left arrowhead
     MAIN b1@<-->|report| RS
@@ -51,7 +53,7 @@ flowchart LR
     classDef back marker-end:none
     class AGENT,SSH,LLM entry
     class MAIN,PIPE,SUB focus
-    class RQ,RS,ST mcp
+    class RQ,RS,ST,MON mcp
     class TOOLS native
     class a1,a2,b1,b2,b3,b4 back
     style Link fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
@@ -61,6 +63,7 @@ flowchart LR
 |---|---|---|---|
 | **Request** | AI agent to local LLM | What to run, how often, and which logs to read | `delegate_work`, `collect_logs`, `ask_local_llm` |
 | **Response** | Local LLM to AI agent | The result, the failure rate, and a summary | `get_delegated_work`, `get_local_llm_result`, `get_local_llm_report` |
+| **Question about a delay** | [Monitor MCP](monitor.md#monitor-mcp) to local LLM | A run makes no progress: the end of its log. The answer tells what it probably waits for | By itself; the answer is in `events` of `get_mcp_status` |
 | **Status** | Local LLM to AI agent, at any time | `idle`, `busy`, or `error` when Ollama does not answer or the model is missing; the waiting jobs | `get_mcp_status`, `get_local_llm_jobs` |
 
 !!! info "What works today"
@@ -84,6 +87,9 @@ flowchart LR
 
 <br/>
 
+!!! info "Division of work: the agents know these rules"
+    The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
+
 | Local LLM (Ollama) | AI agent (Claude Code / Codex) |
 |---|---|
 | Run and repeat pipelines: build, deploy, flash, test | Decide what to run, and find the root cause of failures |
@@ -96,6 +102,15 @@ flowchart LR
 
 <br/>
 
+!!! info "Role of the Local LLM: one of four"
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
+
+!!! note "Tests: they run without a model"
+    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed**.
+
+!!! note "Commands: the model never chooses one"
+    Programs run the pipeline, Git, and the log collection. The model writes only texts, such as summaries and commit messages, so a wrong answer cannot start a wrong command.
+
 **The Local LLM finds the errors and reports them. It does not decide.**
 
 | | Local LLM |
@@ -105,9 +120,6 @@ flowchart LR
 | **Reports** | A short list to the AI agent, and how often each error came |
 | **Does not** | Name the root cause, change the source, approve a patch, or decide about hardware |
 
-!!! note "Tests run by themselves"
-    No model is needed to run a test or to see whether it has passed: `pytest` and the pipeline do that. The Local LLM only gets work **when something has failed**.
-
 **From the GitHub issue to the result, no AI agent is needed.** It looks only when there is an error or a delay:
 
 | What happens | Who does it | AI agent |
@@ -116,7 +128,10 @@ flowchart LR
 | Everything has passed: `test:passed` | The server writes the result into the issue | - |
 | **Error**: `test:failed` | The **Local LLM** sums up the errors in the issue | **Looks**: finds the root cause |
 | **Error** before the test: `test:error` | The server writes into the issue what is wrong or missing, such as a cable | **Looks**: corrects the request, or asks you to connect it |
-| **Delay**: a run makes no progress for longer than it usually takes | The [Monitor MCP](monitor.md#monitor-mcp) records it as `stalled` | **Looks**: `get_mcp_status` shows it |
+| **Delay**: a run makes no progress for longer than it usually takes | The [Monitor MCP](monitor.md#monitor-mcp) records it as `stalled`, and the **Local LLM** reads the end of the log and tells why | **Looks**: `get_mcp_status` shows both |
+
+!!! warning "Size of the model: only 6 GB was tried"
+    In the table below, the row **Medium** is what `qwen3.5:4b` does on the server of this project. The others are a recommendation. Try your model first with `lnxdev-cli model --try`, see [Which Model](#which-model). **The server does not change the role by itself**: you decide what the agents hand over.
 
 **How much you can give it depends on the size of the model**, and this on the memory of the graphics card:
 
@@ -126,18 +141,6 @@ flowchart LR
 | **Medium**, 4b | **6 GB**, 8 GB | Also: list the errors of several tests, summarize repeated tests, write commit messages | Drafts of code and tests, except very simple ones |
 | **Large**, 9b to 14b | 12 GB, 16 GB | Also: first drafts of documentation and simple tests | Everything with more than one file |
 | **Very large**, 27b and more | 24 GB and more | Also: larger drafts, and a first guess at the cause | The root cause, the patch, and the review |
-
-!!! warning "Only 6 GB was tried"
-    The row **Medium** is what `qwen3.5:4b` does on the server of this project. The others are a recommendation. Try your model first with `lnxdev-cli model --try`, see [Which Model](#which-model). **The server does not change the role by itself**: you decide what the agents hand over.
-
-!!! info "Four roles"
-    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
-
-!!! info "Agents know these rules"
-    The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
-
-!!! note "The model never chooses a command"
-    Programs run the pipeline, Git, and the log collection. The model writes only texts, such as summaries and commit messages, so a wrong answer cannot start a wrong command.
 
 #### Place in the System
 

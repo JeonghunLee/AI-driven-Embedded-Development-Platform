@@ -280,6 +280,13 @@ class MainClient:
             except ToolError:
                 pass  # only for information
 
+    def output(self, resource: str, text: str) -> None:
+        with self._mutex:
+            try:
+                self._ask({"action": "output", "resource": resource, "text": text}, 0)
+            except ToolError:
+                pass  # only for information
+
     def status(self) -> list[Claim]:
         with self._mutex:
             return [Claim(**claim) for claim in self._ask({"action": "status"})["claims"]]
@@ -473,6 +480,10 @@ class LockManager:
     def progress(self, name: str, text: str) -> None:
         if name in self._held:
             self._clients[name].progress(name, text)
+
+    def output(self, name: str, text: str) -> None:
+        if name in self._held:
+            self._clients[name].output(name, text)
 
     def held(self, name: str) -> bool:
         """Return whether this process holds the lock, for an agent or for a background job."""

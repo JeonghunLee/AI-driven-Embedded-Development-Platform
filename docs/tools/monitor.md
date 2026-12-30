@@ -43,7 +43,7 @@ flowchart LR
     |---|---|
     | **Watchdog** | `systemd` of Linux. It starts the Main MCP again if it is dead |
     | **Monitor MCP** | A Sub MCP that only looks and reports. It never opens a UART or an instrument, and never ends a run |
-    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute: does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
+    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute ([you can change it](#change-the-times)): does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
 
 ## Monitor MCP
 
@@ -58,6 +58,28 @@ flowchart LR
     | Takes jobs of an agent | No | Yes |
 
 --8<-- "README.md:monitor-mcp"
+
+### Change the Times
+
+!!! note "Times of the Monitor MCP: two are fixed"
+    Each Sub MCP is checked **every second**, and is dead after **30 seconds** without a sign of life.
+
+In `~/workspace/mcp/configs/server.toml`. A missing line uses the default, and a change needs no restart:
+
+<!-- --8<-- [start:monitor-settings] -->
+| Key | Default | Allowed | Meaning |
+|---|---|---|---|
+| `check_seconds` | `10` | 1 to 60 | Between two checks of cables, tools, and runs |
+| `llm_seconds` | `60` | 10 to 3600 | Between two checks of the local LLM |
+| `output_seconds` | `10` | 1 to 600 | How often a step reports when it has last printed something |
+| **`stalled_seconds`** | `1800` | 60 to 86400 | So long in one step is `stalled`, when the usual time is not known: fewer than 5 earlier runs |
+| `shortest_stalled_seconds` | `60` | 10 to 86400 | A run is never called `stalled` before |
+<!-- --8<-- [end:monitor-settings] -->
+
+```toml
+[monitor]
+stalled_seconds = 600   # for short tests: tell me after 10 minutes, not 30
+```
 
 !!! info "What happens to the programs of a dead Sub MCP"
     | Program | What the Main MCP does |

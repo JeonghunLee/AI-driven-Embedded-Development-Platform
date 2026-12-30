@@ -3,14 +3,17 @@
 import asyncio
 import json
 import os
+import re
 import shutil
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import config
+from pipeline_runner import pipeline
 from pipeline_runner.pipeline import check_values, find_issues
 
 FIRMWARE = Path(__file__).parents[2] / "target_projects" / "hello"
@@ -47,6 +50,31 @@ async def error(client, tool, **arguments):
 
 def statuses(report):
     return {f"{step['stage']}.{step['name']}": step["status"] for step in report["steps"]}
+
+
+def test_a_step_reports_its_last_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "load_monitor_config", lambda: SimpleNamespace(output_seconds=0.05))
+    sent, log = [], tmp_path / "run-001-test-a.log"
+    log.touch()
+    run = SimpleNamespace(config=None, _actions=SimpleNamespace(output=lambda config, text: sent.append(text)))
+
+    def wait(count):
+        end = time.monotonic() + 10
+        while len(sent) < count and time.monotonic() < end:
+            time.sleep(0.01)
+
+    with pipeline.Run._report_output(run, log):
+        time.sleep(0.2)
+        assert sent == []  # nothing was printed
+        with log.open("a") as file:
+            file.write("one\ntwo\n")
+        wait(1)
+        time.sleep(0.2)
+        assert len(sent) == 1  # silent again: the time of the last output stays
+        with log.open("a") as file:
+            file.write("...")  # the dots of pytest are progress, too
+        wait(2)
+    assert len(sent) == 2 and all(re.fullmatch(r"last output \d\d:\d\d:\d\d, 2 lines", text) for text in sent)
 
 
 def test_steps_run_one_after_another(connect, configure, tmp_path):

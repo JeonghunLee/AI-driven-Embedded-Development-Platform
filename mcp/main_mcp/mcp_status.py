@@ -117,7 +117,7 @@ def describe_seconds(seconds: float) -> str:
 
 def describe_run(claim: Claim) -> str:
     """Return the RUN_ID and the step of a run, to put behind its name."""
-    return "".join(f", {text}" for text in (claim.run_id and f"RUN_ID {claim.run_id}", claim.progress) if text)
+    return "".join(f", {text}" for text in (claim.run_id and f"RUN_ID {claim.run_id}", claim.progress, claim.output) if text)
 
 
 def items_of(user: str) -> list[tuple[str, str]]:

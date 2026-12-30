@@ -3,13 +3,16 @@
 import os
 import signal
 import time
+from contextlib import nullcontext
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.channels import Channel
+from main_mcp.config import MonitorConfig, load_monitor_config
 from main_mcp.locks import main_client
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import read_mcp_status
@@ -76,6 +79,60 @@ def test_a_run_without_progress(monkeypatch, name):
     assert look("run-001, test.b", 1111) == {} and look("run-001, test.b", 1205) == {}
     estimate = None  # with too few earlier runs, only a very long time is suspicious
     assert look("run-001, test.b", 1111 + 1700) == {} and name in look("run-001, test.b", 1111 + 1801)
+
+
+def test_the_local_llm_tells_why_a_run_makes_no_progress(tmp_path, monkeypatch):
+    folder = tmp_path / "Board-X" / "20260115-100000-PL-A"
+    folder.mkdir(parents=True)
+    (folder / "run-001-build-a.log").write_text("old\n")
+    os.utime(folder / "run-001-build-a.log", (1, 1))
+    (folder / "run-001-test-b.log").write_text("x" * 9000 + "\nwaiting for tick 3\n")
+    asked, job = [], SimpleNamespace(add=lambda name, text: None)
+    monkeypatch.setattr(monitor_mcp, "load_result_dir", lambda: tmp_path)
+    monkeypatch.setattr(monitor_mcp, "load_local_llm_config", lambda: SimpleNamespace(model="m"))
+    monkeypatch.setattr(monitor_mcp, "ticket", lambda *arguments: nullcontext(job))
+
+    def run_task(ticket, config, model, task, inputs, private):
+        asked.extend(inputs)
+        return SimpleNamespace(answers=[SimpleNamespace(answer="It waits\nfor tick 3.")])
+
+    monkeypatch.setattr(monitor_mcp, "run_task", run_task)
+    run, monitor = Claim("pipeline/PL-A in /p", "c", 1, None, "a", "p", "", "", "run-001, test.b", output="last output 10:00:05, 2 lines", run_id=folder.name), Monitor()
+    monitor_mcp.explain(monitor, run)
+    name, text = asked[0]
+    assert name == "run-001-test-b.log" and "last output 10:00:05" in text and text.endswith("waiting for tick 3\n") and len(text) < 6200
+    assert texts(monitor) == [(run.resource, "the local LLM about run-001-test-b.log: It waits for tick 3.")]
+
+    def not_configured():
+        raise ToolError("no [local_llm]")
+
+    monkeypatch.setattr(monitor_mcp, "load_local_llm_config", not_configured)
+    monitor_mcp.explain(monitor, run)  # the run is only shown as stalled
+    assert texts(monitor) == []
+
+
+def test_only_a_run_that_was_not_stalled_before_is_explained(monkeypatch):
+    monkeypatch.setattr(monitor_mcp, "run_estimate", lambda claim: TimeEstimate(5, 80.0, 100.0, "", ""))
+    monitor, run = Monitor(), Claim("CI/CI-A in /p", "c", 1, None, "a", "p", "", "", "run-001, build.a", output="last output 10:00:05, 2 lines")
+    assert [monitor.look_at_runs([run], now) for now in (1000, 1101, 1111)] == [[], [run], []]
+    assert monitor.stalled == {run.resource: "no progress for 1 min 51 s, last output 10:00:05, 2 lines"}
+
+
+def test_the_times_can_be_set(settings, monkeypatch):
+    assert load_monitor_config() == MonitorConfig()  # without [monitor]
+    path = settings / "server.toml"
+    path.write_text("[monitor]\nstalled_seconds = 120\n")
+    monkeypatch.setattr(monitor_mcp, "missing_parts", dict)
+    monkeypatch.setattr(monitor_mcp, "run_estimate", lambda claim: None)
+    monitor, run = Monitor(), Claim("CI/CI-A in /p", "c", 1, None, "a", "p", "", "", "run-001, build.a")
+    client = SimpleNamespace(status=lambda: [])
+    monitor_mcp.check_all(monitor, client, str)
+    assert monitor.times.stalled_seconds == 120 and monitor.problems == {}
+    assert [len(monitor.look_at_runs([run], now)) for now in (1000, 1119, 1121)] == [0, 0, 1]
+    for wrong in ("stalled_seconds = 5", "check_seconds = true", 'check_seconds = "10"', "seconds = 5"):
+        path.write_text(f"[monitor]\n{wrong}\n")
+        monitor_mcp.check_all(monitor, client, str)
+        assert "[monitor]" in monitor.problems["Settings"] and monitor.times.stalled_seconds == 120  # the times from before go on
 
 
 def test_the_monitor_beside_the_main_mcp(settings, main_mcp):

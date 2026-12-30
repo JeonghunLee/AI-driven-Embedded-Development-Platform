@@ -17,7 +17,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import AbstractContextManager, nullcontext, suppress
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -25,7 +25,7 @@ from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, load_config, parse_script_step, sec_pause_in_run, tests_folder
+from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, MonitorConfig, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, load_config, load_monitor_config, parse_script_step, sec_pause_in_run, tests_folder
 from main_mcp.locks import DeviceBusy
 from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
@@ -126,6 +126,7 @@ class DeviceActions(Protocol):
     def add_uart_log(self, device: str, text: str) -> None: ...
     def uart_for_tests(self, device: str) -> AbstractContextManager[str]: ...
     def progress(self, config: PipelineConfig, text: str) -> None: ...
+    def output(self, config: PipelineConfig, text: str) -> None: ...
     def flash(self, device: str, firmware: Path, speed_khz: int = 0) -> tuple[str, str]: ...
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]: ...
     def measure(self, instrument: str, channels: list[str]) -> tuple[str, str]: ...
@@ -837,7 +838,8 @@ class Run:
         start, skipped = time.monotonic(), ""
         started, before = datetime.now().astimezone().isoformat(timespec="seconds"), self._test_files()
         try:
-            failure = action(log)
+            with self._report_output(log):
+                failure = action(log)
         except NotAvailable as exc:
             failure, skipped = "", str(exc)
         except Exception as exc:
@@ -862,6 +864,34 @@ class Run:
             report.log_end = _ANSI.sub("", text)[-LOG_END:] if failure else ""
         self._save_step(report, log, started, tests)
         return not failure
+
+    @contextmanager
+    def _report_output(self, log: Path) -> Iterator[None]:
+        """Tell the Main MCP every few seconds when the step has last printed something. Without a new output nothing is sent, so the time stays: the step is slow or hangs."""
+        ended = threading.Event()
+        try:
+            seconds = load_monitor_config().output_seconds
+        except ToolError:  # the Monitor MCP reports the mistake in the settings
+            seconds = MonitorConfig().output_seconds
+
+        def report() -> None:
+            read = lines = 0
+            while not ended.wait(seconds):
+                with suppress(OSError), log.open("rb") as file:
+                    file.seek(read)
+                    before = read
+                    for part in iter(lambda: file.read(1 << 20), b""):
+                        read, lines = read + len(part), lines + part.count(b"\n")
+                    if read > before:
+                        self._actions.output(self.config, f"last output {datetime.fromtimestamp(log.stat().st_mtime):%H:%M:%S}, {lines} lines")
+
+        thread = threading.Thread(target=report, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            ended.set()
+            thread.join()
 
     def _test_files(self) -> dict[Path, int]:
         """Return the results of the CT_IDs and DV_IDs of this repetition, and when each was written."""

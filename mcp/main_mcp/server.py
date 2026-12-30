@@ -215,7 +215,7 @@ class JobStatus:
     resource: str  # a device, or a pipeline with its directory
     agent: str
     purpose: str
-    progress: str  # the run and step of a pipeline
+    progress: str  # the run and step of a pipeline, and when this step has last printed something
     since: str
     running_seconds: int
     left_seconds: int | None  # of this run; None for devices and with fewer than 5 passed runs
@@ -231,7 +231,7 @@ def get_job_status() -> list[JobStatus]:
         time = run_time(claim)
         jobs.append(
             JobStatus(
-                claim.resource, claim.agent, claim.purpose, claim.progress, claim.since,
+                claim.resource, claim.agent, claim.purpose, ", ".join(filter(None, (claim.progress, claim.output))), claim.since,
                 time.running_seconds, time.left_seconds, time.all_left_seconds, time.estimate,
             )
         )  # fmt: skip
@@ -281,7 +281,7 @@ def get_mcp_status() -> list[McpStatus]:
     registered, and "error" that a tool or a cable is missing or that Ollama does not answer. It does not check whether a device that is connected
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
-    in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
+    in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress; "last output" is when its step has last printed something, so an old time means that it hangs. Each user has the time since its start and, from earlier runs, the time that is
     left. "channels" are the UART and JTAG of a board or an adapter, each with its name (IF-TA-UART-ESP32) and its "phase": idle, busy, new (for a moment nobody can use it), or missing, HIL for a real one
     and MOCK for a virtual one. The first entry is the Main MCP itself: its "capacity" has the number of all channels in each phase, and its "queue" all waiting jobs: which channels each one needs, which RUN_ID has them,
     in how many seconds it probably starts, and its latency from the request to the start. The jobs that wait for a device are in the order in which they get it.

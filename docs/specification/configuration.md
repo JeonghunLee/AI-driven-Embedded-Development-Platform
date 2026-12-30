@@ -111,9 +111,17 @@ How a patch gets into the source of the target board, see [Patch Management](../
 | `commit` | `false` | Commit the change |
 | `push` | `false` | Push the branch. Needs `commit = true` |
 
+### `[monitor]`
+
+**Example:** [`[monitor]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L55)
+
+How often the server is checked, and when a run counts as `stalled`, see [Monitor MCP](../tools/monitor.md#monitor-mcp). All in seconds:
+
+--8<-- "docs/tools/monitor.md:monitor-settings"
+
 ### `[github]`
 
-**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L55)
+**Example:** [`[github]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L63)
 
 What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#github-mcp).
 
@@ -123,7 +131,7 @@ What an agent may use of the GitHub MCP, see [GitHub MCP](../tools/sub-mcp.md#gi
 
 ### `[issues]`
 
-**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L61)
+**Example:** [`[issues]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L69)
 
 What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup). Without this table, no issue starts anything.
 
@@ -139,7 +147,7 @@ What a GitHub issue may start, see [GitHub Issue-driven Workflow](../tools/githu
 
 ### `[db_branch]`
 
-**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L72)
+**Example:** [`[db_branch]` in server.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/server.toml#L80)
 
 Where results are published, and the name of this server, see [Results](../tests/index.md#setup). Without this table, nothing is published.
 
@@ -174,7 +182,9 @@ Where results are published, and the name of this server, see [Results](../tests
 !!! warning "Important: the file is ~/workspace/mcp/pytest/tests.toml"
     **On the server**, this is the one that is used. In this repository, it is `mcp/pytest/tests.toml`. It holds for every test, alone or in a pipeline.
 
-### `timeout_seconds`, `sec_run_interval`
+#### `timeout_seconds`, `sec_run_interval`
+
+<br/>
 
 **Example:** [`timeout_seconds` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L4)
 
@@ -183,7 +193,9 @@ Where results are published, and the name of this server, see [Results](../tests
 | `timeout_seconds` | `600` | Time limit of one run |
 | `sec_run_interval` | `0` | Seconds between two runs of a repeated test, 0 to 600. `-i` of `lnxdev-cli run`, `sec_run_interval` of an AI agent, and the label `interval:5` come first |
 
-### `[needs_channels]`, `[needs_equipments]`, `[needs_second_board]`
+#### `[needs_channels]`, `[needs_equipments]`, `[needs_second_board]`
+
+<br/>
 
 **Example:** [`[needs_channels]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L17), [`[needs_equipments]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L35), [`[needs_second_board]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L42)
 
@@ -195,7 +207,9 @@ What a test needs with real hardware (`hil`). Each key is a `CT_ID`, or a group 
 | `[needs_equipments]` | The files of the instruments of which the board must have one | `"CT-SALEAE-*" = ["test_equipments.saleae.toml"]` |
 | `[needs_second_board]` | The channels of a second board, which is reserved together with the first one | `"CT-SNIFFER-*" = ["IF-EQ-USB-CDC-WIFI-SNIFFER"]` |
 
-### `[test_groups]`
+#### `[test_groups]`
+
+<br/>
 
 **Example:** [`[test_groups]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L46)
 
