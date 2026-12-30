@@ -128,7 +128,7 @@
     },
     {
       "patch_id": "PT-UART-006",
-      "state": "proposed",
+      "state": "rejected",
       "bug_id": "BG-UART-005",
       "issue": null,
       "mode": "mock",
@@ -150,6 +150,106 @@
         "main/main.c:59"
       ],
       "summary": "Remove the extra even-value increment so each tick advances the counter exactly once."
+    },
+    {
+      "patch_id": "PT-UART-007",
+      "state": "proposed",
+      "bug_id": "BG-UART-005",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-131023-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-003",
+          "description": "The target board sends its tick once a second, and none is missing",
+          "before": "failed in 1 of 1 runs (period_ms = 1000.9, jitter_ms = 18.1)",
+          "after": ""
+        }
+      ],
+      "bug": "Tick counter skips every even value",
+      "root_cause": "tick() increments tick_count, then increments it a second time whenever the result is even. This forces every emitted value to be odd and skips one count each tick. The log shows exactly six ticks [3, 5, 7, 9, 11, 13], so the tick-arrival count passes but the consecutive-number assertion fails; period_ms=1000.9 and jitter_ms=18.1 are consistent with the once-per-second schedule and do not indicate the separate 1100 ms delay bug.",
+      "references": [
+        "main/main.c:59"
+      ],
+      "summary": "Count each tick only once, so that the numbers have no gaps."
+    },
+    {
+      "patch_id": "PT-UART-008",
+      "state": "proposed",
+      "bug_id": "BG-UART-006",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-130649-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 193)",
+          "after": ""
+        }
+      ],
+      "bug": "The echo leaves out the last byte of every read",
+      "root_cause": "echo() sends count - 1 bytes of each read. The test sends four pieces of 64 bytes, and 63 of each come back: 252 of 256. From byte 63 on, every byte is one place too early: 189 different bytes and 4 missing ones are the 193 wrong bytes of the result. The ticks are right, so the UART itself works. BG-UART-001 has the same place, but another cause: there a zero byte ends the text.",
+      "references": [
+        "main/main.c:285-287"
+      ],
+      "summary": "Send all bytes that were read, so that the last one of each piece comes back."
+    },
+    {
+      "patch_id": "PT-UART-009",
+      "state": "proposed",
+      "bug_id": "BG-UART-007",
+      "issue": null,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-131106-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-003",
+          "description": "The target board sends its tick once a second, and none is missing",
+          "before": "failed in 1 of 1 runs (period_ms = 1402.5, jitter_ms = 1023.4)",
+          "after": ""
+        }
+      ],
+      "bug": "Every fourth tick is counted but not printed",
+      "root_cause": "tick() returns before printf when tick_count can be divided by 4. The test got 2, 3, 5, 6, 7, 9: exactly 4 and 8 are missing. The time between the ticks around them is about 2 seconds, so the average is 1402.5 ms and the jitter 1023.4 ms. The counter goes on, so this is not BG-UART-005, where it counts twice.",
+      "references": [
+        "main/main.c:59-60"
+      ],
+      "summary": "Print every tick again, so that no number is missing."
+    },
+    {
+      "patch_id": "PT-UART-010",
+      "state": "proposed",
+      "bug_id": "BG-UART-008",
+      "issue": 197,
+      "mode": "mock",
+      "commit": "",
+      "failed_run": "20261230-131159-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "verified_run": "",
+      "date": "2026-12-30",
+      "tests": [
+        {
+          "test_id": "CT-UART-002",
+          "description": "Send patterns to the target board through its UART and get the same back",
+          "before": "failed in 1 of 1 runs (bytes = 1252, wrong_bytes = 243)",
+          "after": ""
+        }
+      ],
+      "bug": "The echo removes every carriage return",
+      "root_cause": "echo() copies the received bytes without 0x0d before it sends them. In the first pattern, all values from 0 to 255, only this value is missing: 255 of 256 bytes come back. Every byte after number 13 is one place too early: 242 different bytes and 1 missing one are the 243 wrong bytes of the result. An echo of binary data must not change line ends.",
+      "references": [
+        "main/main.c:289"
+      ],
+      "summary": "Send the bytes as they were received, also carriage returns."
     }
   ]
 }
