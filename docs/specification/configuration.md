@@ -6,25 +6,27 @@
     All settings are TOML files on the server. This page tells which file has which setting, and which ones are secret.
     [System Specification](overview.md) · [CLI Commands](cli-commands.md) · [Workspace Structure](../workspace-structure.md) · [Register Devices](../tools/device-locks.md#register-devices)
 
-**Three groups of settings:**
+**The settings of the MCP are in three folders** in `~/workspace/mcp/`:
 
-| Group | Folder in `~/workspace/` | What it sets |
-|---|---|---|
-| **[MCP Server Config](#mcp-server-config)** | `mcp/configs/` | The server, the boards, and the instruments |
-| **[Pipeline Config](#pipeline-config)** | `mcp/pipeline_runner/`, `mcp/pytest/` | The pipelines, their IDs, and the tests |
-| **[Target Config](#target-config)** | `target_tools/`, `target_dockers/` | The cross compilers and the Docker images |
+| Folder | What it sets |
+|---|---|
+| **[`configs/`](#mcp-server-config-configs)** | The server, the boards, and the instruments |
+| **[`pipeline_runner/`](#pipeline-config-pipeline_runner)** | The pipelines, and their IDs |
+| **[`pytest/`](#test-config-pytest)** | The tests |
+
+The settings of the **target** are beside them, in `~/workspace/`: [`target_tools/` and `target_dockers/`](#target-config-target_tools-target_dockers).
 
 ??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
 
-## MCP Server Config
+## MCP Server Config: `configs/`
 
 <br/>
 
 | File in `~/workspace/mcp/configs/` | What it sets | Explained in |
 |---|---|---|
 | **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
-| **`server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
+| **`server.toml`** | The MCP server itself | [Below](#lock_dir-result_dir-pipelines_dir) |
 | `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 
@@ -139,7 +141,7 @@ Where results are published, and the name of this server, see [Results](../tests
 | `publish_details` | `false` | Also publish logs, error lines, and the summary |
 | `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
 
-## Pipeline Config
+## Pipeline Config: `pipeline_runner/`
 
 <br/>
 
@@ -150,13 +152,45 @@ Where results are published, and the name of this server, see [Results](../tests
 | `pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
 | `PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
 
-**The tests**, also those that run without a pipeline:
+## Test Config: `pytest/`
+
+<br/>
 
 | File in `~/workspace/mcp/pytest/` | What it sets | Explained in |
 |---|---|---|
 | `tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
 
-## Target Config
+!!! warning "Important: the file is ~/workspace/mcp/pytest/tests.toml"
+    **On the server**, this is the one that is used. In this repository, it is `mcp/pytest/tests.toml`. It holds for every test, alone or in a pipeline.
+
+### `timeout_seconds`, `sec_run_interval`
+
+**Example:** [`timeout_seconds` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L4)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `timeout_seconds` | `600` | Time limit of one run |
+| `sec_run_interval` | `0` | Seconds between two runs of a repeated test, 0 to 600. `-i` of `lnxdev-cli run`, `sec_run_interval` of an AI agent, and the label `interval:5` come first |
+
+### `[needs_channels]`, `[needs_equipments]`, `[needs_second_board]`
+
+**Example:** [`[needs_channels]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L17), [`[needs_equipments]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L35), [`[needs_second_board]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L42)
+
+What a test needs with real hardware (`hil`). Each key is a `CT_ID`, or a group such as `"CT-UART-*"`; the exact name comes before the group. No board is named here:
+
+| Table | Value | Example |
+|---|---|---|
+| **`[needs_channels]`** | The beginning of each channel that the board must have | `"CT-JTAG-*" = ["IF-TA-JTAG"]` |
+| `[needs_equipments]` | The files of the instruments of which the board must have one | `"CT-SALEAE-*" = ["test_equipments.saleae.toml"]` |
+| `[needs_second_board]` | The channels of a second board, which is reserved together with the first one | `"CT-SNIFFER-*" = ["IF-EQ-USB-CDC-WIFI-SNIFFER"]` |
+
+### `[test_groups]`
+
+**Example:** [`[test_groups]` in tests.toml](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/pytest/tests.toml#L46)
+
+Your own name for several tests, such as `smoke = ["CT-UART-001", "CT-USB-001"]`, then `lnxdev-cli run smoke`.
+
+## Target Config: `target_tools/`, `target_dockers/`
 
 <br/>
 

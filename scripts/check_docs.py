@@ -249,9 +249,10 @@ def pictures_and_examples() -> list[str]:
         found += [f"{name}: On this page has {entries} entries, more than one screen shows: at most {MENU_ENTRIES}, see docs/SKILL.md"] if entries > MENU_ENTRIES else []
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
-    lines = read(ROOT / "mcp/configs/server.toml").split("\n")
-    for table, number in re.findall(r"\[`(\[\w+\])` in server\.toml\]\([^)]*#L(\d+)\)", read(ROOT / "docs/specification/configuration.md")):
-        found += [f"docs/specification/configuration.md: {table} is not in line {number} of server.toml"] if table not in "".join(lines[int(number) - 1 : int(number)]) else []
+    config = "docs/specification/configuration.md"  # each part links to its line in the file
+    for table, file, number in re.findall(r"\[`([^`]+)` in [\w.]+\]\([^)]*/blob/main/([\w./]+)#L(\d+)\)", read(ROOT / config)):
+        line = read(ROOT / file).split("\n")[int(number) - 1 : int(number)]
+        found += [f"{config}: {table} is not in line {number} of {file}"] if table not in "".join(line) else []
     linked = {(path.parent / link).resolve() for path in pages_of_the_site() for link in re.findall(r"\]\(([^)#\s:]+\.md)", read(path)) if (path.parent / link).resolve() != path.resolve()}
     found += [f"docs/{name}: no other page links to it" for path in sorted(pages_of_the_site()) if path.resolve() not in linked and not re.match(r"tests/[^/]+/", name := path.relative_to(ROOT / "docs").as_posix())]
     return found
