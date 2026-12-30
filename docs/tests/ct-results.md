@@ -14,6 +14,11 @@
     | **Finds** | A mistake in the firmware or on the board | A mistake in the hardware, before you pay for it |
     | **Results** | This page | [Hardware Results](hardware-results.md), by `HW_ID` |
 
+!!! danger "`NOT RUN`, and `allow_outputs = off`: change it before you measure"
+    **Every CT has this check, to protect the board and the instrument.** A test that sends a signal or a voltage, such as `CT-DIGILENT-005` with the wave generator, names its outputs. While they are `off`, it is left out, or stops with this reason before it drives anything. Tests that only measure always run.
+
+    To run it: check the wires, then use the VS Code Task **`Equipment: Allow Outputs`**, or `lnxdev-cli outputs`. Run the test, and switch it off again. See [Allow the Outputs](../test-framework/test-equipment.md#allow-the-outputs).
+
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |
     |---|---|---|

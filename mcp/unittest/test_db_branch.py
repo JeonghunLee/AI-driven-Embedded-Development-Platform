@@ -427,12 +427,24 @@ def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
     sniffer = ["wifi-sniffer", "Listens to Wi-Fi on ESP32-S3-DevKitC-1", "no board", "303a:4001", "-", "Connected"]
     adapter = ["ft2232", "Adapter on ESP-Prog", "board-a", "0403:6010", "-", "Connected"]
     lines = board_tables([], [["USB-UART", "board-a", "ft2232", "115200 baud", "Connected"]], [sniffer, adapter])
-    assert lines[3:] == [
-        '| <span id="board-a"></span>**board-a** | - | Real | USB-UART | ft2232 | 115200 baud | Connected |',
-        "| **ESP32-S3-DevKitC-1** | - | Real | Used as an instrument | [wifi-sniffer](#setup-equipment) | - | Connected |",
-    ]
-    lines = board_tables([], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
-    assert lines[3:] == ['| <span id="board-s3"></span>**board-s3** | - | Real | Used as an instrument | wifi-sniffer | - | Connected |']  # registered as a board, so it is there only once
+    connections = ["", "| Interface | Through | Settings | State |", "|---|---|---|---|"]
+    head = ["", "| Real or virtual | Target Path, Repo Link | HW_ID |", "|---|---|---|", "| Real | - | - |"]
+    assert lines == [
+        "", "### board-a", *head, *connections, "| **USB-UART** | ft2232 | 115200 baud | Connected |",
+        "", "### ESP32-S3-DevKitC-1", *head, *connections, "| **Used as an instrument** | [wifi-sniffer](#setup-equipment) | - | Connected |",
+    ]  # fmt: skip
+    lines = board_tables([["Board: board-s3", "hw_ids", "HW-PCB-A-001", ""]], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
+    assert lines == ["", "### board-s3", *head[:-1], "| Real | - | HW-PCB-A-001 |", *connections, "| **Used as an instrument** | wifi-sniffer | - | Connected |"]  # registered as a board, so it is there only once
+
+
+def test_a_box_says_how_to_allow_the_outputs(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import equipment_settings
+
+    row = ["Equipment: digilent", "allow_outputs", "off", "Whether tests may drive its pins"]
+    text = "\n".join(equipment_settings([row], [["CT-DIGILENT-005", "Sine", "Yes", "Off: it drives pins, and allow_outputs is false"], ["CT-DIGILENT-001", "Look", "Yes", "Yes"]]))
+    assert text.index('!!! danger "`allow_outputs = off`') < text.index("| DIGILENT | CT-DIGILENT-005 |") < text.index("| **digilent** | allow_outputs | off |")
+    assert "!!!" not in "\n".join(equipment_settings([[*row[:2], "on", row[3]]])) and equipment_settings([]) == []
 
 
 def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
@@ -446,7 +458,8 @@ def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
     assert folders == {"BD-A": "**esp32-test-firmware**<br/>`~/workspace/target_projects/esp32-test-firmware`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
     linked = project_folders(tmp_path, {"esp32-test-firmware": "https://github.com/owner/esp32-test-firmware", "hello": "No public repository"})
     assert linked["BD-A"] == folders["BD-A"] + "<br/>[owner/esp32-test-firmware](https://github.com/owner/esp32-test-firmware)" and linked["BD-B"] == folders["BD-B"] + "<br/>No public repository"
-    assert f'| <span id="bd-a"></span>**BD-A** | {folders["BD-A"]} | Virtual | GDB | QEMU | - | - |' in board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
+    lines = board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
+    assert "### BD-A" in lines and f"| Virtual | {folders['BD-A']} | - |" in lines and "| **GDB** | QEMU | - | - |" in lines
 
 
 def test_a_board_that_only_measures():
@@ -662,7 +675,7 @@ def test_every_id_in_a_table_is_a_link(monkeypatch):
     assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/ci-cd-ct.md#continuous-deployment-cd) | on the board: [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci)@6a48ae7 |"
     for same in ("| RUN_ID | 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
         assert link(same) == same  # a longer name, a link, code, a group, or no table
-    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#bd-lab.v2) | BD-ESP32.cfg |"  # a name with a dot, and a file
+    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#bd-labv2) | BD-ESP32.cfg |"  # a name with a dot, and a file
     page = ["| CI-A-001 |", "````text", "| CI-A-001 |", "```", "| CI-A-001 |", "````", "| BD-A | BD-B |"]
     assert link_tables(page, "../", {"BD-A"}, {}) == ["| [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) |", *page[1:6], "| [BD-A](#bd-a) | BD-B |"]
 

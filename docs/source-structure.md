@@ -185,6 +185,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
 | | `scpi.py` | Controls power supplies, and reads multimeters |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
+| | `outputs.py` | `lnxdev-cli outputs`: a person allows the outputs of an instrument, or switches them off |
 | | `digilent_bus.py` | Sends on SPI and I2C with a Digilent device, only with `allow_outputs = true` |
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |

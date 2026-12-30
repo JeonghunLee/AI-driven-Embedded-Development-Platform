@@ -249,6 +249,13 @@
             "problemMatcher": []
         },
         {
+            "label": "Equipment: Allow Outputs",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["outputs"],
+            "problemMatcher": []
+        },
+        {
             "label": "Target Patch: List All",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",

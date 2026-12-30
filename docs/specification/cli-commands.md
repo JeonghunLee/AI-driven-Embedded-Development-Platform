@@ -45,12 +45,13 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
-| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), and rejects patches. Only you may do this |
+| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), [merges](../code-modification/patch-management.md#merge-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli ai-log`](#lnxdev-cli-ai-log)** | What the Local LLM and Codex were asked, and what they answered |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline-runner.md#reports) of a job as HTML or Word |
 | **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
 | [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
+| **[`lnxdev-cli outputs`](../test-framework/test-equipment.md#allow-the-outputs)** | Lets tests drive the pins of an FTDI or Digilent device, or switches that off again. Needs a terminal and your `y` |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
 | `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/pcb-layout-drc.md#order-with-pcbway) |
 

@@ -74,6 +74,15 @@ With `hil`, `run_test` and `lnxdev-cli run <CT_ID>` first run the tests once in 
 | **`mock`** | None: the program imitates the instrument | Not needed |
 | **`hil`** | The real instrument. The run locks it, so nobody else can use it meanwhile | Ask the user, then `--approved` |
 
+!!! danger "Every CT protects the board: outputs are `off` until you allow them"
+    | A test that ... | In `hil` |
+    |---|---|
+    | **only measures** | Runs at any time: every pin stays an input |
+    | **sends a signal or a voltage** | Is left out, or stops before it drives anything, until you [allow the outputs](test-framework/test-equipment.md#allow-the-outputs) of its instrument |
+    | **needs wires** | Runs only alone, never in a group: connect the wires first |
+
+    To measure with such a test: check the wires, use the VS Code Task **`Equipment: Allow Outputs`**, run the test, and switch it off again.
+
 ### Speed of the Repetition
 
 Without a pause, the next run starts at once. If a failure depends on this speed, compare both with the same number of runs, `-i 0` and `-i 5`.

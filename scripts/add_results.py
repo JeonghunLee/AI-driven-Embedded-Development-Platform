@@ -138,8 +138,8 @@ def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
 
 
 def board_anchor(board: str) -> str:
-    """Return the address of a board on the page of its server. The name can have "(virtual)" behind it."""
-    return board.partition(" ")[0].lower()
+    """Return the address of a board on the page of its server: that of its heading. The name can have "(virtual)" behind it."""
+    return re.sub(r"[^\w-]", "", board.partition(" ")[0]).lower()
 
 
 def pipeline_link(name: str) -> str:
@@ -1021,7 +1021,7 @@ WORKSPACE_BOX = """\
 
 
 def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = (), folders: dict[str, str] | None = None) -> list[str]:
-    """Return one table with every connection of each board. It has the settings already, except for the designs in a board.
+    """Return a section for each board, to which the BOARD_IDs in all tables lead: what it is, and a table with its connections.
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
     """
@@ -1029,23 +1029,49 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Target Path, Repo Link | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
+    lines = []
+
+    def section(name: str, kind: str, place: str, designs: str, connections: list[list[str]]) -> None:
+        lines.extend(["", f"### {_row([name])[2:-2]}", "", "| Real or virtual | Target Path, Repo Link | HW_ID |", "|---|---|---|", f"| {kind} | {place} | {designs} |"])
+        lines.extend(["", "| Interface | Through | Settings | State |", "|---|---|---|---|", *(_row(row) for row in connections)] if connections else ["", "It has no connection."])
+
     for name in names:
-        place = f'<span id="{board_anchor(name)}"></span>' if re.fullmatch(r"[\w.-]+", name) else ""  # only once: links lead to it
-        for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
-            lines.append(f"| {place}**{_row([name])[2:-2]}** | {(folders or {}).get(name, '-')} {_row(['Virtual' if through == 'QEMU' else 'Real', interface, through, settings, state])}")
-            place = ""
+        own = [row for row in interfaces if row[1] == name]
+        designs = [value for part, key, value, _ in rows if part == BOARD + name and key == "hw_ids"]
+        section(name, "Virtual" if any(row[2] == "QEMU" for row in own) else "Real" if own else "-", (folders or {}).get(name, "-"), _row([", ".join(designs) or "-"])[2:-2], [[f"**{row[0]}**", *row[2:]] for row in own])
     for name, what, *_, state in instruments:
-        product = what.rpartition(" on ")[2]
-        lines.append(f"{_row([f'**{product}**'])[:-1]}| - | Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
-    designs = [_row([f"**{part.removeprefix(BOARD)}**", value]) for part, name, value, _ in rows if part.startswith(BOARD) and name == "hw_ids"]
-    return lines + (["", "| BOARD_ID | HW_ID |", "|---|---|", *designs] if designs else [])
+        section(what.rpartition(" on ")[2], "Real", "-", "-", [["**Used as an instrument**", f"[{name}](#setup-equipment)", "-", state]])
+    return lines
 
 
-def equipment_settings(rows: list[list[str]]) -> list[str]:
-    """Return one table with what protects the instruments. Their channels are already in the table above it."""
+OFF = "Off: it drives pins"  # how a server says that only allow_outputs is missing
+OUTPUTS_BOX = """\
+!!! danger "`allow_outputs = off`: change it before you measure with these tests"
+    With `off`, an instrument only measures. A test that has to send a signal or a voltage is then **left out** (`NOT RUN`).
+
+    | Step | What to do |
+    | --- | --- |
+    | **1. Check the wires** | Disconnect the board, or check that nothing else drives the pins: a wrong voltage can damage it |
+    | **2. Switch it on** | VS Code Task **`Equipment: Allow Outputs`**, or `lnxdev-cli outputs` in a terminal: choose the instrument, then `y` |
+    | **3. Run the test** | VS Code Task `CLI: Run CT` with `hil`, or for example `lnxdev-cli run CT-DIGILENT-005 -m hil` |
+    | **4. Switch it off** | The same task again |
+
+    Only FTDI and Digilent devices need it: others, such as `cp210x` and `mock`, have no such pins. Pins in `input_only_pins` are never driven. More: [Allow the Outputs](../../test-framework/test-equipment.md#allow-the-outputs)."""
+
+
+def equipment_settings(rows: list[list[str]], tests: list[list[str]] = ()) -> list[str]:
+    """Return one table with what protects the instruments, below how to change it. Their channels are already in the table above it."""
     found = [_row([f"**{part.removeprefix(EQUIPMENT)}**", name, value, meaning]) for part, name, value, meaning in rows if part.startswith(EQUIPMENT) and name != "channels"]
-    return ["", "| Name | Setting | Value | Meaning |", "|---|---|---|---|", *found] if found else []
+    if not found:
+        return []
+    closed = any(part.startswith(EQUIPMENT) and (name, value) == ("allow_outputs", "off") for part, name, value, _ in rows)
+    waiting: dict[str, list[str]] = {}
+    for row in tests:
+        if row[-1].startswith(OFF):
+            waiting.setdefault(shown_group(row[0]), []).append(row[0])
+    left_out = ["    **Left out now:**", "", "    | Instrument | CT_ID |", "    | --- | --- |", *(f"    {_row([group, ', '.join(names)])}" for group, names in waiting.items()), ""] if waiting else []
+    box = [*OUTPUTS_BOX.splitlines(), "", *left_out] if closed else []
+    return ["", "### Allow the Outputs", "", *box, "| Name | Setting | Value | Meaning |", "|---|---|---|---|", *found]
 
 
 def program_tables(rows: list[list[str]]) -> list[str]:
@@ -1151,13 +1177,13 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
             packages = [[PACKAGE, name.removeprefix(PACKAGE).strip(), number, "Installed" if number != "Not installed" else number] for name, number in data["software"] if name.startswith(PACKAGE)]
             rows = [row for row in rows if not (local_llm and row[1] == "ollama")] + packages
         if key in ("programs", "tests"):
-            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables(rows))]
+            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables([[*row[:-1], f"[{row[-1]}](#allow-the-outputs)"] if row[-1].startswith(OFF) else row for row in rows]))]
             continue
         rows = [f"| {pipeline_link(row[0])} {_row(row[1:])}" if key == "pipelines" else _row(row) for row in rows]
         if key == "equipment" and data[key] and len(data[key][0]) == 5:  # from version 0.8.0, without the board
             columns = ("Name", "Equipment", "USB ID", "Can do", "State")
         table = [_row(list(columns)), "|" + "---|" * len(columns), *rows] if rows else ["None."]
-        lines += ["", f"## {title}", "", *table, *(equipment_settings(settings) if key == "equipment" else [])]
+        lines += ["", f"## {title}", "", *table, *(equipment_settings(settings, data["tests"]) if key == "equipment" else [])]
     tests: dict[str, str] = {}  # the newest result of each one on this server
     for result in sorted((result for result in results if known.get(result["server"], result["server"]) == data["server"]), key=lambda result: result["run_id"], reverse=True):
         for name in result.get("tests", {}):

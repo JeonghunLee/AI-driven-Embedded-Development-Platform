@@ -22,8 +22,8 @@
     | **Interface** | The connection to the Target Board: UART, JTAG, USB, or network |
     | **Equipment** | An instrument that measures or controls the board, such as an oscilloscope |
     | **Settings** | This software: its version, and what it is allowed to do, such as tests from issues and the local LLM. For the local LLM also how it works now: its speed, its CUDA, and [whether it uses the GPU](../tools/local-llm.md#check-local-llm) |
-    | **Setup Target Board** | Each board of the server, real or virtual: the folder, path, and GitHub repository of its project, and every connection: what it goes through, and whether it works |
-    | **Setup Equipment** | Each instrument, whether it is connected, and its settings |
+    | **Setup Target Board** | A section for each board of the server, real or virtual. A `BOARD_ID` in a table of results leads to it. It has the folder, path, and GitHub repository of its project, and every connection: what it goes through, and whether it works |
+    | **Setup Equipment** | Each instrument, whether it is connected, and its settings. A red box says how to allow its outputs, which some tests need |
     | **Installed Programs** | The programs that the tests and pipelines use, by kind: build, debug, test tools, and others |
     | WSL | Linux inside Windows. USB devices have to be attached to it first |
 
