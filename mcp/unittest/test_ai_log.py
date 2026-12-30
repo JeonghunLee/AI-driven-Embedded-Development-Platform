@@ -110,7 +110,7 @@ def test_from_the_branch_to_the_page(server, tmp_path):
     assert job["requests"] == [saved] and "requests" not in other
     log = f"[Log](../Server-A/ai-logs/{entry['id']}.log)"
     read = saved | {"source": "~/workspace/result/BD-A/20260101-110000-CT-A-001/run-002-log-uart.log, lines 1-9"}
-    page = ["# x", "", "### Other Logs", "", "| Of | Run | Log |", "|---|---|---|", "| uart | run-002 | [Log](a.log) |", "", "## CT"]
+    page = ["# x", "", "### Run Logs", "", "| Of | Run | Log |", "|---|---|---|", "| uart | run-002 | [Log](a.log) |", "", "## CT"]
     assert add_results.with_requests(page, [read]) == [*page[:7], f"| Local LLM, uart | run-002 | {log} |", *page[7:]]
     assert add_results.with_requests(["# x"], [saved])[-1] == f"| Local LLM | - | {log} |" and add_results.with_requests(page, []) == page
     [row] = add_results.ai_rows([saved | {"source": "/run-001-![x](a)`b`.log"}])

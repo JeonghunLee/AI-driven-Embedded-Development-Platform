@@ -28,7 +28,7 @@ MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
-AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; its result has it in Other Logs
+AI_FOLDER = "ai-logs"  # one JSON file and one log for each request to an AI; its result has it in Run Logs
 RESULT_PATH = re.compile(r"/result/(?:[\w.-]+/)+?(\d{8}-\d{6}-[\w.-]+)/")  # the RUN_ID in the path of a file
 READ_FILE = re.compile(r"/(run-\d+)-(?:log-)?([\w.-]+?)\.\w+(?:,|$)")  # the file of a result that an AI has read
 AI_NAMES = {"local-llm": "Local LLM", "codex": "Codex", "claude": "Claude Code"}
@@ -309,7 +309,7 @@ def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
     files = {file["log"]: file for file in ([files_of(data, name) for name in names] if names else data.get("last_run", [])) if file.get("log")}
     if len(files) == 1 and (file := next(iter(files.values()))).get("json"):
         return f"[Log]({job}/{file['log']}), [JSON]({job}/{file['json']})"
-    place = title_of_tests(names).lower().replace(" ", "-") if names else "steps-of-the-last-run"
+    place = title_of_tests(names).lower().replace(" ", "-") if names else "run-steps"
     return files_cell(f"[{len(files)} Logs]({job}.md#{place})" if files else "-", f"[JSON]({job}.json)")
 
 
@@ -614,12 +614,17 @@ LOG = re.compile(r"- \[[\w./-]+\]\(([\w.-]+/(?:(run-\d+)-)?(?:log-)?([\w.-]+)\.l
 
 def in_order_of_today(lines: list[str], data: dict) -> list[str]:
     """Bring an older page into the order of today: all tables first, with links to the logs and the JSON, and the details of each test at the end."""
+    lines = [re.sub(r"^(#+) Other Logs$", r"\1 Run Logs", line) for line in lines]  # its name until v0.27.1
+    if (place := next((number for number, line in enumerate(lines) if re.fullmatch(r"#+ Steps of the Last Run", line)), None)) is not None:  # also until v0.27.1
+        lines[place] = lines[place].replace("Steps of the Last Run", "Run Steps")
+        if (runs := data.get("statistics", {}).get("runs", 1)) > 1:
+            lines[place + 1 : place + 1] = ["", f"Of run {runs} of {runs}, the last one."]
     if "## Log" in lines:
         start = lines.index("## Log")
         end = next((number for number in range(start + 1, len(lines)) if lines[number] and not LOG.fullmatch(lines[number])), len(lines))
         found, text = [LOG.fullmatch(line) for line in lines[start + 1 : end] if line], "\n".join(lines[:start] + lines[end:])
         rows = sorted(f"| {match[3]} | {match[2] or '-'} | [Log]({match[1]}) |" for match in found if f"]({match[1]})" not in text)
-        lines[start:end] = ["## Other Logs", "", "| Of | Run | Log |", "|---|---|---|", *rows, ""] if rows else []
+        lines[start:end] = ["## Run Logs", "", "| Of | Run | Log |", "|---|---|---|", *rows, ""] if rows else []
     title = title_of_tests(data.get("tests") or [data.get("test_id") or ""])
     if f"## {title}" in lines and f"## {title} Details" not in lines:
         table = lines.index(f"## {title}")
@@ -759,7 +764,7 @@ def with_lists(lines: list[str]) -> list[str]:
     return found
 
 
-PARTS_OF_SUMMARY = ("Steps of the Last Run", "Other Logs", "Compare Results of the Same Test")
+PARTS_OF_SUMMARY = ("Run Steps", "Run Logs", "Compare Results of the Same Test")
 
 
 def below_summary(lines: list[str]) -> list[str]:
@@ -1217,7 +1222,7 @@ def _plain(text: object) -> str:
 
 
 def ai_rows(entries: list[dict]) -> list[str]:
-    """Return a row of the table Other Logs for each request to an AI: the file that it has read, and the log with the whole prompt and answer."""
+    """Return a row of the table Run Logs for each request to an AI: the file that it has read, and the log with the whole prompt and answer."""
     rows = []
     for entry in sorted(entries, key=lambda entry: entry["started"]):
         files, source = f"../{entry['server']}/{AI_FOLDER}/{entry['id']}", entry.get("source") or ""
@@ -1228,12 +1233,12 @@ def ai_rows(entries: list[dict]) -> list[str]:
 
 
 def with_requests(lines: list[str], entries: list[dict]) -> list[str]:
-    """Add the requests to an AI about a job to its Other Logs."""
+    """Add the requests to an AI about a job to its Run Logs."""
     if not entries:
         return lines
-    place = next((number for number, line in enumerate(lines) if re.fullmatch(r"#+ Other Logs", line)), None)
+    place = next((number for number, line in enumerate(lines) if re.fullmatch(r"#+ (Run|Other) Logs", line)), None)
     if place is None:
-        return [*lines, "", "## Other Logs", "", "| Of | Run | Log |", "|---|---|---|", *ai_rows(entries)]
+        return [*lines, "", "## Run Logs", "", "| Of | Run | Log |", "|---|---|---|", *ai_rows(entries)]
     end = next((number for number in range(place + 1, len(lines)) if lines[number].startswith("#")), len(lines))
     last = max(number for number in range(place, end) if number == place or lines[number].startswith("|"))
     return [*lines[: last + 1], *ai_rows(entries), *lines[last + 1 :]]
@@ -1371,7 +1376,7 @@ def main() -> None:
         page = source.read_text(encoding="utf-8")
         (Path(RESULTS) / name).write_text(fill(page, tables), encoding="utf-8")
     if (page := Path(RESULTS) / "ai-logs.md").is_file():  # only in v0.26.0 and v0.27.0: links of these releases lead to it
-        page.write_text("# AI Logs\n\nThe result page of each job has them, in **Other Logs**: see [Pipeline Results](pipeline-results.md), [CI/CD Results](ci-cd-results.md), [CT Results](ct-results.md), or [Hardware Results](hardware-results.md).\n", encoding="utf-8")
+        page.write_text("# AI Logs\n\nThe result page of each job has them, in **Run Logs**: see [Pipeline Results](pipeline-results.md), [CI/CD Results](ci-cd-results.md), [CT Results](ct-results.md), or [Hardware Results](hardware-results.md).\n", encoding="utf-8")
     if (config := Path("mkdocs.yml")).is_file():
         config.write_text(re.sub(r"^ *- AI Logs: tests/ai-logs\.md\n", "", config.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
         add_to_menu(config, server_menu(Path()))
