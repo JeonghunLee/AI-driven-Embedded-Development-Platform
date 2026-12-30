@@ -29,7 +29,7 @@ from pipeline_runner.bugs import Records, commit_of_run, public_patches, public_
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
-from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table
+from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table, which_run
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import files_of, summary_table
@@ -421,7 +421,7 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "", log
         f"| Report | [JSON]({day}.json) |",
     ]
     if steps or data["pipeline"] != data["test_id"]:  # a test of before each step had its files
-        lines += ["", "### Steps of the Last Run", "", "| Step | Result | Started | Seconds | Values | Log, JSON |", "|---|---|---|---|---|---|"]
+        lines += ["", "### Run Steps", "", *which_run(data["statistics"]["runs"]), "| Step | Result | Started | Seconds | Values | Log, JSON |", "|---|---|---|---|---|---|"]
     for step in steps or (data["last_run"] if data["pipeline"] != data["test_id"] else []):
         values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
         lines.append(f"| {step['step']} | {step['status']} | {_moment(step.get('started')) or '-'} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")

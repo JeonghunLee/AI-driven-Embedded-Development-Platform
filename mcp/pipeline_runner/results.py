@@ -303,7 +303,7 @@ class ResultFolder:
             *([f"| GitHub Issue | #{self.issue} |"] if self.issue else []),
             f"| Directory | {_code(report.directory)} |",
         ]
-        lines += ["", "### Steps of the Last Run", "", "| Step | Result | Pause before | Seconds | Values | Log, JSON |", "|---|---|---|---|---|---|"]
+        lines += ["", "### Run Steps", "", *which_run(self.summary["statistics"]["runs"]), "| Step | Result | Pause before | Seconds | Values | Log, JSON |", "|---|---|---|---|---|---|"]
         for step in report.steps:
             values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
             found = [("Log", step.log), ("JSON", step.log and step_file(Path(step.log)))]
@@ -419,6 +419,11 @@ def describe_total(summary: dict) -> str:
 
 def describe_interval(seconds: float) -> str:
     return f"{seconds:g} s" if seconds else "none, as fast as possible"
+
+
+def which_run(runs: int) -> list[str]:
+    """Return the line above the table of the steps. With several runs, it shows only the last one."""
+    return [f"Of run {runs} of {runs}, the last one.", ""] if runs > 1 else []
 
 
 def redact(text: str) -> str:

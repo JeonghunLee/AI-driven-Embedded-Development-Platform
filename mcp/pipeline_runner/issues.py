@@ -561,7 +561,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         lines += [f"| DB Branch | [report on GitHub]({links.address}) |"] if links.address else []
         lines.append("")
     if pipeline.kind != "test":
-        lines += ["### Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
+        lines += ["### Run Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
         seconds = {f"{step.stage}.{step.name}": step.seconds for step in reports[-1].steps}
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} | {seconds.get(name, 0):g} |" for name, count in counts.items()]
         lines += [f"| **Total** | | | | **{reports[-1].total_seconds:g}** |", ""]

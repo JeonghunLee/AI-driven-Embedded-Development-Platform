@@ -309,7 +309,7 @@ def _job_files(data: dict, only: Iterable[str] | None, folder: str) -> str:
     files = {file["log"]: file for file in ([files_of(data, name) for name in names] if names else data.get("last_run", [])) if file.get("log")}
     if len(files) == 1 and (file := next(iter(files.values()))).get("json"):
         return f"[Log]({job}/{file['log']}), [JSON]({job}/{file['json']})"
-    place = title_of_tests(names).lower().replace(" ", "-") if names else "steps-of-the-last-run"
+    place = title_of_tests(names).lower().replace(" ", "-") if names else "run-steps"
     return files_cell(f"[{len(files)} Logs]({job}.md#{place})" if files else "-", f"[JSON]({job}.json)")
 
 
@@ -615,6 +615,10 @@ LOG = re.compile(r"- \[[\w./-]+\]\(([\w.-]+/(?:(run-\d+)-)?(?:log-)?([\w.-]+)\.l
 def in_order_of_today(lines: list[str], data: dict) -> list[str]:
     """Bring an older page into the order of today: all tables first, with links to the logs and the JSON, and the details of each test at the end."""
     lines = [re.sub(r"^(#+) Other Logs$", r"\1 Run Logs", line) for line in lines]  # its name until v0.27.1
+    if (place := next((number for number, line in enumerate(lines) if re.fullmatch(r"#+ Steps of the Last Run", line)), None)) is not None:  # also until v0.27.1
+        lines[place] = lines[place].replace("Steps of the Last Run", "Run Steps")
+        if (runs := data.get("statistics", {}).get("runs", 1)) > 1:
+            lines[place + 1 : place + 1] = ["", f"Of run {runs} of {runs}, the last one."]
     if "## Log" in lines:
         start = lines.index("## Log")
         end = next((number for number in range(start + 1, len(lines)) if lines[number] and not LOG.fullmatch(lines[number])), len(lines))
@@ -760,7 +764,7 @@ def with_lists(lines: list[str]) -> list[str]:
     return found
 
 
-PARTS_OF_SUMMARY = ("Steps of the Last Run", "Run Logs", "Compare Results of the Same Test")
+PARTS_OF_SUMMARY = ("Run Steps", "Run Logs", "Compare Results of the Same Test")
 
 
 def below_summary(lines: list[str]) -> list[str]:
