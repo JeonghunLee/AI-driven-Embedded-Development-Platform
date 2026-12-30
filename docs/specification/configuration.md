@@ -6,42 +6,13 @@
     All settings are TOML files on the server. This page tells which file has which setting, and which ones are secret.
     [System Specification](overview.md) · [CLI Commands](cli-commands.md) · [Workspace Structure](../workspace-structure.md) · [Register Devices](../tools/device-locks.md#register-devices)
 
-## Settings Files
+**Three groups of settings:**
 
-<br/>
-
-There are two sides: settings of the **MCP**, and settings of the **target**.
-
-**MCP: the server, the boards, and the instruments**
-
-| File in `~/workspace/mcp/configs/` | What it sets | Explained in |
+| Group | Folder in `~/workspace/` | What it sets |
 |---|---|---|
-| **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
-| **`server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
-| `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
-| `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
-
-**MCP: the pipelines**
-
-| File in `~/workspace/mcp/pipeline_runner/` | What it sets | Explained in |
-|---|---|---|
-| **`ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
-| `hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
-| `pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
-| `PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-
-**MCP: the tests**
-
-| File in `~/workspace/mcp/pytest/` | What it sets | Explained in |
-|---|---|---|
-| `tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
-
-**Target: the cross compilers and Docker**
-
-| File in `~/workspace/` | What it sets | Explained in |
-|---|---|---|
-| **`target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
-| **`target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
+| **[MCP Server Config](#mcp-server-config)** | `mcp/configs/` | The server, the boards, and the instruments |
+| **[Pipeline Config](#pipeline-config)** | `mcp/pipeline_runner/`, `mcp/pytest/` | The pipelines, their IDs, and the tests |
+| **[Target Config](#target-config)** | `target_tools/`, `target_dockers/` | The cross compilers and the Docker images |
 
 ??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
@@ -49,6 +20,13 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 ## MCP Server Config
 
 <br/>
+
+| File in `~/workspace/mcp/configs/` | What it sets | Explained in |
+|---|---|---|
+| **`target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`server.toml`** | The MCP server itself | [MCP Server Config](#mcp-server-config) |
+| `test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 
 !!! warning "Important: the file is ~/workspace/mcp/configs/server.toml"
     | Where | Path |
@@ -160,6 +138,32 @@ Where results are published, and the name of this server, see [Results](../tests
 | `site` | `""` | Address of the site with the results |
 | `publish_details` | `false` | Also publish logs, error lines, and the summary |
 | `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
+
+## Pipeline Config
+
+<br/>
+
+| File in `~/workspace/mcp/pipeline_runner/` | What it sets | Explained in |
+|---|---|---|
+| **`ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
+| `hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
+| `pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
+| `PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
+
+**The tests**, also those that run without a pipeline:
+
+| File in `~/workspace/mcp/pytest/` | What it sets | Explained in |
+|---|---|---|
+| `tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
+
+## Target Config
+
+<br/>
+
+| File in `~/workspace/` | What it sets | Explained in |
+|---|---|---|
+| **`target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
+| **`target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
 
 ## Settings of the Commands
 

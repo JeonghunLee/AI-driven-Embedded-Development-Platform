@@ -189,7 +189,7 @@ flowchart LR
 
 | Folder | What is in it | In the repository | On the server | Who changes it |
 |---|---|---|---|---|
-| **`mcp/configs/`** | Settings of the server, the boards, and the instruments | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files), never in Git | You |
+| **`mcp/configs/`** | Settings of the server, the boards, and the instruments | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#mcp-server-config), never in Git | You |
 | **`mcp/pipeline_runner/`** | One folder for each pipeline, and all `CI_ID`s, `CD_ID`s, and `HW_ID`s | What all servers can use | A copy, and your own files | You and AI agents |
 | **`mcp/pytest/`** | Tests of the boards, with a `CT_ID` or `DV_ID` | What all servers can use | A copy, and your own files | You and AI agents |
 | `mcp/tools/` | Programs of the server, such as FastHenry and KiCad libraries | A list | The programs | `lnxdev-cli install` |
