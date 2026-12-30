@@ -84,8 +84,9 @@ mv "$new" "$file"
 if [[ "$mode" == host ]]; then
     echo "Done: the token is in $file. The first issue or result shows whether it may also write."
 else
-    [[ "$origin" == https://* ]] || { git remote set-url origin "$url"; git config --unset-all core.sshCommand || true; }
-    git config --replace-all credential.helper ""  # no login of another place comes first
-    git config --add credential.helper "!f() { echo username=x-access-token; echo \"password=\$(cat '$file')\"; }; f"
+    [[ "$origin" == https://* ]] || git remote set-url origin "$url"
+    helper="credential.https://github.com.helper"  # only for GitHub: other settings of this project stay
+    git config --replace-all "$helper" ""  # no login of another place comes first
+    git config --add "$helper" "!f() { echo username=x-access-token; echo \"password=\$(cat ~/.config/lnxdev-mcp/${file##*/})\"; }; f"
     echo "Done: the token is in $file. The server and your own 'git push' in $PWD can push to $repository."
 fi

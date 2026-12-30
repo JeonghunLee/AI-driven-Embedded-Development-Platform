@@ -9,6 +9,7 @@ import pytest
 
 SCRIPT = Path(__file__).parents[2] / "scripts/setup_github_token.sh"
 RIGHT = "github_pat_right"
+HELPER = "credential.https://github.com.helper"
 
 
 @pytest.fixture
@@ -40,17 +41,19 @@ def config(project, name):
 
 
 def test_target_token(run):
+    subprocess.run(["git", "-C", run.project, "config", "credential.helper", "cache"], check=True)
     done = run(RIGHT, "target", str(run.project))
     file = run.folder / "github-token-target-my-board"
     assert done.returncode == 0, done.stderr
     assert file.read_text() == RIGHT + "\n" and file.stat().st_mode & 0o777 == 0o600
     assert RIGHT not in done.stdout + done.stderr + (run.project / ".git/config").read_text()  # only the name of the file
     assert config(run.project, "remote.origin.url") == ["https://github.com/owner/my-board.git"]
-    helper = config(run.project, "credential.helper")[-1]
-    answer = subprocess.run(["sh", "-c", helper.removeprefix("!")], capture_output=True, text=True).stdout
+    helper = config(run.project, HELPER)[-1]
+    answer = subprocess.run(["sh", "-c", helper.removeprefix("!")], env={**os.environ, "HOME": str(run.folder.parents[1])}, capture_output=True, text=True).stdout
     assert answer == f"username=x-access-token\npassword={RIGHT}\n"
     assert run("", "target", str(run.project)).returncode == 0 and file.read_text() == RIGHT + "\n"  # Enter keeps it
-    assert len(config(run.project, "credential.helper")) == 2  # not once more with each run
+    assert len(config(run.project, HELPER)) == 2  # not once more with each run
+    assert config(run.project, "credential.helper") == ["cache"]  # that of the user stays
 
 
 @pytest.mark.parametrize("token", ["github_pat_wrong", "", "$(touch x)"])

@@ -199,7 +199,7 @@ The name in the list is only for you. Give a token the name of its repository, s
     bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_token.sh host
     ```
 
-    Paste the token and press Enter; it is not shown. The script tries it, and saves it only if GitHub accepts it: `Done: the token is in ...`.
+    Paste the token and press Enter; it is not shown. The script reads the issues with it, and saves it only if this works: `Done: the token is in ...`. Whether it may also **write**, the first issue or result shows.
 
 ### Register the Target Token or Key
 
@@ -239,9 +239,9 @@ A project that is only on this server, such as `hello`, needs none.
 
         | Step | Result |
         |---|---|
-        | Tries the token with `git push --dry-run`, which sends nothing | A wrong token changes nothing |
+        | Tries the token with `git push --dry-run`, which sends nothing | With a wrong token, the script stops: nothing is saved or changed |
         | Saves it | `github-token-target-esp32-test-firmware`. The end of the name is the name of the **repository** |
-        | Sets `credential.helper` in this project | **Your own `git push`** in this folder works without a question. The server does not need this setting |
+        | Sets the `credential.helper` for GitHub in this project | **Your own `git push`** in this folder works without a question. The server does not need this setting |
 
     5. **Turn on the push** in `~/workspace/mcp/configs/server.toml`: `commit = true` and `push = true` in [`[patches]`](code-modification/patch-management.md#options).
 
@@ -254,7 +254,7 @@ A project that is only on this server, such as `hello`, needs none.
         `git` does not know our file. When GitHub asks for a login, it runs the command in this setting, and takes the name and the password from its output:
 
         ```bash
-        git config --get-all credential.helper      # in the folder of the project
+        git config --get-all credential.https://github.com.helper      # in the folder of the project
         ```
 
         | Part | Meaning |
@@ -263,7 +263,7 @@ A project that is only on this server, such as `hello`, needs none.
         | `username=x-access-token` | The name for every token |
         | `password=$(cat ...)` | The file is read at each push. So a renewed token needs no new setting |
 
-    Without this file, the server tries the Host Token.
+    Without this file, the server tries the Host Token when it pushes a patch. GitHub then answers `403`, because that token is only for this platform.
 
 === "Target Key"
 
