@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-210611-CT-DIGILENT-009",
+  "server": "Server-JH",
+  "started": "2026-12-30T21:06:11+09:00",
+  "step": "test.mock",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-mock.log"
+}

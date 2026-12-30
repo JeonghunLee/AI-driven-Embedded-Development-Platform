@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-009 HIL
+  trigger_v 0.4764181127562339
+  slope_v 0.22810329128869622
+  wiring W1 to 1+, GND to 1-
+1 passed in 1.41s

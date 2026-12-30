@@ -1,0 +1,20 @@
+CT-DIGILENT-009, hil: PASS after 0.574 s, ended 2026-12-30 21:06:15
+What it checks: Start the oscilloscope capture on a rising edge at 0.5 V
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Rising edge
+
+--- Values ---
+trigger_v = 0.4764181127562339
+slope_v = 0.22810329128869622
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (606.5 ms)
+    0.608 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1) (23.8 ms)
+    0.631 s  HILWaveFormsController.capture_scope(trigger_level=0.5) -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.108556, -0.101198, -0.0975192, ...], 8192 entries [-0.00632184, -0.00632184, -0.00632184, ...]]) (536.8 ms)
+    1.182 s  step: PASS Rising edge
+    1.182 s  HILWaveFormsController.disconnect() (19.0 ms)
