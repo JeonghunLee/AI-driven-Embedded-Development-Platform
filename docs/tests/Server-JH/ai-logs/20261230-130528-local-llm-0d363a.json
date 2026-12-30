@@ -1,0 +1,16 @@
+{
+  "id": "20261230-130528-local-llm-0d363a",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-130306-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+  "started": "2026-12-30T13:05:28+09:00",
+  "seconds": 5.8,
+  "input_tokens": 347,
+  "output_tokens": 40,
+  "who": "issue-runner",
+  "result": "answered",
+  "what": "Summarize the failures of issue #197",
+  "source": "problems, lines 1-1",
+  "server": "Server-JH",
+  "log": "20261230-130528-local-llm-0d363a.log"
+}
