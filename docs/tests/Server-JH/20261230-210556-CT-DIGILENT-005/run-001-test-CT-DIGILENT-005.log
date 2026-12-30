@@ -1,0 +1,20 @@
+CT-DIGILENT-005, hil: PASS after 0.561 s, ended 2026-12-30 21:06:00
+What it checks: Generate a sine wave on W1 and measure it on oscilloscope channel 1
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-027
+
+--- Steps of the test ---
+PASS Sine wave
+
+--- Values ---
+frequency_hz = 999.7143673236218
+amplitude_v = 1.0062298414106197
+wiring = W1 to 1+, GND to 1-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (607.2 ms)
+    0.608 s  HILWaveFormsController.start_wave(frequency=1000, amplitude=1) (20.3 ms)
+    0.629 s  HILWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.101198, -0.104877, -0.112236, ...], 8192 entries [-0.0100434, -0.0100434, -0.0100434, ...]]) (525.4 ms)
+    1.169 s  step: PASS Sine wave
+    1.169 s  HILWaveFormsController.disconnect() (21.3 ms)

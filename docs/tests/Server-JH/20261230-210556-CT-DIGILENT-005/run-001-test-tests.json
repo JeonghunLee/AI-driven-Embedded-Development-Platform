@@ -1,0 +1,42 @@
+{
+  "run_id": "20261230-210556-CT-DIGILENT-005",
+  "server": "Server-JH",
+  "started": "2026-12-30T21:05:58+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.7,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-005": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.561,
+      "values": {
+        "frequency_hz": [
+          999.7143673236218,
+          999.7143673236218,
+          999.7143673236218
+        ],
+        "amplitude_v": [
+          1.0062298414106197,
+          1.0062298414106197,
+          1.0062298414106197
+        ]
+      },
+      "description": "Generate a sine wave on W1 and measure it on oscilloscope channel 1",
+      "category": "timing",
+      "fixture_id": "FIXTURE-027",
+      "picture": "One sine wave of 1 kHz from the generator, measured by the oscilloscope. It should reach 1 V up and down, without flat tops. A flat line: check the wire from W1 to 1+.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-005 HIL
+  frequency_hz 999.7143673236218
+  amplitude_v 1.0062298414106197
+  wiring W1 to 1+, GND to 1-
+1 passed in 1.39s

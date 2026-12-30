@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-005 MOCK
+  frequency_hz 1000.0
+  amplitude_v 1.0019901304280685
+  wiring W1 to 1+, GND to 1-
+1 passed in 0.18s
