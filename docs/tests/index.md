@@ -127,7 +127,8 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `settings/` | The [settings files](all-servers.md#saved-settings) and own pipelines of the server, without private values |
 | `settings-history/<time>/` | The versions of the settings files before, up to 4. The time is when each was replaced |
 | `ai-logs/<ID>.log`, `.json` | [What the Local LLM was asked](../tools/local-llm.md#ai-logs) about the logs of a job, and its answer. The log only with `publish_details = true` |
-| `patches.json` | The [patches](patch-results.md) of all projects with their commits, never with the change itself. The name of the project, and its address if it is public on GitHub, only with `publish_details = true` |
+| `patches/<PATCH_ID>.diff` | The **change of a patch**, only of a project that is public on GitHub already, and only with `publish_details = true` |
+| `patches.json` | The [patches](patch-results.md) of all projects with their commits. The name of the project, and its address if it is public on GitHub, only with `publish_details = true` |
 | `server.json` | What the server says about itself, shown on its page in [All Servers](all-servers.md) |
 
 ??? info "Log and JSON on a result page"

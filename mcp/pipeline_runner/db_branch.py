@@ -44,6 +44,7 @@ API = "https://api.github.com"
 FOLDER = "docs/tests"  # as in AI-driven-CI-CT
 SERVER_FILE = "server.json"  # in the folder of each server: what its page below All Servers shows
 PATCH_FILE = "patches.json"  # next to it: the page Patch Results shows it
+PATCH_FOLDER = "patches"  # next to it: <PATCH_ID>.diff, only of projects that are public on GitHub
 SETTINGS = "settings"  # next to it: the settings files, without private values
 HISTORY = "settings-history"  # the versions before, each in a folder with the time when it was replaced
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
@@ -205,6 +206,13 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
                 with suppress(ToolError):  # the project can be gone
                     addresses[patch.project] = public_repository(load_projects().find(patch.project))
             entry |= {"project": redact(patch.project), "repository": addresses.get(patch.project, "")}
+            if entry["repository"] and redact(patch.diff).replace("@\u200b", "@") == patch.diff:  # its source is public, and the change names nothing of this server
+                entry["file"] = f"{PATCH_FOLDER}/{patch.patch_id}.diff"
+    shutil.rmtree(target / PATCH_FOLDER, ignore_errors=True)  # a project that is private now has no files any more
+    for patch, entry in zip(patches, public, strict=True):
+        if "file" in entry:
+            (target / PATCH_FOLDER).mkdir(exist_ok=True)
+            (target / entry["file"]).write_text(patch.diff.rstrip("\n") + "\n", encoding="utf-8")
     data = {"server": settings.server, "patches": public}
     (target / PATCH_FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

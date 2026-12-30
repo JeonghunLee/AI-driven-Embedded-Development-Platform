@@ -339,7 +339,7 @@ result/<BOARD_ID>/
 ```
 
 !!! danger "Source files: they never go to GitHub"
-    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`. [Patch Results](../tests/patch-results.md) also links the repository and its commits, but only when the project is **public on GitHub** already.
+    The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`. [Patch Results](../tests/patch-results.md) also links the repository, its commits, and the patch file, but only when the project is **public on GitHub** already.
 
 ??? question "Source lock: why is there none?"
     The source is only changed with [patches](#options), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.

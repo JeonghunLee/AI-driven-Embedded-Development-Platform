@@ -21,11 +21,11 @@
     | Column | Meaning |
     |---|---|
     | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
-    | **Repository, Commit** | Where the source is on GitHub, and two of its commits: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet |
+    | **Repository, Commit** | Where the source is on GitHub, and two of its commits: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet. The **patch file** is the same change as its commit, and is there before the approval too |
     | **BUG_ID** | The bug that the patch corrects |
     | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
 
-    The repository and the links to the commits are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+    The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 
 <!-- commit-table -->
 
@@ -85,7 +85,7 @@
 | **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
 | **Server**, `target_projects/patch/<PROJECT>/` | `<PATCH_ID>.md` with the bug, the tests, and the analysis, and `<PATCH_ID>.diff` with the change | The same, with every detail |
 | **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
-| **This page** | A summary without the change itself | Everyone, also without the project |
+| **This page** | A summary. The change itself only if the project is public on GitHub | Everyone, also without the project |
 
 ??? info "When this page is updated"
     With each result that is sent with `--publish`, or at once with:
@@ -95,7 +95,7 @@
     ```
 
 !!! danger "This page can be public"
-    The **change itself is never sent**. The title of the bug, the analysis, the places in the source, the fix, the name of the project, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
+    The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the name of the project, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
 ## Explanations
 
