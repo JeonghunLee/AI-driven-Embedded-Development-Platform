@@ -46,6 +46,24 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save the files of 
 
 Results from before v0.28.0 have only the picture.
 
+??? info "Open in the browser: `real` opens the graph, `wire` opens Surfer"
+    **Only the `.vcd` file decides.** There is no setting for it. The file names the kind of each signal, and the site reads it when it is built:
+
+    | Kind in the file | Signal | The link opens |
+    |---|---|---|
+    | **`real`** | A voltage, such as 1.003 V | **The graph of this site:** all channels on one axis, in V or mV |
+    | **`wire`**, `reg` | Digital: 0 and 1, or a bus of several bits | **Surfer:** each signal in its own row |
+    | Both in one file | Voltages and digital signals | **Surfer** |
+
+    The kind is in the first lines of the file, after `$var`:
+
+    ```text
+    $var real 64 ! Channel_1 $end    a voltage
+    $var wire 1 ! DIO_0 $end         a digital signal
+    ```
+
+    **The test does not need the picture.** It compares the measured values with its limits, and passes or fails without anybody looking. The picture is for people who want to know why.
+
 ??? example "Screen: all signals in the browser, with Surfer"
     **Result page → a test with a picture → All samples: open in the browser**
 
