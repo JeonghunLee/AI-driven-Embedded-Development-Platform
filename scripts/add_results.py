@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
 FEW = 5  # in each tab on the page of a server
 RECENT = 30
@@ -1132,16 +1132,29 @@ def _line(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
+def commit_link(commit: str, repository: str) -> str:
+    """Return the short form of a commit, with a link if everybody can open the repository. A "+" means changes that were not committed."""
+    if not re.fullmatch(r"[0-9a-f]{7,40}\+?", commit):
+        return "-"
+    number, more = commit.rstrip("+"), " with changes" if commit.endswith("+") else ""
+    return (f"[`{number[:7]}`]({repository}/commit/{number})" if repository else f"`{number[:7]}`") + more
+
+
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     if not patches:
-        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet.") | {"patch-details": ""}
+        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet.") | {"patch-details": ""}
     runs = {data["run_id"]: data for data in results}
-    of_issues, local, rows, recent, details = [], [], [], [], []
+    of_issues, local, rows, recent, commits, details = [], [], [], [], [], []
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
             return f"[{name}]({runs[name]['server']}/{name}.md)" if name in runs else name or "-"
+
+        def built(key: str) -> str:
+            """A server until v0.27.1 does not send the commit with the patch, but the result of the job has its short form."""
+            builds = runs.get(patch[key], {}).get("builds", {}).values()
+            return next((build for build in builds if re.fullmatch(r"[0-9a-f]{7,40}\+?", build)), "")
 
         issue = {"run_id": "", "issue": patch["issue"]}
         title = f"{_text(patch['patch_id'])} on {known.get(server, server)}"
@@ -1154,7 +1167,18 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         place = [_text(patch["mode"]), branch_link(patch), files]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
-        rows.append(_line([_text(patch["date"]), name, state, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
+        of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
+        tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
+        rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
+        repository = patch.get("repository", "")
+        repository = repository if re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", repository) else ""
+        with_bug = commit_link(patch.get("failed_commit") or built("failed_run"), repository)
+        with_patch = commit_link(patch["commit"] or patch.get("verified_commit") or built("verified_run"), repository)
+        project = _text(patch.get("project", "")) or "-"
+        address = f"[{repository.removeprefix('https://github.com/')}]({repository})" if repository else "-"
+        places = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
+        content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
+        commits.append(_line([name, places, bug, content or "Only on the server"]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
         if type(patch["issue"]) is int and patch["issue"]:
             of_issues.append(_line([date, name, state, bug, found, *ends, *place]))
@@ -1165,7 +1189,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
             ("GitHub Issue", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
-            ("Commit", _text(patch["commit"])), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
+            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
         details += [f"### {title}", "", "Go Back to all [Patch Results](#continuous-patches)", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
@@ -1180,8 +1204,9 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
+        "commit-table": _table("| PATCH_ID | Repository, Commit | BUG_ID | Content |", commits),
         "patch-details": "\n".join(details),
     }
 

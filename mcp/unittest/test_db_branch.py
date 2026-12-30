@@ -7,9 +7,11 @@ import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -751,6 +753,11 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     (results.path / "report.json").write_text(json.dumps(report))
     bug = Records(records).report_bug("UART loses a byte", results.path.name, [], "It does | not wait at 10.0.0.1.\nReally.", ["src/uart.c:42"], "", 12, "claude")
     Records(records).propose_patch(bug.bug_id, "Wait for the end", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+secret_line\n", "claude")
+    (results.path / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "a" * 40, "not_committed": []}))
+    monkeypatch.setattr(db_branch, "public_repository", lambda project: "https://github.com/owner/firmware")
+    monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
+    patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
+    patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
     db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
 
     clone = tmp_path / "clone"
@@ -759,21 +766,69 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
     for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n## Each\n<!-- patch-details -->\n")
+        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n## Commits\n<!-- commit-table -->\n## Each\n<!-- patch-details -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / "docs/tests/patch-results.md").read_text()
-    of_issue, local, table, recent, each = re.split(r"^## (?:Local|State|Recent|Each)$", page, flags=re.MULTILINE)
+    of_issue, local, table, recent, commits, each = re.split(r"^## (?:Local|State|Recent|Commits|Each)$", page, flags=re.MULTILINE)
     named = "**[PT-UART-001](#pt-uart-001-on-server-a)**"
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | BG-UART-001 |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Mode | DB Branch |" in table and "| Date | PATCH_ID |" in table and f"[JSON](server-a/{results.path.name}" in of_issue  # of the job that has failed
-    assert " | **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
+    assert " | **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | 0 / 1, verified | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"]({'server-a'}/{results.path.name}.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
     assert "secret_line" not in git("log", "--all", "-p", folder=remote)
+    commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "With the bug: `aaaaaaa`"
+    content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
+    assert f"| {named} | {commit}<br/>With the patch: - | BG-UART-001 | {content} |" in commits
+
+
+def test_patches_of_the_same_bug_are_counted(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import patch_parts
+
+    patch = {"issue": None, "mode": "mock", "commit": "", "failed_run": "", "verified_run": "", "date": "2026-01-01", "tests": []}
+    entries = [("a", "PT-A-001", "BG-A-001", "rejected"), ("a", "PT-A-002", "BG-A-001", "verified"), ("a", "PT-B-001", "BG-B-001", "proposed"), ("b", "PT-A-001", "BG-A-001", "approved")]
+    table = patch_parts([(server, patch | {"patch_id": name, "bug_id": bug, "state": state}) for server, name, bug, state in entries], [], {}, {})["continuous-table"]
+    assert table.count("| 1 / 2, verified | BG-A-001 |") == 2 and "| 0 / 1, verified | BG-B-001 |" in table and "| **approved** | 0 / 1, verified | BG-A-001 |" in table
+
+
+def test_only_a_public_repository_is_named(tmp_path, monkeypatch):
+    from pipeline_runner import bugs
+
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        if "secret" in request.full_url:
+            raise OSError("404")
+        return nullcontext()
+
+    monkeypatch.setattr(bugs.urllib.request, "urlopen", urlopen)
+    git("init", "--quiet", folder=tmp_path)
+    assert bugs.public_repository(tmp_path) == ""  # it has no remote
+    git("remote", "add", "origin", "x", folder=tmp_path)
+    for url, address in {
+        "git@github.com:owner/a.b.git": "https://github.com/owner/a.b", "https://github.com/owner/a": "https://github.com/owner/a",
+        "git@github.com:owner/secret.git": "", "git@gitlab.example.com:owner/a.git": "", "/srv/git/a": "", "https://token@github.com/owner/a": "",
+    }.items():  # fmt: skip
+        git("remote", "set-url", "origin", url, folder=tmp_path)
+        assert bugs.public_repository(tmp_path) == address
+    assert len(asked) == 3
+
+
+def test_the_commit_of_a_job(tmp_path):
+    from pipeline_runner.bugs import commit_of_run
+
+    folder = tmp_path / "BD-A" / "20260115-100000-PL-A"
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text("{}")
+    assert commit_of_run(tmp_path, folder.name) == commit_of_run(tmp_path, "") == ""
+    (folder / "run-001-source-CI-A-001.json").write_text(json.dumps({"commit": "b" * 40, "not_committed": [{"path": "x"}]}))
+    assert commit_of_run(tmp_path, folder.name) == "b" * 40 + "+"
 
 
 def test_each_server_describes_itself(remote, tmp_path, monkeypatch, capsys):

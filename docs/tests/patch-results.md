@@ -13,6 +13,22 @@
     | **[Continuous Patches](#continuous-patches)** | Both kinds, because it shows the state today | Yes: the newest result of each patch |
     | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
 
+## Patches and Commits
+
+<br/>
+
+??? info "Patches and Commits: what the columns mean"
+    | Column | Meaning |
+    |---|---|
+    | **PATCH_ID** | The patch, with a link to everything about it in [Each Patch](#each-patch) |
+    | **Repository, Commit** | Where the source is on GitHub, and two of its commits: the one that was built when the test has failed, and the one that has the correction. "with changes": something was not committed yet |
+    | **BUG_ID** | The bug that the patch corrects |
+    | **Content** | What is wrong, and what the patch changes. Only with `publish_details = true` |
+
+    The repository and the links to the commits are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+
+<!-- commit-table -->
+
 ## GitHub Issue
 
 <br/>
@@ -37,10 +53,12 @@
 
 ### Continuous Patches
 
-<!-- continuous-table -->
-
-??? info "About this table"
+??? info "Continuous Patches: state and Patch Count"
     One row for each patch, also those of GitHub issues, with its state today. The ID leads to the patch below, and the other tables have the logs.
+
+    **Patch Count** tells how often this bug was patched: `1 / 3, verified` means that its `BUG_ID` has had 3 patches, and 1 of them was verified by its test.
+
+<!-- continuous-table -->
 
 ### Recent Patches
 
@@ -94,9 +112,10 @@
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
+    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits: with the bug, and with the correction |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis, and how often its bug was patched |
     | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
     | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |

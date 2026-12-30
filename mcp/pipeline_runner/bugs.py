@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import tempfile
+import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
@@ -32,6 +33,7 @@ BUG_ID, PATCH_ID = re.compile(r"BG-[A-Z0-9]+-\d{3}"), re.compile(r"PT-[A-Z0-9]+-
 RUN_ID = re.compile(r"(\d{8}-\d{6})-[\w.-]+")
 REFERENCE = re.compile(r"(?!/|~)[^\s:|`]+:[1-9]\d*(-[1-9]\d*)?")  # src/uart.c:42, or src/uart.c:42-51
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
+GITHUB = re.compile(r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([\w-]+/[\w.-]+?)(?:\.git)?/?")
 BugState = Literal["open", "closed"]
 PatchState = Literal["proposed", "approved", "verified", "rejected"]
 AUTOMATIC = 'automatically: approval = "auto" in the settings of the server, nobody was asked'
@@ -406,6 +408,31 @@ def public_patches(patches: list[Patch], details: bool) -> list[dict]:
         | {key: [redact(text) for text in value] if isinstance(value := getattr(patch, key), list) else redact(value) for key in texts}
         for patch in patches
     ]
+
+
+def commit_of_run(results: Path, run_id: str) -> str:
+    """Return the commit that a job has built, with "+" behind it if there were changes that were not committed. "" without a build of its own."""
+    folder = find_job(results, run_id) if run_id else None
+    for path in sorted(folder.glob("run-*-source-*.json")) if folder else ():
+        with suppress(OSError, ValueError, KeyError, TypeError):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if COMMIT.fullmatch(data["commit"]):
+                return data["commit"] + ("+" if data["not_committed"] else "")
+    return ""
+
+
+def public_repository(project: Path) -> str:
+    """Return the address of a project on GitHub, only if everybody can open it: the name of a private repository stays on the server."""
+    command = ["git", "-C", str(project), "remote", "get-url", "origin"]
+    try:
+        url = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10).stdout.strip()
+        if not (found := GITHUB.fullmatch(url)):
+            return ""
+        address = f"https://github.com/{found[1]}"
+        with urllib.request.urlopen(urllib.request.Request(address, method="HEAD"), timeout=10):  # without a token, as everybody
+            return address
+    except (OSError, subprocess.SubprocessError):
+        return ""
 
 
 def _same(source: str, commit: str) -> bool:

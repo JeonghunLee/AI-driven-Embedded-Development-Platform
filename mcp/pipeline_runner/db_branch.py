@@ -16,15 +16,16 @@ import time
 import urllib.request
 from collections import deque
 from collections.abc import Iterable
+from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, short_name, tests_folder
+from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_projects, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
-from pipeline_runner.bugs import Records, public_patches
+from pipeline_runner.bugs import Records, commit_of_run, public_patches, public_repository
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
@@ -196,7 +197,15 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
         return
     target = folder / FOLDER / settings.server
     target.mkdir(parents=True, exist_ok=True)
-    data = {"server": settings.server, "patches": public_patches(patches, settings.publish_details)}
+    public, addresses = public_patches(patches, settings.publish_details), {}
+    for patch, entry in zip(patches, public, strict=True):
+        entry["failed_commit"], entry["verified_commit"] = (commit_of_run(results, run_id) for run_id in (patch.failed_run, patch.verified_run))
+        if settings.publish_details and patch.project:
+            if patch.project not in addresses:
+                with suppress(ToolError):  # the project can be gone
+                    addresses[patch.project] = public_repository(load_projects().find(patch.project))
+            entry |= {"project": redact(patch.project), "repository": addresses.get(patch.project, "")}
+    data = {"server": settings.server, "patches": public}
     (target / PATCH_FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
