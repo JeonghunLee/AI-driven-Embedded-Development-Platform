@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import NO_BOARD, PipelineConfig, load_config, load_db_branch_config, load_ids, load_projects
+from main_mcp.config import NO_BOARD, PipelineConfig, load_db_branch_config, load_projects, sources_of_board
 from pipeline_runner.result_folders import board_of_designs
 from pipeline_runner.server_info import read_system, software_version
 from sub_mcp.boards.devices import channels_of, tested_hardware
@@ -40,10 +40,7 @@ def board_source(config: PipelineConfig) -> str:
     places = []
     if config.board != NO_BOARD:
         try:
-            ci_ids, cd_ids, _ = load_ids()
-            board = load_config().devices.get(config.board)
-            names = [*(cd.ci_id for cd in cd_ids.values() if cd.board == config.board), *(board.ci_ids if board else [])]
-            places = [ci_ids[name].directory for name in names if name in ci_ids]
+            places = sources_of_board(config.board)
         except ToolError:
             pass
     try:

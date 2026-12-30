@@ -252,7 +252,10 @@ It shows the patches, and only people approve or reject them with it:
 
 | Command | Meaning |
 |---|---|
-| **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
+| **`list`** | The patches of all projects that wait for you or for their test |
+| **`list --all`** | Every patch of every project, below its project and boards |
+| **`list --target`** | Only one project, which you choose by its number, with all of its patches. Or name it: `list <PROJECT>`, `list <BOARD_ID>` |
+| **`approve`** | **You need no `PATCH_ID`:** choose the project by its number, then answer `[y/n]` for each patch that waits. Or name it: `approve <PROJECT>`, `approve <BOARD_ID>`. Here `n` is an answer, not a mistake |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
