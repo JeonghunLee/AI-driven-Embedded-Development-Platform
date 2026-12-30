@@ -16,7 +16,7 @@
 
     With `approval = "auto"` in `[patches]`, step 2 needs no answer from you.
 
-    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. **With the patch** has the link to the commit; *not pushed yet* means that GitHub does not have it.
+    **Is an approved patch in Git already?** Yes, as soon as the AI agent has used `apply_patch`: with `commit = true`, the default, it makes the commit. The **push is an option**, [`push = true`](../code-modification/patch-management.md#options) in `[patches]`; without it, you push the branch yourself. The tables have the link to the commit; *not pushed yet* means that GitHub does not have it.
 
 ??? question "GitHub Issue and Local: is a patch listed twice?"
     | Table | Which patches | Listed twice |
@@ -24,47 +24,6 @@
     | **[GitHub Issue](#github-issue)** | A test of a GitHub issue has found the bug | No, never in Recent |
     | **[Continuous Patches](#continuous-patches)** | Both kinds, because it counts all patches of a repository | Only as a number |
     | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
-
-## Patches and Commits
-
-<br/>
-
-??? info "Patches and Commits: what the columns mean"
-    | Column | Meaning |
-    |---|---|
-    | **PATCH_ID** | The patch, with a link to [its own page](#explanations) |
-    | **Repository** | Where the source is on GitHub |
-    | **With the bug** | The commit that was built when the test has failed, and its branch. "with changes": something was not committed yet |
-    | **With the patch** | The commit that has the correction, and its branch. "not pushed yet": GitHub does not have this commit, so it has no link |
-    | **Patch file** | The same change as its commit. It is there before the approval too |
-    | **BUG_ID** | The bug that the patch corrects, with a link to its log |
-    | **Patch Information** | Four [logs](#logs-of-a-patch), in the order of the work: Bug → Analysis → Fix → Git |
-
-    The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
-
-<!-- commit-table -->
-
-## Logs of a Patch
-
-<br/>
-
-The tables have the column **Patch Information**: Bug → Analysis → Fix → Git. Select a **log** to read it. The **BUG_ID** leads to the log of the bug too.
-
-| Log | What it has |
-|---|---|
-| **Bug** | What is wrong, the job that has failed, **repository, branch, commit, and whether it is pushed**, the result of the test before the patch, and the **whole log of the first run that has failed**. It stays, also when the patch is verified |
-| **Analysis** | Why it is wrong, and the places in the source |
-| **Fix** | What the patch changes, the result of the test after the patch, and the change itself |
-| **Git** | **Where the patch is in Git**: repository, and for the commit with the bug and the one with the patch its branch, whether it is pushed, and `FAIL` or `PASS` of the test. The one with the patch also has its merge and its pull request |
-
-**Repository, Commit** has the commit with the bug, and below it the one with the patch, as soon as there is one.
-
-The [page of the patch](#explanations) has the logs of the tests, **`FAIL Log`** with the bug and **`PASS Log`** with the patch.
-
-**JSON**, next to the log **Git**, has the same for programs: `repository`, and for each of the two commits `branch`, `commit`, `push`, and `result`. The commit with the patch also has `merge`, the branch into which it was merged, and `pull_request`. `null` means not known, or not there.
-
-??? info "Logs of a Patch: what is only on the server"
-    The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
 
 ## GitHub Issue
 
@@ -116,19 +75,38 @@ The [page of the patch](#explanations) has the logs of the tests, **`FAIL Log`**
 ??? info "What each section shows"
     | Section | What it shows |
     |---|---|
-    | **[Patches and Commits](#patches-and-commits)** | The name of each patch, its repository, and its two commits with their branches: with the bug, and with the correction |
-    | **[Logs of a Patch](#logs-of-a-patch)** | What the logs of the bug, the analysis, the fix, and Git have |
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
     | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
     | **[Continuous Patches](#continuous-patches)** | Statistics: one row for each repository, with its **Patch Count**, and how many of its bugs are fixed |
     | **[Recent Patches](#recent-patches)** | The latest 30, with their logs and commits |
+
+??? info "The tables: what the columns mean"
+    | Column | Meaning |
+    |---|---|
+    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state |
+    | **BUG_ID** | The bug that the patch corrects, with a link to its log |
+    | **CT_ID or DV_ID** | The tests that have found the bug, and must pass with the patch |
+    | **Patch Information** | The logs, in the order of the work: Bug → Analysis → Fix → Git |
+    | **Repository, Commit / Branch** | Where the source is on GitHub. Below it the commit with the bug and its branch, and as soon as there is one, the commit with the patch and its branch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
+
+    The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
+
+??? info "Logs of a patch: Bug → Analysis → Fix → Git"
+    | Log | What it has |
+    |---|---|
+    | **Bug** | What is wrong, and the whole log of the first test that has failed |
+    | **Analysis** | Why it is wrong, and the places in the source |
+    | **Fix** | What the patch changes, the change itself, and the result of the test after it |
+    | **Git** | Repository, branch, commit, push, merge, pull request, and `FAIL` or `PASS`: with the bug, and with the patch. **JSON** has the same for programs |
+
+    The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
 
 ??? info "Page of a patch: what it shows"
     Select a **PATCH_ID** in a table: each patch has a page of its own.
 
     | Part | What it shows |
     |---|---|
-    | **Patch Summary** | State, the [logs](#logs-of-a-patch) of bug, analysis, fix, and Git, repository, branch, and commits, and the logs of the tests |
+    | **Patch Summary** | State, the logs of bug, analysis, fix, and Git, repository, branch, and commits, and the logs of the tests |
     | **CT Results** or **DV Results** | The tests of the bug, before the patch and after it |
     | **Change** | The change itself, only if the project is public on GitHub |
     | **How to Apply It** | The commands: on the server, and in your own copy of a public project. A rejected patch says that it must not be applied |

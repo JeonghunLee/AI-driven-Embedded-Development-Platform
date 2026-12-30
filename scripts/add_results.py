@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
 FEW = 5  # in each tab on the page of a server
 RECENT = 30
@@ -1282,9 +1282,9 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
 def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> tuple[dict[str, str], dict[str, str]]:
     """Return the tables, and the page and the logs of each patch by their paths in docs/tests, such as Server-A/patches/PT-UART-001.md."""
     if not patches:
-        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet."), {}
+        return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
-    of_issues, local, recent, commits, pages = [], [], [], [], {}
+    of_issues, local, recent, pages = [], [], [], {}
     sources: dict[tuple[str, str], list[tuple[dict, str]]] = {}  # the patches of each repository, the newest first
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
@@ -1332,9 +1332,8 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources.setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
-        source = "<br/>".join(filter(None, (address.strip("-"), *(text.partition(" in ")[0] for text in (with_bug, with_patch) if text != "-"))))  # the branches are in the table of the commits
+        source = "<br/>".join(filter(None, (address.strip("-"), *(text.replace(" in ", " ", 1) for text in (with_bug, with_patch) if text != "-"))))
         two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
-        commits.append(_line([name, address, *(text.replace(" in ", "<br/>", 1) for text in (with_bug, with_patch)), patch_file or "-", bug, steps]))
         if type(patch["issue"]) is int and patch["issue"]:
             of_issues.append(_line([date, f"{name}<br/>{state}", bug, found, two_steps, source, *place]))
         else:
@@ -1355,13 +1354,12 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Commit / Branch | Mode | DB Branch |"
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
         "continuous-table": f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources)),
         "recent-table": recent_table(f"| {columns}", recent),
-        "commit-table": _table("| PATCH_ID | Repository | With the bug<br/>(commit / branch) | With the patch<br/>(commit / branch) | Patch file | BUG_ID | Patch Information |", commits),
     }, pages
 
 

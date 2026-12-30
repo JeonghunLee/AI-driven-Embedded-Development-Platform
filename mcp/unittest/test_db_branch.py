@@ -777,11 +777,11 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
     for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n## Commits\n<!-- commit-table -->\n")
+        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / "docs/tests/patch-results.md").read_text()
-    of_issue, local, table, recent, commits = re.split(r"^## (?:Local|State|Recent|Commits)$", page, flags=re.MULTILINE)
+    of_issue, local, table, recent = re.split(r"^## (?:Local|State|Recent)$", page, flags=re.MULTILINE)
     each = (clone / "docs/tests/server-a/patches/PT-UART-001.md").read_text()
     named = "**[PT-UART-001](server-a/patches/PT-UART-001.md)**"
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
@@ -807,14 +807,13 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
     steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log) → Git: [log]({logs}-git.log), [JSON]({logs}.json)"
-    assert f"| {steps} |" in commits and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
+    assert f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
-    file = "[PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else "-"
     address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
-    branch = "<br/>[work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
+    branch = " [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
     two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
-    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit} | mock |" in of_issue and "| Repository, Commit | Mode |" in of_issue
-    assert f"| {named} | {address} | {commit}{branch} | - | {file} | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) | {steps} |" in commits
+    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit}{branch} | mock |" in of_issue and "| Repository, Commit / Branch | Mode |" in of_issue
+    assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "\nlnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details
