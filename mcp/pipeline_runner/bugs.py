@@ -432,7 +432,7 @@ def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}
-        | {"date": patch.history[-1][:10], "tests": [{key: redact(text) for key, text in test.items()} for test in patch.tests]}
+        | {"date": patch.history[-1][:16].replace("T", " "), "tests": [{key: redact(text) for key, text in test.items()} for test in patch.tests]}
         | {key: [redact(text) for text in value] if isinstance(value := getattr(patch, key), list) else redact(value) for key in texts}
         for patch in patches
     ]

@@ -1321,7 +1321,7 @@ def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[
         bugs = {patch["bug_id"] for patch, _ in own}
         fixed = {patch["bug_id"] for patch, _ in own if patch["state"] == "verified"}
         counts = [f"**{states.count('verified')} / {len(own)}**<br/>verified", f"**{len(fixed)} / {len(bugs)}**<br/>fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
-        rows.append(_line([_text(newest["date"]), repository_link, *counts, f"{name}<br/>{_text(newest['state'])}", branch_link(newest)]))
+        rows.append(_line([f'<span class="one-line">{_text(newest["date"])}</span>', repository_link, *counts, f"{name}<br/>{_text(newest['state'])}", branch_link(newest)]))
     return rows
 
 

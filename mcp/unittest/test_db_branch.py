@@ -802,6 +802,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named}<br/>**proposed** | [BG-UART-001](server-a/patches/PT-UART-001-bug.log) |" in of_issue
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in state and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
+    assert all(re.search(r'<span class="one-line">\d{4}-\d\d-\d\d \d\d:\d\d</span>', part) for part in (table, of_issue))  # the time as well
     assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
     assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
