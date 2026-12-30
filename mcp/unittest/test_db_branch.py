@@ -852,9 +852,9 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
     address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
-    branch = " [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else ""
+    branch = "[work/uart](https://github.com/owner/firmware/tree/work/uart) " if details else ""
     two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
-    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{commit}{branch} | mock |" in of_issue and "| Repository, Commit / Branch | Mode |" in of_issue
+    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | mock |" in of_issue and "| Target Repo / Branch / Commit | Mode |" in of_issue
     assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "or with this command: the first answer counts" in each and "lnxdev-cli patch approve PT-UART-001 " in each
@@ -959,15 +959,20 @@ def test_the_log_of_git_says_whether_a_patch_is_pushed(monkeypatch):
     assert f"Pushed:       yes\nLink:         https://github.com/owner/a/commit/{'a' * 40}\n" in patch_logs(patch | {"not_pushed": []}, {})["Git"]
 
 
+FIXED = {"state": "verified", "commit": "a" * 40, "merge": "", "not_pushed": [], "repository": "https://github.com/owner/a", "failed_branch": "work", "verified_branch": "fix/a"}
+
+
 @pytest.mark.parametrize(
     ("facts", "current", "following"),
     [
-        ({"state": "proposed"}, "propose", "approve or reject (you)"),
-        ({"state": "approved", "approved_in": "terminal"}, "propose -> approve (checked)", "apply and test (server)"),
-        ({"state": "verified", "commit": "a" * 40, "merge": ""}, "propose -> approve (checked) -> verified", "merge (you)"),
-        ({"state": "verified", "commit": "a" * 40, "merge": "main", "approved_in": "auto"}, "propose -> approve (automatic) -> verified -> merged", "none"),
-        ({"state": "verified"}, "propose -> approve (checked) -> verified", "commit and merge (you)"),
-        ({"state": "rejected"}, "propose -> rejected", "none"),
+        ({"state": "proposed", "shown_in": 7}, "proposed", "approve or reject (you, issue #7)"),
+        ({"state": "approved", "approved_in": "terminal"}, "proposed -> approved (local)", "apply and test (server)"),
+        (FIXED | {"approved_in": "issue", "issue": 7}, "proposed -> approved (issue #7) -> verified -> (merge or pull request)", "merge or pull request (you): https://github.com/owner/a/compare/work...fix/a?expand=1"),
+        (FIXED | {"not_pushed": ["a" * 40]}, "proposed -> approved -> verified -> (merge or pull request)", "merge or pull request (you)"),
+        (FIXED | {"pull_request": {"number": 4, "state": "open"}}, "proposed -> approved -> verified -> (merge or pull request)", "pull request #4 (you): https://github.com/owner/a/pull/4"),
+        (FIXED | {"merge": "main", "approved_in": "auto"}, "proposed -> approved (automatic) -> verified -> merged", "none"),
+        ({"state": "verified"}, "proposed -> approved -> verified -> (merge or pull request)", "commit, then merge or pull request (you)"),
+        ({"state": "rejected"}, "proposed -> rejected", "none"),
     ],
 )  # fmt: skip
 def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, following):
@@ -980,6 +985,17 @@ def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, fo
     assert "Analysis:     word word" in text and f"\n{'':<14}word" in text and text.index("Analysis:") < text.index("RUN_ID:       RUN-1") < text.index("With the patch:")
     data = json.loads(patch_json(patch, {}))
     assert (data["current_step"], data["next_step"]) == (current, following)
+
+
+def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import merge_link
+
+    assert merge_link(FIXED) == ("merge or pull request", "https://github.com/owner/a/compare/work...fix/a?expand=1")
+    assert merge_link(FIXED | {"failed_branch": ""})[1] == "https://github.com/owner/a/compare/fix/a?expand=1"
+    assert merge_link(FIXED | {"pull_request": {"number": 4, "state": "open"}}) == ("pull request #4", "https://github.com/owner/a/pull/4")
+    for facts in ({"state": "approved"}, {"merge": "main"}, {"not_pushed": ["a" * 40]}, {"repository": "https://example.com/a/b"}, {"verified_branch": "a b)"}):
+        assert merge_link(FIXED | facts) == ("", "")
 
 
 @pytest.mark.parametrize(
