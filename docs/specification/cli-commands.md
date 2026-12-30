@@ -238,6 +238,7 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | **`lnxdev-cli publish`** | Only shows which results are not on GitHub yet, the newest 20 |
 | **`lnxdev-cli publish <RUN_ID> ...`** | Sends these results |
 | `lnxdev-cli publish --latest <N>`, `-l` | Sends the newest `N` that are not there yet, from 1 to 100. Default: none |
+| `lnxdev-cli publish --again <RUN_ID>` | Sends a result once more that is there already, for example so that an older one also gets its [recordings for GTKWave](../hardware/signal-waveform-analysis.md). Default: it stays as it is |
 | `lnxdev-cli publish --choose` | Shows the same list with numbers, and asks which ones to send. Default: it only shows them |
 
 | Exit code | Meaning |

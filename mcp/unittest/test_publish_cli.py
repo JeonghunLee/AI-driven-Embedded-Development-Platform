@@ -94,6 +94,8 @@ def test_show_then_send(server, tmp_path, monkeypatch, capsys):
     assert call(monkeypatch, "20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == 0
     text = capsys.readouterr().out
     assert "20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001: it is on GitHub already" in text and "1 of 1 results sent" in text
+    assert call(monkeypatch, "--again", "20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == 0
+    assert "sent      20260103-100000" in capsys.readouterr().out
     assert call(monkeypatch) == 0 and "All results are on GitHub" in capsys.readouterr().out
 
     before = git("rev-parse", "db_result_00", folder=remote)
