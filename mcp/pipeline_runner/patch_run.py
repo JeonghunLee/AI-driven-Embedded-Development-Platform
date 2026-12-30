@@ -20,7 +20,7 @@ from main_mcp.job_errors import require_everything
 from main_mcp.locks import DeviceBusy, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from pipeline_runner import db_branch
-from pipeline_runner.bugs import Bug, Patch, Records, source_of_run
+from pipeline_runner.bugs import Bug, Patch, Records, _contains, source_of_run
 from pipeline_runner.patch_apply import Applied, bring_in, git
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import board_of_result, find_job
@@ -108,8 +108,9 @@ def follow(records: Records, patch_id: str, config: PipelineConfig | None = None
         reserve_project(name, AGENT, f"apply and test {patch_id}", LOCK_SECONDS)
 
     when_free(reserve, wait_seconds, tell)
-    before = git(project, "branch", "--show-current")
+    before = ""
     try:
+        before = git(project, "branch", "--show-current")
         done = _apply(records, patch, project, tell)
         reports, job = _test(config, repeats_of(bug), f"test {patch_id}", wait_seconds, tell)
         result = _record(records, patch_id, done, reports, job)
@@ -125,9 +126,9 @@ def follow(records: Records, patch_id: str, config: PipelineConfig | None = None
 
 def _apply(records: Records, patch: Patch, project: Path, tell: Callable[[str], None]) -> Applied:
     settings, branch = load_patches_config(), f"fix/{patch.patch_id.lower()}"
-    if settings.branch and patch.commit and _has(project, branch):  # an earlier start was interrupted after this step
+    if settings.branch and settings.commit and _has(project, branch) and _contains(project, branch, patch):  # an earlier start was interrupted after this step
         git(project, "switch", "--quiet", branch)
-        return Applied(patch.patch_id, str(project), branch, [], patch.commit)
+        return Applied(patch.patch_id, str(project), branch, [], git(project, "rev-parse", "--short", "HEAD"))
     start = source_of_run(load_result_dir(), patch.failed_run)[1] if settings.branch and settings.commit else ""
     if start and start != branch and (_has(project, start) or _has(project, f"origin/{start}", "remotes")):
         if changed := git(project, "status", "--porcelain", "--untracked-files=no"):

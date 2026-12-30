@@ -98,6 +98,16 @@ def test_a_wrong_patch_stays_approved_and_says_why(server):
     assert server.git("log", "--format=%s", "fix/pt-uart-001").splitlines()[0] == "fix: Write new"
 
 
+def test_it_goes_on_after_an_interruption(server, monkeypatch):
+    name = server.patch()
+    server.approve(name)
+    with monkeypatch.context() as patched, pytest.raises(KeyboardInterrupt):
+        patched.setattr(server.records, "applied", lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))  # after the commit, before the record
+        server.follow(name)
+    assert not server.records.patch(name).commit and not patch_run.main_client().status()
+    assert server.follow(name).passed and server.records.patch(name).state == "verified"
+
+
 def test_nothing_changes_while_the_project_is_in_use(server, monkeypatch):
     name = server.patch()
     server.approve(name)
