@@ -25,7 +25,7 @@ flowchart TD
     subgraph Agent["REMOTE AI Agent: command, analysis, review"]
         A1["Claude Code"]
         A2["Codex"]
-        A3["gh, over HTTPS <br/> git push, issues, Actions"]
+        A3["git: push <br/> gh: GitHub Actions, issues"]
     end
 
     subgraph Server["Linux Development Server"]

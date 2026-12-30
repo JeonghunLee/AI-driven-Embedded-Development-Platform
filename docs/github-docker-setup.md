@@ -48,19 +48,30 @@ flowchart LR
 | **Let the server push** a target project, such as its patches | [Target Project: Token or Key](#target-project-token-or-key) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
-| **Commit and push**, and see whether the CI has passed | [`git`](#commit-and-push) on your PC, with a token or an SSH key. For the CI: the website, or [`gh`](#gh) |
+| **Commit and push**, and see whether the CI has passed | [`git`](#commit-and-push) on your PC, with a token or an SSH key. For the CI: [`gh`](#gh) for the AI agent, the website for you |
 
 ## GitHub
 
 <br/>
 
-**`git` and a token are enough.** `gh` is only an option:
+**This platform and a target project need different things:**
 
-| | **`git`** | **GitHub Token** | **`gh`** (option) |
+| | **This platform**, this repository | **Target project**, in `target_projects/` |
+|---|---|---|
+| **Tested by** | GitHub Actions | This server, with its pipelines |
+| **Push** | `git`, from your PC | `git`, by the server |
+| **Login of the push** | Your token or SSH key | Its own [Target Token or Target Key](#target-project-token-or-key) |
+| **`gh`** | **Needed by the AI agent**, to look at GitHub Actions | **Not needed** |
+| **Token on the server** | [Host Token](#host-token), for issues and results | Target Token |
+
+What each of them is:
+
+| | **`git`** | **GitHub Token** | **`gh`** |
 |---|---|---|---|
 | **What is it?** | A program for files and commits | The password of `git` and of the server for GitHub | A program that asks GitHub for everything else |
 | **Where?** | Your PC (Host), and the server | The server. Also your PC, if you have no other login | Only your PC (Host) |
-| **What for?** | `git commit`, `git push` | Push, issues, and results | Has the CI passed? Issues. The website shows the same |
+| **What for?** | `git commit`, `git push` | Push, issues, and results | **GitHub Actions**: has the CI passed? Issues |
+| **Who needs it?** | Everybody | Everybody with an `https://` address | **The AI agent**. You can use the website |
 
 ```mermaid
 flowchart LR
@@ -70,7 +81,7 @@ flowchart LR
     end
     subgraph PC["YOUR PC (HOST): your own login"]
         GIT["git push <br/> you or the AI agent"]
-        GHC["website, or gh <br/> (option)"]
+        GHC["gh: the AI agent <br/> website: you"]
     end
     PUSH -->|"Git"| DB[("DB Branch")]
     ISS -->|"read, label, <br/> comment"| GI["GitHub issues"]
@@ -121,7 +132,13 @@ Git for Windows opens a window instead: choose **Token**, or sign in with the br
 
 ### gh
 
-**An option, only on your PC (Host).** Without it, look at the same things on the GitHub website, under **Actions** and **Issues**.
+Only on **your PC (Host)**:
+
+| Who | `gh` |
+|---|---|
+| **AI agent, for this platform** | **Needed.** It merges a branch only after the CI has passed, and `git` cannot ask GitHub Actions |
+| AI agent, for a target project | Not needed: this server tests it |
+| **You** | An option. The website shows the same, under **Actions** and **Issues** |
 
 | Question | Command |
 |---|---|
@@ -230,7 +247,7 @@ A project that is only on this server, such as `hello`, needs none.
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/esp32-test-firmware
         ```
 
-        It makes a new key, only for this project, and changes the address of the project to `git@github.com:`. Your other keys stay as they are.
+        It makes a key only for this project, if there is none yet, and changes the address of the project to `git@github.com:`. If the Git name or email is missing, it asks for them. Your other keys stay as they are.
 
     2. **Copy** the public key that it shows, `ssh-ed25519 ...`.
     3. **Add it** on the GitHub page that it names, with **Allow write access**.
