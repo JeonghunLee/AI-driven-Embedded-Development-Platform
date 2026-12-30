@@ -106,6 +106,55 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **[Source in a Build](code-modification/patch-management.md#source-in-a-build)** | Which commit, patches, and other changes are in this build? |
 | **[Verify a Patch](code-modification/patch-management.md#verify-a-patch)** | Who has to agree, and how is it proven? |
 
+## From a Failed Pipeline to the Merge
+
+<br/>
+
+!!! warning "Planned: parts of this chain do not exist yet"
+    The table below says for each step what works today.
+
+A failed pipeline starts the way to the patch, and each later step runs the pipeline again. The patch is **not a step inside the `PIPELINE_ID`**: it comes after it, so each `RUN_ID` still has the result of exactly one source.
+
+```mermaid
+flowchart LR
+    P["PIPELINE_ID <br/> CI, CD, CT"] -->|failed| B["BUG_ID <br/> unconfirmed, <br/> by the server"]
+    B --> R["ROOT CAUSE <br/> AI Agent or you"]
+    R --> C["PATCH_ID <br/> proposed"]
+    C --> A{"APPROVAL <br/> ask: you <br/> auto: at once"}
+    A -->|yes| V["Test of the bug, <br/> then the WHOLE <br/> PIPELINE"]
+    V -->|passed| Y{"MERGE <br/> only you"}
+    Y -->|yes| J["Joined source: <br/> both again"]
+    J -->|passed| M["MERGED"]
+    R -->|"cable, instrument, <br/> or wrong test"| N["closed, <br/> no patch"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class R,C entry
+    class P,B,V,J build
+    class A,Y focus
+    class M,N result
+```
+
+!!! info "How to read the picture"
+    | Step | Today | Planned |
+    |---|---|---|
+    | **Failed test → `BUG_ID`** | An AI agent or you record it | **The server records it by itself** as `unconfirmed`: the `CT_ID`, the `RUN_ID`, and the error, without a root cause. If the test has an open bug already, the run is added to that one |
+    | **Root cause** | An AI agent or you | The same. It confirms the bug, or closes it as no bug. **Without it there is no patch** |
+    | **`PATCH_ID`** | An AI agent or you | The same |
+    | **Test after the approval** | The pipeline that has found the bug. If a single test has found it: `CI_ID`, `CD_ID`, and this test | The test of the bug, as often as before, **then the whole pipeline of the board once** |
+    | **Test before the merge** | The same, with the joined source | The test of the bug and the whole pipeline again, with the joined source. **If one test fails, nothing is merged** |
+    | **Another open bug** | Its test fails in the whole pipeline, and a person has to see that it is an old failure | A test that failed before the patch and has its own open bug does not stop the patch. The question about the merge names it |
+    | **Approval and merge** | You. With `"auto"`, only the merge | The same |
+
+??? question "Inside the pipeline: why the patch is not one of its steps"
+    | If it were a step | What would happen |
+    |---|---|
+    | **Approval** | The pipeline waits for your answer, and keeps the board reserved |
+    | **Result** | One `RUN_ID` has two sources, and nobody sees which one has passed |
+    | **Repeated runs** | The source changes between the runs, so the failure rate means nothing |
+
 ## Who Does What
 
 <br/>
