@@ -1228,7 +1228,7 @@ config:
 flowchart LR
     subgraph PC["YOUR PC (HOST)"]
         AG["AI Agent"] ==> GIT["git <br/> token or SSH key"]
-        AG --> GHC["website, or gh <br/> (option)"]
+        AG ==> GHC["gh <br/> your own login"]
     end
     AG ==> SSH["SSH <br/> to the server"]
     subgraph SRV["LINUX SERVER"]
@@ -1243,7 +1243,7 @@ flowchart LR
         I["Issues"]
     end
     GIT ==> P
-    GHC -->|HTTPS| A & I
+    GHC ==>|HTTPS| A & I
     GH ==>|"HTTPS, token"| I
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -1251,8 +1251,7 @@ flowchart LR
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     class AG,SSH,RUN entry
-    class GH,GIT focus
-    class GHC entry
+    class GH,GIT,GHC focus
     class MAIN mcp
     class P,A,I result
     style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
@@ -1265,8 +1264,8 @@ flowchart LR
 | Way | Where | Login | Does |
 |---|---|---|---|
 | **`git`** | Your PC (Host), by the AI agent or you | Your own token or SSH key | **`git push`** of your source |
-| **`gh`**, an option | Your PC (Host) | Your own, once with the browser | **Issues**, and **Actions**: has the CI passed? The website shows the same |
-| **GitHub MCP** | Linux server, also at night | [GitHub Token](../github-docker-setup.md#github-token) | **Issues** only |
+| **`gh`** | Your PC (Host), by the AI agent. You can use the website | Your own, once with the browser | **Actions**: has the CI passed? And **issues** |
+| **GitHub MCP** | Linux server, also at night | [Host Token](../github-docker-setup.md#host-token) | **Issues** only |
 
 `git push` needs no `gh`, see [Commit and Push](../github-docker-setup.md#commit-and-push).
 
@@ -1284,7 +1283,7 @@ An issue that starts a test goes through the program `lnxdev-mcp-issues` to the 
 | Step | Command |
 |---|---|
 | **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
-| 2. Save a token, if tests start from issues | See [GitHub Token](../github-docker-setup.md#github-token) |
+| 2. Save a token, if tests start from issues | See [Host Token](../github-docker-setup.md#host-token) |
 | 3. Connect an agent | On your PC, with one of the commands below |
 
 === "Claude Code"

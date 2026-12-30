@@ -186,24 +186,24 @@ Only if you use [issues or the result site](github-docker-setup.md). The server 
 | Where | Check | Command | You should see |
 |---|---|---|---|
 | **Your PC (Host)** | [`git`](github-docker-setup.md#commit-and-push) may push. This sends nothing | `git push --dry-run` | No `denied`, `403`, or `failed` |
-| Your PC (Host), an option | [`gh`](github-docker-setup.md#gh) is logged in, to see whether the CI has passed | `gh auth status` | `Logged in to github.com` |
+| **Your PC (Host)** | [`gh`](github-docker-setup.md#gh) is logged in. The AI agent needs it to see whether the CI has passed | `gh auth status` | `Logged in to github.com` |
 | **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token-host` | `600` |
-| **Server** | The token works for your repository | The command below | The number of an issue |
+| **Server** | The Host Token works for your repository | The command below | `200` |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
 
 ```bash
-# on the server; the token is used only for this one command
-GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token-host)" gh issue list --repo OWNER/REPOSITORY --limit 1
+# on the server; put in your own OWNER/REPOSITORY
+printf 'Authorization: Bearer %s' "$(cat ~/.config/lnxdev-mcp/github-token-host)" | curl -s -o /dev/null -w '%{http_code}\n' -H @- 'https://api.github.com/repos/OWNER/REPOSITORY/issues?per_page=1'
 ```
 
 !!! info "`gh` login: it is right that the server is not logged in"
-    The server itself works with the [token](github-docker-setup.md#github-token) and without `gh`. Here `gh` is only a quick way to try the token.
+    The server works with its [tokens](github-docker-setup.md#github-token) and without `gh`. The Target Token of a project is tried when you [register it](github-docker-setup.md#target-project-token-or-key).
 
 | You see | Cause | What to do |
 |---|---|---|
-| `gh: command not found` | It is not installed | Server: `Remote Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
-| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
-| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-docker-setup.md#github-token) again |
+| `gh: command not found`, on your PC | It is not installed | [cli.github.com](https://cli.github.com/) |
+| `401` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
+| `403` or `404` | The token is not for this repository, or a permission is missing | [Create the Host Token](github-docker-setup.md#host-token) again |
 
 ## Check VS Code
 
