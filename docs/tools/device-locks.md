@@ -309,7 +309,7 @@ flowchart LR
 | Build MCP | No | `build_project` reserves the project itself |
 | Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
-| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
+| **Any of them in a pipeline** | **No**, except for an AI agent with [`run_pipeline`](#who-locks): the board | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
@@ -588,6 +588,7 @@ Changes apply to the next call; nothing has to be restarted. An agent sees the s
 
 All are optional. Write only what is really connected:
 
+<!-- --8<-- [start:board-settings] -->
 | Setting | Example | What it gives |
 |---|---|---|
 | `description` | `"ESP32 at the ESP-Prog"` | Text for people and agents |
@@ -602,16 +603,18 @@ All are optional. Write only what is really connected:
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
 | **`equipments`** | `["test_equipments.ft2232.toml"]` | Instruments that belong to the board, by their file; with `:<name>` behind it if the file has several. They are locked together, and `board_changes` in their file changes the board. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
 | **`ci_ids`**, **`cd_ids`** | `["CI-ESP32-001"]`, `["CD-ESP32-001"]` | Its builds, and what brings them onto it. A `CD_ID` belongs to exactly one board |
-| **`channels`** | `["IF-TA-JTAG-ESP32"]` | Its own [channels](mcp-id-channel-management.md), without the USB ID. Those of its instruments come from their files |
+| **`channels`** | `["IF-TA-JTAG-ESP32"]` | Its own [channels](../tools/mcp-id-channel-management.md), without the USB ID. Those of its instruments come from their files |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. `channel` can be left out; `max_current` is needed. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
 | `limits`, a table of its own: `[limits.<BOARD_ID>]` | `voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }` | `channel`: what measures it. What the tests `CT-BENCH-*` accept: `min`, `max`, or both, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels, `0` or `1`, that a Digilent gives to pins of the board, one after another. Pins: `DIO0` to `DIO15` |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |
+<!-- --8<-- [end:board-settings] -->
 
 #### Settings of an Instrument
 
 An instrument is `[equipment.<name>]` in the file of its kind:
 
+<!-- --8<-- [start:instrument-settings] -->
 | Setting | Example | For | What it gives |
 |---|---|---|---|
 | `description` | `"Analog Discovery 2"` | All | Text for people and agents |
@@ -627,19 +630,22 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `channels` | `{ A = ["jtag"], B = ["uart"] }` | FTDI | What each channel is used for |
 | `input_only_pins` | `{ ADBUS2 = "why" }` | FTDI | Pins that the board drives. They must never be outputs |
 | `allow_outputs` | `false` | FTDI, Digilent | `true` lets tests drive its pins |
-| `mock` | `true` | Simulated | An instrument of a [virtual board](virtual-board.md). It has only `description` and `board_changes` |
+| `mock` | `true` | Simulated | An instrument of a [virtual board](../tools/virtual-board.md). It has only `description` and `board_changes` |
+<!-- --8<-- [end:instrument-settings] -->
 
 !!! danger "Instrument outputs: check connections before `allow_outputs = true`"
     Look at what is connected on **this** server. Two outputs on one pin can damage the board and the instrument.
 
 **What the instrument changes at the board** is in `[equipment.<name>.board_changes]`:
 
+<!-- --8<-- [start:instrument-changes] -->
 | Setting | Example | What it does |
 |---|---|---|
 | **`add_channels`** | `["IF-EQ-SCOPE-DIGILENT-1"]` | The board gets these channels. `[]` for a debug probe: its channels are those of the board |
 | `remove_channels` | `["IF-TA-JTAG-ESP32_S3"]` | The board no longer has these channels: the port is now used by the instrument |
 | `only_ct` | `["CT-SNIFFER-*"]` | Only these tests fit the firmware that the board has with this instrument |
 | `esptool` | `"esp32s3"` | The board is flashed through `serial`, and no more through JTAG |
+<!-- --8<-- [end:instrument-changes] -->
 
 An adapter that is only the UART of a board needs no entry of its own: `serial` of the board is enough. Instruments in `target_boards.toml`, as in older versions, still work.
 

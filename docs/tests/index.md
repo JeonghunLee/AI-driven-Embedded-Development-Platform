@@ -21,7 +21,7 @@
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
 
-??? info "Read an ID, and select it"
+??? info "IDs: read one, and select it"
     The first two letters say what it is, see [ID Structure](../id-structure.md). In the results, every ID is a link:
 
     | ID | Leads to |
@@ -94,7 +94,7 @@ flowchart LR
     class DA,DB focus
 ```
 
-??? info "How to read the picture"
+??? info "Picture: how to read it"
     | In the picture | Meaning |
     |---|---|
     | **DB Branch** | Each server writes only onto its own one, so two servers never disturb each other |
@@ -132,7 +132,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `patches.json` | The [patches](patch-results.md) of all projects with their commits. The name of the project and of its branches, and its address if it is public on GitHub, only with `publish_details = true` |
 | `server.json` | What the server says about itself, shown on its page in [All Servers](all-servers.md) |
 
-??? info "Log and JSON on a result page"
+??? info "Log and JSON: what the links open"
     A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **Every table with results links both**, and so do the details of each test. `9 Logs` means that the job has several: it leads to the table with the log of each test or step. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
 ### How the Server Pushes a Result
@@ -154,7 +154,7 @@ flowchart LR
     class TEMP focus
 ```
 
-??? info "How to read the picture"
+??? info "Picture: how to read it"
     | In the picture | Meaning |
     |---|---|
     | `result/` | The original. It always stays on the server, also when the push fails |
@@ -172,6 +172,24 @@ If another job was faster, the server fetches the new state and tries again, up 
 This is only for results. The source of your board needs a real clone with its history, see [Server to GitHub](../workspace-structure.md#server-to-github).
 
 ### Send a Result Later
+
+??? tip "VS Code Task: Results: Not on GitHub"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Results: Not on GitHub`** |
+    | **What it does** | Lists the results that are only on this server. It sends nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | The `RUN_ID` of each one |
+    | In a terminal | `lnxdev-cli publish` |
+
+??? tip "VS Code Task: Results: Publish"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Results: Publish`** |
+    | **What it does** | Sends the results that you choose. No test runs again |
+    | **It asks for** | The numbers in the list |
+    | **Then you see** | The address of each result. The site shows it after about two minutes |
+    | In a terminal | `lnxdev-cli publish --choose` |
 
 A result goes to GitHub by itself only if one of these is true. Otherwise it stays in `~/workspace/result`:
 

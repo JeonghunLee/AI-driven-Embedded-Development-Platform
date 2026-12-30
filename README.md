@@ -980,7 +980,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Time limits | Every lock and every step has one |
 | Outputs of instruments | Tests drive pins only with `allow_outputs = true` |
 | Approval for real hardware | `--approved` in a terminal, `hil = true` for issues. An AI agent has to ask the user: the server marks the tools that change something, but does not refuse them |
-| Approval for a patch | Only the user: in the GitHub issue of the patch with the label `patch:approved`, or with `lnxdev-cli patch approve`. The first answer counts. `apply_patch` refuses all others. `"auto"` for `approval_issue` or `approval_local` in `[patches]` allows this kind without asking |
+| Approval for a patch | Only the user: in the GitHub issue of the patch with the label `patch:approved`, with `lnxdev-cli patch approve`, or with the VS Code Task `Target Patch: Approve`. The first answer counts. `apply_patch` refuses all others. `"auto"` for `approval_issue` or `approval_local` in `[patches]` allows this kind without asking |
 | Commands | Started with an argument list, never as a shell command string. GDB allows only a fixed list |
 | Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Of the single MCP calls, only `run_gdb` is logged, in `mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt` |
 | One agent for each project | An agent reserves it with `lock_device`; the Main MCP then refuses builds and pipelines of the others |
@@ -1015,6 +1015,6 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 ## License
 
-Copyright © 2026 Jeonghun Lee. This project is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).
+Copyright © 2026 Jeonghun Lee. This project is licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). What it means, and the licenses of the packages and tools: [Licenses](docs/specification/licenses.md).
 
 The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer) is a separate project of the same author. It is not part of this repository and has its own license, the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE).

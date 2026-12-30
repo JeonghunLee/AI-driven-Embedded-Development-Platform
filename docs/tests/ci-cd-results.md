@@ -16,11 +16,13 @@
 
     A `CI_ID` or `CD_ID` that ran **inside a pipeline** is here too, with its `PIPELINE_ID`. Select this to see the whole job, which is also in the [Pipeline Results](pipeline-results.md).
 
+    **Below it is the patch**, if there is one: the `BUG_ID` that this job has found, or the `PATCH_ID` that it has tested. See [Patch Results](patch-results.md).
+
 ## GitHub Issue
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [CI/CD Request](../tools/github-issue-driven-workflow.md#five-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     Select the **number** to open the issue with the request and the answer, or the **CI_ID** or **CD_ID** to see the result.
@@ -40,7 +42,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     An AI agent has started them, for example with `run_pipeline("CI-HELLO-001")`. They are published when `pipeline_runner.toml` has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
 
     **Statistics** tells how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
@@ -52,21 +54,21 @@
 
 <!-- continuous-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The statistics of the local jobs: one row for each `CI_ID` and `CD_ID` on each board, mode, and server, also when a pipeline has run it. Look at **Result**. The ID leads to the newest result, which names the build, and the other tables have the logs.
 
 ### Recent CI/CD
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30 jobs, the newest first. A job can have both IDs: then the build of the `CI_ID` was brought onto the board of the `CD_ID`.
 
 ## Explanations
 
 <br/>
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Term | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
@@ -81,7 +83,7 @@
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
@@ -89,14 +91,14 @@
     | **[GitHub CI/CD Statistics](#github-cicd-statistics)**, **[CI/CD Statistics](#cicd-statistics)** | How often each `CI_ID` and `CD_ID` has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent CI/CD](#recent-cicd)** | The latest 30 jobs |
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 
     <!-- server-list -->
 
-??? question "Why is this important"
+??? question "Importance: why you need this"
     | Reason | Example |
     |---|---|
     | **You see which build is on a board** | A test result is only useful when you know what was tested |
@@ -117,5 +119,5 @@ flowchart LR
     class R result
 ```
 
-??? info "What the picture shows"
+??? info "Picture: what it shows"
     CI keeps each build that has passed, and CD takes it from there without building again. So the same **Build** on the result page of a `CI_ID` and of a `CD_ID` means that exactly this build is on the board.

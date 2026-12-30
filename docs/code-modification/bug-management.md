@@ -8,20 +8,24 @@
 
 ```mermaid
 flowchart LR
-    X["CI, CD, CT <br/> RUN_ID"] -->|failed| T["CT_ID or DV_ID"] --> G["Known? <br/> get_bugs"]
+    X["MAIN MCP runs <br/> CI, CD, CT <br/> RUN_ID"] -->|failed| T["CT_ID or DV_ID"] --> G["Known? <br/> get_bugs"]
     G -->|yes| O["Existing BUG_ID"]
     G -->|no| A["AI Agent analyzes <br/> the failure"]
     A --> R["REPORT_BUG <br/> new BUG_ID"]
     R --> H["AI Agent analyzes <br/> the BUG_ID"]
     O --> H
-    H --> P["PATCH_ID <br/> needs your approval"]
+    H --> P["PATCH_ID <br/> proposed"] -->|YOU approve| V["SERVER applies it, <br/> then CI, CD, CT"]
+    V -->|failed| H
+    V -->|passed| C["PATCH_ID verified <br/> BUG_ID closed"] -->|YOU merge| M["SERVER joins it, <br/> CI, CD, CT again <br/> MERGED"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class X,T entry
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class T,G,O,A,H,P entry
+    class X,V build
     class R focus
-    class G,O,A,H,P result
+    class C,M result
 ```
 
 !!! info "How to read the picture"
@@ -29,6 +33,8 @@ flowchart LR
     |---|---|
     | **Known?** | Look first, so that nobody analyzes the same failure twice |
     | Analysis | See [Firmware Analysis](../analysis/firmware-analysis.md) and [Linux Analysis](../linux-analysis.md). A loose cable or a wrong test gets no `BUG_ID` |
+    | **BUG_ID closed** | The test of the bug passes with the patch. The branch with the bug still has it until you merge |
+    | **MERGED** | The change is in the branch with the bug, see [Merge a Patch](patch-management.md#merge-a-patch) |
 
 ## What a Bug Has
 
@@ -64,7 +70,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 | State of a bug | Meaning |
 |---|---|
 | **open** | Analyzed, and has to be fixed |
-| **closed** | A patch has passed the test of the bug |
+| **closed** | A patch has passed the test of the bug. **The branch with the bug gets the change only after your merge** |
 
 A bug is closed by the server when its patch is verified, never by hand.
 

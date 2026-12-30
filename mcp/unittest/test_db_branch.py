@@ -427,12 +427,24 @@ def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
     sniffer = ["wifi-sniffer", "Listens to Wi-Fi on ESP32-S3-DevKitC-1", "no board", "303a:4001", "-", "Connected"]
     adapter = ["ft2232", "Adapter on ESP-Prog", "board-a", "0403:6010", "-", "Connected"]
     lines = board_tables([], [["USB-UART", "board-a", "ft2232", "115200 baud", "Connected"]], [sniffer, adapter])
-    assert lines[3:] == [
-        '| <span id="board-a"></span>**board-a** | - | Real | USB-UART | ft2232 | 115200 baud | Connected |',
-        "| **ESP32-S3-DevKitC-1** | - | Real | Used as an instrument | [wifi-sniffer](#setup-equipment) | - | Connected |",
-    ]
-    lines = board_tables([], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
-    assert lines[3:] == ['| <span id="board-s3"></span>**board-s3** | - | Real | Used as an instrument | wifi-sniffer | - | Connected |']  # registered as a board, so it is there only once
+    connections = ["", "| Interface | Through | Settings | State |", "|---|---|---|---|"]
+    head = ["", "| Real or virtual | Target Path, Repo Link | HW_ID |", "|---|---|---|", "| Real | - | - |"]
+    assert lines == [
+        "", "### board-a", *head, *connections, "| **USB-UART** | ft2232 | 115200 baud | Connected |",
+        "", "### ESP32-S3-DevKitC-1", *head, *connections, "| **Used as an instrument** | [wifi-sniffer](#setup-equipment) | - | Connected |",
+    ]  # fmt: skip
+    lines = board_tables([["Board: board-s3", "hw_ids", "HW-PCB-A-001", ""]], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
+    assert lines == ["", "### board-s3", *head[:-1], "| Real | - | HW-PCB-A-001 |", *connections, "| **Used as an instrument** | wifi-sniffer | - | Connected |"]  # registered as a board, so it is there only once
+
+
+def test_a_box_says_how_to_allow_the_outputs(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import equipment_settings
+
+    row = ["Equipment: digilent", "allow_outputs", "off", "Whether tests may drive its pins"]
+    text = "\n".join(equipment_settings([row], [["CT-DIGILENT-005", "Sine", "Yes", "Off: it drives pins, and allow_outputs is false"], ["CT-DIGILENT-001", "Look", "Yes", "Yes"]]))
+    assert text.index('!!! danger "`allow_outputs = off`') < text.index("| DIGILENT | CT-DIGILENT-005 |") < text.index("| **digilent** | allow_outputs | off |")
+    assert "!!!" not in "\n".join(equipment_settings([[*row[:2], "on", row[3]]])) and equipment_settings([]) == []
 
 
 def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
@@ -444,7 +456,10 @@ def test_the_project_folder_of_a_board(tmp_path, monkeypatch):
     (tmp_path / "target_boards.toml").write_text('[target.BD-A]\nci_ids = ["CI-ESP32-001", "CI-ESP32-002"]\n[target.BD-B]\nci_ids = ["CI-HELLO-001"]\n[target.BD-C]\nci_ids = []\n')
     folders = project_folders(tmp_path)
     assert folders == {"BD-A": "**esp32-test-firmware**<br/>`~/workspace/target_projects/esp32-test-firmware`", "BD-B": "**hello**<br/>`~/workspace/target_projects/hello`"}
-    assert f'| <span id="bd-a"></span>**BD-A** | {folders["BD-A"]} | Virtual | GDB | QEMU | - | - |' in board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
+    linked = project_folders(tmp_path, {"esp32-test-firmware": "https://github.com/owner/esp32-test-firmware", "hello": "No public repository"})
+    assert linked["BD-A"] == folders["BD-A"] + "<br/>[owner/esp32-test-firmware](https://github.com/owner/esp32-test-firmware)" and linked["BD-B"] == folders["BD-B"] + "<br/>No public repository"
+    lines = board_tables([], [["GDB", "BD-A", "QEMU", "-", "-"]], (), folders)
+    assert "### BD-A" in lines and f"| Virtual | {folders['BD-A']} | - |" in lines and "| **GDB** | QEMU | - | - |" in lines
 
 
 def test_a_board_that_only_measures():
@@ -660,7 +675,7 @@ def test_every_id_in_a_table_is_a_link(monkeypatch):
     assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/ci-cd-ct.md#continuous-deployment-cd) | on the board: [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci)@6a48ae7 |"
     for same in ("| RUN_ID | 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
         assert link(same) == same  # a longer name, a link, code, a group, or no table
-    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#bd-lab.v2) | BD-ESP32.cfg |"  # a name with a dot, and a file
+    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#bd-labv2) | BD-ESP32.cfg |"  # a name with a dot, and a file
     page = ["| CI-A-001 |", "````text", "| CI-A-001 |", "```", "| CI-A-001 |", "````", "| BD-A | BD-B |"]
     assert link_tables(page, "../", {"BD-A"}, {}) == ["| [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci) |", *page[1:6], "| [BD-A](#bd-a) | BD-B |"]
 
@@ -807,7 +822,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     monkeypatch.setattr(db_branch, "public_branches", lambda project: {"main", "work/uart"})
     monkeypatch.setattr(db_branch, "is_pushed", lambda project, address, commit: True)
     monkeypatch.setattr(db_branch, "merge_of", lambda *arguments: pytest.fail("the patch has no commit yet"))
-    monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path))
+    monkeypatch.setattr(db_branch, "load_projects", lambda: SimpleNamespace(find=Path, names=["firmware"]))
     patch = tmp_path / "result" / results.folder / "patches" / "PT-UART-001" / "patch.json"
     patch.write_text(json.dumps(json.loads(patch.read_text()) | {"project": "firmware"}))
     db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
@@ -829,10 +844,10 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in state and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert all(re.search(r'<span class="one-line">\d{4}-\d\d-\d\d \d\d:\d\d</span>', part) for part in (table, of_issue))  # the time as well
-    assert "| Date | Repository | Patch Count | Bugs |" in table and "Log, JSON" not in page
+    assert "| Date | Repository | Patch Count | Merged | Bugs |" in table and "Log, JSON" not in page
     assert f"| Test logs | [Result](../../server-a/{results.path.name}.md) |\n" in each  # of the job that has failed
     source = "[owner/firmware](https://github.com/owner/firmware)" if details else "Only on the server"
-    assert f" | {source} | **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
+    assert f" | {source} | **0 / 1**<br/>verified | **0 / 0**<br/>merged | **0 / 1**<br/>fixed | 1 | 0 | 0 | {named}<br/>proposed | [db_result_00]" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
     folder = clone / "docs/tests/server-a/patches"
@@ -854,7 +869,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
     branch = "[work/uart](https://github.com/owner/firmware/tree/work/uart) " if details else ""
     two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
-    assert f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | mock |" in of_issue and "| Target Repo / Branch / Commit | Mode |" in of_issue
+    assert re.search(re.escape(f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | ") + r"[^|]+ \| mock \|", of_issue) and "| Target Repo / Branch / Commit | BOARD_ID | Mode |" in of_issue
     assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "or with this command: the first answer counts" in each and "lnxdev-cli patch approve PT-UART-001 " in each
@@ -883,7 +898,7 @@ def test_patches_and_bugs_of_a_repository_are_counted(monkeypatch):
     with_issue = [(server, patch | {"patch_id": name, "bug_id": bug, "state": state, "issue": 7 if server == "b" else None}) for server, name, bug, state in entries]
     parts = patch_parts(with_issue, [], {}, {})  # each patch counts only once: with those of the issues, or with the local ones
     assert "**Patches: 3**" in parts["continuous-table"] and "**Patches: 1**, 0 proposed, 1 approved" in parts["issue-continuous-table"]
-    assert "| **1 / 3**<br/>verified | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
+    assert "| **1 / 3**<br/>verified | **0 / 1**<br/>merged | **1 / 2**<br/>fixed | 1 | 0 | 1 |" in table and "| **0 / 1**<br/>verified | **0 / 0**<br/>merged | **0 / 1**<br/>fixed | 0 | 1 | 0 |" in table
 
 
 def test_the_log_of_a_bug_has_the_log_of_the_failed_test(tmp_path, monkeypatch):
@@ -987,6 +1002,18 @@ def test_the_log_of_a_patch_says_what_comes_next(monkeypatch, facts, current, fo
     assert (data["current_step"], data["next_step"]) == (current, following)
 
 
+def test_ci_and_cd_name_the_patch_that_they_have_tested(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import link_patches
+
+    jobs = [{"run_id": name} for name in ("RUN-1", "RUN-2", "RUN-3", "RUN-4")]
+    patch = {"patch_id": "PT-UART-001", "bug_id": "BG-UART-001", "failed_run": "RUN-1", "verified_run": "RUN-2", "jobs": {"RUN-2": "tested", "RUN-3": "merged"}}
+    link_patches(jobs, [("s", patch), ("s", patch | {"patch_id": "PT-UART-002", "verified_run": "", "jobs": {}})])
+    links = [job.get("patch_links") for job in jobs]
+    assert [len(own or []) for own in links] == [1, 1, 1, 0]
+    assert links[0][0].startswith("[BG-UART-001](s/") and links[1][0].endswith("PT-UART-001.md) tested") and links[2][0].endswith(" merged")
+
+
 def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import merge_link
@@ -994,6 +1021,7 @@ def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
     assert merge_link(FIXED) == ("merge or pull request", "https://github.com/owner/a/compare/work...fix/a?expand=1")
     assert merge_link(FIXED | {"failed_branch": ""})[1] == "https://github.com/owner/a/compare/fix/a?expand=1"
     assert merge_link(FIXED | {"pull_request": {"number": 4, "state": "open"}}) == ("pull request #4", "https://github.com/owner/a/pull/4")
+    assert merge_link(FIXED | {"merge": "work", "pull_request": {"number": 4, "state": "merged"}}) == ("pull request #4", "https://github.com/owner/a/pull/4")
     for facts in ({"state": "approved"}, {"merge": "main"}, {"not_pushed": ["a" * 40]}, {"repository": "https://example.com/a/b"}, {"verified_branch": "a b)"}):
         assert merge_link(FIXED | facts) == ("", "")
 
@@ -1200,8 +1228,8 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
     page = tmp_path / "docs/tests/server-a/20260101-000000-x.md"
     page.write_text("# x\n\n| Server | server-a |\n\n**Terms:**\n\n- **Edge**: A change.\n- **Step**: A jump.\n\n**Why this test:** Because.\n\n**What the picture shows:** A line.\n")
     add_ways_back([result], tmp_path, known)
-    assert '\n\n??? abstract "Terms"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n??? question "Why this test"\n    Because.\n\n' in page.read_text()
-    assert '\n\n??? info "What the picture shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
+    assert '\n\n??? abstract "Terms: the words on this page"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n??? question "Test: why it is important"\n    Because.\n\n' in page.read_text()
+    assert '\n\n??? info "Picture: what it shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
     assert "| Server | [Server-JH](../Server-JH/server.md) |" in page.read_text()
     table = server_table({"Server-JH": new}, [result], tmp_path, known)["server-list"]
     assert "server-a" not in table and "2026-01-01 00:00" in table

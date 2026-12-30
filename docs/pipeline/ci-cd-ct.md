@@ -101,6 +101,7 @@ steps = [
 firmware = "hello.elf"
 ```
 
+<!-- --8<-- [start:ci-id-settings] -->
 | Setting | Meaning | Default |
 |---|---|---|
 | **`steps`** | What it does, in this order. Each one is written as after `step` in a [script](../tools/pipeline-runner.md#steps), but without a shell | Needed |
@@ -109,7 +110,8 @@ firmware = "hello.elf"
 | `keep` | Other files that CD needs, such as `"build/*.bin"` | None. One of `firmware` and `keep` is needed |
 | `directory` | Where the source is | `directory` in `pipeline_runner.toml` |
 | `description` | For lists and forms | Empty |
-| `environment` | What it builds with, [see below](#environment-of-a-ci_id) | Nothing is checked |
+| `environment` | What it builds with, [see below](../pipeline/ci-cd-ct.md#environment-of-a-ci_id) | Nothing is checked |
+<!-- --8<-- [end:ci-id-settings] -->
 
 Then the AI agent builds, verifies, and keeps it with `build_project("CI-HELLO-001")`.
 
@@ -129,12 +131,14 @@ programs = { "idf.py" = "v6.1.1" }
 variables = { IDF_TARGET = "esp32" }
 ```
 
+<!-- --8<-- [start:ci-id-environment] -->
 | Setting | Meaning | Default |
 |---|---|---|
 | `toolchain` | Its name, for people | Empty |
 | `programs` | Each program that is needed, and what the output of `--version` must contain. `""` accepts every version | None |
 | `variables` | Environment variables for the steps | None |
 | `tools` | Without [Docker](../toolchains.md#build-in-docker): folders that are searched for programs first, to use [another version](../toolchains.md#add-your-own) than the other pipelines | Those of the pipelines |
+<!-- --8<-- [end:ci-id-environment] -->
 
 !!! tip "Docker environment: built in Docker"
     When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. It gets only the `variables` of this table, `--with` is refused, and a CI_ID with its own `tools` is built without Docker. See [Build in Docker](../toolchains.md#build-in-docker).
@@ -239,13 +243,15 @@ board = "BD-Sim_1"
 steps = ["boot --expect tick"]
 ```
 
+<!-- --8<-- [start:cd-id-settings] -->
 | Setting | Meaning | Default |
 |---|---|---|
 | **`build`** | The `CI_ID` | Needed |
 | **`board`** | A name of `target_boards.toml` | Needed |
 | `steps` | What follows after the flash, such as waiting for the start | None |
 | `description` | For lists and forms | Empty |
-| `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `target_boards.toml` |
+| `flash` | How the firmware is written, [see below](../pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id) | As the board is set in `target_boards.toml` |
+<!-- --8<-- [end:cd-id-settings] -->
 
 | The AI agent calls, after `lock_device` | Brings onto the board |
 |---|---|
@@ -282,12 +288,14 @@ config = "BD-ESP32.cfg"
 speed_khz = 1000
 ```
 
+<!-- --8<-- [start:cd-id-flash] -->
 | Setting | Meaning | Default |
 |---|---|---|
 | `method` | `openocd`: a real board through JTAG. `esptool`: a real ESP32 through its USB-UART, without a debug probe. `qemu`: a virtual board. `copy`: a board with Linux, nothing is flashed | Not compared |
 | `chip` | The chip that the build must be for. Compared with a build of ESP-IDF, with a virtual board, and with `esptool` of the board | Not compared |
 | `config` | Name of the OpenOCD file that the board must have. Only for `openocd` | Not compared |
 | `speed_khz` | Speed of JTAG while it writes. Lower it if the cable is long and writing fails. Only for `openocd` | That of the OpenOCD file |
+<!-- --8<-- [end:cd-id-flash] -->
 
 `method`, `chip`, and `config` are compared **before** anything is written. If one does not fit, the run ends and the board keeps its firmware.
 

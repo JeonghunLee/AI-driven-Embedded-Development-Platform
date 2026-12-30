@@ -7,6 +7,20 @@
     [Kernel Analysis](#kernel-analysis) · [App Analysis](#app-analysis)
     For other problems: [Firmware](analysis/firmware-analysis.md) · [Performance](analysis/performance-analysis.md) · [Network](analysis/network-analysis.md) · [Hardware](analysis/hardware-analysis.md)
 
+!!! danger "UART console: most bugs are found here"
+    **Always look at the console first.** It works from the first text of the start, also without a network, and often still when the system has crashed.
+
+    | On the console | What it tells | Look at |
+    |---|---|---|
+    | **`Oops`, `panic`** | The kernel or a driver has crashed, with the function | [`dmesg`](#dmesg) |
+    | **A driver reports an error** | A device is missing, or does not answer | [`dmesg`](#dmesg) |
+    | **`Out of memory`** | The kernel has stopped a program | [`/proc` and `/sys`](#proc-and-sys) |
+    | **The text is wrong, or patterns do not come back** | The UART itself: baud rate, buffer, or cable | [`CT-UART-002`](test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+    | **Text is missing or late** | A lost interrupt, a full buffer, or a task that hangs | [`CT-UART-003`](test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+    | **No start text after a reset** | The board does not start | [`CT-UART-004`](test-framework/test-interfaces.md#usb-uart-of-the-target-board) |
+
+    **A `CT-UART` test that fails comes first, before all other bugs.** Without a working console, nobody sees the others. It becomes a [`BG-UART-<NNN>`](code-modification/bug-management.md), and its fix a [`PT-UART-<NNN>`](code-modification/patch-management.md). A message that is found after another failed test belongs to the `BUG_ID` of that test.
+
 ```mermaid
 flowchart TB
     P["Something fails"] --> C["UART CONSOLE <br/> dmesg, then /proc and /sys"]

@@ -138,8 +138,8 @@ def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
 
 
 def board_anchor(board: str) -> str:
-    """Return the address of a board on the page of its server. The name can have "(virtual)" behind it."""
-    return board.partition(" ")[0].lower()
+    """Return the address of a board on the page of its server: that of its heading. The name can have "(virtual)" behind it."""
+    return re.sub(r"[^\w-]", "", board.partition(" ")[0]).lower()
 
 
 def pipeline_link(name: str) -> str:
@@ -420,7 +420,7 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
     }
 
 
-CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | PIPELINE_ID | Mode | Result | DB Branch | Log, JSON |"
+CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | PIPELINE_ID, Patch | Mode | Result | DB Branch | Log, JSON |"
 
 
 def ci_cd_counts(data: dict) -> dict[str, tuple[int, int]]:
@@ -430,6 +430,19 @@ def ci_cd_counts(data: dict) -> dict[str, tuple[int, int]]:
         return dict.fromkeys(CI_CD_ID.findall(data["pipeline"]), (runs - data["statistics"]["failed_runs"], runs))
     counts = {name: (entry["passed"], entry["passed"] + entry["failed"]) for name, entry in (data.get("ci_cd") or {}).items() if CI_CD_ID.fullmatch(name)}
     return {name: count for name, count in counts.items() if count[1]}  # one that was only skipped has no result
+
+
+def link_patches(results: list[dict], patches: list[tuple[str, dict]]) -> None:
+    """Tell each job which bug it has found, and which patch it has tested."""
+    runs = {data["run_id"]: data for data in results}
+    for server, patch in patches:
+        if not PATCH_ID.fullmatch(patch["patch_id"]):
+            continue
+        page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}"
+        jobs = {patch["verified_run"]: "tested"} | (patch.get("jobs") or {})
+        for run_id, link in [(patch["failed_run"], f"[{_text(patch['bug_id'])}]({page}.md) found"), *((run_id, f"[{patch['patch_id']}]({page}.md) {_text(why)}") for run_id, why in jobs.items())]:
+            if (data := runs.get(run_id)) and not any(other.partition("]")[0] == link.partition("]")[0] for other in data.setdefault("patch_links", [])):  # two patches can be for one bug
+                data["patch_links"].append(link)
 
 
 def ci_cd_jobs(results: list[dict]) -> list[dict]:
@@ -448,7 +461,7 @@ def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
     for data in results:
         counts, page = ci_cd_counts(data), f"{data['server']}/{data['run_id']}.md"
         links = ["<br/>".join(f"[{name}]({page})" for name in counts if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
-        links.append("-" if kind_of(data) == CI_CD else f"[{data['pipeline']}]({page})")
+        links.append("<br/>".join(["-" if kind_of(data) == CI_CD else f"[{data['pipeline']}]({page})", *data.get("patch_links", [])]))
         board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "-")
         good, runs = min(counts.values(), key=lambda count: count[0] - count[1])  # the one that has failed most often
         rows.append(
@@ -851,14 +864,18 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 
-BOXES = {"Why this test": "question", "What the values mean": "note", "What the picture shows": "info"}  # GitHub does not know boxes
+BOXES = {  # GitHub does not know boxes: the title in the text, the kind of the box, and its title there
+    "Why this test": ("question", "Test: why it is important"),
+    "What the values mean": ("note", "Values: what they mean"),
+    "What the picture shows": ("info", "Picture: what it shows"),
+}
 
 
 def make_boxes(text: str) -> str:
     """Make a box of each explanation in a result page. It is closed: a click on its title opens it."""
-    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '??? abstract "Terms"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
-    for title, kind in BOXES.items():
-        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'??? {kind} "{title}"\n    {found[1]}', text, flags=re.MULTILINE)
+    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '??? abstract "Terms: the words on this page"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
+    for title, (kind, shown) in BOXES.items():
+        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'??? {kind} "{shown}"\n    {found[1]}', text, flags=re.MULTILINE)
     return text
 
 
@@ -968,16 +985,22 @@ def setting_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> li
     return lines or ["", "None."]
 
 
-def project_folders(settings: Path) -> dict[str, str]:
-    """Return the folder in target_projects of each board. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
+def project_folders(settings: Path, repositories: dict[str, str] | None = None) -> dict[str, str]:
+    """Return the folder in target_projects of each board, with its path and its repository on GitHub. A board names its CI_ID, and the CI_ID its folder; without one, it is that of the example."""
     folders = {}
+
+    def place(name: str) -> str:
+        address = (repositories or {}).get(name, "")
+        link = f"[{address.removeprefix('https://github.com/')}]({address})" if re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+", address) else _text(address)
+        return f"**{name}**<br/>`~/workspace/target_projects/{name}`" + (f"<br/>{link}" if link else "")
+
     try:
         boards = tomllib.loads((settings / "target_boards.toml").read_text(encoding="utf-8")).get("target", {})
         builds = tomllib.loads(Path("mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
         for board, data in boards.items():
             names = [builds[ci_id].get("directory", "{target_projects}/hello").removeprefix("{target_projects}/") for ci_id in data.get("ci_ids", []) if ci_id in builds]
             if names := [name for name in dict.fromkeys(names) if re.fullmatch(r"[\w.-]+", name)]:
-                folders[board] = "<br/>".join(f"**{name}**<br/>`~/workspace/target_projects/{name}`" for name in names)
+                folders[board] = "<br/>".join(place(name) for name in names)
     except (OSError, ValueError, AttributeError, TypeError):
         pass  # an older server has not published it
     return folders
@@ -986,7 +1009,7 @@ def project_folders(settings: Path) -> dict[str, str]:
 WORKSPACE_BOX = """\
 ??? info "Workspace: where is what on the server"
     The **workspace** is the folder `~/workspace` on this server: `~` is the home folder of the user who installed it.
-    The column **Project folder, Path** is the source of the firmware of a board. A `-` means that the board has no project there.
+    The column **Target Path, Repo Link** is the source of the firmware of a board: its folder on the server, and its repository on GitHub. A `-` means that the board has no project there.
 
     | Folder | Path on the server | What is in it |
     | --- | --- | --- |
@@ -1002,7 +1025,7 @@ WORKSPACE_BOX = """\
 
 
 def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = (), folders: dict[str, str] | None = None) -> list[str]:
-    """Return one table with every connection of each board. It has the settings already, except for the designs in a board.
+    """Return a section for each board, to which the BOARD_IDs in all tables lead: what it is, and a table with its connections.
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
     """
@@ -1010,23 +1033,49 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Project folder, Path | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|---|"]
+    lines = []
+
+    def section(name: str, kind: str, place: str, designs: str, connections: list[list[str]]) -> None:
+        lines.extend(["", f"### {_row([name])[2:-2]}", "", "| Real or virtual | Target Path, Repo Link | HW_ID |", "|---|---|---|", f"| {kind} | {place} | {designs} |"])
+        lines.extend(["", "| Interface | Through | Settings | State |", "|---|---|---|---|", *(_row(row) for row in connections)] if connections else ["", "It has no connection."])
+
     for name in names:
-        place = f'<span id="{board_anchor(name)}"></span>' if re.fullmatch(r"[\w.-]+", name) else ""  # only once: links lead to it
-        for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
-            lines.append(f"| {place}**{_row([name])[2:-2]}** | {(folders or {}).get(name, '-')} {_row(['Virtual' if through == 'QEMU' else 'Real', interface, through, settings, state])}")
-            place = ""
+        own = [row for row in interfaces if row[1] == name]
+        designs = [value for part, key, value, _ in rows if part == BOARD + name and key == "hw_ids"]
+        section(name, "Virtual" if any(row[2] == "QEMU" for row in own) else "Real" if own else "-", (folders or {}).get(name, "-"), _row([", ".join(designs) or "-"])[2:-2], [[f"**{row[0]}**", *row[2:]] for row in own])
     for name, what, *_, state in instruments:
-        product = what.rpartition(" on ")[2]
-        lines.append(f"{_row([f'**{product}**'])[:-1]}| - | Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
-    designs = [_row([f"**{part.removeprefix(BOARD)}**", value]) for part, name, value, _ in rows if part.startswith(BOARD) and name == "hw_ids"]
-    return lines + (["", "| BOARD_ID | HW_ID |", "|---|---|", *designs] if designs else [])
+        section(what.rpartition(" on ")[2], "Real", "-", "-", [["**Used as an instrument**", f"[{name}](#setup-equipment)", "-", state]])
+    return lines
 
 
-def equipment_settings(rows: list[list[str]]) -> list[str]:
-    """Return one table with what protects the instruments. Their channels are already in the table above it."""
+OFF = "Off: it drives pins"  # how a server says that only allow_outputs is missing
+OUTPUTS_BOX = """\
+!!! danger "`allow_outputs = off`: change it before you measure with these tests"
+    With `off`, an instrument only measures. A test that has to send a signal or a voltage is then **left out** (`NOT RUN`).
+
+    | Step | What to do |
+    | --- | --- |
+    | **1. Check the wires** | Disconnect the board, or check that nothing else drives the pins: a wrong voltage can damage it |
+    | **2. Switch it on** | VS Code Task **`Equipment: Allow Outputs`**, or `lnxdev-cli outputs` in a terminal: choose the instrument, then `y` |
+    | **3. Run the test** | VS Code Task `CLI: Run CT` with `hil`, or for example `lnxdev-cli run CT-DIGILENT-005 -m hil` |
+    | **4. Switch it off** | The same task again |
+
+    Only FTDI and Digilent devices need it: others, such as `cp210x` and `mock`, have no such pins. Pins in `input_only_pins` are never driven. More: [Allow the Outputs](../../test-framework/test-equipment.md#allow-the-outputs)."""
+
+
+def equipment_settings(rows: list[list[str]], tests: list[list[str]] = ()) -> list[str]:
+    """Return one table with what protects the instruments, below how to change it. Their channels are already in the table above it."""
     found = [_row([f"**{part.removeprefix(EQUIPMENT)}**", name, value, meaning]) for part, name, value, meaning in rows if part.startswith(EQUIPMENT) and name != "channels"]
-    return ["", "| Name | Setting | Value | Meaning |", "|---|---|---|---|", *found] if found else []
+    if not found:
+        return []
+    closed = any(part.startswith(EQUIPMENT) and (name, value) == ("allow_outputs", "off") for part, name, value, _ in rows)
+    waiting: dict[str, list[str]] = {}
+    for row in tests:
+        if row[-1].startswith(OFF):
+            waiting.setdefault(shown_group(row[0]), []).append(row[0])
+    left_out = ["    **Left out now:**", "", "    | Instrument | CT_ID |", "    | --- | --- |", *(f"    {_row([group, ', '.join(names)])}" for group, names in waiting.items()), ""] if waiting else []
+    box = [*OUTPUTS_BOX.splitlines(), "", *left_out] if closed else []
+    return ["", "### Allow the Outputs", "", *box, "| Name | Setting | Value | Meaning |", "|---|---|---|---|", *found]
 
 
 def program_tables(rows: list[list[str]]) -> list[str]:
@@ -1132,13 +1181,13 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
             packages = [[PACKAGE, name.removeprefix(PACKAGE).strip(), number, "Installed" if number != "Not installed" else number] for name, number in data["software"] if name.startswith(PACKAGE)]
             rows = [row for row in rows if not (local_llm and row[1] == "ollama")] + packages
         if key in ("programs", "tests"):
-            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables(rows))]
+            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables([[*row[:-1], f"[{row[-1]}](#allow-the-outputs)"] if row[-1].startswith(OFF) else row for row in rows]))]
             continue
         rows = [f"| {pipeline_link(row[0])} {_row(row[1:])}" if key == "pipelines" else _row(row) for row in rows]
         if key == "equipment" and data[key] and len(data[key][0]) == 5:  # from version 0.8.0, without the board
             columns = ("Name", "Equipment", "USB ID", "Can do", "State")
         table = [_row(list(columns)), "|" + "---|" * len(columns), *rows] if rows else ["None."]
-        lines += ["", f"## {title}", "", *table, *(equipment_settings(settings) if key == "equipment" else [])]
+        lines += ["", f"## {title}", "", *table, *(equipment_settings(settings, data["tests"]) if key == "equipment" else [])]
     tests: dict[str, str] = {}  # the newest result of each one on this server
     for result in sorted((result for result in results if known.get(result["server"], result["server"]) == data["server"]), key=lambda result: result["run_id"], reverse=True):
         for name in result.get("tests", {}):
@@ -1159,7 +1208,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
         cells = [str(len(own)), date_of(own[0]) if own else "-"]
         stored.append(f"| **{name}** | {'<br/>'.join(f'[{branch}]({url}/tree/{branch})' if url else branch for branch in branches) or '-'} |")
         try:
-            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings"))
+            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""), project_folders(root / RESULTS / name / "settings", servers[name].get("repositories") or {patch["project"]: patch["repository"] for server, patch in patches if known.get(server, server) == name and patch.get("repository")}))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             rows.append(_row([name, *cells]))
         else:
@@ -1210,13 +1259,13 @@ def patch_steps(patch: dict) -> tuple[str, str]:
 
 
 def merge_link(patch: dict) -> tuple[str, str]:
-    """Return what to do with a verified patch, and its page on GitHub: it shows the change, and opens a pull request into the branch with the bug."""
+    """Return what to do with a verified patch, or its pull request after the merge, and the page on GitHub: it shows the change, and opens a pull request into the branch with the bug."""
     number, branch, base, address = patch.get("commit", "").rstrip("+"), patch.get("verified_branch", ""), patch.get("failed_branch", ""), patch.get("repository", "")
-    if patch["state"] != "verified" or patch.get("merge") or not re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", address):
+    if patch["state"] != "verified" or not re.fullmatch(r"https://github\.com/[\w-]+/[\w.-]+", address):
         return "", ""
     if pull := patch.get("pull_request"):
         return f"pull request #{pull['number']}", f"{address}/pull/{pull['number']}"
-    if not number or number in patch.get("not_pushed", [number]) or not re.fullmatch(r"[\w./-]+", branch):
+    if patch.get("merge") or not number or number in patch.get("not_pushed", [number]) or not re.fullmatch(r"[\w./-]+", branch):
         return "", ""
     return "merge or pull request", f"{address}/compare/{f'{base}...' if re.fullmatch(r'[a-zA-Z0-9_./-]+', base) and base != branch else ''}{branch}?expand=1"
 
@@ -1354,13 +1403,14 @@ def add_patch_pages(pages: dict[str, str], root: Path, patches: list[tuple[str, 
 
 
 def source_rows(sources: dict[tuple[str, str], list[tuple[dict, str]]]) -> list[str]:
-    """Return a row for each repository: how many of its patches are verified, and how many of its bugs are fixed by one."""
+    """Return a row for each repository: how many of its patches are verified, how many of these are merged, and how many of its bugs are fixed by one."""
     rows = []
     for (_, repository_link), own in sources.items():
         states, (newest, name) = [patch["state"] for patch, _ in own], own[0]
         bugs = {patch["bug_id"] for patch, _ in own}
         fixed = {patch["bug_id"] for patch, _ in own if patch["state"] == "verified"}
-        counts = [f"**{states.count('verified')} / {len(own)}**<br/>verified", f"**{len(fixed)} / {len(bugs)}**<br/>fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
+        verified = states.count("verified")
+        counts = [f"**{verified} / {len(own)}**<br/>verified", f"**{sum(bool(patch.get('merge')) for patch, _ in own)} / {verified}**<br/>merged", f"**{len(fixed)} / {len(bugs)}**<br/>fixed", *(str(states.count(state)) for state in ("proposed", "approved", "rejected"))]
         rows.append(_line([f'<span class="one-line">{_text(newest["date"])}</span>', repository_link, *counts, f"{name}<br/>{_text(newest['state'])}", branch_link(newest)]))
     return rows
 
@@ -1370,8 +1420,8 @@ def patch_statistics(sources: dict[tuple[str, str], list[tuple[dict, str]]], emp
     states = [patch["state"] for own in sources.values() for patch, _ in own]
     if not states:
         return empty
-    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
+    count = f"**Patches: {len(states)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + f", {sum(bool(patch.get('merge')) for own in sources.values() for patch, _ in own)} merged."
+    return f"{count}\n\n" + _table("| Date | Repository | Patch Count | Merged | Bugs | proposed | approved | rejected | Latest | DB Branch |", source_rows(sources))
 
 
 def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -1402,7 +1452,9 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}.md"
         tests, logs = patch["tests"], patch_logs(patch, runs)
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
-        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + f", [JSON]({page.removesuffix('.md')}.json)"
+        text, address = merge_link(patch)
+        merge = ", ".join(part for part in (f"merged into {_text(patch['merge'])}" if patch.get("merge") else "", f"[{text}]({address})" if address else "") if part)
+        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + (f" → Merge: {merge}" if merge else "") + f", [JSON]({page.removesuffix('.md')}.json)"
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"
 
@@ -1416,11 +1468,11 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             return f"**{'FAIL' if failed else 'PASS'}** {log}"
 
         files = "<br/>".join(text for key in ("failed_run", "verified_run") if (text := tested(key)) != "-")
-        place = [_text(patch["mode"]), branch_link(patch)]
+        tested_on = runs.get(patch["verified_run"]) or runs.get(patch["failed_run"])
+        board = board_link(tested_on, known) if tested_on else "-"
+        place = [board, _text(patch["mode"]), branch_link(patch)]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
-        text, address = merge_link(patch)
-        merge = f"merged into {_text(patch['merge'])}" if patch.get("merge") else f"[{text}]({address})" if address else ""
-        named = "<br/>".join(filter(None, (name, state, merge)))
+        named = "<br/>".join(filter(None, (name, state, f"merged into {_text(patch['merge'])}" if patch.get("merge") else "")))
         date = "<br/>".join(filter(None, (f'<span class="one-line">{_text(patch["date"])}</span>', issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
@@ -1444,7 +1496,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
             ("State", state), ("Merge or Pull Request", merge), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
-            ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
+            ("BOARD_ID", board.strip("-")), ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")), ("Test logs", files),
         ]  # fmt: skip
         lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         lines += [f"## {title_of_tests([test['test_id'] for test in tests])} Results", "", "| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
@@ -1455,7 +1507,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | BOARD_ID | Mode | DB Branch |"
     return {
         "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
@@ -1666,6 +1718,7 @@ def collect(root: Path) -> dict[str, dict[str, str]]:
     add_requests(results, requests)
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
+    link_patches(results, found)
     tables, pages = patch_tables_and_pages(found, results, known, servers)
     add_patch_pages(pages, root, found)
     return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: tables, SERVER_PAGE: server_table(servers, results, root, known, found)} | {

@@ -45,12 +45,13 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
-| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), and rejects patches. Only you may do this |
+| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), [merges](../code-modification/patch-management.md#merge-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli ai-log`](#lnxdev-cli-ai-log)** | What the Local LLM and Codex were asked, and what they answered |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline-runner.md#reports) of a job as HTML or Word |
 | **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
 | [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
+| **[`lnxdev-cli outputs`](../test-framework/test-equipment.md#allow-the-outputs)** | Lets tests drive the pins of an FTDI or Digilent device, or switches that off again. Needs a terminal and your `y` |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
 | `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/pcb-layout-drc.md#order-with-pcbway) |
 
@@ -258,8 +259,9 @@ It shows the patches, and only people approve or reject them with it:
 | **`approve`** | **You need no `PATCH_ID`:** choose the project by its number, then answer `[y/n]` for each patch that waits. Or name it: `approve <PROJECT>`, `approve <BOARD_ID>`. Here `n` is an answer, not a mistake |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
+| **`merge`** | Merges verified patches: choose the project by its number, then answer `[y/n]` for each one. The server [tests it again](../code-modification/patch-management.md#merge-a-patch) together with the branch of the bug, and pushes only if it passes. Or name it: `merge <PATCH_ID>`, `<PROJECT>`, `<BOARD_ID>`. Needs a terminal |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
-| `--no-publish`, with `approve` and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
+| `--no-publish`, with `approve`, `merge`, and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |

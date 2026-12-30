@@ -79,6 +79,11 @@ class Patch:
     told: str = ""  # the state that this issue shows
     followed: str = ""  # when the server has applied and tested it by itself, without success; empty: not yet, or verified
     verified_run: str = ""
+    merged_into: str = ""  # the branch, after the merge
+    merge_commit: str = ""  # empty: it was in the branch already
+    merged_in: str = ""  # where the user has said yes: "issue" or "terminal"
+    merge_asked: str = ""  # when the owner was asked in the GitHub issue about the merge
+    jobs: dict[str, str] = field(default_factory=dict)  # each RUN_ID in which the server has built or tested it, and why: "tested", or "merged"
     commit: str = ""  # of the change
     tested: str = ""  # the build that has passed, such as CI-HELLO-001@6a48ae7
     # A copy of what the bug says, because the project is also read where result/ does not exist
@@ -166,8 +171,8 @@ class Records:
             self._save(bug)
         return patch
 
-    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str, place: str = "") -> Patch:
-        """place is where a patch was approved."""
+    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str, place: str = "", flashed: str = "") -> Patch:
+        """place is where a patch was approved, and flashed the job in which the server has flashed the board for this test, without releasing it."""
         if commit and not COMMIT.fullmatch(commit):
             raise ToolError("commit must have 7 to 40 characters, such as 6a48ae7.")
         with self._locked():
@@ -179,7 +184,7 @@ class Records:
                 raise ToolError("Write the reason, so that nobody tries this patch again.")
             if state == "verified":
                 self._check(bug, patch, run_id)
-                patch.tested = self._check_build(bug, patch, run_id, commit)
+                patch.tested = self._check_build(bug, patch, run_id, commit, flashed)
                 patch.verified_run, bug.state = run_id, "closed"
                 results = self._tests(run_id)
                 for test in patch.tests:
@@ -233,6 +238,44 @@ class Records:
             patch.history.append(f"{_now()} {text}")
             self._save(patch)
 
+    def merged(self, patch_id: str, branch: str, commit: str, by: str, place: str) -> None:
+        """Keep into which branch a verified patch was merged."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.merged_into, patch.merge_commit, patch.merged_in = branch, commit, place
+            patch.history.append(f"{_now()} merged into {branch}{f', commit {commit}' if commit else ', it was there already'}, by {by}")
+            self._save(patch)
+
+    def taken_back(self, patch_id: str) -> None:
+        """Forget a merge that the user has undone with Git. The patch is verified, and can be merged again."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.history.append(f"{_now()} not in {patch.merged_into} any more: the merge was taken back")
+            patch.merged_into = patch.merge_commit = patch.merged_in = ""
+            patch.jobs = {run_id: "merge tested" if why == "merged" else why for run_id, why in patch.jobs.items()}
+            self._save(patch)
+
+    def not_merged(self, patch_id: str, why: str) -> None:
+        """Keep why a merge has not worked. The patch stays verified."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.history.append(f"{_now()} not merged: {why}")
+            self._save(patch)
+
+    def tested(self, patch_id: str, run_ids: list[str], why: str) -> None:
+        """Keep the jobs of a patch, so that the results of CI, CD, and CT can name it."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.jobs |= dict.fromkeys(run_ids, why)
+            self._save(patch)
+
+    def merge_asked(self, patch_id: str, when: str) -> None:
+        """Keep when the owner was asked on GitHub about the merge: only a later label counts."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.merge_asked = when
+            self._save(patch)
+
     def _contents(self, bug: Bug) -> list[dict[str, str]]:
         """Return what each test of a bug checks, and how it has failed."""
         try:
@@ -280,9 +323,9 @@ class Records:
                         found.add(build if "@" in build else f"{name}@{build}")
         return found
 
-    def _check_build(self, bug: Bug, patch: Patch, run_id: str, commit: str) -> str:
+    def _check_build(self, bug: Bug, patch: Patch, run_id: str, commit: str, flashed: str = "") -> str:
         """The tested build must not be the one with the bug, and if its commit is known, the patch must be in it."""
-        builds = self._builds(run_id)
+        builds = self._builds(run_id) or (self._builds(flashed) if flashed else set())
         if not builds:
             if bug.mode == "hil":
                 raise ToolError(f"{run_id} does not tell which build was on the board. Run the CI_ID, the CD_ID, and the test in one pipeline.")
@@ -445,7 +488,7 @@ def patch_list(patches: list[Patch], project: Callable[[Patch], str] | None = No
 
 def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     """Return what the site shows: never the diff, and the texts about the source only with details."""
-    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in", "shown_in"]
+    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run", "approved_in", "shown_in", "jobs"]
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}
@@ -546,13 +589,15 @@ def _same(source: str, commit: str) -> bool:
     return bool(COMMIT.fullmatch(source)) and (source.startswith(commit) or commit.startswith(source))
 
 
-def _contains(project: Path, commit: str, patch: Patch) -> bool:
-    """Tell whether a commit has the change of a patch, or its file in a recipe of Yocto. A commit of another repository says nothing against it."""
+def _contains(project: Path, commit: str, patch: Patch, *, require_tree: bool = False) -> bool:
+    """Tell whether a commit has the change of a patch, or its file in a recipe of Yocto."""
     git = ["git", "-C", str(project)]
     with tempfile.TemporaryDirectory(prefix="patch-") as folder:
         environment = {**os.environ, "GIT_INDEX_FILE": f"{folder}/index"}  # so the project itself stays as it is
         if subprocess.run([*git, "read-tree", commit], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode:
-            return True
+            if require_tree:
+                raise ToolError(f"Cannot read the tree of {commit} to check for {patch.patch_id}.")
+            return True  # a commit of another repository says nothing against it
         names = subprocess.run([*git, "ls-files", "--", f"*/files/{patch.patch_id}.patch"], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
         if names.stdout.strip():
             return True

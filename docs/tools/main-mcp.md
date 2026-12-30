@@ -247,6 +247,33 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
 <br/>
 
+??? tip "VS Code Task: CLI: Status"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `CLI: Status`** |
+    | **What it does** | Shows the state of the server. It changes nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | What is in use, by whom, who waits, the latest results, and each Sub MCP |
+    | In a terminal | `lnxdev-cli status` |
+
+??? tip "VS Code Task: Main MCP: Restart"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Main MCP: Restart`** |
+    | **What it does** | Restarts the Main MCP, such as after a change of `lock_dir`. It refuses while a job uses something |
+    | **It asks for** | Nothing |
+    | **Then you see** | That it runs again, or which job is in the way |
+    | In a terminal | `lnxdev-cli server restart` |
+
+??? tip "VS Code Task: Main MCP: Log"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Main MCP: Log`** |
+    | **What it does** | Shows its last 50 messages. It starts nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | The messages, such as why the Main MCP has stopped |
+    | In a terminal | `lnxdev-cli server log` |
+
 !!! warning "Main MCP status: other features depend on it"
     Everything else depends on it. If the status is wrong, two jobs use the same board, and nobody can trust the results:
 

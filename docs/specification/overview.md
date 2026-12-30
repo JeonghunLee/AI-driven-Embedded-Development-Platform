@@ -54,6 +54,7 @@ flowchart LR
 | **[Configuration](configuration.md)** | Which file has which setting, and which one is secret? | You add a board, an instrument, or a permission |
 | **[GitHub Issue Forms](github-issue-forms.md)** | Which fields does a form have, and which labels do they become? | You write an issue without the form, or a program that does |
 | **[Result Data Format](result-data-format.md)** | Which files does a job write, and what does each field mean? | You read results with a program |
+| [Licenses](licenses.md) | What may I do with this server, and with what is in it? | You use it in a company, or pass it on |
 
 ## One Job, Four Pages
 

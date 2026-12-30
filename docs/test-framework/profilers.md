@@ -21,7 +21,7 @@ flowchart LR
     class OUT focus
 ```
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Term | Meaning |
     |---|---|
     | **Profiler** | A program that measures where another program spends its time or memory |

@@ -75,8 +75,31 @@ Some tests drive pins or supplies. That can damage a board that is connected.
 
 A test that is left out is listed in the report as `NOT RUN`, with the reason. Pins in `input_only_pins` are never driven, whatever the test asks for.
 
-!!! warning "`allow_outputs = true`: before setting it"
-    Disconnect the board, or check that nothing else drives the pins. Set it to `false` again after the test.
+#### Allow the Outputs
+
+??? tip "VS Code Task: Equipment: Allow Outputs"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Equipment: Allow Outputs`** |
+    | **What it does** | Lets tests drive the pins of one instrument. Run it again to switch that off |
+    | **It asks for** | The number of the instrument, then `y` after you have checked the wires |
+    | **Then you see** | `allow_outputs = true`, and the command for a test |
+    | In a terminal | `lnxdev-cli outputs` |
+
+!!! danger "`allow_outputs = off`: a test that sends a signal cannot measure anything"
+    It is `off` after the installation. The wave generator, the supply, SPI, I2C, and GPIO need `on`: change it before the test, and back after it.
+
+| Step | What to do |
+|---|---|
+| **1. Check the wires** | Disconnect the board, or check that nothing else drives the pins. Then connect the wires that the test names |
+| **2. Switch it on** | VS Code Task **`Equipment: Allow Outputs`**: choose the number of the instrument, then `y`. In a terminal: `lnxdev-cli outputs` |
+| **3. Run the test** | VS Code Task `CLI: Run CT` with `hil`, or `lnxdev-cli run CT-DIGILENT-005 -m hil` |
+| **4. Switch it off** | The same task again |
+
+??? info "Changes: what an instrument does to the board"
+    The line `allow_outputs = true` in `[equipment.<name>]` of `~/workspace/mcp/configs/test_equipments.<name>.toml`. It counts from the next test on, without a restart. You can also write it yourself.
+
+    An AI agent changes this only after your yes, and sets it back after the test.
 
 ## The Instruments
 

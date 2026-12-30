@@ -129,7 +129,8 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `patch_apply.py` | Applies an approved patch to the source of the target board, or adds it to a recipe of Yocto |
 | | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
 | | `patch_approval.py` | Asks the owner about a patch in its GitHub issue, and reads the answer: the labels `patch:approved` and `patch:rejected` |
-| | `patch_run.py` | What follows an approval, without an AI agent: apply, commit, test again, and record |
+| | `patch_run.py` | What follows an approval, without an AI agent: apply, commit, build (CI), flash (CD), test (CT), and record |
+| | `patch_merge.py` | What follows the yes to a merge: join, build, flash, test, and only then push |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `docker_build.py` | Runs the steps of a `CI_ID` in the container of its project, one build for every 4 processors, and gets or makes the image |
@@ -184,6 +185,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
 | | `scpi.py` | Controls power supplies, and reads multimeters |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
+| | `outputs.py` | `lnxdev-cli outputs`: a person allows the outputs of an instrument, or switches them off |
 | | `digilent_bus.py` | Sends on SPI and I2C with a Digilent device, only with `allow_outputs = true` |
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |

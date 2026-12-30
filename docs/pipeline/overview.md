@@ -108,6 +108,42 @@ step test  --test "CT-UART-*,CT-JTAG-*"
 
 ### From CI to CD
 
+??? tip "VS Code Task: Build: BD-Sim_1"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Build: BD-Sim_1`** |
+    | **What it does** | Builds `hello.elf` for the virtual board. It keeps no build for CD |
+    | **It asks for** | Nothing |
+    | **Then you see** | The output of `make` |
+    | In a terminal | `lnxdev-cli use hello make -C ~/workspace/target_projects/hello` |
+
+??? tip "VS Code Task: Build: BD-Sim_ESP32"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Build: BD-Sim_ESP32`** |
+    | **What it does** | Builds and keeps the firmware of the virtual ESP32 |
+    | **It asks for** | Nothing |
+    | **Then you see** | `passed`, and the kept build |
+    | In a terminal | `lnxdev-cli run CI-ESP32-002 --no-publish` |
+
+??? tip "VS Code Task: Build: BD-ESP32"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Build: BD-ESP32`** |
+    | **What it does** | Builds and keeps the firmware of the real ESP32. It does not flash it |
+    | **It asks for** | Nothing |
+    | **Then you see** | `passed`, and the kept build for `CD-ESP32-001` |
+    | In a terminal | `lnxdev-cli run CI-ESP32-001 --no-publish` |
+
+??? tip "VS Code Task: Build: BD-ESP32_S3"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Build: BD-ESP32_S3`** |
+    | **What it does** | The same for the real ESP32-S3 |
+    | **It asks for** | Nothing |
+    | **Then you see** | `passed`, and the kept build for `CD-ESP32S3-001` |
+    | In a terminal | `lnxdev-cli run CI-ESP32S3-001 --no-publish` |
+
 !!! note "Kept build name: name of a kept build"
     | Name | Source |
     |---|---|

@@ -68,6 +68,33 @@ flowchart LR
 
 ### Target Projects
 
+??? tip "VS Code Task: Target Project: State"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Project: State`** |
+    | **What it does** | Shows whether each project is in Git. It changes nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | The branch, the commit, the files that are not committed, and the address of each project |
+    | In a terminal | `lnxdev-cli project state` |
+
+??? tip "VS Code Task: Target Project: Create Git"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Project: Create Git`** |
+    | **What it does** | Puts a project into Git, only on this server |
+    | **It asks for** | The project (`hello`) |
+    | **Then you see** | Its first commit |
+    | In a terminal | `lnxdev-cli project init <PROJECT>` |
+
+??? tip "VS Code Task: Target Project: Clone from GitHub"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Project: Clone from GitHub`** |
+    | **What it does** | Gets a project of yours from GitHub into `target_projects/` |
+    | **It asks for** | Its address on GitHub, and your Git name and email if they are missing |
+    | **Then you see** | The new folder |
+    | In a terminal | `lnxdev-cli project clone <address>` |
+
 **Target side: the source, `target_projects/`.** Each target has its own firmware or application, so each one is a project of its own:
 
 ```text

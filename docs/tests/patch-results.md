@@ -6,13 +6,23 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
-??? info "State of a patch: proposed → approved → verified, or rejected"
+??? info "State of a patch: proposed → approved → verified → merged, or rejected"
     | State | What it means | Who sets it | Next step |
     |---|---|---|---|
     | **1. proposed** | The bug is analyzed, and the change is written. The source is not changed yet | AI agent, with `propose_patch` | You read it, and approve or reject it |
     | **2. approved** | The step of the **commit**, and of the **push** as an option: the change is applied on a branch of its own | **Only you**: in the GitHub issue, or in a terminal without an issue | The test of the bug runs again |
-    | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | AI agent, only with a job that has passed | Finished |
+    | **3. verified** | The test of the bug **ran again** with this commit and passes now, at least as often as before | The server, only with a job that has passed. With Yocto, the AI agent | **Merge or pull request**, see below |
+    | **4. merged** | The change is in the branch with the bug, such as `main`. The table says `merged into <branch>` | **Only you**: with the Task `Target Patch: Merge`, the label `patch:merge`, in VS Code by hand, or with a pull request on GitHub | Finished |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again | You or the AI agent | A new patch for the same `BUG_ID` |
+
+    **How do I merge a verified patch?** Choose one way, see [Merge a Patch](../code-modification/patch-management.md#merge-a-patch):
+
+    | Way | What you do | Is it tested again? |
+    |---|---|---|
+    | **VS Code Task** `Target Patch: Merge` | Choose the project, then `y` or `n` for each patch | **Yes**, and only pushed if it passes |
+    | **GitHub issue** | Add the label `patch:merge` | **Yes**, the same |
+    | **Pull request** | Open the link `merge or pull request` in the table, and merge it on GitHub | Not before the merge, only what your repository checks itself. **After it**, start `Target Patch: Merge`: the server notices the merge, and tests it after your `y` |
+    | **VS Code**, or `git merge` | [Merge it by hand](../code-modification/patch-management.md#merge-a-patch), such as after a conflict | The same: after the merge, before you push |
 
     `approved (Issue)`, `approved (Local)`, and `approved (automatic)` say where, see [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
@@ -29,7 +39,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
     To see whether a bug is still there, or whether a patch helps, run its test again, in the same mode and with the present source of the server, with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
@@ -48,7 +58,7 @@
 
 <br/>
 
-??? info "About these patches"
+??? info "Patches: what is in this table"
     The bug was found in a job on the server itself, without an issue.
 
     **The two tables below show the same patches.** Recent has one row for each patch, the newest first, and Statistics one row for each repository, with its counts.
@@ -61,6 +71,7 @@
     | Column | Meaning |
     |---|---|
     | **Patch Count** | How many of all patches are verified: `9 / 12, verified` means that this repository has had 12 patches, and 9 of them have passed their test |
+    | **Merged** | How many of the verified patches are in the branch with the bug: `2 / 9, merged` means that 7 still wait for [your merge](../code-modification/patch-management.md#merge-a-patch) |
     | **Bugs** | How many of its bugs are fixed: `9 / 10, fixed`. A bug can need several patches, so this number can be lower than that of the patches |
     | **proposed**, **approved**, **rejected** | How many patches are in this state now |
     | **Latest** | The newest patch, and its state |
@@ -71,14 +82,14 @@
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30, the newest first.
 
 ## Explanations
 
 <br/>
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
@@ -89,11 +100,12 @@
 ??? info "The tables: what the columns mean"
     | Column | Meaning |
     |---|---|
-    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. A **verified** patch has the link `merge or pull request`: GitHub shows its change, and you open the pull request there. Afterwards it says where the patch was merged |
+    | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. After the merge, also the branch: `merged into <branch>` |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **CT_ID or DV_ID** | The tests that have found the bug, and must pass with the patch |
-    | **Patch Information** | The logs, in the order of the work: Bug → Analysis → Fix → Git |
+    | **Patch Information** | The steps in the order of the work, each with its log: Bug → Analysis → Fix → Git → **Merge**. The last one is there for a **verified** patch: `merge or pull request` opens its change on GitHub, where you make the pull request; after the merge it names the branch |
     | **Target Repo / Branch / Commit** | Where the source of the target board is on GitHub. Below it the branch and the commit with the bug, and as soon as there is one, the branch and the commit with the patch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
+    | **BOARD_ID** | The board on which the patch was tested. The build (`CI_ID`) and the flash (`CD_ID`) of this test are in the [CI/CD Results](ci-cd-results.md), with the `PATCH_ID` |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
 
@@ -119,7 +131,7 @@
 
     The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
 
-??? info "Where patches are kept"
+??? info "Patch files: where they are kept"
     | Place | Has | For |
     |---|---|---|
     | **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
@@ -133,10 +145,10 @@
     lnxdev-cli config --server --publish
     ```
 
-??? danger "This page can be public"
+!!! danger "Public page: what everybody can see"
     The **change itself is only sent if the project is public on GitHub already**, as `<PATCH_ID>.diff`. That of a private project never leaves the server. The title of the bug, the analysis, the places in the source, the fix, the names of the project and of its branches, and its address on GitHub are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
@@ -159,5 +171,5 @@ flowchart LR
     class V,F,S result
 ```
 
-??? note "What the picture shows"
+??? note "Picture: what it shows"
     A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.

@@ -117,11 +117,11 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 
 | Entry | What it does | Hardware |
 |---|---|---|
-| **`Test: CT_ID`** | Asks for a `CT_ID`, runs this test, and stops at your breakpoints in its Python file. It does not matter which file is open | None, `mock` |
-| **`Board: BD-Sim_1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
-| **`Board: BD-Sim_ESP32`** | Builds the test firmware and starts it on the virtual ESP32 | None |
-| **`Board: BD-ESP32`** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
-| **`Board: BD-ESP32_S3`** | The same for the real ESP32-S3. **Not tried yet** | ESP32-S3 with its own JTAG |
+| **[`Test: CT_ID`](pytest-framework.md#run-a-test)** | Asks for a `CT_ID`, runs this test, and stops at your breakpoints in its Python file. It does not matter which file is open | None, `mock` |
+| **[`Board: BD-Sim_1, hello`](tools/virtual-board.md#run-firmware)** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
+| **[`Board: BD-Sim_ESP32`](tools/virtual-board.md#run-firmware)** | Builds the test firmware and starts it on the virtual ESP32 | None |
+| **[`Board: BD-ESP32`](tools/esp32.md#run-it)** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
+| **[`Board: BD-ESP32_S3`](tools/esp32.md#run-it)** | The same for the real ESP32-S3. **Not tried yet** | ESP32-S3 with its own JTAG |
 
 They are in `~/workspace/.vscode/launch.json`. Each installation of the server replaces this file. If you have changed it, yours is then `launch.json.before-update`.
 
@@ -178,7 +178,7 @@ Try it with the virtual board first:
 | Step | What you do |
 |---|---|
 | 1 | Run the task `Build: BD-ESP32`. Then use `CLI: Run` with `CD-ESP32-001` to write that build to flash |
-| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 has only **two** for code in its flash |
+| 2 | Set a breakpoint in the function `tick` of `target_projects/esp32-test-firmware/main/main.c`. The ESP32 can have only **two breakpoints** in code in its flash |
 | 3 | Select `Board: BD-ESP32`, and press ++f5++. VS Code builds the firmware before the board restarts |
 
 | You see | Cause | What to do |

@@ -18,7 +18,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [HW Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hw_request.yml). See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     A **CT Request** for a real board is here as well: it counts for every design in this board.
@@ -35,7 +35,7 @@
 
 <br/>
 
-??? info "About these jobs"
+??? info "Jobs: what is in this table"
     Started on the server itself, and published with the option [`--publish`](../specification/cli-commands.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [HW Request](../tools/github-issue-driven-workflow.md#five-forms), are published by themselves.
 
     **Statistics** tells how often each version of a design has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
@@ -44,14 +44,14 @@
 
 <!-- continuous-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The statistics of the local jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Result** how many runs of all its tests have passed. The ID leads to the newest result.
 
 ### Recent Hardware
 
 <!-- recent-table -->
 
-??? info "About this table"
+??? info "Table: what the columns mean"
     The latest 30, the newest first. A job that has checked several designs has one row for each.
 
     **No design**: a `DV_ID` that belongs to no `HW_ID`, such as a calculation. Every `DV_ID` is on this page, and none in the [CT Results](ct-results.md).
@@ -60,7 +60,7 @@
 
 <br/>
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Column | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
@@ -77,7 +77,7 @@
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |
 
-??? info "What each section shows"
+??? info "Sections: what each one shows"
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
@@ -85,7 +85,7 @@
     | **[GitHub Hardware Statistics](#github-hardware-statistics)**, **[Hardware Statistics](#hardware-statistics)** | How often each version of a design has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Hardware](#recent-hardware)** | The latest 30 jobs |
 
-??? info "DB Branch and server"
+??? info "DB Branch: where the results of a server are"
     Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
@@ -108,5 +108,5 @@ flowchart LR
     class R result
 ```
 
-??? info "What the picture shows"
+??? info "Picture: what it shows"
     A design is checked twice: first as files, later as a part of a real board. Both results are in the row of the same `HW_ID`, so you see whether a mistake was already in the design.

@@ -9,10 +9,12 @@
 ```mermaid
 flowchart LR
     B["BUG_ID"] --> H["AI Agent <br/> analyzes it"] --> P["PATCH_ID <br/> proposed"] -->|YOU approve| A["APPROVED"]
-    A --> S["SOURCE <br/> the server applies <br/> and tests it"] -->|tests passed| V["verified"]
+    A --> S["SOURCE <br/> the server applies it"] --> T["CI, CD, CT <br/> build, flash, test"] -->|passed| V["verified"]
+    V -->|YOU merge| J["SERVER joins it <br/> with the branch of the bug, <br/> CI, CD, CT again"] -->|passed| M["merged <br/> and pushed"]
     A --> Y["YOCTO <br/> apply_patch, only adds <br/> the patch file"] -->|tests passed| V
     P -->|you refuse| R["rejected"]
-    S & Y -->|did not help| R
+    T & Y -->|did not help| R
+    J -.->|failed| V
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
@@ -20,8 +22,8 @@ flowchart LR
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class B,H,P entry
     class A focus
-    class S,Y build
-    class V,R result
+    class S,T,Y,J build
+    class V,R,M result
 ```
 
 !!! info "How to read the picture"
@@ -30,6 +32,7 @@ flowchart LR
     | **approved** | With `"ask"`, only you can bring a patch into this state. Before it, the source is not changed |
     | **Source** or **Yocto** | Two ways to apply it. You choose one in the settings |
     | verified | The server accepts it only after the tests of the bug have passed |
+    | **merged** | After your yes, the server tests it again together with the branch of the bug, and merges it |
     | rejected | You did not want it, or it did not help. The record stays, so nobody proposes it again |
 
 ## States
@@ -41,6 +44,7 @@ flowchart LR
 | **proposed** | Waits for your approval |
 | **approved** | The server applies it, with the **commit**, and the **push** if `push = true`, and [tests it](#what-happens-after-your-approval). If the test fails or cannot start, the patch stays approved, and its history says why. Start it again with `lnxdev-cli patch apply <PATCH_ID>` |
 | **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](#what-the-server-checks) |
+| **merged** | You have merged it: the change is in the branch with the bug, see [Merge a Patch](#merge-a-patch). In the records the state stays `verified`, with the branch in `merged_into` |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
 ## Tools
@@ -53,7 +57,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say. Needed only with `"auto"` and with Yocto: otherwise [the server does it](#what-happens-after-your-approval) |
 | **`update_patch`** | Record `verified` or `rejected`, see [Verify a Patch](#verify-a-patch) |
 
-In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, and `Target Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, rejects, and merges patches. In VS Code, these are the tasks `Target Patch: List All`, `Target Patch: List Target`, `Target Patch: Approve`, and `Target Patch: Merge`.
 
 ## Options
 
@@ -164,6 +168,33 @@ The server looks at the issues every 10 minutes, or at once with `lnxdev-cli iss
 
 <br/>
 
+??? tip "VS Code Task: Target Patch: List All"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: List All`** |
+    | **What it does** | Lists the patches of all projects |
+    | **It asks for** | Nothing |
+    | **Then you see** | Every patch with its state and `BUG_ID`, below its project and boards |
+    | In a terminal | `lnxdev-cli patch list --all` |
+
+??? tip "VS Code Task: Target Patch: List Target"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: List Target`** |
+    | **What it does** | Lists the patches of one project |
+    | **It asks for** | The number of the project, if several have patches |
+    | **Then you see** | All of its patches, also the finished ones |
+    | In a terminal | `lnxdev-cli patch list --target` |
+
+??? tip "VS Code Task: Target Patch: Approve"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: Approve`** |
+    | **What it does** | Shows each patch that waits. After your yes, the server applies and tests it |
+    | **It asks for** | The number of the project if several wait, then `y` or `n` for each patch |
+    | **Then you see** | `verified`, or why not |
+    | In a terminal | `lnxdev-cli patch approve` |
+
 ```bash
 lnxdev-cli patch list                           # proposed and approved patches of all projects
 lnxdev-cli patch list --all                     # every patch, also the verified and rejected ones
@@ -188,18 +219,20 @@ Only Enter does not approve. You can close the terminal after your answers: the 
 
 ```mermaid
 flowchart LR
-    Y["YOUR YES <br/> label or terminal"] --> A["APPLY <br/> branch fix/pt-uart-001"] --> C["COMMIT <br/> and push, if set"] --> T["SAME TEST <br/> same pipeline and board, <br/> as often as before"]
+    Y["YOUR YES <br/> label or terminal"] --> A["APPLY <br/> branch fix/pt-uart-001"] --> C["COMMIT <br/> and push, if set"] --> CI["CI <br/> build it"] --> CD["CD <br/> onto the same board"] --> T["CT <br/> same test, as often <br/> as before"]
     T -->|passed| V["verified <br/> BUG_ID closed"]
     T -->|failed| N["stays approved <br/> needs an analysis"]
-    V & N --> R["Patch Results <br/> and the issue"]
+    CI & CD -->|failed| N
+    V -->|YOU merge| M["merged"]
+    M & N --> R["Patch Results <br/> and the issue"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class Y focus
-    class A,C,T build
-    class V,N,R result
+    class A,C,CI,CD,T build
+    class V,N,M,R result
 ```
 
 !!! info "How to read the picture"
@@ -208,7 +241,8 @@ flowchart LR
     | **Your yes** | The question already names the pipeline, the board, and the number of runs. So your yes is also the approval to flash a **real board** for it |
     | **Apply** | From the branch in which the bug was found. After the test, the project is on its earlier branch again |
     | **Commit** | With `commit = false`, the change stays in the files, and the next patch has to wait for your commit |
-    | **Same test** | The server waits while the board or the project is in use |
+    | **CI, CD, CT** | The pipeline that has found the bug does all three. If a single test has found it, the server runs the `CI_ID` and `CD_ID` of the board first, and keeps the board reserved until the test has ended. It waits while the board or the project is in use |
+    | **merged** | Only after another yes of yours, see [Merge a Patch](#merge-a-patch) |
     | Stays approved | It does not try again by itself. An AI agent analyzes it, or you start `lnxdev-cli patch apply` |
 
 !!! warning "Push: the server needs its own access to the project"
@@ -245,16 +279,19 @@ flowchart LR
     B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"APPROVAL <br/> ask: you <br/> auto: at once"}
     Y -->|no| N["rejected"]
     Y -->|yes| C["Applied <br/> by the server"]
-    C --> S["Same test, <br/> as often as before"]
-    S --> R["REGRESSION <br/> all other tests"]
-    R --> V["verified, <br/> then merge"]
+    C --> S["CI, CD, CT <br/> same test, <br/> as often as before"]
+    S --> V["verified"]
+    V --> R["REGRESSION <br/> all other tests"]
+    R --> G{"MERGE <br/> only you"} -->|"CI, CD, CT <br/> passed again"| M["merged"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class B,P entry
-    class Y,R focus
-    class C,S,V,N result
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class Y,G focus
+    class C,S,R build
+    class V,N,M result
 ```
 
 !!! info "How to read the picture"
@@ -262,7 +299,8 @@ flowchart LR
     |---|---|
     | **Approval** | With `ask`, only you can do it: [in the issue or in a terminal](#approve-a-patch). With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
-    | **Regression** | Proves that nothing else is broken |
+    | **Regression** | Proves that nothing else is broken. You start it, before you merge |
+    | **Merge** | Only you decide. The server tests the joined source once more, see [Merge a Patch](#merge-a-patch) |
 
 #### What the Server Checks
 
@@ -275,7 +313,7 @@ flowchart LR
     | Several builds of one `CI_ID` | Refused: test one build as often as needed |
     | Another commit than the one that the agent names | Refused |
     | A commit of your project without the change of the patch, or without its file in a recipe of Yocto | Refused |
-    | No build, with `hil` | Refused: nobody knows what was on the board. Run the `CI_ID`, the `CD_ID`, and the test in **one pipeline** |
+    | No build, with `hil` | Refused: nobody knows what was on the board. Run the `CI_ID`, the `CD_ID`, and the test in **one pipeline**. After your approval, the server does this by itself |
     | No build, with `mock` | Accepted, and the history says that the source is not known |
     | Uncommitted changes, or a source without Git | Accepted if it is not the build with the bug. Whether the patch is in it cannot be checked |
 
@@ -322,20 +360,51 @@ A regression is an old function that a new change has broken. There is **no spec
 
 <br/>
 
-**The server never merges.** It ends with a tested branch, such as `fix/pt-uart-001`. You decide what comes into `main`:
+??? tip "VS Code Task: Target Patch: Merge"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Patch: Merge`** |
+    | **What it does** | Joins a verified patch with the branch of its bug, runs CI, CD, and CT, and pushes only if all pass |
+    | **It asks for** | The number of the project if several can be merged, then `y` or `n` for each patch |
+    | **Then you see** | `merged into <branch>`, or why not |
+    | In a terminal | `lnxdev-cli patch merge` |
+
+There are three ways to merge a verified patch:
+
+| Way | How | Test of the joined source |
+|---|---|---|
+| **Server** | Task `Target Patch: Merge`, `lnxdev-cli patch merge`, or label `patch:merge` | CI, CD, and CT run before the merge. This is the recommended way |
+| **VS Code** | Merge by hand in Source Control | After the merge, before the push, when you start `Target Patch: Merge` |
+| **Pull request on GitHub** | Use the link in Patch Results | After the merge, the same way |
+
+??? tip "VS Code Source Control: merge a patch by hand"
+    1. In VS Code Remote, open the project folder `~/workspace/target_projects/<PROJECT>`.
+    2. Switch to the branch with the bug by clicking the branch name at the bottom left.
+    3. Press `F1`, choose **Git: Merge Branch...**, then choose `fix/pt-uart-001`.
+    4. If there is a conflict, choose **Resolve in Merge Editor**, then **Complete Merge**, and commit.
+    5. Run the Task **Target Patch: Merge**. It says `PT-UART-001 was merged with Git.` and asks `Test PT-UART-001? [y/n]`.
+    6. After a passed test, push with **Sync Changes**.
+
+!!! warning "Merge by hand: nothing has tested the joined source yet"
+    The server notices the merge itself, including a squash or rebase, and notices a pull request after the next `git fetch`. It records the patch as merged and runs CI, CD, and CT only after you answer `y`. If the test fails, nothing is taken back: undo the merge with Git, or propose a new patch. After an undo, the patch is **verified** again, and can be merged later.
+
+**You choose a verified patch.** The server uses a branch of its own, such as `merge/pt-uart-001`, builds the joined source (CI), brings it onto the board (CD), and tests it (CT). Only if all of them pass, the server pushes the result into the branch with the bug.
 
 ```mermaid
 flowchart LR
-    F["fix/pt-uart-001 <br/> applied, committed, <br/> pushed"] --> V["verified <br/> by the server"] --> G["REGRESSION <br/> the whole pipeline <br/> of the board"] --> D{"YOU decide"}
-    D -->|merge| M["main"]
-    D -->|not yet| F
+    F["fix/pt-uart-001 <br/> patch verified"] --> G["REGRESSION <br/> optional: whole pipeline <br/> of the board"] --> D{"YOU choose"}
+    D -->|merge| S["Server branch <br/> merge/pt-uart-001"] --> C["CI <br/> build the joined source"] --> B["CD <br/> onto the board"] --> T["CT <br/> the tests of the bug"]
+    T -->|passed| M["merged into <br/> the branch with the bug"]
+    D -->|"by hand: VS Code <br/> or pull request"| H["merged with Git"] --> C2["CI, CD, CT <br/> after your y"] --> M
+    C & B & T -.->|failed| F
+    S -.->|conflict| F
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class F entry
-    class V,G build
+    class G,S,C,B,T,H,C2 build
     class D focus
     class M result
 ```
@@ -343,34 +412,60 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Who | Meaning |
     |---|---|---|
-    | **Applied, committed, pushed** | Server | After your approval, as [`[patches]`](#options) says |
-    | **verified** | Server | The test of the bug passes. This says nothing about the other functions |
-    | **Regression** | You, or an AI agent for you | [All tests of the board](#regression-testing), with the branch `fix/…` |
-    | **You decide** | **You** | There is no setting that merges |
+    | **Patch verified** | Server | The test of the bug passed on the patch branch |
+    | **Regression** | You | For a full regression, run the whole pipeline of the board before the merge |
+    | **You choose** | **You** | Only you can start the merge |
+    | **CI** | Server | Build and verify the joined source, with the `CI_ID` of the project |
+    | **CD** | Server | Bring this build onto the board, with its `CD_ID`. Without a board there is no CD |
+    | **CT** | Server | The tests that have found the bug, as often as they ran before |
+    | **Merged** | Server | Only a passing test is pushed into the branch with the bug |
+    | **Merged with Git** | You | Merge in VS Code Source Control or through a GitHub pull request; testing starts after your `y` |
 
-Ask an AI agent: *"Merge PT-UART-001"*. Or do it yourself on the server:
+Choose a project by its number, then answer `y` or `n` for each patch that can be merged:
 
 ```bash
-cd ~/workspace/target_projects/<PROJECT>
-git switch main
-git merge --no-ff fix/pt-uart-001
-git push                                  # with your own login to GitHub
+lnxdev-cli patch merge                          # choose the project
+lnxdev-cli patch merge BD-ESP32                 # the project of this board, or the name of a project
+lnxdev-cli patch merge PT-UART-001              # only this one
 ```
 
-[Patch Results](../tests/patch-results.md) then shows the merge in **Git**.
+In a GitHub issue, after the server asks about the merge in a comment, the owner can add `patch:merge`. This label works only for patches verified since version 0.36.0.
+
+The server refuses local commits that GitHub does not have, uncommitted changes, and Yocto patches. It never force pushes. If there is a conflict or the test fails, the branch with the bug stays as it was, and the patch stays verified. With `push = false` in `[patches]`, the merge stays on the server.
+
+[Patch Results](../tests/patch-results.md) then says **merged into `<branch>`**. The issue gets the label `patch:merged`.
+
+An AI agent never merges a patch. The server merges it after you choose **Target Patch: Merge**, or after you add `patch:merge` in GitHub. You can also merge by hand in VS Code Source Control or with the **merge or pull request** link in Patch Results.
 
 | Question | Answer |
 |---|---|
-| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#register-the-target-token-or-key) is only used by the server, for the branches of patches |
-| Several patches at once? | Merge one after another, and run the pipeline again after the last one |
+| Which jobs run during the merge? | The pipeline that has found the bug: it has CI, CD, and CT. If a single test has found it, the `CI_ID` and `CD_ID` of the board run first |
+| Where are their results? | In [CI/CD Results](../tests/ci-cd-results.md) and [CT Results](../tests/ct-results.md), with `PT-… merged` next to them |
+| How do I check for a full regression? | Run the whole pipeline of the board before the merge |
+| Several patches at once? | Choose each patch in turn. Run the whole pipeline after the merges if you want a full regression |
 | **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
-
-??? question "Automatic merge: why is there none?"
-    The server repeats the test that has found the bug. Whether another function is broken now, only the other tests can say. And `main` is the start of the next work: a wrong merge reaches everybody.
 
 ## Source in a Build
 
 <br/>
+
+??? tip "VS Code Task: Target Project: Source Changes"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Project: Source Changes`** |
+    | **What it does** | Shows what is changed in a project now |
+    | **It asks for** | The project (`hello`) |
+    | **Then you see** | The branch, the commit, the patches, and the files that are not committed |
+    | In a terminal | `lnxdev-cli patch changes --project <PROJECT>` |
+
+??? tip "VS Code Task: Target Project: Changes in a Build"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Target Project: Changes in a Build`** |
+    | **What it does** | Shows the same for a build that was kept |
+    | **It asks for** | The `CI_ID` (`CI-HELLO-001`), for an older build `CI_ID@<commit>` |
+    | **Then you see** | The commit, the patches, and the other changes in this build |
+    | In a terminal | `lnxdev-cli patch changes <CI_ID>` |
 
 **Which source is in this build?** For every build of a [`CI_ID`](../pipeline/ci-cd-ct.md#continuous-integration-ci), the [Patch MCP](../tools/sub-mcp.md#patch-mcp) records the commit, the patches in it, and every change that is not committed. So a result still says later what was tested.
 

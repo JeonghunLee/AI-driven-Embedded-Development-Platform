@@ -222,21 +222,29 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 
 ```mermaid
 flowchart LR
-    FORM["Form <br/> your answers"] --> ACT["GitHub Actions <br/> checks the answers"]
-    ACT --> WHAT["What runs <br/> CT_ID, PIPELINE_ID, ..."]
-    ACT --> HOW["How it runs <br/> mode, repeat, interval, server"]
-    ACT --> START["test:start <br/> the permission"]
-    WHAT --> RUN["Runner on the server <br/> reads the labels"]
-    HOW --> RUN
-    START --> RUN
-    RUN --> STATE["test:passed, test:failed, <br/> or test:error"]
+    subgraph GH["GITHUB"]
+        FORM["Form <br/> your answers"] --> ACT["GitHub Actions <br/> checks the answers"]
+        ACT --> WHAT["What runs <br/> CT_ID, PIPELINE_ID, ..."]
+        ACT --> HOW["How it runs <br/> mode, repeat, interval, server"]
+        ACT --> START["test:start <br/> the permission"]
+        STATE["test:passed, test:failed, <br/> or test:error"]
+    end
+    subgraph SRV["LINUX SERVER"]
+        RUN["lnxdev-mcp-issues <br/> reads the labels"] --> MAIN["MAIN MCP <br/> gives the board <br/> and the channels"] --> SUB["SUB MCPs <br/> build, flash, test"]
+    end
+    WHAT & HOW & START --> RUN
+    SUB --> STATE
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class FORM,ACT entry
-    class WHAT,HOW,START focus
-    class RUN,STATE result
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class FORM,ACT,WHAT,HOW,START entry
+    class RUN,SUB mcp
+    class MAIN focus
+    class STATE result
+    style GH fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#7048e811,stroke:#7048e8,stroke-width:2px
 ```
 
 !!! info "Issue text: why the server does not read it"
@@ -310,6 +318,8 @@ flowchart LR
 | <span class="nowrap">**`patch:proposed`**</span> | Runner | A patch for the bug of this issue waits for your approval. The comment has its links |
 | <span class="nowrap">**`patch:approved`**</span>, <span class="nowrap">**`patch:rejected`**</span> | **Only you**, the owner | Your answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
 | <span class="nowrap">**`patch:verified`**</span> | Runner | The server has applied the patch on a branch of its own, and its test has passed there. `test:failed` becomes `test:passed` |
+| <span class="nowrap">**`patch:merge`**</span> | **Only you**, the owner | After the server asks in a comment, choose to merge a verified patch. Works only for patches verified since version 0.36.0 |
+| <span class="nowrap">`patch:merged`</span> | Runner | The patch is in the branch with the bug: the server has merged it after its test, or you with Git |
 | <span class="nowrap">`patch:PT-UART-001`</span> | Runner | The name of the patch, for the list of the issues. It starts nothing; `PATCH_ID:` asks for a test |
 | <span class="nowrap">**`test:error`**</span> | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
 
@@ -333,11 +343,11 @@ To run a request again, add `test:start`. The earlier result label is then remov
     | `test:repeat` | `test:start` |
     | `needs-agent` | `test:failed` |
 
-Only the fourteen fixed ones:
+Only the sixteen fixed ones:
 
 | Labels | Who creates them |
 |---|---|
-| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `patch:proposed`, `patch:approved`, `patch:rejected`, `patch:verified` | You, once: **your repository → Issues → Labels → New label** |
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `patch:proposed`, `patch:approved`, `patch:rejected`, `patch:verified`, `patch:merge`, `patch:merged` | You, once: **your repository → Issues → Labels → New label** |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | You, once |
 | All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it, and for `patch:PT-UART-001` |
 

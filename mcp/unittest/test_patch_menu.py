@@ -14,7 +14,7 @@ NAMES = {"PT-UART-001": ("esp32", "verified"), "PT-UART-002": ("esp32", "propose
 @pytest.fixture
 def terminal(monkeypatch):
     """Run the command with typed answers, and return its exit code, the approved patches, and those that were applied."""
-    patches = [SimpleNamespace(patch_id=name, project=project, state=state, bug_id="BG-UART-001", issue=None, summary=f"summary {name}") for name, (project, state) in NAMES.items()]
+    patches = [SimpleNamespace(patch_id=name, project=project, state=state, bug_id="BG-UART-001", issue=None, merged_into="", summary=f"summary {name}") for name, (project, state) in NAMES.items()]
     records = SimpleNamespace(patches=lambda: patches, patch=lambda name: next(patch for patch in patches if patch.patch_id == name))
     folders = {"BD-A": [Path("/x/esp32")], "BD-B": [Path("/x/hello")], "BD-C": []}
     monkeypatch.setattr(patch_cli, "open_records", lambda: records)
@@ -67,7 +67,9 @@ def test_only_a_person_in_a_terminal_approves(terminal, capsys):
     assert "Only a person can approve a patch" in capsys.readouterr().err
 
 
-def test_the_lists_of_all_and_of_one_target(terminal, capsys):
+def test_the_lists_of_all_and_of_one_target(terminal, capsys, monkeypatch):
+    monkeypatch.setattr(patch_cli, "merged_by_hand", lambda _: [])
+
     def listed(*arguments, **more):
         assert terminal("list", *arguments, **more)[0] == 0
         text = capsys.readouterr().out

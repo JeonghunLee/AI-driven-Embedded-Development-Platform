@@ -43,13 +43,18 @@ def git(project: Path, *arguments: str, text: str | None = None, environment: di
     return done.stdout.strip()
 
 
-def push(project: Path, branch: str) -> None:
-    """Push a branch. An address of GitHub with https:// uses the token of the project, or that of the server, every other one the SSH key of the project."""
+def login_of(project: Path) -> dict[str, str] | None:
+    """An address of GitHub with https:// uses the token of the project, or that of the server, every other one the SSH key of the project."""
     address = ""
-    with suppress(ToolError):  # without a remote, the push says so itself
+    with suppress(ToolError):  # without a remote, the next command says so itself
         address = git(project, "remote", "get-url", "--push", "origin")
+    return git_login(address) if address.startswith("https://github.com/") else None
+
+
+def push(project: Path, branch: str, into: str = "") -> None:
+    """Push a branch, or its commits into another one. Never with force: GitHub refuses it if that branch has moved."""
     try:
-        git(project, "push", "--set-upstream", "origin", branch, environment=git_login(address) if address.startswith("https://github.com/") else None)
+        git(project, "push", *([] if into else ["--set-upstream"]), "origin", f"{branch}:refs/heads/{into}" if into else branch, environment=login_of(project))
     except ToolError as exc:
         if any(sign in str(exc) for sign in ("403", "Authentication failed", "could not read Username", "Permission")):
             raise ToolError(f"{exc} The server needs a GitHub token for this repository, with Contents: Read and write, in ~/.config/lnxdev-mcp/github-token-target-<repository>.") from None

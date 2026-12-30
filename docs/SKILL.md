@@ -104,6 +104,8 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 
 **Use many boxes** instead of plain paragraphs. Indent the body by 4 spaces. When a box gets long, close it:
 
+**The title of a closed box is always `<short title>: <short description>`**, such as `??? note "mcp/configs [folders]: where the server finds its folders"`. The reader decides by it whether to open the box; `check_docs.py` looks for the `:`. **What the reader must not miss is never in a closed box: use `!!!`**, for example a danger, a secret, or a step that is needed.
+
 | Write | The reader sees | For |
 |---|---|---|
 | `!!!` | Always open | What is short, or must be read: summary, warning |
@@ -122,7 +124,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 | `!!! danger` | Hardware or safety risk | `"Tools that change device state"` |
 | `!!! success` | Results and outcomes | `"Next"` |
 | `??? example` | Collapsible long source: JSON files, full trees, schemas | `"Source: .vscode/tasks.json"` |
-| `??? info`, `??? question`, ... | Every explanation on a result page, `docs/tests/` | `"Terms"` |
+| `??? info`, `??? question`, ... | Every explanation on a result page, `docs/tests/` | `"Terms: the words on this page"` |
 
 ```markdown
 !!! warning "Requirements"
@@ -138,7 +140,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 Explain a topic or a picture with boxes, in this order:
 
 1. `!!! info "Terms"`: what the words mean.
-2. `??? question "Why is this important"`, closed, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
+2. `??? question "Importance: why you need this"`, closed, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
 3. The picture or the steps, with a table of what to do or check. Put a picture into the box that explains it.
 
 Every screen capture needs all of this:

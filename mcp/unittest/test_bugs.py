@@ -60,6 +60,9 @@ def test_the_tested_build_must_have_the_patch(records, tmp_path):
     failed = ran(tmp_path, job(tmp_path, "first", -5, mode="hil", CT_UART_001=(0, 1)), CD_HELLO_001=f"CI-HELLO-001@{old}")
     patch = records.propose_patch(report(records, failed, commit=old).bug_id, "Wait", DIFF, "claude")
     records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
+    flashed = ran(tmp_path, job(tmp_path, "flash", 5), CD_HELLO_001=f"CI-HELLO-001@{new}")
+    alone = job(tmp_path, "alone", 6, mode="hil", CT_UART_001=(1, 0))  # the server has flashed the board just before this test
+    assert records._check_build(records.bug(patch.bug_id), records.patch(patch.patch_id), alone, new, flashed) == f"CI-HELLO-001@{new}"
     for minutes, build, change, reason in ((1, old, "", "is the build with BG-UART-001"), (2, other, "", "is not in the commit"), (3, new, other, "not the commit"), (4, None, "", "does not tell which build")):
         tested = job(tmp_path, "again", minutes, mode="hil", CT_UART_001=(1, 0))
         if build:

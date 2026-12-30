@@ -188,6 +188,24 @@ There are four ways, the same as in the picture above. The checklist says which 
 
 <br/>
 
+??? tip "VS Code Task: Remote Setup-1: Checklist"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup-1: Checklist`** |
+    | **What it does** | Compares the server with the checklist. It installs nothing |
+    | **It asks for** | Nothing |
+    | **Then you see** | Each program with `[x]` or `MISSING`, then the devices of the settings |
+    | In a terminal | `lnxdev-cli config --check` |
+
+??? tip "VS Code Task: Remote Setup-2: Install Missing Tools"
+    | | |
+    |---|---|
+    | **Start** | VS Code Remote: **Terminal → Run Task → `Remote Setup-2: Install Missing Tools`** |
+    | **What it does** | Installs what is missing, only what you choose |
+    | **It asks for** | The numbers of the programs, then your password on the server |
+    | **Then you see** | The same list again, with fewer `MISSING` |
+    | In a terminal | `lnxdev-cli config --check --install` |
+
 `Remote Setup-2: Install Missing Tools` installs all of these.
 
 <!-- tools:automatic -->
@@ -285,7 +303,10 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 `nsys` and `ncu` are only for an NVIDIA GPU. The checklist looks for the GPU: without one that Linux can see, they are `not possible`. With one, they are `MISSING` until you install them from the page of NVIDIA, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers).
 
-The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://github.com/JeonghunLee/wifisniffer). Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
+The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://github.com/JeonghunLee/wifisniffer).
+
+!!! warning "Wi-Fi sniffer: it replaces the firmware of the ESP32-S3"
+    The installation does not write it. You do that yourself, when you do not need the firmware on this board any more.
 
 <!-- tools:own -->
 

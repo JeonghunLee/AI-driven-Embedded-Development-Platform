@@ -51,7 +51,7 @@ The tests work with `mock`, so you can prepare them before the instrument is the
 | JTAG | Is the RAM right? | `CT-JTAG-004` | **Yes**, ESP32 |
 | **UART** | Does the same come back that was sent? | `CT-UART-002` | **Yes**, ESP32 |
 | **SPI, I2C** | Does the chip on the board answer? | `CT-SPI-001`, `CT-I2C-001`, or a step with [`--spi` or `--i2c`](../tools/pipeline-runner.md#send-on-spi-and-i2c) | No |
-| **[MDIO](../test-framework/test-interfaces.md#mdio-ethernet-phy)** | Does the Ethernet PHY answer, and has it a link? | `CT-MDIO-001` | No |
+| **[MDIO](../test-framework/test-interfaces.md#mdio-ethernet-phy)** | Does the Ethernet PHY answer, and does it have a link? | `CT-MDIO-001` | No |
 | Ethernet | Is there a link, and does it have errors? | [Network Analysis](../analysis/network-analysis.md) | Only with a virtual board |
 | USB | Do all bytes arrive? | `CT-USB-001` | Only `mock` |
 | **Wi-Fi** | How strong is the signal of the antenna? | `CT-SNIFFER-002` | **Yes**, ESP32 |

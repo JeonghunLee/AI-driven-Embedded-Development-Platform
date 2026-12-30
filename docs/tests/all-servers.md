@@ -12,7 +12,7 @@
 
 <!-- server-list -->
 
-??? info "Terms"
+??? info "Terms: the words on this page"
     | Term | Meaning |
     |---|---|
     | **Remote Server** | A Linux computer with boards. You and the AI agents work on it from another PC |
@@ -22,12 +22,12 @@
     | **Interface** | The connection to the Target Board: UART, JTAG, USB, or network |
     | **Equipment** | An instrument that measures or controls the board, such as an oscilloscope |
     | **Settings** | This software: its version, and what it is allowed to do, such as tests from issues and the local LLM. For the local LLM also how it works now: its speed, its CUDA, and [whether it uses the GPU](../tools/local-llm.md#check-local-llm) |
-    | **Setup Target Board** | Each board of the server, real or virtual: the folder and path of its project, and every connection: what it goes through, and whether it works |
-    | **Setup Equipment** | Each instrument, whether it is connected, and its settings |
+    | **Setup Target Board** | A section for each board of the server, real or virtual. A `BOARD_ID` in a table of results leads to it. It has the folder, path, and GitHub repository of its project, and every connection: what it goes through, and whether it works |
+    | **Setup Equipment** | Each instrument, whether it is connected, and its settings. A red box says how to allow its outputs, which some tests need |
     | **Installed Programs** | The programs that the tests and pipelines use, by kind: build, debug, test tools, and others |
     | WSL | Linux inside Windows. USB devices have to be attached to it first |
 
-??? question "Why is this important"
+??? question "Importance: why you need this"
     | Reason | Example |
     |---|---|
     | **A result belongs to its server** | A test can fail only because a program is missing or has another version |
@@ -35,7 +35,7 @@
     | **Servers are different** | Each one has its own instruments, tests, pipelines, and version |
     | You can compare servers | The same test passes on one and fails on the other |
 
-??? info "The results of one server"
+??? info "Server results: what one server publishes"
     The page of a server begins with **Results**. Select the kind there, without going back to the menu:
 
     | Tab | Shows of this server |
@@ -54,7 +54,7 @@
 
 The page of each server has three sections for its settings, with the values that are in use there: **Settings** for this software, then **Setup Target Board** with its interfaces, and **Setup Equipment**. Each value is there only once.
 
-??? question "Why is this important"
+??? question "Importance: why you need this"
     | Setting | What it explains |
     |---|---|
     | **`hil`** is `off` | A test with real hardware from an issue does not start |
@@ -88,7 +88,7 @@ Each server and the DB Branch in which it stores its results:
 
 <!-- db-list -->
 
-??? info "DB Branch"
+??? info "DB Branch: where the results of a server are"
     A Git branch of this repository that only holds results. **Each server writes only into its own one**, so the DB Branch in a table of results also says which server did the work. After 1000 jobs, a server gets one more. See [DB Branches](index.md#server-and-db-branch).
 
 Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server**.
@@ -187,7 +187,7 @@ flowchart LR
 | **What** | Only the files of `mcp/configs`. Pipelines and the settings of the targets follow the target, so only their newest version is there |
 | **Take one** | `lnxdev-cli config --restore Server-JH --version 2 --write`. 1 is the newest. The command lists all versions, with the time until which each was used |
 
-??? note "Nothing is lost"
+??? note "Old results: nothing is lost"
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.
 
 !!! warning "Not saved yet"
