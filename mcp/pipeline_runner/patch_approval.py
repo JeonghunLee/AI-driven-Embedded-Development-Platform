@@ -1,7 +1,8 @@
 """Ask the owner of the repository on GitHub about the patches of its issues, and read the answer.
 
-A patch for a bug that a GitHub issue has found is approved in this issue, with a label. All others are approved in a
-terminal of the server, see patch_cli.py. The issue runner calls decide() at each start.
+Each patch has an issue: the one that has found its bug, or one that the server opens for it. The owner approves it there
+with a label, or in a terminal of the server, see patch_cli.py: the first answer counts. The issue runner calls decide()
+at each start.
 
 GitHub says who has added a label, and when. It only counts from the owner, and only after the question.
 """
@@ -9,60 +10,114 @@ GitHub says who has added a label, and when. It only counts from the owner, and 
 import json
 import sys
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import IssuesConfig, PipelineConfig, has_db_branch, load_db_branch_config, load_issues_config, load_patches_config, load_result_dir
+from main_mcp.config import IssuesConfig, PipelineConfig, has_db_branch, load_db_branch_config, load_patches_config, load_result_dir
 from pipeline_runner import db_branch, github
 from main_mcp.locks import DeviceBusy
 from pipeline_runner.bugs import Patch, Records, open_records
 from pipeline_runner.patch_run import describe, follow
 
-PROPOSED, APPROVED, REJECTED = "patch:proposed", "patch:approved", "patch:rejected"
+PROPOSED, APPROVED, REJECTED, VERIFIED = "patch:proposed", "patch:approved", "patch:rejected", "patch:verified"
+FAILED, PASSED = "test:failed", "test:passed"
+LABELS = {"proposed": PROPOSED, "approved": APPROVED, "verified": VERIFIED, "rejected": REJECTED}  # of an issue with several patches: the first one that fits
+IN_TERMINAL = {
+    "approved": "It was approved in a terminal of the server. That answer came first, so a label here changes nothing. The result follows.",
+    "verified": "It was approved in a terminal of the server. The server has applied it, and all its tests have passed.",
+    "not verified": "It was approved in a terminal of the server, but its tests have not all passed. An analysis is needed.",
+    "rejected": "It was refused in a terminal of the server. That answer came first, so a label here changes nothing.",
+}  # fmt: skip
+UNREACHED = (ToolError, OSError, ValueError, KeyError, TypeError, AttributeError)
 OWNER = "the owner of the repository on GitHub"
 WAIT_SECONDS = 600  # for the board; after it, the next start of the issue runner goes on
 MOST_PAGES = 10  # of the events of an issue, 100 each
 
 
-def place_of(issue: int | None) -> str:
-    """Return where a patch is approved: "auto", "issue", or "terminal". Without [issues], nobody would read the label."""
+def automatic(issue: int | None) -> bool:
+    """Tell whether a patch is approved without asking. issue is the one that has found its bug."""
     config = load_patches_config()
-    if issue:
-        if config.approval_issue == "auto":
-            return "auto"
-        try:
-            load_issues_config()
-            return "issue"
-        except ToolError:
-            return "terminal"
-    return "auto" if config.approval_local == "auto" else "terminal"
+    return (config.approval_issue if issue else config.approval_local) == "auto"
 
 
 def decide(config: IssuesConfig, test_of: Callable[[str], PipelineConfig]) -> None:
     """Ask about each new patch in its issue, take over the answers of the owner, and apply and test what is approved. test_of returns the job that an issue may start for a patch."""
-    if load_result_dir() is None or load_patches_config().approval_issue != "ask":
+    if load_result_dir() is None:
         return
     records, issues = open_records(), {}
-    for patch in records.patches():
-        if patch.state == "proposed" and patch.issue:
-            issues.setdefault(patch.issue, []).append(patch)
-    if any(not patch.asked for patches in issues.values() for patch in patches):
+    waiting = [patch for patch in records.patches() if patch.state == "proposed" and not automatic(patch.issue)]
+    if any(not patch.asked for patch in waiting):
         _publish()  # the question has links to the bug, the analysis, and the change
+    for patch in waiting:
+        try:
+            issues.setdefault(issue_of(patch) or _open(config, records, patch), []).append(patch)
+        except UNREACHED as exc:
+            print(f"{patch.patch_id} has no issue yet: {exc}", file=sys.stderr, flush=True)
     for number, patches in sorted(issues.items()):
         try:
             print(f"#{number}: {_ask(config, records, number, patches) if any(not patch.asked for patch in patches) else _answer(config, records, number, patches)}", flush=True)
-        except (ToolError, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:  # also an unknown answer of GitHub: the other issues go on, and this one again at the next start
+        except UNREACHED as exc:  # also an unknown answer of GitHub: the other issues go on, and this one again at the next start
             print(f"#{number}: the approval waits: {exc}", file=sys.stderr, flush=True)
+    _show(config, records)
     for patch in records.patches():  # also those of an earlier start that found the board in use
         if patch.state == "approved" and patch.approved_in == "issue" and not patch.followed:
             _follow(config, records, patch, test_of)
+    _show(config, records)
+
+
+def issue_of(patch: Patch) -> int | None:
+    return patch.issue or patch.shown_in
+
+
+def _open(config: IssuesConfig, records: Records, patch: Patch) -> int:
+    """Open an issue for a patch that has none. Its title is no request, so it starts nothing."""
+    title = f"[PATCH] {patch.patch_id}" + (f" on {load_db_branch_config().server}" if has_db_branch() else "")  # each server counts its patches itself
+    if not (number := _opened(config, title)):
+        body = f"A test on the server has found the bug {patch.bug_id}, and an AI agent proposes the patch {patch.patch_id}. The question follows as a comment.\n"
+        github.call("issue_write", config.repository, method="create", title=title, body=body)
+        if not (number := _opened(config, title)):
+            raise ToolError("GitHub does not show the new issue yet.")
+    records.shown_in(patch.patch_id, number)
+    return number
+
+
+def _opened(config: IssuesConfig, title: str) -> int | None:
+    """Return the issue with this title, also one of an earlier start that was interrupted: a patch never gets two."""
+    owner = config.repository.partition("/")[0].casefold()
+    answer = github.call("list_issues", config.repository, state="OPEN", fields=["number", "title", "user"], perPage=100)
+    return next((int(issue["number"]) for issue in answer["issues"] if issue.get("title") == title and str((issue.get("user") or {}).get("login", "")).casefold() == owner), None)
+
+
+def _progress(patch: Patch) -> str:
+    return "not verified" if patch.state == "approved" and patch.followed else patch.state
+
+
+def _show(config: IssuesConfig, records: Records) -> None:
+    """Bring the label of each issue to the state of its patches, and tell there what was decided in a terminal."""
+    issues = {}
+    for patch in records.patches():
+        if issue_of(patch) and patch.asked:
+            issues.setdefault(issue_of(patch), []).append(patch)
+    for number, patches in sorted(issues.items()):
+        news = [patch for patch in patches if patch.state != "proposed" and patch.told != _progress(patch)]
+        if not news:
+            continue
+        states = {patch.state for patch in patches}
+        try:
+            for patch in news:
+                if patch.approved_in == "terminal" or (patch.state == "rejected" and not patch.approved_in):
+                    github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {_progress(patch).capitalize()}: {patch.patch_id}\n\n{IN_TERMINAL[_progress(patch)]}\n")
+            _labels(config, number, next(label for state, label in LABELS.items() if state in states))
+            records.told({patch.patch_id: _progress(patch) for patch in news})
+        except UNREACHED as exc:
+            print(f"#{number}: GitHub was not reached: {exc}", file=sys.stderr, flush=True)
 
 
 def _follow(config: IssuesConfig, records: Records, patch: Patch, test_of: Callable[[str], PipelineConfig]) -> None:
     """Apply and test an approved patch, and answer in its issue."""
-    number, name = patch.issue, patch.patch_id
+    number, name = issue_of(patch), patch.patch_id
     try:
         done = follow(records, name, test_of(name), WAIT_SECONDS, lambda text: print(f"#{number}: {text}", flush=True))
         title, text = ("Verified" if done.passed else "Not verified"), done.text if done.passed else f"The tests of {patch.bug_id} have not all passed in `{done.run_id}`. An analysis is needed."
@@ -90,7 +145,7 @@ def _publish() -> None:
 
 def _ask(config: IssuesConfig, records: Records, number: int, patches: list[Patch]) -> str:
     """Remove an earlier answer first: it was for another patch."""
-    _labels(config, number, PROPOSED)
+    _labels(config, number, PROPOSED, patches)
     github.call("add_issue_comment", config.repository, issue_number=number, body=question(patches, [describe(records, patch) for patch in patches]))
     records.asked([patch.patch_id for patch in patches], datetime.now(timezone.utc).isoformat(timespec="seconds"))
     return f"asked about {_names(patches)}"
@@ -110,7 +165,8 @@ def question(patches: list[Patch], steps: list[str]) -> str:
     lines += ["", "**After a yes:**", "", *(f"- {patch.patch_id}: {step}" for patch, step in zip(patches, steps))]
     lines += [
         "", "| Your answer | Label |", "|---|---|", f"| **Yes**, the server may change the source | `{APPROVED}` |", f"| **No** | `{REJECTED}` |", "",
-        "Only the label of the owner of this repository counts, and only after this comment. The server reads it at its next look at the issues. **An AI agent never adds it.**",
+        "Only the label of the owner of this repository counts, and only after this comment. The server reads it at its next look at the issues. **An AI agent never adds it.**", "",
+        f"**Or in a terminal of the server:** `lnxdev-cli patch approve {' '.join(patch.patch_id for patch in patches)}`. The first answer counts.",
     ]  # fmt: skip
     return "\n".join(lines) + "\n"
 
@@ -133,6 +189,7 @@ def _answer(config: IssuesConfig, records: Records, number: int, patches: list[P
     _labels(config, number, label)
     then = "The server applies it now, and runs the test of the bug again. The result follows here." if state == "approved" else "The source stays as it is."
     github.call("add_issue_comment", config.repository, issue_number=number, body=f"# {state.capitalize()}: {_names(patches)}\n\n{then}\n")
+    records.told({patch.patch_id: state for patch in patches})
     return f"{_names(patches)} {state}"
 
 
@@ -166,10 +223,16 @@ def label_events(repository: str, number: int) -> list[dict]:
     raise ToolError(f"Issue #{number} has too many events.")  # the newest ones are missing, so nothing is certain
 
 
-def _labels(config: IssuesConfig, number: int, wanted: str) -> None:
-    """Give the issue one label about its patch, and keep all others."""
+def _labels(config: IssuesConfig, number: int, wanted: str, patches: Sequence[Patch] = ()) -> None:
+    """Give the issue one label about the state of its patch, and keep all others. The list of the issues shows the names of the patches.
+
+    They are not PATCH_ID:<PATCH_ID>: that asks for a test, and an issue asks for one thing.
+    """
     old = {label["name"] for label in github.call("issue_read", config.repository, method="get_labels", issue_number=number)["labels"]}
-    if (new := old - {PROPOSED, APPROVED, REJECTED} | {wanted}) != old:
+    new = old - {PROPOSED, APPROVED, REJECTED, VERIFIED} | {wanted, *(f"patch:{patch.patch_id}" for patch in patches)}
+    if wanted == VERIFIED and FAILED in new:
+        new = new - {FAILED} | {PASSED}
+    if new != old:
         github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(new))
 
 

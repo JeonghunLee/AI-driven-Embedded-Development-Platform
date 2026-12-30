@@ -46,7 +46,7 @@ from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records, open_
 from pipeline_runner.documents import find_job
 from pipeline_runner.job_logs import LogPart, read_log
 from pipeline_runner.patch_apply import Applied, bring_in
-from pipeline_runner.patch_approval import place_of
+from pipeline_runner.patch_approval import automatic
 from pipeline_runner.patch_run import require_free
 from pipeline_runner.pipeline import Issue, PipelineReport
 from pipeline_runner.reports import send_reports
@@ -1284,13 +1284,13 @@ def propose_patch(
 ) -> Patch:
     """Record a recommended fix for a bug (PATCH_ID). It changes no source.
 
-    Look at "state" of the answer. "proposed": show the patch to the user, and wait. The user approves it with lnxdev-cli patch approve
-    <PATCH_ID>, and a patch of a GitHub issue with the label patch:approved there. The server asks in the issue by itself. "approved": the settings of the server allow patches without asking. Then use apply_patch.
+    Look at "state" of the answer. "proposed": show the patch to the user, and wait. The user approves it with the label patch:approved
+    in its GitHub issue, or with lnxdev-cli patch approve <PATCH_ID>: the first answer counts. The server opens the issue and asks there by itself. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
     target_projects/patch/<project>/ gets <PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. The project itself stays as it is.
     """
     records = _records()
-    return records.propose_patch(bug_id, summary, diff, _agent(ctx), place_of(records.bug(bug_id).issue) == "auto")
+    return records.propose_patch(bug_id, summary, diff, _agent(ctx), automatic(records.bug(bug_id).issue))
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
@@ -1340,10 +1340,8 @@ def update_patch(
     Never run lnxdev-cli patch approve, never add the label patch:approved to an issue, and never change [patches] in server.toml: all this is only for the user.
     """
     if state == "approved":
-        issue = _records().patch(patch_id).issue
-        if (place := place_of(issue)) != "auto":
-            how = f"in GitHub issue #{issue}, with the label patch:approved" if place == "issue" else f"in a terminal with: lnxdev-cli patch approve {patch_id}"
-            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it {how}")
+        if not automatic(_records().patch(patch_id).issue):
+            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it in its GitHub issue with the label patch:approved, or in a terminal with: lnxdev-cli patch approve {patch_id}")
         reason = AUTOMATIC
     return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx), "auto" if state == "approved" else "")
 

@@ -254,7 +254,7 @@ It shows the patches, and only people approve or reject them with it:
 |---|---|
 | **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
 | `show <PATCH_ID>` | The bug, its cause, and the change |
-| **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch of a GitHub issue is refused: it is approved in the issue |
+| **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
 | `--no-publish`, with `approve` and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |

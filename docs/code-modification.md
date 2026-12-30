@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 !!! danger "Source changes: no patch without your approval"
-    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: in the GitHub issue with the label `patch:approved`, or without an issue with `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `"auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: in the GitHub issue with the label `patch:approved`, or in a terminal with `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `"auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
 
 !!! info "How to read the picture"
     | Step | Who | What happens | MCP tool |
@@ -40,7 +40,7 @@ flowchart LR
     | **3. `BUG_ID`** | AI agent | Records the root cause and the place in the source, for the test that has failed | `report_bug` |
     | **4. Analyze the `BUG_ID`** | AI agent | Reads the root cause, the place in the source, and the patches that were rejected before, and finds out how to fix it | `get_bugs` |
     | **5. `PATCH_ID`** | AI agent | Creates the patch from this `BUG_ID`, as a proposal. **Without a `BUG_ID` there is no `PATCH_ID`** | `propose_patch` |
-    | **6. Approval** | **You** | Read the patch, and say yes or no in a terminal. With `auto`, the patch is approved at once | None: `lnxdev-cli patch` |
+    | **6. Approval** | **You** | Read the patch, and say yes or no in its GitHub issue or in a terminal. With `auto`, the patch is approved at once | None: `lnxdev-cli patch` |
     | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch-management.md#options) | `apply_patch` |
     | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
 

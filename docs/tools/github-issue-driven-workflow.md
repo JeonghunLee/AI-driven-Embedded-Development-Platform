@@ -309,6 +309,8 @@ flowchart LR
 | <span class="nowrap">**`test:failed`**</span> | Runner | At least one run failed, or the runs were interrupted. An AI agent can analyze it |
 | <span class="nowrap">**`patch:proposed`**</span> | Runner | A patch for the bug of this issue waits for your approval. The comment has its links |
 | <span class="nowrap">**`patch:approved`**</span>, <span class="nowrap">**`patch:rejected`**</span> | **Only you**, the owner | Your answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch) |
+| <span class="nowrap">**`patch:verified`**</span> | Runner | The server has applied the patch on a branch of its own, and its test has passed there. `test:failed` becomes `test:passed` |
+| <span class="nowrap">`patch:PT-UART-001`</span> | Runner | The name of the patch, for the list of the issues. It starts nothing; `PATCH_ID:` asks for a test |
 | <span class="nowrap">**`test:error`**</span> | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
 
 To run a request again, add `test:start`. The earlier result label is then removed, and the comments stay.
@@ -331,13 +333,13 @@ To run a request again, add `test:start`. The earlier result label is then remov
     | `test:repeat` | `test:start` |
     | `needs-agent` | `test:failed` |
 
-Only the thirteen fixed ones:
+Only the fourteen fixed ones:
 
 | Labels | Who creates them |
 |---|---|
-| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `patch:proposed`, `patch:approved`, `patch:rejected` | You, once: **your repository → Issues → Labels → New label** |
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `patch:proposed`, `patch:approved`, `patch:rejected`, `patch:verified` | You, once: **your repository → Issues → Labels → New label** |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | You, once |
-| All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it |
+| All others, such as `CT_ID:CT-UART-001` | GitHub Actions, from the forms; the server, if GitHub Actions has not done it, and for `patch:PT-UART-001` |
 
 ## Choose the Server
 

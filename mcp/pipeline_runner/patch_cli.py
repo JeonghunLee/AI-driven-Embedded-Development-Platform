@@ -9,7 +9,7 @@
     lnxdev-cli patch changes                            # what is changed in the source now
     lnxdev-cli patch changes CI-HELLO-001 --since 6a48ae7   # what is in the newest build, and new after an earlier one
 
-A patch of a GitHub issue is approved in this issue, with the label patch:approved.
+Each patch can also be approved in its GitHub issue, with the label patch:approved. The first answer counts.
 An AI agent cannot approve its own patch, unless [patches] of server.toml has "auto" for this kind.
 """
 
@@ -23,7 +23,6 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_patches_config
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records, open_records
-from pipeline_runner.patch_approval import APPROVED, place_of
 from pipeline_runner.patch_run import describe as describe_steps, follow
 from pipeline_runner.pipeline_cli import start_command
 from sub_mcp.patch.source_changes import as_text, source_changes
@@ -55,15 +54,16 @@ def approve(records: Records, name: str) -> str:
     patch = records.patch(name)
     if patch.state != "proposed":
         raise ToolError(f"{name} is {patch.state}, so there is nothing to approve.")
-    if place_of(patch.issue) == "issue":
-        raise ToolError(f"{name} belongs to GitHub issue #{patch.issue}, so you approve it there: add the label {APPROVED}. In a terminal, only patches without an issue are approved.")
     if not sys.stdin.isatty():
         raise ToolError("Only a person can approve a patch, in a terminal. An AI agent shows the patch to the user and waits.")
     print(describe(patch, *records.source_of(patch)))
     print(f"\n{describe_steps(records, patch)}\nApprove {name}? [y/n] ", end="", flush=True)
     if sys.stdin.readline().strip().lower() not in ("y", "yes"):  # only Enter approves nothing
         raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-cli patch reject")
-    if records.patch(name).diff != patch.diff:
+    now = records.patch(name)
+    if now.state != "proposed":
+        raise ToolError(f"{name} is {now.state} already: somebody else has answered first.")
+    if now.diff != patch.diff:
         raise ToolError(f"{name} has changed meanwhile. Look at it again.")
     records.update_patch(name, "approved", "", "", "", USER, "terminal")
     return f"{name} is approved."
