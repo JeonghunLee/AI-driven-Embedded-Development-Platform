@@ -1173,13 +1173,32 @@ def how_to_apply(server: str, patch: dict, address: str) -> list[str]:
     return lines
 
 
+def patch_logs(patch: dict) -> dict[str, str]:
+    """Return the texts of a patch in the order of the work: the bug, its analysis, and the fix. Without a text there is no log."""
+    def lines_of(facts: list[tuple[str, object]]) -> list[str]:
+        return [f"{name + ':':<14}{text}" for name, text in facts if text]
+
+    def tests(key: str) -> list[str]:
+        return [line for test in patch["tests"] for line in (f"{test['test_id']}  {test['description']}".rstrip(), f"    {test[key] or 'Not verified yet'}")]
+
+    head = [("PATCH_ID", patch["patch_id"]), ("BUG_ID", patch["bug_id"])]
+    logs = {"Bug": "\n".join([*lines_of([*head, ("Failed in", patch["failed_run"]), ("Mode", patch["mode"])]), "", patch.get("bug", ""), "", "Test before the patch:", *tests("before")])}
+    if patch.get("root_cause"):
+        places = ["", "Source:", *(f"    {place}" for place in patch["references"])] if patch.get("references") else []
+        logs["Analysis"] = "\n".join([*lines_of(head), "", patch["root_cause"], *places])
+    state = [("State", patch["state"]), ("Commit", patch["commit"] or patch.get("verified_commit", "")), ("Verified in", patch["verified_run"])]
+    logs["Fix"] = "\n".join([*lines_of([*head, *state]), "", patch.get("summary", ""), "", "Test after the patch:", *tests("after")])
+    return {name: re.sub(r"\n{3,}", "\n\n", text) + "\n" for name, text in logs.items()}
+
+
 def add_patch_pages(pages: dict[str, str], root: Path) -> None:
-    """Write a page for each patch, with the change itself if the server has published its file."""
+    """Write the page and the logs of each patch, with the change itself if the server has published its file."""
     for name, text in pages.items():
         page = root / RESULTS / name
         page.parent.mkdir(parents=True, exist_ok=True)
-        if (file := page.with_suffix(".diff")).is_file():
+        if (file := page.with_name(page.stem.removesuffix("-fix") + ".diff")).is_file():
             change = file.read_text(encoding="utf-8").rstrip("\n")
+            text += f"\nChange:\n\n{change}\n" if name.endswith("-fix.log") else ""
             text = text.replace("\n## How to Apply It\n", f"\n## Change\n\n~~~~diff\n{change}\n~~~~\n\n## How to Apply It\n", 1)
         page.write_text(text, encoding="utf-8")
 
@@ -1190,7 +1209,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
 
 
 def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> tuple[dict[str, str], dict[str, str]]:
-    """Return the tables, and one page for each patch by its path in docs/tests, such as Server-A/patches/PT-UART-001.md."""
+    """Return the tables, and the page and the logs of each patch by their paths in docs/tests, such as Server-A/patches/PT-UART-001.md."""
     if not patches:
         return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "commit-table"), "There are no patches yet."), {}
     runs = {data["run_id"]: data for data in results}
@@ -1209,7 +1228,9 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         if not PATCH_ID.fullmatch(patch["patch_id"]):
             raise ValueError("not a PATCH_ID")
         page = f"{server}/{PATCH_FOLDER}/{patch['patch_id']}.md"
-        tests = patch["tests"]
+        tests, logs = patch["tests"], patch_logs(patch)
+        pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()}
+        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix"))
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
         run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
@@ -1219,7 +1240,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         date = "<br/>".join(filter(None, (_text(patch["date"]), issue_link(issue) if type(patch["issue"]) is int and patch["issue"] else "")))
         of_bug = [other["state"] for place_of, other in patches if (place_of, other["bug_id"]) == (server, patch["bug_id"])]
         tried = f"{of_bug.count('verified')} / {len(of_bug)}, verified"
-        rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place[:2]]))
+        rows.append(_line([_text(patch["date"]), name, state, tried, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), steps, *place[:2]]))
         def branch_in(key: str) -> tuple[str, bool]:
             """Without Git, or without a branch, nothing is shown."""
             name = patch.get(key, "")
@@ -1234,18 +1255,14 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         source = "<br/>".join(filter(None, (address.strip("-"), f"With the bug: {with_bug}", f"With the patch: {with_patch}")))
         places = source + (f"<br/>Patch file: {patch_file}" if patch_file else "")
-        content = "<br/>".join(f"**{title_of}:** {_text(patch[key])}" for title_of, key in (("Bug", "bug"), ("Patch", "summary")) if patch.get(key))
-        commits.append(_line([name, places, bug, content or "Only on the server"]))
-        ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
+        commits.append(_line([name, places, bug, steps]))
         if type(patch["issue"]) is int and patch["issue"]:
-            of_issues.append(_line([date, name, state, bug, found, *ends, source, *place]))
+            of_issues.append(_line([date, name, state, bug, found, steps, source, *place]))
         else:
-            recent.append(_line([date, name, state, bug, found, *ends, source, *place]))
+            recent.append(_line([date, name, state, bug, found, steps, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
-            ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
-            ("GitHub Issue", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
-            ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
+            ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
             ("Project", project.strip("-")), ("Repository", address.strip("-")), ("Commit with the bug", with_bug.strip("-")), ("Commit with the patch", with_patch.strip("-")), ("Patch file", patch_file), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
         lines = ["## Patch Summary", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
@@ -1259,13 +1276,13 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Repository, Branch, Commit | Mode | DB Branch | Log, JSON |"
+    columns = "Date | PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Patch Information | Repository, Branch, Commit | Mode | DB Branch | Log, JSON |"
     return {
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| Date | PATCH_ID | State | Patch Count | BUG_ID | CT_ID or DV_ID | What it tests | Patch Information | Mode | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
-        "commit-table": _table("| PATCH_ID | Repository, Branch, Commit | BUG_ID | Content |", commits),
+        "commit-table": _table("| PATCH_ID | Repository, Branch, Commit | BUG_ID | Patch Information |", commits),
     }, pages
 
 

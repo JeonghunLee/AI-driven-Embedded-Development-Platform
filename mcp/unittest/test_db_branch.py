@@ -785,13 +785,20 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert " | **[PT-UART-001](server-a/patches/PT-UART-001.md)** | **proposed** | 0 / 1, verified | BG-UART-001" in table and each.startswith("# PT-UART-001 Patch Result\n")
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"](../../server-a/{results.path.name}.md)" in each and "[Patch Results](../../patch-results.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each
-    assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
+    folder = clone / "docs/tests/server-a/patches"
+    bug_log, fix_log = ((folder / f"PT-UART-001-{name}.log").read_text() for name in ("bug", "fix"))
+    assert ("UART loses a byte" in bug_log) == details == ("Wait for the end" in fix_log) == ("+secret_line" in fix_log) == (folder / "PT-UART-001-analysis.log").is_file()
+    assert "    failed in 3 of 10 runs (jitter = 1 to 2)" in bug_log and "    Not verified yet" in fix_log
+    if details:
+        assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
+    logs = "server-a/patches/PT-UART-001"
+    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log)"
+    assert all(f"| {steps} |" in part for part in (of_issue, table, commits)) and f"| {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
     file = "<br/>Patch file: [PT-UART-001.diff](server-a/patches/PT-UART-001.diff)" if details else ""
     commit = f"[owner/firmware](https://github.com/owner/firmware)<br/>With the bug: [`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40}) in [work/uart](https://github.com/owner/firmware/tree/work/uart)" if details else "With the bug: `aaaaaaa`"
-    content = "**Bug:** UART loses a byte<br/>**Patch:** Wait for the end" if details else "Only on the server"
-    assert f"| Not verified yet | {commit}<br/>With the patch: - | mock |" in of_issue and "| Repository, Branch, Commit | Mode |" in of_issue
-    assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {content} |" in commits
+    assert f"| {steps} | {commit}<br/>With the patch: - | mock |" in of_issue and "| Repository, Branch, Commit | Mode |" in of_issue
+    assert f"| {named} | {commit}<br/>With the patch: -{file} | BG-UART-001 | {steps} |" in commits
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "\nlnxdev-cli patch approve PT-UART-001 " in each
     assert ("\n## Change\n\n~~~~diff\n--- a/x\n" in each) == details
@@ -813,8 +820,8 @@ def test_patches_of_the_same_bug_are_counted(monkeypatch):
     from add_results import patch_tables_and_pages
 
     pages = patch_tables_and_pages([(server, patch | {"patch_id": name, "bug_id": bug, "state": state}) for server, name, bug, state in entries], [], {}, {})[1]
-    assert sorted(pages) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
-    each = "".join(pages.values())
+    assert sorted(page for page in pages if page.endswith(".md")) == ["a/patches/PT-A-001.md", "a/patches/PT-A-002.md", "a/patches/PT-B-001.md", "b/patches/PT-A-001.md"]
+    each = "".join(text for page, text in pages.items() if page.endswith(".md"))
     assert each.count("**Do not apply it:**") == 1 and each.count("### On the Server") == 3 and each.count("patch approve") == 1  # only the proposed one
     assert table.count("| 1 / 2, verified | BG-A-001 |") == 2 and "| 0 / 1, verified | BG-B-001 |" in table and "| **approved** | 0 / 1, verified | BG-A-001 |" in table
 
