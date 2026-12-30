@@ -84,7 +84,7 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
     | CD | `run_pipeline("CD-HELLO-001")` | Does this build start on the board? |
     | CT | `run_test("CT-UART-001")` | Does the board do what it should? |
 
-7. **Merge it into `main`**, only when all of them have passed and you ask for it.
+7. **[Merge it into `main`](code-modification/patch-management.md#merge-a-patch)**, only when all of them have passed and you ask for it. The server never does it by itself.
 
 ## Bug and Patch
 

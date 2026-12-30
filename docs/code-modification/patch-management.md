@@ -314,6 +314,56 @@ A regression is an old function that a new change has broken. There is **no spec
 | **How do I see that something became worse?** | [CT Results](../tests/ct-results.md) and [Pipeline Results](../tests/pipeline-results.md) show the failure rate of earlier jobs |
 | How do I go back? | `run_pipeline("CD-ESP32-001@<commit>")` brings an older build onto the board |
 
+### Merge a Patch
+
+<br/>
+
+**The server never merges.** It ends with a tested branch, such as `fix/pt-uart-001`. You decide what comes into `main`:
+
+```mermaid
+flowchart LR
+    F["fix/pt-uart-001 <br/> applied, committed, <br/> pushed"] --> V["verified <br/> by the server"] --> G["REGRESSION <br/> the whole pipeline <br/> of the board"] --> D{"YOU decide"}
+    D -->|merge| M["main"]
+    D -->|not yet| F
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class F entry
+    class V,G build
+    class D focus
+    class M result
+```
+
+!!! info "How to read the picture"
+    | In the picture | Who | Meaning |
+    |---|---|---|
+    | **Applied, committed, pushed** | Server | After your approval, as [`[patches]`](#options) says |
+    | **verified** | Server | The test of the bug passes. This says nothing about the other functions |
+    | **Regression** | You, or an AI agent for you | [All tests of the board](#regression-testing), with the branch `fix/…` |
+    | **You decide** | **You** | There is no setting that merges |
+
+Ask an AI agent: *"Merge PT-UART-001"*. Or do it yourself on the server:
+
+```bash
+cd ~/workspace/target_projects/<PROJECT>
+git switch main
+git merge --no-ff fix/pt-uart-001
+git push                                  # with your own login to GitHub
+```
+
+[Patch Results](../tests/patch-results.md) then shows the merge in **Git**.
+
+| Question | Answer |
+|---|---|
+| Why does `git push` ask for a login? | The [token of the project](../github-docker-setup.md#token-of-a-project) is only used by the server, for the branches of patches |
+| Several patches at once? | Merge one after another, and run the pipeline again after the last one |
+| **A practice bug?** | Do not merge it. In [esp32-test-firmware](https://github.com/JeonghunLee/esp32-test-firmware), the bugs are only in the branches `practice/…`, and `main` never had them |
+
+??? question "Automatic merge: why is there none?"
+    The server repeats the test that has found the bug. Whether another function is broken now, only the other tests can say. And `main` is the start of the next work: a wrong merge reaches everybody.
+
 ## Source in a Build
 
 <br/>
