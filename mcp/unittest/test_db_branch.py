@@ -138,7 +138,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
-    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Other Logs", "## Errors and Warnings")]
+    places = [page.index(f"\n{part}\n") for part in ("## PIPELINE Summary", "### Steps of the Last Run", "### Other Logs", "### Compare Results of the Same Test", "## Errors and Warnings")]
     assert places == sorted(places)
     assert f"| Report | [JSON]({results.path.name}.json) |" in page and "```" not in page.partition("## Errors and Warnings")[0]  # links instead of long boxes
 
@@ -302,7 +302,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
-        assert other not in text and "Other Results" not in text  # the list has the other runs
+        assert f"](../server-a/{other}.md)<br/>" in text and "](../all-servers.md#manage-servers) |" in text and text.count("this page") == 1
         assert (clone / f"docs/tests/server-a/{name}/run-001-wave_1.svg").exists()
 
 
@@ -680,9 +680,9 @@ def test_steps_and_logs_belong_to_the_summary(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import below_summary
 
-    old = ["# x", "", "## CT Summary", "", "| a |", "", "## CT", "| t |", "", "## Steps of the Last Run", "| s |", "", "## Captures", "![c](c)", "", "## Other Logs", "| o |"]
+    old = ["# x", "", "## CT Summary", "", "| a |", "", "## CT", "| t |", "", "## Steps of the Last Run", "| s |", "", "## Captures", "![c](c)", "", "## Compare Results of the Same Test", "| o |"]
     new = "\n".join(below_summary(old))
-    assert new == "# x\n\n## CT Summary\n\n| a |\n\n### Steps of the Last Run\n| s |\n\n### Other Logs\n| o |\n\n## CT\n| t |\n\n## Captures\n![c](c)\n"
+    assert new == "# x\n\n## CT Summary\n\n| a |\n\n### Steps of the Last Run\n| s |\n\n### Compare Results of the Same Test\n| o |\n\n## CT\n| t |\n\n## Captures\n![c](c)\n"
     assert "\n".join(below_summary(new.split("\n"))).rstrip() == new.rstrip()
     assert below_summary(["# x", "## Captures"]) == ["# x", "## Captures"]
 

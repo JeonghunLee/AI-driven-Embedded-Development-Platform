@@ -94,6 +94,7 @@
     | **PIPELINE Summary** | Passed or failed, and when it ran and the **total time** | JSON of the whole job |
     | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART, and [what the Local LLM was asked](../tools/local-llm.md#ai-logs) about the logs | The log |
+    | **Compare Results of the Same Test** | Each run of the same pipeline on the same board, with its GitHub issue: at most 10 | Of each result |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | See the steps |
     | **CT** | Each `CT_ID` | Of each test |
     | **CT Details** | Values and pictures of each `CT_ID`. The `CT_ID`s of the [CT Results](ct-results.md) lead here | Of each test |
