@@ -241,6 +241,8 @@ The sources of the target boards are in `~/workspace/target_projects/`, [one fol
 | `clone <address> [NAME]` | Gets another source from GitHub into a new folder. Default: the name of the repository. A folder that is there is never changed |
 | `manual [BOARD_ID]` | Makes the board manual in its project. Without `BOARD_ID`, choose a board in the terminal. |
 
+The [`Target Project: Install Manual` VS Code Task](../vs-code-tasks.md#target-manual-tasks) runs this command. The first board manual goes into `manual/` in the target project. A second board in the same project gets `manual-<BOARD>/`. Each manual includes its own `.vscode/tasks.json` for preview and build. Running the command again for the same board keeps the existing manual and its edits.
+
 `init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. `init`, `clone`, and `manual` end with exit code `2` while a job uses something.
 
 ### lnxdev-cli publish
