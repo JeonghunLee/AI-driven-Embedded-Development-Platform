@@ -1454,7 +1454,11 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         pages |= {f"{page.removesuffix('.md')}-{title.lower()}.log": text for title, text in logs.items()} | {f"{page.removesuffix('.md')}.json": patch_json(patch, runs)}
         text, address = merge_link(patch)
         merge = ", ".join(part for part in (f"merged into {_text(patch['merge'])}" if patch.get("merge") else "", f"[{text}]({address})" if address else "") if part)
-        steps = " → ".join(f"{title}: [log]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else f"{title}: -" for title in ("Bug", "Analysis", "Fix", "Git")) + (f" → Merge: {merge}" if merge else "") + f", [JSON]({page.removesuffix('.md')}.json)"
+        step_lines = [" → ".join(f"[{title}]({page.removesuffix('.md')}-{title.lower()}.log)" if title in logs else title for title in ("Bug", "Analysis", "Fix", "Git"))]
+        if merge:
+            step_lines.append(f"→ Merge: {merge}")
+        step_lines[-1] += f", [JSON]({page.removesuffix('.md')}.json)"
+        steps = " ".join(step_lines)
         branch = patch.get("db_branch", "-")
         name, bug, state = f"**[{patch['patch_id']}]({page})**", f"[{_text(patch['bug_id'])}]({page.removesuffix('.md')}-bug.log)", f"**{_text(patch['state'])}**{approved_in(patch)}"
 
@@ -1487,12 +1491,12 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         patch_file = f"[{_text(patch['patch_id'])}.diff]({server}/{patch['file']})" if patch.get("file") == f"{PATCH_FOLDER}/{patch['patch_id']}.diff" else ""
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources[type(patch["issue"]) is int and bool(patch["issue"])].setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
-        source = "<br/>".join(filter(None, (address.strip("-"), *(" ".join(reversed(text.split(" in ", 1))) for text in (with_bug, with_patch) if text != "-"))))
-        two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").replace(" → Merge:", "\n→ Merge:").split("\n"))
+        source = "<br/>".join(f'<span class="one-line">{title}: {" ".join(reversed(text.split(" in ", 1)))}</span>' for title, text in (("Bug", with_bug), ("Patch", with_patch)) if text != "-") or "-"
+        table_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in step_lines)
         if type(patch["issue"]) is int and patch["issue"]:
-            of_issues.append(_line([date, named, bug, found, two_steps, source, *place]))
+            of_issues.append(_line([date, named, bug, found, table_steps, source, *place]))
         else:
-            recent.append(_line([date, named, bug, found, two_steps, source, *place]))
+            recent.append(_line([date, named, bug, found, table_steps, source, *place]))
             local.append({"server": server, "date": _text(patch["date"]), "db_branch": branch})
         facts = [
             ("State", state), ("Merge or Pull Request", merge), ("BUG_ID", bug), ("GitHub Issue", issue_link(issue)), ("Patch Information", steps),
@@ -1507,7 +1511,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         text = re.sub(r"\]\((?!https?:|#)", "](../../", "\n".join(lines))  # the page is two folders below the tables
         back = f"Go Back to all [Patch Results](../../{PATCH_PAGE})"
         pages[page] = "\n".join([f"# {patch['patch_id']} Patch Result", "", back, "", text, "", *how_to_apply(server, patch, project_address)]) + "\n"
-    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Repo / Branch / Commit | BOARD_ID | Mode | DB Branch |"
+    columns = "Date | PATCH_ID, State | BUG_ID | CT_ID or DV_ID | Patch Information | Target Branch / Commit | BOARD_ID | Mode | DB Branch |"
     return {
         "issue-continuous-table": patch_statistics(sources[True], "There are no patches of GitHub issues yet."),
         "issue-table": _table(f"| {columns}".replace("Date", "Date, GitHub Issue", 1), of_issues) if of_issues else "There are no patches of GitHub issues yet.",

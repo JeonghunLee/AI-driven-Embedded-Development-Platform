@@ -103,8 +103,8 @@
     | **PATCH_ID, State** | The patch, with a link to its own page, and below it its state. After the merge, also the branch: `merged into <branch>` |
     | **BUG_ID** | The bug that the patch corrects, with a link to its log |
     | **CT_ID or DV_ID** | The tests that have found the bug, and must pass with the patch |
-    | **Patch Information** | The steps in the order of the work, each with its log: Bug → Analysis → Fix → Git → **Merge**. The last one is there for a **verified** patch: `merge or pull request` opens its change on GitHub, where you make the pull request; after the merge it names the branch |
-    | **Target Repo / Branch / Commit** | Where the source of the target board is on GitHub. Below it the branch and the commit with the bug, and as soon as there is one, the branch and the commit with the patch. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
+    | **Patch Information** | Select Bug, Analysis, Fix, or Git to open its log when available. **Merge**, when shown, links to the change or names the branch. **JSON** has the patch data |
+    | **Target Branch / Commit** | Two lines: **Bug**, the branch and the commit with the bug, and **Patch**, those with the patch as soon as there is one. The repository is behind the link of the **BOARD_ID**. "with changes": something was not committed yet. "not pushed yet": GitHub does not have this commit, so it has no link |
     | **BOARD_ID** | The board on which the patch was tested. The build (`CI_ID`) and the flash (`CD_ID`) of this test are in the [CI/CD Results](ci-cd-results.md), with the `PATCH_ID` |
 
     The repository, the links to the commits, and the patch file are shown **only if the project is public on GitHub**, and only with `publish_details = true` in `[db_branch]`. The name of a private repository is never sent.
@@ -117,7 +117,7 @@
     | **Fix** | What the patch changes, the change itself, and the result of the test after it |
     | **Git** | State, the steps until now with the place of the approval, such as `approved (issue #197)` or `approved (local)`, and the next step with a link to the change on GitHub, where you can merge it or open a pull request. Then repository, branch, commit, push, merge, pull request, and `FAIL` or `PASS`: with the bug and its analysis, and with the patch. **JSON** has the same for programs |
 
-    The texts are only sent with `publish_details = true` in `[db_branch]`; without it, **Analysis** shows `-`, and the others have only IDs and results. The change itself is only there if the project is public on GitHub.
+    The texts are only sent with `publish_details = true` in `[db_branch]`. When this setting is off, **Analysis** appears as plain text, and the other logs have only IDs and results. The change itself is only there if the project is public on GitHub.
 
 ??? info "Page of a patch: what it shows"
     Select a **PATCH_ID** in a table: each patch has a page of its own.
