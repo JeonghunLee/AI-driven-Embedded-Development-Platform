@@ -96,9 +96,29 @@ def test_install_and_update(install):
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
     setup = home / ".local/share/lnxdev-mcp/setup"
+    manual_files = {
+        "scripts/target_manual/.gitignore",
+        "scripts/target_manual/README.md",
+        "scripts/target_manual/docs/host-target-connection.md",
+        "scripts/target_manual/docs/index.md",
+        "scripts/target_manual/docs/source-structure.md",
+        "scripts/target_manual/docs/summary.md",
+        "scripts/target_manual/docs/target-environment.md",
+        "scripts/target_manual/docs/target-framework.md",
+        "scripts/target_manual/docs/target-information.md",
+        "scripts/target_manual/docs/test-configuration.md",
+        "scripts/target_manual/docs/test-execution.md",
+        "scripts/target_manual/docs/test-reports.md",
+        "scripts/target_manual/github_pages.yaml",
+        "scripts/target_manual/mkdocs.yml",
+        "scripts/target_manual/requirements.txt",
+        "scripts/vscode_target/tasks.json",
+    }
     assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
         "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_docker.sh", "scripts/setup_host_tools.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_linux_board.py", "scripts/setup_github_ssh.sh", "scripts/setup_github_token.sh", "mcp/pytest/test_tools/boards.py"
-    }
+    } | manual_files
+    for path in sorted(manual_files):
+        assert (setup / path).read_bytes() == (ROOT / path).read_bytes(), path
     person = {key: value for key, value in os.environ.items() if key != "RUN_DIR"} | {"HOME": str(home)}  # not in a pipeline
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
     (workspace / "target_projects/hello/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
@@ -117,6 +137,16 @@ def test_install_and_update(install):
     assert not any(task["label"].startswith(("Server: ", "This: ")) for task in data["tasks"]) and len(data["tasks"]) > 8
     assert "${workspaceFolder}" not in text  # the repository is not on the server
     assert {entry["id"] for entry in data["inputs"]} == set(re.findall(r"\$\{input:(\w+)\}", json.dumps(data["tasks"])))
+    (install_manual,) = (task for task in data["tasks"] if task["label"] == "Target Project: Install Manual")
+    assert install_manual["type"] == "process"
+    cli = install_manual["command"].replace("${userHome}", str(home))
+    subprocess.run([cli, *install_manual["args"], "BD-Sim_1"], env=person, check=True, capture_output=True, text=True)
+    manual_index = Path("manual/docs/index.md")
+    index = workspace / "target_projects/hello" / manual_index
+    generated = index.read_text(encoding="utf-8")
+    assert "BD-Sim_1" in generated
+    edited = generated + "\nMy board notes.\n"
+    index.write_text(edited, encoding="utf-8")
     tasks.write_text("{}\n")
 
     # An update keeps what belongs to the server, and a project with another name gets no second folder.
@@ -149,6 +179,7 @@ def test_install_and_update(install):
     assert "tasks.json.before-update" in second.stdout and tasks.with_name("tasks.json.before-update").read_text() == "{}\n"
     assert tasks.read_bytes() == (ROOT / "scripts/vscode_server/tasks.json").read_bytes()
     assert hello.read_text().startswith("# mine") and not (workspace / "target_projects" / "hello").exists()
+    assert (workspace / "target_projects/my-board" / manual_index).read_text(encoding="utf-8") == edited
     assert f"in {workspace}/target_projects/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
 

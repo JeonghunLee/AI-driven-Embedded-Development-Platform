@@ -117,7 +117,7 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 
 | Entry | What it does | Hardware |
 |---|---|---|
-| **[`Test: CT_ID`](pytest-framework.md#run-a-test)** | Asks for a `CT_ID`, runs this test, and stops at your breakpoints in its Python file. It does not matter which file is open | None, `mock` |
+| **[`Test: CT_ID`](pytest-framework.md#run-a-test)** | Asks for a `CT_ID` or `DV_ID` (the `CLI: List` task shows all), runs this test, and stops at your breakpoints in its Python file. It does not matter which file is open | None, `mock` |
 | **[`Board: BD-Sim_1, hello`](tools/virtual-board.md#run-firmware)** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
 | **[`Board: BD-Sim_ESP32`](tools/virtual-board.md#run-firmware)** | Builds the test firmware and starts it on the virtual ESP32 | None |
 | **[`Board: BD-ESP32`](tools/esp32.md#run-it)** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |

@@ -43,7 +43,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as the ESP32 tools, the PCB tools, and the reference boards |
 | **[`lnxdev-cli docker`](../tools/sub-mcp.md#docker-mcp-commands)** | Images that build the projects: state, get, exchange, new version, and clean up |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
-| **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
+| **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git, and makes the [manual of a board](../target-boards.md#manual-of-a-board) |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), [merges](../code-modification/patch-management.md#merge-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli ai-log`](#lnxdev-cli-ai-log)** | What the Local LLM and Codex were asked, and what they answered |
@@ -239,8 +239,9 @@ The sources of the target boards are in `~/workspace/target_projects/`, [one fol
 | **`state [NAME]`** | Is it in Git, who commits, and where is it pushed? Changes nothing. Default: all projects |
 | **`init [NAME]`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub. Default: `project` in `server.toml` |
 | `clone <address> [NAME]` | Gets another source from GitHub into a new folder. Default: the name of the repository. A folder that is there is never changed |
+| `manual [BOARD_ID]` | Makes the board manual in its project. Without `BOARD_ID`, choose a board in the terminal. |
 
-`init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. They end with the exit code `2` while a job uses something.
+`init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. `init`, `clone`, and `manual` end with exit code `2` while a job uses something.
 
 ### lnxdev-cli publish
 
@@ -272,7 +273,7 @@ It shows the patches, and only people approve or reject them with it:
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`propose [BUG_ID]`** | [Records your own change](../code-modification/patch-management.md#propose-your-own-change) of the source that is not committed yet. `--summary`, `-m`: what it changes. Default: it asks. It approves nothing |
 | **`approve <PATCH_ID> ...`** | Shows each patch and asks `[y/n]`, then [applies and tests](../code-modification/patch-management.md#what-happens-after-your-approval) them. Needs a terminal; waits up to 4 hours for a board or project in use. A patch that was already answered in its GitHub issue is refused |
-| **`merge`** | Merges verified patches: choose the project by its number, then answer `[y/n]` for each one. The server [tests it again](../code-modification/patch-management.md#merge-a-patch) together with the branch of the bug, and pushes only if it passes. Or name it: `merge <PATCH_ID>`, `<PROJECT>`, `<BOARD_ID>`. Needs a terminal |
+| **`merge`** | Merges verified patches: choose the project by its number, then answer `[y/n]` for each one. The server [tests it again](../code-modification/patch-management.md#merge-a-patch) together with the branch of the bug, then runs the whole pipeline of the board, and pushes only if all pass. Or name it: `merge <PATCH_ID>`, `<PROJECT>`, `<BOARD_ID>`. Needs a terminal |
 | `apply <PATCH_ID> ...` | Applies and tests an approved patch again, such as after an interruption. It waits up to 4 hours for a board or project in use |
 | `--no-publish`, with `approve`, `merge`, and `apply` | Keep the result on the server. Default: send it to the [DB Branch](../tests/index.md#server-and-db-branch), which can be public |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |

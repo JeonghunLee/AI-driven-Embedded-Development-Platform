@@ -9,7 +9,7 @@
   install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards
   docker [ACTION]          images that build the projects: status, build, use, new, or clean
   server ACTION            state, restart, or log of the Main MCP
-  project ACTION           put the source of the target board into Git: state, init, or clone
+  project ACTION           manage the target project: state, init, clone, or manual
   issues                   look for new GitHub issues now, instead of waiting for cron
   bug [ACTION]             show the bugs of the target source, or record one after a failed test
   patch ACTION             show, propose, approve, merge, or reject patches

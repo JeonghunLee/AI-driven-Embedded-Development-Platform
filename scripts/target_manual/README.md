@@ -4,6 +4,10 @@ This small MkDocs site is the manual for one target board. It covers the board, 
 
 ## Use the Template
 
+Run `lnxdev-cli project manual [BOARD_ID]` to copy the template and fill in the board settings, or follow these steps by hand.
+
+A generated manual includes **Manual: Preview** and **Manual: Build** when you open its folder in VS Code.
+
 1. Copy `scripts/target_manual/` into your board project as `target_projects/{PROJECT}/manual`.
 2. Open `manual` in VS Code. Use **Search and Replace** across the folder for values shared by all pages. Replace each `{VALUE}`, `{VERSION}`, and `{LINK}` in context. Use the actual ID for each test, run, bug, and patch row.
 3. Delete the examples and anything your board does not have. Check the diagrams, tables, and commands against your board. If you remove a page, remove its menu entry in `mkdocs.yml` and links to it.
@@ -61,6 +65,8 @@ Start with the overview and use the result pages to record your own runs.
 | [Target Information](docs/target-information.md) | Parts, pins, and design documents |
 | [Target Environment](docs/target-environment.md) | Tools, settings, and the build |
 | [Host and Target Connection](docs/host-target-connection.md) | Wiring, host settings, and connection checks |
+| [Target Framework](docs/target-framework.md) | Layers and main parts of the firmware, written by an AI agent |
+| [Source Structure](docs/source-structure.md) | Folders and files now, written by the local LLM |
 | [Test Configuration](docs/test-configuration.md) | Tests, equipment, pipelines, and limits |
 | [Test Execution](docs/test-execution.md) | How to run tests and handle a failure |
 | [Summary](docs/summary.md) | Latest results, open bugs, and patch states |

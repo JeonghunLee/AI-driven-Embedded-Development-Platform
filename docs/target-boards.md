@@ -221,11 +221,16 @@ They belong together: the pipeline finds the failure, the agent finds the cause 
 
 <br/>
 
-[`scripts/target_manual/`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/tree/main/scripts/target_manual) is a template: a small MkDocs site for **one** target board. Copy it into the project of the board as `manual/`, and replace the names in braces, such as `{BOARD_ID}`.
+Run **Target Project: Install Manual** in VS Code Remote or `lnxdev-cli project manual [BOARD_ID]`. It fills in the board and project settings in `manual/`, or `manual-<BOARD>/` for another board of the same project. Fill in the pins, voltages, parts, and results in your project. Running the task again keeps your edits.
+
+Run **Target Project: Preview Manual** in the server workspace or **Manual: Preview** in the manual folder, then open <http://127.0.0.1:8000/>.
+
+To make it by hand, copy the [MkDocs template](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/tree/main/scripts/target_manual) into the project as `manual/` and replace the names in braces, such as `{BOARD_ID}`.
 
 | Menu | Pages |
 |---|---|
 | **Overview** | Getting Started, Target Information, Target Environment, Host and Target Connection |
+| **Target Framework** | Overview: what rarely changes, written by an AI agent such as Codex. Source Structure: the files now, written by the local LLM. Add your own pages |
 | **Test & Verification** | Test Configuration, Test Execution |
 | **Test Results** | Summary, Test Reports: `CT_ID`, `BUG_ID`, and `PATCH_ID`. You fill them in, nothing does it by itself |
 

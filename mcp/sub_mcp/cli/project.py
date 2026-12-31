@@ -1,14 +1,16 @@
-"""Put the sources of the target boards, ~/workspace/target_projects/<NAME>, into Git. Each one is a repository of its own.
+"""Manage the target board projects in ~/workspace/target_projects/<NAME>. Each one is a repository of its own.
 
   lnxdev-cli project state [NAME]            is it in Git, who commits, and where is it pushed? Without NAME: all of them
   lnxdev-cli project init [NAME]             make a Git repository of the files that are there; nothing goes to GitHub
   lnxdev-cli project clone ADDRESS [NAME]    get another source from GitHub; NAME is that of the repository, if it is not given
+  lnxdev-cli project manual [BOARD_ID]       make the manual of a board; without BOARD_ID, choose a board
 
 The name and the e-mail address are only set for this project. Everybody can read them in a public repository.
 """
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,8 +19,11 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PATCH_FOLDER, Projects, load_projects, target_tools_dir
+from main_mcp.config import PATCH_FOLDER, Projects, load_config, load_ids, load_projects, target_tools_dir
 from main_mcp.process_name import program, show_command
+from pipeline_runner.bug_cli import choose_number
+from pipeline_runner.bugs import public_repository
+from sub_mcp.cli.install_tools import scripts
 from sub_mcp.cli.service import in_use
 
 WRONG, IN_USE = 1, 2
@@ -130,6 +135,94 @@ def compiler_file(name: str) -> str:
     return f"Its cross compiler: write the path into {file}"
 
 
+def manual_board(projects: Projects, board_id: str) -> tuple[str, str, str, str]:
+    """Choose a board and return its project, build, and deploy IDs."""
+    if not board_id and not sys.stdin.isatty():
+        raise ToolError("Name the BOARD_ID: lnxdev-cli project manual BOARD_ID.")
+    devices = load_config().devices
+    if board_id and board_id not in devices:
+        raise ToolError(f"Unknown board {board_id!r} in target_boards.toml.")
+    builds, _, _ = load_ids()
+    names = set(projects.names)
+    choices = {}
+    for name in (board_id,) if board_id else sorted(devices):
+        device = devices[name]
+        if not device.ci_ids or (build := builds.get(device.ci_ids[0])) is None or not build.directory:
+            continue
+        if (project_name := projects.name_of(build.directory)) in names:
+            choices[name] = (project_name, device.ci_ids[0], next(iter(device.cd_ids), ""))
+    if not choices:
+        board = board_id or "Any board you want to use"
+        raise ToolError(f"{board} needs a first CI_ID in ci_ids in target_boards.toml that builds a project in target_projects.")
+    boards = list(choices)
+    name = boards[0] if len(boards) == 1 else boards[choose_number("Which board?", [f"{name}  {choices[name][0]}" for name in boards])]
+    return name, *choices[name]
+
+
+def manual(projects: Projects, board_id: str = "") -> str:
+    """Copy the manual and fill in the settings already known for this board."""
+    board_id, project_name, build_id, deploy_id = manual_board(projects, board_id)
+    board = board_id.removeprefix("BD-")
+    project = projects.find(project_name)
+    primary = project / "manual"
+    alternate = project / f"manual-{board}"
+    folder = primary
+    if alternate.exists() or alternate.is_symlink():
+        raise ToolError(f"{alternate} already exists. Nothing was changed.")
+    if primary.exists() or primary.is_symlink():
+        index = primary / "docs" / "index.md"
+        text = index.read_text(encoding="utf-8") if index.is_file() else ""
+        existing = re.search(r"(?m)^\| Board ID \| `(BD-[\w-]+)` \|", text)
+        if not existing or existing[1] == board_id:
+            raise ToolError(f"{primary} already exists. Nothing was changed.")
+        folder = alternate
+
+    template = scripts() / "target_manual"
+    if not template.is_dir():
+        raise ToolError("The manual template is missing. Install the server again: python scripts/install_server.py <server>")
+    values = {"BOARD_ID": board_id, "BOARD": board, "PROJECT": project_name, "TARGET_NAME": board, "CI_ID": build_id}
+    if deploy_id:
+        values["CD_ID"] = deploy_id
+    if is_repository(project) and (repository := public_repository(project)):
+        values["REPOSITORY"] = repository
+    placeholders = re.compile(r"\{(" + "|".join(values) + r")\}")
+
+    with tempfile.TemporaryDirectory(prefix=".manual-", dir=project) as place:
+        draft = Path(place) / "manual"
+        shutil.copytree(template, draft, ignore=shutil.ignore_patterns("README.md"))
+        tasks = draft / ".vscode" / "tasks.json"
+        tasks.parent.mkdir(exist_ok=True)
+        shutil.copyfile(template.parent / "vscode_target" / "tasks.json", tasks)
+        for file in draft.rglob("*"):
+            if file.is_file() and file.suffix in (".md", ".yml"):
+                text = file.read_bytes().decode("utf-8")
+                file.write_bytes(placeholders.sub(lambda match: values[match[1]], text).encode("utf-8"))
+        if folder == alternate:
+            workflow = draft / "github_pages.yaml"
+            text = workflow.read_bytes().decode("utf-8")
+            text = re.sub(r"(?<![\w-])manual(?=/)", folder.name, text)
+            text = re.sub(r"""(?m)(\b(?:working-directory:|path:|cd)\s*['"]?(?:\./)?)manual(?=['"\s]|$)""", lambda match: match[1] + folder.name, text)
+            workflow.write_bytes(text.encode("utf-8"))
+        try:
+            folder.mkdir()
+        except FileExistsError as exc:
+            raise ToolError(f"{folder} already exists. Nothing was changed.") from exc
+        try:
+            for entry in draft.iterdir():
+                entry.rename(folder / entry.name)
+        except OSError:
+            shutil.rmtree(folder)
+            raise
+
+    location = f"Made {folder} because {primary} already exists." if folder == alternate else f"Made {folder}."
+    return (
+        f"{location}\n"
+        "Fill in the pins, voltages, parts, and test results.\n"
+        f"Run the VS Code task Target Project: Preview Manual with {project_name}/{folder.name}, then open http://127.0.0.1:8000/.\n"
+        "Nothing is committed."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli project"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -138,11 +231,12 @@ def main() -> int:
     command = actions.add_parser("clone", help="get another source from GitHub")
     command.add_argument("address", metavar="ADDRESS", help="such as git@github.com:OWNER/REPOSITORY.git")
     command.add_argument("name", nargs="?", default="", metavar="NAME", help="folder in target_projects (default: name of the repository)")
+    actions.add_parser("manual", help="make the manual of a target board").add_argument("board_id", nargs="?", default="", metavar="BOARD_ID", help="board of the manual (default: choose a board)")
     arguments = parser.parse_args()
     show_command()
     try:
         projects = load_projects()
-        if not projects.folder and not projects.default:
+        if arguments.action != "manual" and not projects.folder and not projects.default:
             raise ToolError("The settings of the server name no project: target_projects and project in [folders] of server.toml.")
         if arguments.action != "state" and (users := in_use()):
             print("IN USE BY ANOTHER JOB: nothing was changed\n  " + "\n  ".join(users) + "\nTry it again when these have ended.", file=sys.stderr)
@@ -152,6 +246,8 @@ def main() -> int:
             print("\n\n".join(state(projects.find(name)) for name in names) or f"There is no project in {projects.folder}.")
         elif arguments.action == "init":
             print(init(projects.find(arguments.name)))
+        elif arguments.action == "manual":
+            print(manual(projects, arguments.board_id))
         else:
             folder = new_folder(projects, arguments.address, arguments.name)
             print(clone(folder, arguments.address))
