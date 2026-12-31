@@ -141,6 +141,17 @@ Run them in any window, also on Windows. They need the packages of `requirements
 | `Mkdocs: Build Strict` | Builds the site and fails on warnings, before a commit |
 | `Mkdocs: One HTML File` | Puts the whole site into `mkdocs-site.html`, to send it to somebody: menus, search, and pictures work in it without a web server and without the internet |
 
+### Target Manual Tasks
+
+In the server workspace, run [`Target Project: Install Manual`](target-boards.md#manual-of-a-board) and select the board. The installer copies `scripts/vscode_target/tasks.json` to `.vscode/tasks.json` inside the generated `manual/` or `manual-<BOARD>/` folder.
+
+Open that manual folder as a VS Code workspace. Its tasks work on Linux and Windows.
+
+| Task | What it does |
+|---|---|
+| `Manual: Preview` | Serves the board manual at <http://127.0.0.1:8000/> |
+| `Manual: Build` | Runs MkDocs in strict mode and writes the generated site to `site/` |
+
 ## Development Tasks
 
 <br/>
