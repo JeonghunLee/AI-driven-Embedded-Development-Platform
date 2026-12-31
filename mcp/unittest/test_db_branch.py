@@ -863,13 +863,14 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     if details:
         assert "It does | not wait at <address>.\nReally.\n\nSource:\n    src/uart.c:42\n" in (folder / "PT-UART-001-analysis.log").read_text()
     logs = "server-a/patches/PT-UART-001"
-    steps = f"Bug: [log]({logs}-bug.log) → Analysis: {f'[log]({logs}-analysis.log)' if details else '-'} → Fix: [log]({logs}-fix.log) → Git: [log]({logs}-git.log), [JSON]({logs}.json)"
-    assert f"| {steps.replace('(server-a', '(../../server-a')} |" in each
+    analysis = f"[Analysis]({logs}-analysis.log)" if details else "Analysis"
+    steps = f"[Bug]({logs}-bug.log) → {analysis} → [Fix]({logs}-fix.log) → [Git]({logs}-git.log), [JSON]({logs}.json)"
+    assert f"| Patch Information | {steps.replace('(server-a', '(../../server-a')} |" in each
     assert ("+secret_line" in git("log", "--all", "-p", "-m", folder=remote)) == details  # only because the project is public
-    address, commit = ("[owner/firmware](https://github.com/owner/firmware)", f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})") if details else ("-", "`aaaaaaa`")
+    commit = f"[`aaaaaaa`](https://github.com/owner/firmware/commit/{'a' * 40})" if details else "`aaaaaaa`"
     branch = "[work/uart](https://github.com/owner/firmware/tree/work/uart) " if details else ""
-    two_steps = f'<span class="one-line">{steps.replace(" → Fix:", "</span><br/><span class=" + chr(34) + "one-line" + chr(34) + ">→ Fix:")}</span>'
-    assert re.search(re.escape(f"| {two_steps} | {f'{address}<br/>' if details else ''}{branch}{commit} | ") + r"[^|]+ \| mock \|", of_issue) and "| Target Repo / Branch / Commit | BOARD_ID | Mode |" in of_issue
+    table_steps = f'<span class="one-line">{steps}</span>'
+    assert re.search(re.escape(f'| {table_steps} | <span class="one-line">Bug: {branch}{commit}</span> | ') + r"[^|]+ \| mock \|", of_issue) and "| Target Branch / Commit | BOARD_ID | Mode |" in of_issue
     assert ("| Patch file | [PT-UART-001.diff](../../server-a/patches/PT-UART-001.diff) |" in each) == details
     assert (clone / "docs/tests/server-a/patches/PT-UART-001.diff").is_file() == details
     assert "\n## How to Apply It\n" in each and "**You approve it in GitHub issue #12**, with the label `patch:approved`" in each and "the server applies it by itself" in each and "or with this command: the first answer counts" in each and "lnxdev-cli patch approve PT-UART-001 " in each
@@ -1028,11 +1029,14 @@ def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
 
 def test_the_merge_has_its_own_line_in_the_table(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
-    from add_results import patch_parts
+    from add_results import patch_tables_and_pages
 
     patch = FIXED | {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "issue": None, "mode": "mock", "failed_run": "", "verified_run": "", "date": "2026-01-01", "tests": []}
-    text = "".join(patch_parts([("a", patch)], [], {}, {}).values())
-    assert '</span><br/><span class="one-line">→ Merge: [merge or pull request](https://github.com/owner/a/compare/work...fix/a?expand=1), [JSON](a/patches/PT-A-001.json)</span> |' in text
+    tables, pages = patch_tables_and_pages([("a", patch)], [], {}, {})
+    text = "".join(tables.values())
+    merge = "→ Merge: [merge or pull request](https://github.com/owner/a/compare/work...fix/a?expand=1), [JSON](a/patches/PT-A-001.json)"
+    assert f'[Git](a/patches/PT-A-001-git.log)</span><br/><span class="one-line">{merge}</span> |' in text
+    assert f" → [Git](../../a/patches/PT-A-001-git.log) {merge.replace('(a/patches/', '(../../a/patches/')} |" in pages["a/patches/PT-A-001.md"]
 
 
 @pytest.mark.parametrize(
