@@ -407,12 +407,14 @@
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
-        "fix/pt-uart-010",
         "practice/echo-line-ends"
       ],
       "not_pushed": [],
-      "merge": "",
-      "pull_request": null,
+      "merge": "practice/echo-line-ends",
+      "pull_request": {
+        "number": 1,
+        "state": "merged"
+      },
       "file": "patches/PT-UART-010.diff"
     },
     {
