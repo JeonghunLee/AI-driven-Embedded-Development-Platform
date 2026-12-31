@@ -230,6 +230,7 @@ To make it by hand, copy the [MkDocs template](https://github.com/JeonghunLee/AI
 | Menu | Pages |
 |---|---|
 | **Overview** | Getting Started, Target Information, Target Environment, Host and Target Connection |
+| **Target Framework** | Overview: what rarely changes, written by an AI agent such as Codex. Source Structure: the files now, written by the local LLM. Add your own pages |
 | **Test & Verification** | Test Configuration, Test Execution |
 | **Test Results** | Summary, Test Reports: `CT_ID`, `BUG_ID`, and `PATCH_ID`. You fill them in, nothing does it by itself |
 

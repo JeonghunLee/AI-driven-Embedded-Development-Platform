@@ -65,6 +65,8 @@ Start with the overview and use the result pages to record your own runs.
 | [Target Information](docs/target-information.md) | Parts, pins, and design documents |
 | [Target Environment](docs/target-environment.md) | Tools, settings, and the build |
 | [Host and Target Connection](docs/host-target-connection.md) | Wiring, host settings, and connection checks |
+| [Target Framework](docs/target-framework.md) | Layers and main parts of the firmware, written by an AI agent |
+| [Source Structure](docs/source-structure.md) | Folders and files now, written by the local LLM |
 | [Test Configuration](docs/test-configuration.md) | Tests, equipment, pipelines, and limits |
 | [Test Execution](docs/test-execution.md) | How to run tests and handle a failure |
 | [Summary](docs/summary.md) | Latest results, open bugs, and patch states |

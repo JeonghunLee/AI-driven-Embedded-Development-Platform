@@ -47,6 +47,9 @@ nav:
       - Target Information: target-information.md
       - Target Environment: target-environment.md
       - Host and Target Connection: host-target-connection.md
+  - Target Framework:
+      - Overview: target-framework.md
+      - Source Structure: source-structure.md
   - Test & Verification:
       - Test Configuration: test-configuration.md
       - Test Execution: test-execution.md
