@@ -52,6 +52,15 @@
 
 ### GitHub Recent Patches
 
+!!! warning "Merge link: `merge or pull request` works only until the merge"
+    | What you do on GitHub | What happens to the link |
+    |---|---|
+    | **Open a pull request** | It becomes `pull request #<number>` |
+    | **Merge** | It is **removed**, and the table says `merged into <branch>`. Only the link of a pull request stays |
+    | **Delete the branch** `fix/…` | It does not open any more. So delete the branch **only after the merge** |
+
+    The table changes when the server sends its next results. Until then, the old link is still there.
+
 <!-- issue-table -->
 
 ## Local Patch Result
