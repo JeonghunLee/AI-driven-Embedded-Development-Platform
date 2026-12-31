@@ -1488,7 +1488,7 @@ def patch_tables_and_pages(patches: list[tuple[str, dict]], results: list[dict],
         address = f"[{project_address.removeprefix('https://github.com/')}]({project_address})" if project_address else "-"
         sources[type(patch["issue"]) is int and bool(patch["issue"])].setdefault((server, address if project_address else "Only on the server" if project == "-" else project), []).append((patch, name))
         source = "<br/>".join(filter(None, (address.strip("-"), *(" ".join(reversed(text.split(" in ", 1))) for text in (with_bug, with_patch) if text != "-"))))
-        two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").split("\n"))
+        two_steps = "<br/>".join(f'<span class="one-line">{line}</span>' for line in steps.replace(" → Fix:", "\n→ Fix:").replace(" → Merge:", "\n→ Merge:").split("\n"))
         if type(patch["issue"]) is int and patch["issue"]:
             of_issues.append(_line([date, named, bug, found, two_steps, source, *place]))
         else:

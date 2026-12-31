@@ -1026,6 +1026,15 @@ def test_a_verified_patch_links_its_merge_or_pull_request(monkeypatch):
         assert merge_link(FIXED | facts) == ("", "")
 
 
+def test_the_merge_has_its_own_line_in_the_table(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import patch_parts
+
+    patch = FIXED | {"patch_id": "PT-A-001", "bug_id": "BG-A-001", "issue": None, "mode": "mock", "failed_run": "", "verified_run": "", "date": "2026-01-01", "tests": []}
+    text = "".join(patch_parts([("a", patch)], [], {}, {}).values())
+    assert '</span><br/><span class="one-line">→ Merge: [merge or pull request](https://github.com/owner/a/compare/work...fix/a?expand=1), [JSON](a/patches/PT-A-001.json)</span> |' in text
+
+
 @pytest.mark.parametrize(
     ("pulls", "status", "expected"),
     [
