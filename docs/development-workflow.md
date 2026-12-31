@@ -39,7 +39,7 @@ flowchart LR
 | Step | What happens | ID | Page |
 |---|---|---|---|
 | **1. Prepare** | The server, its tools, and the board are ready | `BOARD_ID` | [Development Servers](development-servers.md), [Tool Installation](tool-installation.md) |
-| **2. Reserve** | One AI agent takes the project and works on its own branch | - | [Code Modification](code-modification.md#change-it-step-by-step) |
+| **2. Reserve** | One AI agent takes the project and works on its own branch | - | [Change It Step by Step](host-and-target-management.md#change-it-step-by-step) |
 | **3. Build and verify** | Compiler, size, unit test, memory | `CI_ID` | [CI](pipeline/ci-cd-ct.md#continuous-integration-ci) |
 | **4. Deploy and flash** | The kept build goes onto the board | `CD_ID` | [CD](pipeline/ci-cd-ct.md#continuous-deployment-cd) |
 | **5. Test** | First `mock`, then the real board with `hil` | `CT_ID` | [CT](pipeline/ci-cd-ct.md#continuous-testing-ct) |

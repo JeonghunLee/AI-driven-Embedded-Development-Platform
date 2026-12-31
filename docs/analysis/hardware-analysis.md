@@ -48,4 +48,4 @@ Go in this order, and stop where something is wrong:
 | **5** | Is the board wrong, or its design? | [Board or Design](../hardware/board-inspection.md#board-or-design) |
 
 !!! success "Next"
-    Correct the design in [Hardware Verification](../hardware/overview.md), or the source in [Code Modification](../code-modification.md).
+    Correct the design in [Hardware Verification](../hardware/overview.md), or the source in [Host and Target Management](../host-and-target-management.md).

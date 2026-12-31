@@ -87,7 +87,7 @@ flowchart LR
 
 !!! info "Agent changes: what the picture shows"
     The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline-runner.md) builds it (CI), flashes it (CD), and tests it (CT).
-    After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Code Modification](code-modification.md).
+    After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Host and Target Management](host-and-target-management.md).
 
 **2. A request from outside, with a GitHub issue**
 

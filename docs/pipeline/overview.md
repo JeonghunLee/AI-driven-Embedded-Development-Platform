@@ -203,7 +203,7 @@ flowchart LR
     |---|---|
     | **AI agent analyzes** | Is it the source at all? A cable that is not plugged in, or a mistake in the test itself, gets no `BUG_ID` |
     | **BUG_ID** | One problem, also if it appears in 30 of 100 runs. It names its `CT_ID`, or several of them |
-    | **PATCH_ID** | What the AI agent makes from the `BUG_ID`: a proposal first. The source is changed only after you have approved it, see [Code Modification](../code-modification.md) |
+    | **PATCH_ID** | What the AI agent makes from the `BUG_ID`: a proposal first. The source is changed only after you have approved it, see [Host and Target Management](../host-and-target-management.md) |
     | Same CI_ID, CD_ID, CT_ID | The test that has found the bug must pass now, as often as it was repeated before |
     | Failed again | The root cause was wrong or not complete. The bug stays open and gets another `PATCH_ID` |
 

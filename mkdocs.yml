@@ -85,10 +85,12 @@ nav:
           - Performance Analysis: analysis/performance-analysis.md
           - Network Analysis: analysis/network-analysis.md
           - Hardware Analysis: analysis/hardware-analysis.md
-  - Code Modification:
-      - Overview: code-modification.md
-      - Bug Management: code-modification/bug-management.md
-      - Patch Management: code-modification/patch-management.md
+  - Host and Target Management:
+      - Overview: host-and-target-management.md
+      - Host Bug Management: code-modification/bug-management.md
+      - Host Patch Management: code-modification/patch-management.md
+      - Target Management:
+          - Target Getting Started: target-getting-started.md
   - System Specification:
       - Overview: specification/overview.md
       - CLI Commands: specification/cli-commands.md
