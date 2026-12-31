@@ -42,6 +42,7 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "tests/pytest-results": "tests/ct-results",
     "tests/remote-server": "tests/all-servers",
     "tests/ai-logs": "tests/index",
+    "code-modification": "host-and-target-management",
     "code-modification/bug": "code-modification/bug-management",
     "code-modification/patch": "code-modification/patch-management",
     "code-modification/approval": "code-modification/patch-management",

@@ -1,10 +1,10 @@
-# Code Modification
+# Host and Target Management
 
 <br/>
 
-!!! abstract "Code Modification"
-    After CI, CD, and CT, an AI agent analyzes the failure and records it as a **`BUG_ID`**. From this `BUG_ID` it analyzes how to fix the bug, and creates the patch, the **`PATCH_ID`**. The source of the target board is changed **only after you have approved the patch**, unless you have switched to automatic; then CI, CD, and CT prove it.
-    [Target Boards](target-boards.md) · [CI/CD/CT Pipeline](pipeline/overview.md) · [Linux Analysis](linux-analysis.md)
+!!! abstract "Host and Target Management"
+    Configure a target project and its VS Code tasks. After a failed run, the host records the bug and tracks the patch from approval through verification and merge.
+    [Host Bug Management](code-modification/bug-management.md) · [Host Patch Management](code-modification/patch-management.md) · [Target Getting Started](target-getting-started.md)
 
 ```mermaid
 flowchart LR
@@ -101,8 +101,8 @@ A change that fixes a failure has two records. A new feature has none, because n
 
 | Page | Answers |
 |---|---|
-| **[Bug Management](code-modification/bug-management.md)** | What is wrong, where, and which test shows it? |
-| **[Patch Management](code-modification/patch-management.md)** | What is changed, and where is the change kept? |
+| **[Host Bug Management](code-modification/bug-management.md)** | What is wrong, where, and which test shows it? |
+| **[Host Patch Management](code-modification/patch-management.md)** | What is changed, and where is the change kept? |
 | **[Source in a Build](code-modification/patch-management.md#source-in-a-build)** | Which commit, patches, and other changes are in this build? |
 | **[Verify a Patch](code-modification/patch-management.md#verify-a-patch)** | Who has to agree, and how is it proven? |
 

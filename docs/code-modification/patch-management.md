@@ -1,10 +1,10 @@
-# Patch Management
+# Host Patch Management
 
 <br/>
 
-!!! abstract "Patch Management"
+!!! abstract "Host Patch Management"
     A `PATCH_ID` is the change of your source that fixes one [`BUG_ID`](bug-management.md). It is created from this bug, as a proposal, and is applied **only after your approval**, unless you have chosen automatic. It stays with your project afterwards.
-    [Code Modification](../code-modification.md) · [Bug Management](bug-management.md) · [Patch Results](../tests/patch-results.md)
+    [Host and Target Management](../host-and-target-management.md) · [Host Bug Management](bug-management.md) · [Patch Results](../tests/patch-results.md)
 
 ```mermaid
 flowchart LR

@@ -4,7 +4,7 @@
 
 !!! abstract "Patch Results"
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
-    [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
+    [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Host and Target Management](../host-and-target-management.md)
 
 ??? info "State of a patch: proposed → approved → verified → merged, or rejected"
     | State | What it means | Who sets it | Next step |
@@ -40,7 +40,7 @@
 <br/>
 
 ??? info "Jobs: what is in this table"
-    The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
+    The test of a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../host-and-target-management.md).
 
     To see whether a bug is still there, or whether a patch helps, run its test again, in the same mode and with the present source of the server, with the form [PT Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=pt_request.yml).
 

@@ -1,10 +1,10 @@
-# Bug Management
+# Host Bug Management
 
 <br/>
 
-!!! abstract "Bug Management"
+!!! abstract "Host Bug Management"
     A `BUG_ID` is a problem that has to be fixed. It is written **after the analysis**, and it always belongs to a test that has failed.
-    [Code Modification](../code-modification.md) · [Patch Management](patch-management.md)
+    [Host and Target Management](../host-and-target-management.md) · [Host Patch Management](patch-management.md)
 
 ```mermaid
 flowchart LR

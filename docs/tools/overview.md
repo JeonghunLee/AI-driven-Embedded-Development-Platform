@@ -88,7 +88,7 @@ There are **55 tools**. Three Sub MCPs have none of them, because they work in a
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)** | 8 | Flash, reset, UART, and tests |
 | **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
 | [Pipeline Runner](pipeline-runner.md) | 4 | Start, stop, and results of pipelines |
-| **[Patch MCP](sub-mcp.md#patch-mcp)** | 6 | [Bugs, patches, and the changes in a build](../code-modification.md) |
+| **[Patch MCP](sub-mcp.md#patch-mcp)** | 6 | [Bugs, patches, and the changes in a build](../host-and-target-management.md) |
 | [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
