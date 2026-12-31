@@ -1027,7 +1027,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 | Not covered by this license | License |
 | :--- | :--- |
-| **Examples:** `target_projects/hello/`, `target_projects/esp32-test-firmware/`, `mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/`, `mcp/pytest/test_tools/fpga/*.v`, `mcp/pytest/test_tools/program/board_client.c` | [MIT-0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE-EXAMPLES): copy them into your firmware or design, without a condition |
+| **Examples:** `target_projects/hello/`, `target_projects/esp32-test-firmware/`, `scripts/target_manual/`, `mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/`, `mcp/pytest/test_tools/fpga/*.v`, `mcp/pytest/test_tools/program/board_client.c` | [MIT-0](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE-EXAMPLES): copy them into your firmware or design, without a condition |
 | **Your firmware and programs** that this server builds, flashes, and tests | **Yours.** They stay separate programs, so the GPL-3.0 does not apply to them |
 | Tests and pipelines that you write yourself | Yours as long as you keep them. If you pass them on together with this project, they need a license that fits the GPL-3.0 |
 | The firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), a separate project of the same author | [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE) |

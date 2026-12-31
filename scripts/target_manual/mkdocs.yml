@@ -1,0 +1,55 @@
+site_name: "{TARGET_NAME} Manual"
+# repo_url: "{REPOSITORY}"
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Overview:
+      - Getting Started: index.md
+      - Target Information: target-information.md
+      - Target Environment: target-environment.md
+      - Host and Target Connection: host-target-connection.md
+  - Test & Verification:
+      - Test Configuration: test-configuration.md
+      - Test Execution: test-execution.md
+  - Test Results:
+      - Summary: summary.md
+      - Test Reports: test-reports.md

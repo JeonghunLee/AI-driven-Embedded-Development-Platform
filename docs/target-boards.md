@@ -217,5 +217,19 @@ They belong together: the pipeline finds the failure, the agent finds the cause 
 !!! danger "Real boards: flashing, resets, and power switching change them"
     Flashing, resetting, and switching the power change a real board. The agent asks for approval first. A virtual board needs none.
 
+## Manual of a Board
+
+<br/>
+
+[`scripts/target_manual/`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/tree/main/scripts/target_manual) is a template: a small MkDocs site for **one** target board. Copy it into the project of the board as `manual/`, and replace the names in braces, such as `{BOARD_ID}`.
+
+| Menu | Pages |
+|---|---|
+| **Overview** | Getting Started, Target Information, Target Environment, Host and Target Connection |
+| **Test & Verification** | Test Configuration, Test Execution |
+| **Test Results** | Summary, Test Reports: `CT_ID`, `BUG_ID`, and `PATCH_ID`. You fill them in, nothing does it by itself |
+
+It also has the workflow for GitHub Pages, which starts only by hand. Your manual keeps your own license.
+
 !!! success "Next"
     Connect a board in [Pipeline Runner](tools/pipeline-runner.md#connect-the-board), or try both ways without hardware on the [Virtual Board](tools/virtual-board.md).

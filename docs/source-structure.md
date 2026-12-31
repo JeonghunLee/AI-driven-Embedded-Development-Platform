@@ -234,6 +234,7 @@ They are only in the repository, in `scripts/`.
 | `issue_title.py` | Title and labels of a request in an issue |
 | `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
+| **`target_manual/`** | A template: the [manual of one target board](target-boards.md#manual-of-a-board) as a site of its own. Copy it into the project of the board |
 | **`vscode_server/`** | The VS Code files of the server: `tasks.json`, `launch.json`, `settings.json`, and `extensions.json`. Change them here: each installation copies them into `~/workspace/.vscode/` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](id-structure.md#all-ids) |
