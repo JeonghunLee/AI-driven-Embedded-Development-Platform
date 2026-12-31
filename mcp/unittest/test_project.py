@@ -1,7 +1,10 @@
 """lnxdev-cli project: the source of the target board gets into Git, and no file is lost."""
 
+import json
 import subprocess
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -112,6 +115,121 @@ def test_a_clone_gets_a_folder_next_to_the_others(folder, tmp_path, monkeypatch,
     code, output = run("state")
     assert code == 0 and "hello" in output.out and "my-esp32" in output.out and "patch is not" not in output.out
     assert run("state", "missing")[0] == 1
+
+
+@pytest.fixture
+def manual_projects(tmp_path, monkeypatch):
+    root = tmp_path / "target_projects"
+    folder = root / "hello"
+    folder.mkdir(parents=True)
+    projects = Projects(root, folder)
+    devices = {
+        "BD-ESP32": SimpleNamespace(ci_ids=["CI-ESP32-001"], cd_ids=["CD-ESP32-001"]),
+        "BD-ESP32_S3": SimpleNamespace(ci_ids=["CI-ESP32_S3-001"], cd_ids=[]),
+        "BD-NoProject": SimpleNamespace(ci_ids=["CI-Other-001", "CI-ESP32-001"], cd_ids=[]),
+    }
+    builds = {
+        "CI-ESP32-001": SimpleNamespace(directory=folder),
+        "CI-ESP32_S3-001": SimpleNamespace(directory=folder),
+        "CI-Other-001": SimpleNamespace(directory=tmp_path / "other"),
+    }
+    monkeypatch.setattr(project, "load_config", lambda: SimpleNamespace(devices=devices))
+    monkeypatch.setattr(project, "load_ids", lambda: (builds, {}, {}))
+    monkeypatch.setattr(project, "load_projects", lambda: projects)
+    monkeypatch.setattr(project, "in_use", lambda: [])
+    monkeypatch.setattr(project, "public_repository", lambda _: "https://github.com/example/hello")
+    (folder / ".git").mkdir()
+    return projects, folder
+
+
+def test_manual_is_made_and_filled(manual_projects, monkeypatch, capsys):
+    _, folder = manual_projects
+    answers(monkeypatch, "1")
+    monkeypatch.setattr(sys, "argv", ["lnxdev-cli project", "manual"])
+    assert project.main() == 0
+    output = capsys.readouterr().out
+    assert "1  BD-ESP32" in output and "2  BD-ESP32_S3" in output and "BD-NoProject" not in output
+    manual = folder / "manual"
+    assert str(manual) in output and "Nothing is committed." in output
+    assert "Target Project: Preview Manual with hello/manual" in output and "http://127.0.0.1:8000/" in output
+    assert (manual / ".vscode/tasks.json").read_bytes() == (project.scripts() / "vscode_target/tasks.json").read_bytes()
+    assert "BD-ESP32" in (manual / "docs/index.md").read_text(encoding="utf-8")
+    assert not (manual / "README.md").exists()
+    text = "\n".join(path.read_text(encoding="utf-8") for path in manual.rglob("*") if path.suffix in (".md", ".yml"))
+    for name in ("BOARD_ID", "BOARD", "PROJECT", "TARGET_NAME", "CI_ID", "CD_ID", "REPOSITORY"):
+        assert "{" + name + "}" not in text
+    for value in ("hello", "CI-ESP32-001", "CD-ESP32-001", "https://github.com/example/hello", "{VALUE}", "{CT_ID}"):
+        assert value in text
+
+
+def test_manual_keeps_the_users_text(manual_projects):
+    projects, folder = manual_projects
+    project.manual(projects, "BD-ESP32")
+    index = folder / "manual/docs/index.md"
+    text = index.read_text(encoding="utf-8") + "\nMy board notes.\n"
+    index.write_text(text, encoding="utf-8")
+    with pytest.raises(ToolError, match="already exists"):
+        project.manual(projects, "BD-ESP32")
+    assert index.read_text(encoding="utf-8") == text
+    assert not (folder / "manual-ESP32").exists()
+
+
+def test_manual_of_a_second_board(manual_projects):
+    projects, folder = manual_projects
+    project.manual(projects, "BD-ESP32")
+    primary = folder / "manual/docs/index.md"
+    original = primary.read_bytes()
+    output = project.manual(projects, "BD-ESP32_S3")
+    second = folder / "manual-ESP32_S3"
+    assert str(second) in output and "already exists" in output
+    assert primary.read_bytes() == original
+    assert "BD-ESP32_S3" in (second / "docs/index.md").read_text(encoding="utf-8")
+    assert "{CD_ID}" in "\n".join(path.read_text(encoding="utf-8") for path in second.rglob("*.md"))
+    assert "manual-ESP32_S3/" in (second / "github_pages.yaml").read_text(encoding="utf-8")
+    with pytest.raises(ToolError, match="already exists"):
+        project.manual(projects, "BD-ESP32_S3")
+
+
+def test_manual_ignores_the_example_board(manual_projects):
+    projects, folder = manual_projects
+    project.manual(projects, "BD-ESP32_S3")
+    primary = folder / "manual/docs/index.md"
+    original = primary.read_text(encoding="utf-8")
+    assert "| Board ID | `BD-ESP32_S3` | `BD-ESP32` (example) |" in original
+    project.manual(projects, "BD-ESP32")
+    assert primary.read_text(encoding="utf-8") == original
+    assert "| Board ID | `BD-ESP32` |" in (folder / "manual-ESP32/docs/index.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name, labels", [
+    ("vscode_target", {"Manual: Preview", "Manual: Build"}),
+    ("vscode_server", {"Target Project: Preview Manual"}),
+])
+def test_manual_tasks_are_valid(name, labels):
+    path = Path(__file__).resolve().parents[2] / "scripts" / name / "tasks.json"
+    text = path.read_text(encoding="utf-8")
+    if name == "vscode_server":
+        text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
+    config = json.loads(text)
+    assert config["version"] == "2.0.0"
+    assert labels <= {task["label"] for task in config["tasks"]}
+
+
+@pytest.mark.parametrize("board_id, reason", [("BD-NoProject", "ci_ids in target_boards.toml"), ("BD-Unknown", "Unknown board"), ("", "Name the BOARD_ID")])
+def test_manual_needs_a_board_with_a_project(manual_projects, monkeypatch, board_id, reason):
+    projects, folder = manual_projects
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: False))
+    with pytest.raises(ToolError, match=reason):
+        project.manual(projects, board_id)
+    assert not list(folder.glob("manual*"))
+
+
+def test_manual_is_refused_while_a_job_runs(manual_projects, monkeypatch, capsys):
+    _, folder = manual_projects
+    monkeypatch.setattr(project, "in_use", lambda: ["project/hello: claude for 'build'"])
+    monkeypatch.setattr(sys, "argv", ["lnxdev-cli project", "manual", "BD-ESP32"])
+    assert project.main() == 2 and "claude" in capsys.readouterr().err
+    assert not (folder / "manual").exists()
 
 
 def test_the_settings_of_several_projects(tmp_path, monkeypatch):

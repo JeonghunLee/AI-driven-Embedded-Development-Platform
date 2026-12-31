@@ -4,6 +4,10 @@ This small MkDocs site is the manual for one target board. It covers the board, 
 
 ## Use the Template
 
+Run `lnxdev-cli project manual [BOARD_ID]` to copy the template and fill in the board settings, or follow these steps by hand.
+
+A generated manual includes **Manual: Preview** and **Manual: Build** when you open its folder in VS Code.
+
 1. Copy `scripts/target_manual/` into your board project as `target_projects/{PROJECT}/manual`.
 2. Open `manual` in VS Code. Use **Search and Replace** across the folder for values shared by all pages. Replace each `{VALUE}`, `{VERSION}`, and `{LINK}` in context. Use the actual ID for each test, run, bug, and patch row.
 3. Delete the examples and anything your board does not have. Check the diagrams, tables, and commands against your board. If you remove a page, remove its menu entry in `mkdocs.yml` and links to it.
