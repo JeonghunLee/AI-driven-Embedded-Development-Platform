@@ -85,7 +85,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Target Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Target Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
 | `Target Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
-| `Target Project: Make Manual` | Makes the [manual of a board](target-boards.md#manual-of-a-board) | `lnxdev-cli project manual` | Board in the terminal |
+| `Target Project: Install Manual` | Installs the [manual of a board](target-boards.md#manual-of-a-board) | `lnxdev-cli project manual` | Board in the terminal |
 | `Target Project: Preview Manual` | Serves the manual at `http://127.0.0.1:8000/` through VS Code Remote | `.venv/bin/python -m mkdocs serve -a 127.0.0.1:8000` in the manual folder | Manual (`hello/manual`) |
 | `Target Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`), for an older build `CI_ID@<commit>` |
 | `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |

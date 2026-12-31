@@ -227,7 +227,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Target Project: Make Manual",
+            "label": "Target Project: Install Manual",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "manual"],

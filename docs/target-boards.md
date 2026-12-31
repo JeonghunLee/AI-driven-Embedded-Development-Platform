@@ -221,7 +221,7 @@ They belong together: the pipeline finds the failure, the agent finds the cause 
 
 <br/>
 
-Run **Target Project: Make Manual** in VS Code or `lnxdev-cli project manual [BOARD_ID]`. It fills in the board and project settings in `manual/`, or `manual-<BOARD>/` for another board of the same project. Fill in the pins, voltages, parts, and results.
+Run **Target Project: Install Manual** in VS Code Remote or `lnxdev-cli project manual [BOARD_ID]`. It fills in the board and project settings in `manual/`, or `manual-<BOARD>/` for another board of the same project. Fill in the pins, voltages, parts, and results in your project. Running the task again keeps your edits.
 
 Run **Target Project: Preview Manual** in the server workspace or **Manual: Preview** in the manual folder, then open <http://127.0.0.1:8000/>.
 
