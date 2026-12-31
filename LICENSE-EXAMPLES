@@ -2,6 +2,7 @@ This license is only for the examples of this repository:
 
     target_projects/hello/
     target_projects/esp32-test-firmware/
+    scripts/target_manual/
     mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/
     mcp/pytest/test_tools/fpga/*.v
     mcp/pytest/test_tools/program/board_client.c

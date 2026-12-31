@@ -1,0 +1,50 @@
+name: Publish the manual on GitHub Pages
+
+# Copy this file to .github/workflows/github_pages.yaml of the project of the board.
+# Requires Settings > Pages > Source: GitHub Actions
+#
+# It starts only by hand: Actions > Publish the manual on GitHub Pages > Run workflow.
+# The site is public, on most plans also if the repository is private.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build the manual
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r manual/requirements.txt
+          .venv/bin/python -m mkdocs build --strict --config-file manual/mkdocs.yml --site-dir "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
